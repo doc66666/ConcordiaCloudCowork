@@ -1,0 +1,24 @@
+.idea/
+*.iml
+**/target/
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tool state and generated reports
+.agents/
+skills-lock.json
+.apifox/reports/
+.apifox/settings.json
+.apifox/ai-branches.json
+.apifox/environment-*.json
+
+# Operating-system files
+.DS_Store
+Thumbs.db

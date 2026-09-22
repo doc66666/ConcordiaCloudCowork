@@ -1,0 +1,50 @@
+{
+  "name": "获取当前用户失败：未携带令牌",
+  "categoryId": 13741287,
+  "responseId": "135234683",
+  "apiDetailId": 518649606,
+  "method": "get",
+  "path": "/api/v1/auth/me",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "header": [],
+    "cookie": []
+  },
+  "commonParameters": {},
+  "requestBody": {
+    "type": "none",
+    "data": ""
+  },
+  "auth": {},
+  "preProcessors": [],
+  "postProcessors": [
+    {
+      "id": "me-without-token.http-code",
+      "type": "assertion",
+      "data": {
+        "name": "HTTP 状态码为 401",
+        "subject": "httpCode",
+        "comparison": "equal",
+        "value": "401",
+        "path": ""
+      },
+      "defaultEnable": true,
+      "enable": true
+    },
+    {
+      "id": "me-without-token.error-code",
+      "type": "assertion",
+      "data": {
+        "name": "业务错误码为 UNAUTHORIZED",
+        "subject": "responseJson",
+        "comparison": "equal",
+        "value": "UNAUTHORIZED",
+        "path": "$.code"
+      },
+      "defaultEnable": true,
+      "enable": true
+    }
+  ],
+  "tagIds": []
+}

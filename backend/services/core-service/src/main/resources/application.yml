@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: core-service
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_DISCOVERY_ENABLED:false}
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  auth:
+    refresh-token-ttl-seconds: ${REFRESH_TOKEN_TTL_SECONDS:2592000}
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}
+  jwt:
+    issuer: ${JWT_ISSUER:https://auth.concordia.local}
+    access-token-ttl-seconds: ${JWT_ACCESS_TOKEN_TTL_SECONDS:86400}
+    public-key-location: ${JWT_PUBLIC_KEY_LOCATION:file:D:/ConcordiaCloudCowork/.secrets/jwt-public.pem}
+    private-key-location: ${JWT_PRIVATE_KEY_LOCATION:file:D:/ConcordiaCloudCowork/.secrets/jwt-private.pem}

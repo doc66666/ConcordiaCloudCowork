@@ -1,0 +1,414 @@
+openapi: 3.1.0
+info:
+  title: ConcordiaCloudCowork Implemented Auth API
+  version: 0.1.0
+  license:
+    name: UNLICENSED
+  summary: Contract for the authentication endpoints currently implemented by core-service.
+  description: |
+    This specification intentionally documents only endpoints that exist in the current Java code.
+    The broader openapi-v0.1.yaml file remains the future control-plane design contract.
+servers:
+  - url: http://localhost:8080
+    description: Local core-service
+tags:
+  - name: Auth
+    description: Registration, login, and access-token identity.
+  - name: Operations
+    description: Service health endpoints.
+security:
+  - bearerAuth: []
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      operationId: registerUser
+      summary: Register a new user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              default:
+                value:
+                  email: alice@example.com
+                  password: CorrectHorseBatteryStaple
+                  displayName: Alice
+      responses:
+        '200':
+          description: Registration succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+        '400':
+          description: Request validation failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: VALIDATION_ERROR
+                message: Request parameters are invalid
+                data: null
+        '409':
+          description: The normalized email is already registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: EMAIL_ALREADY_EXISTS
+                message: Email is already registered
+                data: null
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Verify credentials and issue a JWT access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              default:
+                value:
+                  email: alice@example.com
+                  password: CorrectHorseBatteryStaple
+      responses:
+        '200':
+          description: Credentials were accepted; an access JWT and refresh-token cookie were issued.
+          headers:
+            Set-Cookie:
+              description: HttpOnly refresh-token cookie scoped to `/api/v1/auth`.
+              schema:
+                type: string
+            Cache-Control:
+              description: Prevents authentication responses from being cached.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseLogin'
+        '400':
+          description: Request validation failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: Email, password, account status, or lock state is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: INVALID_CREDENTIALS
+                message: Email or password is incorrect
+                data: null
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshAccessToken
+      summary: Rotate the refresh token and issue a new access token
+      security:
+        - refreshCookie: []
+      responses:
+        '200':
+          description: The current refresh token was consumed and replaced.
+          headers:
+            Set-Cookie:
+              description: New HttpOnly refresh-token cookie scoped to `/api/v1/auth`.
+              schema:
+                type: string
+            Cache-Control:
+              description: Prevents authentication responses from being cached.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseLogin'
+        '401':
+          description: The refresh cookie is missing, invalid, expired, or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '409':
+          description: A previously consumed refresh token was reused and its family was revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutCurrentSession
+      summary: Revoke the current device session and clear its refresh cookie
+      description: |
+        The operation is idempotent; a missing, unknown, or already revoked cookie is treated as success.
+        When a valid Bearer access token is supplied, its jti is denied in Redis until the token expires.
+      security:
+        - refreshCookie: []
+        - bearerAuth: []
+      responses:
+        '200':
+          description: The current device session was revoked or was already absent.
+          headers:
+            Set-Cookie:
+              description: Clears the HttpOnly refresh-token cookie.
+              schema:
+                type: string
+            Cache-Control:
+              description: Prevents authentication responses from being cached.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseBoolean'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUserId
+      summary: Return the authenticated JWT subject
+      responses:
+        '200':
+          description: Current user ID from the JWT subject claim.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseString'
+              example:
+                code: OK
+                message: success
+                data: '1001'
+        '401':
+          description: Authentication is absent or the JWT is invalid.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                code: UNAUTHORIZED
+                message: Authentication is required or the access token is invalid
+                data: null
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /actuator/health:
+    get:
+      tags: [Operations]
+      operationId: getHealth
+      summary: Read service health
+      security: []
+      responses:
+        '200':
+          description: Service and configured health contributors are available.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: At least one required health contributor is unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: concordia_cloud_cowork_refresh
+
+  responses:
+    InternalServerError:
+      description: A database or unexpected backend failure occurred.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+
+  schemas:
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, displayName]
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 12
+          maxLength: 128
+          writeOnly: true
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+
+    LoginData:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - email
+        - displayName
+        - avatarUrl
+        - createdAt
+        - accessToken
+        - tokenType
+        - expiresIn
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+          format: email
+        displayName:
+          type: string
+        avatarUrl:
+          type: [string, 'null']
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+        accessToken:
+          type: string
+          description: RS256-signed JWT access token.
+        tokenType:
+          type: string
+          const: Bearer
+        expiresIn:
+          type: integer
+          format: int64
+          const: 86400
+          description: Access-token lifetime in seconds.
+
+    ApiResponseVoid:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          const: OK
+        message:
+          type: string
+          const: success
+        data:
+          type: 'null'
+
+    ApiResponseLogin:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          const: OK
+        message:
+          type: string
+          const: success
+        data:
+          $ref: '#/components/schemas/LoginData'
+
+    ApiResponseBoolean:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          const: OK
+        message:
+          type: string
+          const: success
+        data:
+          type: boolean
+          const: true
+
+    ApiResponseString:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          const: OK
+        message:
+          type: string
+          const: success
+        data:
+          type: string
+
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: 'null'
+
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          examples: [UP, DOWN]
+      additionalProperties: true

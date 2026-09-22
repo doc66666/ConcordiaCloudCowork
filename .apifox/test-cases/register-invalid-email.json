@@ -1,0 +1,49 @@
+{
+  "name": "注册失败：邮箱格式非法",
+  "categoryId": 13741285,
+  "responseId": "178317910",
+  "apiDetailId": 518649604,
+  "method": "post",
+  "path": "/api/v1/auth/register",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "header": [],
+    "cookie": []
+  },
+  "commonParameters": {},
+  "requestBody": {
+    "type": "application/json",
+    "data": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"CorrectHorseBatteryStaple\",\n  \"displayName\": \"Alice\"\n}"
+  },
+  "preProcessors": [],
+  "postProcessors": [
+    {
+      "id": "register-invalid-email.http-code",
+      "type": "assertion",
+      "data": {
+        "name": "HTTP 状态码为 400",
+        "subject": "httpCode",
+        "comparison": "equal",
+        "value": "400",
+        "path": ""
+      },
+      "defaultEnable": true,
+      "enable": true
+    },
+    {
+      "id": "register-invalid-email.error-code",
+      "type": "assertion",
+      "data": {
+        "name": "业务错误码为 VALIDATION_ERROR",
+        "subject": "responseJson",
+        "comparison": "equal",
+        "value": "VALIDATION_ERROR",
+        "path": "$.code"
+      },
+      "defaultEnable": true,
+      "enable": true
+    }
+  ],
+  "tagIds": []
+}

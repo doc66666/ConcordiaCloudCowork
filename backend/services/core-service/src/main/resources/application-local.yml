@@ -1,0 +1,43 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:15432/concordia_cloud_cowork
+    username: core_app
+    password: ${POSTGRES_PASSWORD:123456}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 3000
+  flyway:
+    enabled: true
+    create-schemas: true
+    default-schema: core
+    schemas: core
+    locations: classpath:db/migration,classpath:db/local
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:16379}
+      password: ${REDIS_PASSWORD:123456}
+      database: 0
+      client-name: core-service
+      connect-timeout: 2s
+      timeout: 2s
+      repositories:
+        enabled: false
+  cloud:
+    nacos:
+      discovery:
+        enabled: ${NACOS_DISCOVERY_ENABLED:true}
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  health:
+    redis:
+      enabled: true
+
+app:
+  auth:
+    refresh-cookie-secure: false

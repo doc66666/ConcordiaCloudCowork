@@ -1,0 +1,49 @@
+{
+  "name": "健康检查成功",
+  "categoryId": 13741284,
+  "responseId": "189860970",
+  "apiDetailId": 518649607,
+  "method": "get",
+  "path": "/actuator/health",
+  "parameters": {
+    "path": [],
+    "query": [],
+    "header": [],
+    "cookie": []
+  },
+  "commonParameters": {},
+  "requestBody": {
+    "type": "none",
+    "data": ""
+  },
+  "preProcessors": [],
+  "postProcessors": [
+    {
+      "id": "health-up.http-code",
+      "type": "assertion",
+      "data": {
+        "name": "HTTP 状态码为 200",
+        "subject": "httpCode",
+        "comparison": "equal",
+        "value": "200",
+        "path": ""
+      },
+      "defaultEnable": true,
+      "enable": true
+    },
+    {
+      "id": "health-up.status",
+      "type": "assertion",
+      "data": {
+        "name": "服务状态为 UP",
+        "subject": "responseJson",
+        "comparison": "equal",
+        "value": "UP",
+        "path": "$.status"
+      },
+      "defaultEnable": true,
+      "enable": true
+    }
+  ],
+  "tagIds": []
+}
