@@ -1,0 +1,139 @@
+package com.concordia.cloudcowork.core.workspace.service.impl;
+
+import com.concordia.cloudcowork.core.workspace.exception.InvalidWorkspaceListRequestException;
+import com.concordia.cloudcowork.core.workspace.exception.WorkspaceForbiddenException;
+import com.concordia.cloudcowork.core.workspace.exception.WorkspaceNotFoundException;
+import com.concordia.cloudcowork.core.workspace.exception.WorkspaceVersionConflictException;
+import com.concordia.cloudcowork.core.workspace.mapper.WorkspaceMapper;
+import com.concordia.cloudcowork.core.workspace.model.dto.CreateWorkspaceRequestDto;
+import com.concordia.cloudcowork.core.workspace.model.dto.UpdateWorkspaceRequestDto;
+import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
+import com.concordia.cloudcowork.core.workspace.model.entity.WorkspaceMember;
+import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class WorkSpaceServiceImpl implements WorkSpaceService {
+
+    private final WorkspaceMapper workspaceMapper;
+    private final Clock clock;
+
+    public WorkSpaceServiceImpl(WorkspaceMapper workspaceMapper, Clock clock) {
+        this.workspaceMapper = workspaceMapper;
+        this.clock = clock;
+    }
+
+    @Override
+    @Transactional
+    public Workspace createWorkspace(Long userId, CreateWorkspaceRequestDto createWorkspaceRequestDto) {
+        Instant now = clock.instant();
+        Workspace workspace = new Workspace();
+        workspace.setName(createWorkspaceRequestDto.getName().strip());
+        workspace.setDescription(normalizeDescription(createWorkspaceRequestDto.getDescription()));
+        workspace.setSlug("w-" + UUID.randomUUID().toString().replace("-", ""));
+        workspace.setOwnerUserId(userId);
+        workspace.setStatus("ACTIVE");
+        workspace.setPermissionVersion(1L);
+        workspace.setCreatedAt(now);
+        workspace.setUpdatedAt(now);
+        workspace.setRowVersion(0L);
+
+        requireOneRow(workspaceMapper.insertWorkspace(workspace), "workspace");
+        if (workspace.getId() == null) {
+            throw new IllegalStateException("Database did not return the workspace ID");
+        }
+
+        WorkspaceMember owner = new WorkspaceMember();
+        owner.setWorkspaceId(workspace.getId());
+        owner.setUserId(userId);
+        owner.setRole("OWNER");
+        owner.setStatus("ACTIVE");
+        owner.setPermissionVersion(1L);
+        owner.setJoinedAt(now);
+        owner.setCreatedAt(now);
+        owner.setUpdatedAt(now);
+        requireOneRow(workspaceMapper.insertMember(owner), "workspace owner");
+
+        workspace.setCurrentUserRole("OWNER");
+        return workspace;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Workspace> listWorkspaces(Long userId, int limit, int offset) {
+        if (limit < 1 || limit > 100 || offset < 0) {
+            throw new InvalidWorkspaceListRequestException();
+        }
+        return workspaceMapper.findVisiblePage(userId, limit, offset);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Workspace getWorkspace(Long userId, Long workspaceId) {
+        return workspaceMapper.findVisibleById(workspaceId, userId)
+                .orElseThrow(WorkspaceNotFoundException::new);
+    }
+
+    @Override
+    @Transactional
+    public Workspace updateWorkspace(
+            Long userId, Long workspaceId, UpdateWorkspaceRequestDto updateRequestDto) {
+        Workspace workspace = getWorkspace(userId, workspaceId);
+        if (!"OWNER".equals(workspace.getCurrentUserRole())
+                && !"ADMIN".equals(workspace.getCurrentUserRole())) {
+            throw new WorkspaceForbiddenException();
+        }
+        if (!workspace.getRowVersion().equals(updateRequestDto.getRowVersion())) {
+            throw new WorkspaceVersionConflictException();
+        }
+
+        String name = updateRequestDto.getName().strip();
+        String description = normalizeDescription(updateRequestDto.getDescription());
+        Instant now = clock.instant();
+        int updated = workspaceMapper.updateWorkspace(
+                workspaceId, userId, name, description, updateRequestDto.getRowVersion(), now);
+        if (updated != 1) {
+            throw new WorkspaceVersionConflictException();
+        }
+
+        workspace.setName(name);
+        workspace.setDescription(description);
+        workspace.setUpdatedAt(now);
+        workspace.setRowVersion(workspace.getRowVersion() + 1);
+        return workspace;
+    }
+
+    @Override
+    @Transactional
+    public boolean archiveWorkspace(Long userId, Long workspaceId) {
+        Workspace workspace = getWorkspace(userId, workspaceId);
+        if (!"OWNER".equals(workspace.getCurrentUserRole())
+                || !userId.equals(workspace.getOwnerUserId())) {
+            throw new WorkspaceForbiddenException();
+        }
+        int archived = workspaceMapper.archiveWorkspace(workspaceId, userId, clock.instant());
+        if (archived != 1) {
+            throw new WorkspaceNotFoundException();
+        }
+        return true;
+    }
+
+    private String normalizeDescription(String description) {
+        if (description == null || description.isBlank()) {
+            return null;
+        }
+        return description.strip();
+    }
+
+    private void requireOneRow(int inserted, String table) {
+        if (inserted != 1) {
+            throw new IllegalStateException("Expected one " + table + " row, inserted " + inserted);
+        }
+    }
+}
