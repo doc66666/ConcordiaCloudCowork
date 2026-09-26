@@ -135,7 +135,8 @@ chore(build): initialize Maven workspace and quality plugins
 ```text
 V001__create_identity_tables.sql
 V002__create_workspace_tables.sql
-V003__create_document_metadata_tables.sql
+V003__create_workspace_invitations.sql
+V004__create_document_metadata_tables.sql
 ```
 
 暂时不要创建 operation/snapshot/MQ/file/reservation 表。

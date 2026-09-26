@@ -41,15 +41,35 @@ public interface WorkspaceMapper {
     int insertMember(WorkspaceMember member);
 
     @Select("""
+            SELECT id FROM core.workspace
+            WHERE id = #{workspaceId} AND status = 'ACTIVE'
+            FOR UPDATE
+            """)
+    Optional<Long> lockActiveWorkspace(@Param("workspaceId") long workspaceId);
+
+    @Update("""
+            UPDATE core.workspace
+            SET permission_version = permission_version + 1,
+                updated_at = #{now}
+            WHERE id = #{workspaceId}
+              AND status = 'ACTIVE'
+            """)
+    int bumpPermissionVersion(
+            @Param("workspaceId") long workspaceId,
+            @Param("now") Instant now);
+
+    @Select("""
             SELECT w.id, w.name, w.description, w.slug, w.owner_user_id,
                    w.status, w.permission_version, w.created_at, w.updated_at,
                    w.row_version, m.role AS current_user_role
             FROM core.workspace w
             JOIN core.workspace_member m ON m.workspace_id = w.id
+            JOIN core.app_user u ON u.id = m.user_id
             WHERE w.id = #{workspaceId}
               AND w.status = 'ACTIVE'
               AND m.user_id = #{userId}
               AND m.status = 'ACTIVE'
+              AND u.status = 'ACTIVE'
             """)
     Optional<Workspace> findVisibleById(
             @Param("workspaceId") long workspaceId,
@@ -61,9 +81,11 @@ public interface WorkspaceMapper {
                    w.row_version, m.role AS current_user_role
             FROM core.workspace w
             JOIN core.workspace_member m ON m.workspace_id = w.id
+            JOIN core.app_user u ON u.id = m.user_id
             WHERE m.user_id = #{userId}
               AND m.status = 'ACTIVE'
               AND w.status = 'ACTIVE'
+              AND u.status = 'ACTIVE'
             ORDER BY w.updated_at DESC, w.id DESC
             LIMIT #{limit} OFFSET #{offset}
             """)

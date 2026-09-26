@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.workspace.model.entity;
 
+import com.concordia.cloudcowork.core.workspace.model.enums.WorkspaceMemberStatus;
+
 import java.time.Instant;
 
 /** Corresponds to core.workspace_member. */
@@ -8,7 +10,8 @@ public class WorkspaceMember {
     private Long workspaceId;
     private Long userId;
     private String role;
-    private String status;
+    private WorkspaceMemberStatus status;
+    /** Starts at 1; reserved for future per-member permission cache invalidation. */
     private Long permissionVersion;
     private Instant joinedAt;
     private Instant createdAt;
@@ -22,8 +25,8 @@ public class WorkspaceMember {
     public void setUserId(Long userId) { this.userId = userId; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public WorkspaceMemberStatus getStatus() { return status; }
+    public void setStatus(WorkspaceMemberStatus status) { this.status = status; }
     public Long getPermissionVersion() { return permissionVersion; }
     public void setPermissionVersion(Long permissionVersion) { this.permissionVersion = permissionVersion; }
     public Instant getJoinedAt() { return joinedAt; }

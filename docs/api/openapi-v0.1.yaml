@@ -12,7 +12,8 @@ info:
     A client obtains a short-lived, single-use WebSocket ticket through this API and
     then switches to that protocol.
 
-    All business IDs are decimal strings to remain safe in JavaScript. Errors use
+    Most business IDs are decimal strings to remain safe in JavaScript; invitation IDs
+    are UUID strings. Errors use
     RFC 9457 Problem Details. Growing collections use opaque cursor pagination.
   contact:
     name: ConcordiaCloudCowork maintainers
@@ -83,10 +84,11 @@ components:
       name: invitationId
       in: path
       required: true
-      description: Invitation ID encoded as a decimal string.
+      description: Invitation UUID.
       schema:
-        $ref: '#/components/schemas/ResourceId'
-      example: '50001'
+        type: string
+        format: uuid
+      example: '6f642107-8c42-4be8-a405-60e1448d2184'
     CommentId:
       name: commentId
       in: path
@@ -317,7 +319,12 @@ components:
 
     WorkspaceStatus:
       type: string
-      enum: [ACTIVE, ARCHIVED]
+      enum: [ACTIVE, SUSPENDED, ARCHIVED]
+
+    WorkspaceMemberStatus:
+      type: string
+      enum: [ACTIVE, SUSPENDED, LEFT]
+      description: ACTIVE can access the workspace; SUSPENDED is retained but blocked; LEFT is historical and blocked. Removing a member sets LEFT; accepting a new invitation may reactivate that row.
 
     InvitationStatus:
       type: string
@@ -584,21 +591,41 @@ components:
     WorkspaceMember:
       type: object
       additionalProperties: false
-      required: [workspaceId, user, role, joinedAt, version]
+      required: [id, workspaceId, userId, role, status, permissionVersion, joinedAt, createdAt, updatedAt]
       properties:
-        workspaceId:
-          $ref: '#/components/schemas/ResourceId'
-        user:
-          $ref: '#/components/schemas/UserSummary'
-        role:
-          $ref: '#/components/schemas/WorkspaceRole'
-        joinedAt:
-          $ref: '#/components/schemas/Timestamp'
-        version:
+        id:
           type: integer
           format: int64
           minimum: 1
+          example: 40001
+        workspaceId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 20001
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 30001
+        role:
+          $ref: '#/components/schemas/WorkspaceRole'
+        status:
+          $ref: '#/components/schemas/WorkspaceMemberStatus'
+        permissionVersion:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Incremented only when this member's role or status actually changes.
           example: 3
+        joinedAt:
+          anyOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
 
     UpdateMemberRoleRequest:
       type: object
@@ -606,23 +633,40 @@ components:
       required: [role]
       properties:
         role:
-          $ref: '#/components/schemas/WorkspaceRole'
+          type: string
+          enum: [ADMIN, EDITOR, VIEWER]
+          description: OWNER assignment and ownership transfer are not supported by this endpoint.
+          example: EDITOR
 
-    WorkspaceMemberPage:
+    WorkspaceMemberApiResponse:
       type: object
       additionalProperties: false
-      required: [items, hasMore]
+      required: [code, message, data]
       properties:
-        items:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/WorkspaceMember'
+
+    WorkspaceMemberListApiResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
           type: array
           items:
             $ref: '#/components/schemas/WorkspaceMember'
-        nextCursor:
-          type: string
-          minLength: 1
-          maxLength: 2048
-        hasMore:
-          type: boolean
 
     CreateInvitationRequest:
       type: object
@@ -649,78 +693,71 @@ components:
     Invitation:
       type: object
       additionalProperties: false
-      required: [id, workspaceId, email, role, status, invitedBy, expiresAt, createdAt, version]
+      required: [id, workspaceId, inviteeUserId, role, status, invitedBy, expiresAt, createdAt, updatedAt]
       properties:
         id:
-          $ref: '#/components/schemas/ResourceId'
+          type: string
+          format: uuid
+          example: '6f642107-8c42-4be8-a405-60e1448d2184'
         workspaceId:
           $ref: '#/components/schemas/ResourceId'
-        email:
-          type: string
-          format: email
-          maxLength: 254
-          example: teammate@example.com
+        inviteeUserId:
+          $ref: '#/components/schemas/ResourceId'
         role:
           $ref: '#/components/schemas/WorkspaceRole'
         status:
           $ref: '#/components/schemas/InvitationStatus'
         invitedBy:
-          $ref: '#/components/schemas/UserSummary'
+          $ref: '#/components/schemas/ResourceId'
         expiresAt:
           $ref: '#/components/schemas/Timestamp'
         acceptedAt:
           $ref: '#/components/schemas/Timestamp'
         createdAt:
           $ref: '#/components/schemas/Timestamp'
-        version:
-          type: integer
-          format: int64
-          minimum: 1
-          example: 1
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
 
-    InvitationCreated:
+    InvitationApiResponse:
       type: object
       additionalProperties: false
-      required: [invitation, acceptanceToken]
+      required: [code, message, data]
       properties:
-        invitation:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
           $ref: '#/components/schemas/Invitation'
-        acceptanceToken:
-          type: string
-          format: password
-          minLength: 32
-          maxLength: 512
-          description: Secret shown only on creation in the Phase 1 flow. Never include it in logs or later list responses.
-          example: ivt_7M2wK9pQ4xR8nT3sV6zA1bC5dE0fG2hJ
 
-    AcceptInvitationRequest:
+    BooleanApiResponse:
       type: object
       additionalProperties: false
-      required: [token]
+      required: [code, message, data]
       properties:
-        token:
+        code:
           type: string
-          format: password
-          minLength: 32
-          maxLength: 512
-          writeOnly: true
-          example: ivt_7M2wK9pQ4xR8nT3sV6zA1bC5dE0fG2hJ
-
-    InvitationPage:
-      type: object
-      additionalProperties: false
-      required: [items, hasMore]
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Invitation'
-        nextCursor:
+          example: OK
+        message:
           type: string
-          minLength: 1
-          maxLength: 2048
-        hasMore:
+          example: success
+        data:
           type: boolean
+          example: true
+
+    ApiErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: 'null'
 
     CreateDocumentRequest:
       type: object
@@ -1394,32 +1431,36 @@ paths:
       tags: [Members]
       operationId: listWorkspaceMembers
       summary: List workspace members
-      description: Requires workspace membership. Email visibility may be reduced by privacy policy.
+      description: |
+        Requires an ACTIVE membership in an ACTIVE workspace. Returns ACTIVE and
+        SUSPENDED members only; LEFT rows remain in the database as history but
+        are not included. There is no direct POST for adding a member: users join
+        by accepting an invitation.
       x-required-action: WORKSPACE_READ
       parameters:
-        - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
-        - name: role
+        - name: offset
           in: query
-          description: Optional exact role filter bound into the cursor.
+          required: false
+          description: Zero-based row offset.
           schema:
-            $ref: '#/components/schemas/WorkspaceRole'
+            type: integer
+            minimum: 0
+            default: 0
+          example: 0
       responses:
         '200':
-          description: Workspace member page.
-          headers:
-            Cache-Control:
-              $ref: '#/components/headers/PrivateNoStore'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
+          description: ApiResponse containing a member array.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkspaceMemberPage'
+                $ref: '#/components/schemas/WorkspaceMemberListApiResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -1429,16 +1470,39 @@ paths:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
       - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Members]
+      operationId: getWorkspaceMember
+      summary: Get a workspace member
+      description: Requires an ACTIVE membership. The target must be ACTIVE or SUSPENDED; LEFT historical rows are not returned.
+      x-required-action: WORKSPACE_READ
+      responses:
+        '200':
+          description: ApiResponse containing the specified member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceMemberApiResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     patch:
       tags: [Members]
       operationId: updateWorkspaceMemberRole
       summary: Change a member's workspace role
       description: |
-        Requires OWNER or ADMIN. Only an OWNER may grant/revoke OWNER, and the
-        operation must never leave the workspace without an OWNER.
+        OWNER may manage non-OWNER members, including ADMIN. ADMIN may manage
+        only EDITOR/VIEWER members and cannot grant ADMIN. The request may assign
+        only ADMIN, EDITOR or VIEWER; ownership transfer is not supported here.
+        A real role change atomically increments member.permissionVersion and
+        workspace.permissionVersion. Setting the same role is a no-op and does
+        not increment either version.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: true
         content:
@@ -1447,16 +1511,11 @@ paths:
               $ref: '#/components/schemas/UpdateMemberRoleRequest'
       responses:
         '200':
-          description: Updated membership.
-          headers:
-            ETag:
-              $ref: '#/components/headers/ETag'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
+          description: ApiResponse containing the updated membership.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkspaceMember'
+                $ref: '#/components/schemas/WorkspaceMemberApiResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1467,28 +1526,28 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '412':
-          $ref: '#/components/responses/PreconditionFailed'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '428':
-          $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags: [Members]
       operationId: removeWorkspaceMember
       summary: Remove a workspace member
-      description: Requires OWNER or ADMIN. Cannot remove the final OWNER.
+      description: |
+        OWNER may remove any non-OWNER member. ADMIN may remove only EDITOR or
+        VIEWER members. Removal marks the existing row LEFT; it does not delete
+        history or transfer ownership. A real status change atomically increments
+        member.permissionVersion and workspace.permissionVersion. Repeating an
+        authorized removal returns true without another version increment.
+        Joining again requires a new invitation and reactivates the old row.
+        Workspace group-chat synchronization remains a future chat-service TODO.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IfMatch'
       responses:
-        '204':
-          description: Member removed. Existing realtime sessions are revoked or downgraded asynchronously with a short TTL fallback.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
+        '200':
+          description: Member marked LEFT or previously removed; data is true.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooleanApiResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1497,63 +1556,26 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '412':
-          $ref: '#/components/responses/PreconditionFailed'
-        '428':
-          $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /api/v1/workspaces/{workspaceId}/invitations:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
-    get:
-      tags: [Invitations]
-      operationId: listWorkspaceInvitations
-      summary: List workspace invitations
-      description: Requires OWNER or ADMIN.
-      x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
-        - name: status
-          in: query
-          description: Optional invitation status filter bound into the cursor.
-          schema:
-            $ref: '#/components/schemas/InvitationStatus'
-      responses:
-        '200':
-          description: Invitation page. Secret acceptance tokens are never listed.
-          headers:
-            Cache-Control:
-              $ref: '#/components/headers/PrivateNoStore'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InvitationPage'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
     post:
       tags: [Invitations]
       operationId: createWorkspaceInvitation
       summary: Invite a user to a workspace
       description: |
-        Requires OWNER or ADMIN. The acceptance token is returned once for the
-        Phase 1 flow and must be delivered through a secure channel. Later email
-        delivery may omit it from this response.
+        Requires OWNER or ADMIN. OWNER may invite ADMIN/EDITOR/VIEWER, while
+        ADMIN may invite EDITOR/VIEWER only. The email must resolve to an existing user;
+        otherwise creation fails without inserting an invitation. The request
+        email is not stored in the invitation row. The row binds inviteeUserId
+        and the response contains invitation metadata, never an acceptance token.
+        TODO: after transaction commit, a future chat microservice will deliver
+        a direct-message invitation card referencing the invitation UUID. Until
+        then, creating an invitation does not deliver a notification.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -1564,24 +1586,12 @@ paths:
         '201':
           description: Invitation created.
           headers:
-            Location:
-              description: URI of the invitation metadata.
-              schema:
-                type: string
-                format: uri-reference
-                example: /api/v1/workspaces/20001/invitations/50001
-            ETag:
-              $ref: '#/components/headers/ETag'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/IdempotencyReplayed'
-            Cache-Control:
-              $ref: '#/components/headers/NoStore'
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvitationCreated'
+                $ref: '#/components/schemas/InvitationApiResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2107,14 +2117,16 @@ paths:
       summary: Revoke a pending invitation
       description: Requires OWNER or ADMIN. Repeating revocation is safe.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IfMatch'
       responses:
-        '204':
+        '200':
           description: Invitation revoked or already revoked.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooleanApiResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2123,40 +2135,46 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '412':
-          $ref: '#/components/responses/PreconditionFailed'
-        '428':
-          $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/invitations/accept:
+  /api/v1/invitations/{invitationId}/accept:
+    parameters:
+      - $ref: '#/components/parameters/InvitationId'
     post:
       tags: [Invitations]
       operationId: acceptWorkspaceInvitation
       summary: Accept a workspace invitation
       description: |
-        Requires an authenticated user. The email/identity policy must verify that
-        the caller is eligible for the invitation. The token is carried in the body
-        so it does not appear in reverse-proxy path logs.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AcceptInvitationRequest'
+        Requires a Bearer JWT from the intended invitee and no request body. The
+        future chat direct-message card will pass its invitation UUID to this
+        endpoint; the UUID alone confers no access. A missing invitation or wrong
+        recipient returns 404. Revoked/expired invitations and inactive workspace
+        or user return 409. In one transaction, verify PENDING, expiry and active
+        workspace/user, insert an ACTIVE workspace member, mark the invitation
+        ACCEPTED and increment workspace.permission_version. Repeating acceptance
+        by the same user while the member remains ACTIVE returns 200 true without
+        another insert or version increment. workspace_member.permission_version
+        starts at 1 and is reserved for future per-member cache invalidation;
+        workspace.permission_version is reserved for future permission cache or
+        realtime-session invalidation. Neither is currently consumed at runtime.
+        workspace.row_version is a separate optimistic-lock field for metadata.
+        Delivery of the private invitation card and joining the workspace group
+        chat are TODOs for the future chat microservice.
       responses:
         '200':
           description: Invitation accepted, or the same user had already accepted it.
           headers:
-            Cache-Control:
-              $ref: '#/components/headers/NoStore'
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkspaceMember'
+                $ref: '#/components/schemas/BooleanApiResponse'
+              example:
+                code: OK
+                message: success
+                data: true
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2164,9 +2182,25 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: Invitation does not exist or is not addressed to the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                code: INVITATION_NOT_FOUND
+                message: Invitation not found
+                data: null
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Invitation is unavailable, expired, revoked, or the workspace/user is inactive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                code: INVITATION_UNAVAILABLE
+                message: This invitation cannot be accepted
+                data: null
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '429':

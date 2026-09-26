@@ -172,10 +172,12 @@ Phase 2～3 不提前创建 Phase 4、6、7、9 的表。迁移的出现应与�
 | `slug` | `VARCHAR(80)` | NOT NULL | URL 标识，全局唯一 |
 | `owner_user_id` | `BIGINT` | NOT NULL | 当前 Owner |
 | `status` | `VARCHAR(16)` | NOT NULL | `ACTIVE/SUSPENDED/ARCHIVED` |
-| `permission_version` | `BIGINT` | NOT NULL DEFAULT 1 | 租户级权限缓存版本 |
+| `permission_version` | `BIGINT` | NOT NULL DEFAULT 1 | 空间级权限版本；成员关系变化后递增，预留给将来的权限缓存/实时连接失效校验，当前运行时尚未消费 |
 | 通用审计列 | 见 1.4 | | |
 
 约束与索引：`UNIQUE (slug)`、`INDEX (owner_user_id, status)`。
+
+`workspace.permission_version` 不等于 `row_version`：前者表示权限状态变化，接收成员邀请会加 1；后者用于 Workspace 元数据修改时的乐观锁校验，不能拿来替代权限版本。
 
 ### 3.5 `workspace_member`
 
@@ -185,8 +187,8 @@ Phase 2～3 不提前创建 Phase 4、6、7、9 的表。迁移的出现应与�
 | `workspace_id` | `BIGINT` | NOT NULL | 租户 |
 | `user_id` | `BIGINT` | NOT NULL | 用户 |
 | `role` | `VARCHAR(16)` | NOT NULL | `OWNER/ADMIN/EDITOR/VIEWER` |
-| `status` | `VARCHAR(16)` | NOT NULL | `ACTIVE/SUSPENDED/LEFT` |
-| `permission_version` | `BIGINT` | NOT NULL DEFAULT 1 | 该成员权限版本 |
+| `status` | `VARCHAR(16)` | NOT NULL | `ACTIVE/SUSPENDED/LEFT`；详见下方状态说明 |
+| `permission_version` | `BIGINT` | NOT NULL DEFAULT 1 | 成员级权限版本，首个成员关系从 1 开始；预留给将来的单成员权限缓存失效，目前运行时尚未消费 |
 | `joined_at` | `TIMESTAMPTZ(3)` | NULL | 加入时间 |
 | `created_at/updated_at` | `TIMESTAMPTZ(3)` | NOT NULL | 审计时间 |
 
@@ -194,8 +196,12 @@ Phase 2～3 不提前创建 Phase 4、6、7、9 的表。迁移的出现应与�
 
 - `UNIQUE (workspace_id, user_id)`，防止重复成员。
 - `INDEX (user_id, status, workspace_id)`，支持“我的 Workspace”。
-- `INDEX (workspace_id, role, status, id)`，支持成员 keyset 分页。
+- `INDEX (workspace_id, role, status, id)`，支持按空间和状态查询成员。
 - Owner 变更是领域事务：更新 `workspace.owner_user_id` 与相关 member role，不能靠唯一索引独自完成。
+
+成员状态含义：`ACTIVE` 是有效成员，可以按角色访问空间；`SUSPENDED` 是保留关系但暂时禁止访问；`LEFT` 是已退出的历史关系，也不可访问。创建空间和接受邀请使成员成为 `ACTIVE`；移除成员只将原行标记为 `LEFT`，不物理删除。`SUSPENDED` 暂无单独的管理接口。由于 `(workspace_id, user_id)` 唯一，`LEFT` 用户重新接受新邀请时更新原成员行恢复为 `ACTIVE`，不能再插入第二行。
+
+成员管理接口：`GET /api/v1/workspaces/{workspaceId}/members?limit=20&offset=0` 列出 `ACTIVE/SUSPENDED` 成员，`GET /api/v1/workspaces/{workspaceId}/members/{userId}` 查看单个成员，二者仅供当前 `ACTIVE` 成员使用。`PATCH` 同一成员路径仅接收 `ADMIN/EDITOR/VIEWER` 目标角色，`DELETE` 同一路径将成员置为 `LEFT`；两者返回 `ApiResponse<WorkspaceMember>`、`ApiResponse<Boolean>`，重复移除返回 `data: true`。不提供直接添加成员的 `POST`：新成员只能接受邀请加入。`OWNER` 可管理非 Owner 成员；`ADMIN` 只能管理 `EDITOR/VIEWER`，且不能授予 `ADMIN`；Owner 转让另行设计。角色或状态实际变化时，在同一事务中递增 `workspace_member.permission_version` 与 `workspace.permission_version`；无变化时不递增。群聊成员同步留给聊天微服务。
 
 ### 3.6 `workspace_invitation`
 
@@ -203,15 +209,16 @@ Phase 2～3 不提前创建 Phase 4、6、7、9 的表。迁移的出现应与�
 |---|---|---|---|
 | `id` | `UUID` | PK | 邀请 ID |
 | `workspace_id` | `BIGINT` | NOT NULL | 租户 |
-| `email_normalized` | `VARCHAR(320)` | NOT NULL | 被邀请邮箱 |
+| `invitee_user_id` | `BIGINT` | NOT NULL | 被邀请的已注册用户，关联 `app_user.id` |
 | `role` | `VARCHAR(16)` | NOT NULL | 目标角色，不允许 `OWNER` |
-| `token_hash` | `BYTEA` | NOT NULL | 邀请 token 的 SHA-256，长度固定 32 bytes |
 | `status` | `VARCHAR(16)` | NOT NULL | `PENDING/ACCEPTED/REVOKED/EXPIRED` |
 | `invited_by` | `BIGINT` | NOT NULL | 邀请人 |
 | `expires_at/accepted_at` | `TIMESTAMPTZ(3)` | NOT NULL/NULL | 生命周期 |
 | `created_at/updated_at` | `TIMESTAMPTZ(3)` | NOT NULL | 审计时间 |
 
-约束与索引：`UNIQUE (token_hash)`、`INDEX (workspace_id, status, expires_at)`。若要强制同一 Workspace/邮箱只能有一个待处理邀请，使用 PostgreSQL partial unique index：`UNIQUE (workspace_id, email_normalized) WHERE status = 'PENDING'`。
+约束与索引：`INDEX (workspace_id, status, expires_at)`；同一 Workspace/用户只允许一条待处理邀请，使用 PostgreSQL partial unique index：`UNIQUE (workspace_id, invitee_user_id) WHERE status = 'PENDING'`。创建时用请求邮箱查询已注册用户；找不到账号则失败，不插入邀请。`OWNER` 可邀请 `ADMIN/EDITOR/VIEWER`，`ADMIN` 只能邀请 `EDITOR/VIEWER`。邮箱不是邀请表字段，也不生成秘密邀请 token。
+
+邀请 ID 是未来聊天私信卡片引用的业务 ID，不是接受邀请的凭证。接收接口为 `POST /api/v1/invitations/{invitationId}/accept`，要求被邀请人的 Bearer JWT，无请求体，返回 `ApiResponse<Boolean>`（成功时 `data: true`）。服务端从 JWT 取得用户 ID，与 `invitee_user_id` 核对；不存在或不是目标接收人返回 `404`，邀请已撤销/过期、空间不再 `ACTIVE` 或用户不再可用返回 `409`。首次成功须在一个数据库事务内检查邀请 `PENDING` 和时效、新增 `ACTIVE` 的 `workspace_member` 或将该用户的 `LEFT` 旧行恢复为 `ACTIVE`、标记邀请 `ACCEPTED`，并将 `workspace.permission_version` 递增 1；恢复旧行时也递增该成员的 `permission_version`。`UNIQUE (workspace_id, user_id)` 防止重复成员。同一接收人重复接受且其成员关系仍 `ACTIVE` 时返回 `200`、`data: true`，不再改变成员或再次递增版本。私信卡片的投递应发生在邀请创建事务提交后，聊天微服务 API 与进入 Workspace 群聊均为 TODO；当前创建邀请不代表消息已送达，也不提供冗余的邀请列表接口。
 
 ### 3.7 `document`
 
@@ -617,15 +624,16 @@ erDiagram
 | 迁移 | 阶段 | 内容 |
 |---|---|---|
 | `V001__create_identity_tables.sql` | Phase 1 | user、credential、refresh session |
-| `V002__create_workspace_tables.sql` | Phase 1 | workspace、member、invitation |
-| `V003__create_document_metadata.sql` | Phase 1 | document、document_permission |
-| `V004__create_collaboration_stream.sql` | Phase 4 | stream_head、operation 与 fencing 约束 |
-| `V005__create_snapshot_and_projection.sql` | Phase 4 | snapshot、projection、snapshot pointer |
-| `V006__create_comments_and_versions.sql` | Phase 4 | named version、comment、anchor |
-| `V007__create_outbox_and_consumer_dedupe.sql` | Phase 6 | outbox、consumed_event |
-| `V008__create_tasks_and_notifications.sql` | Phase 6 | task、assignee、notification |
-| `V009__create_file_tables.sql` | Phase 7 | blob、file、multipart、reference |
-| `V010__create_reservation_tables.sql` | Phase 9 | resource、campaign、inventory、request、order、compensation |
+| `V002__create_workspace_tables.sql` | Phase 1 | workspace、member |
+| `V003__create_workspace_invitations.sql` | Phase 1 | invitation |
+| `V004__create_document_metadata_tables.sql` | Phase 1 | document、document_permission |
+| `V005__create_collaboration_stream.sql` | Phase 4 | stream_head、operation 与 fencing 约束 |
+| `V006__create_snapshot_and_projection.sql` | Phase 4 | snapshot、projection、snapshot pointer |
+| `V007__create_comments_and_versions.sql` | Phase 4 | named version、comment、anchor |
+| `V008__create_outbox_and_consumer_dedupe.sql` | Phase 6 | outbox、consumed_event |
+| `V009__create_tasks_and_notifications.sql` | Phase 6 | task、assignee、notification |
+| `V010__create_file_tables.sql` | Phase 7 | blob、file、multipart、reference |
+| `V011__create_reservation_tables.sql` | Phase 9 | resource、campaign、inventory、request、order、compensation |
 
 规则：
 

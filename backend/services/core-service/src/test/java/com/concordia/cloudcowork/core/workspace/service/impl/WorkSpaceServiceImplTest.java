@@ -9,6 +9,7 @@ import com.concordia.cloudcowork.core.workspace.model.dto.CreateWorkspaceRequest
 import com.concordia.cloudcowork.core.workspace.model.dto.UpdateWorkspaceRequestDto;
 import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
 import com.concordia.cloudcowork.core.workspace.model.entity.WorkspaceMember;
+import com.concordia.cloudcowork.core.workspace.model.enums.WorkspaceMemberStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -75,7 +76,7 @@ class WorkSpaceServiceImplTest {
         assertThat(insertedMember.getWorkspaceId()).isEqualTo(42L);
         assertThat(insertedMember.getUserId()).isEqualTo(7L);
         assertThat(insertedMember.getRole()).isEqualTo("OWNER");
-        assertThat(insertedMember.getStatus()).isEqualTo("ACTIVE");
+        assertThat(insertedMember.getStatus()).isEqualTo(WorkspaceMemberStatus.ACTIVE);
         assertThat(result).isSameAs(insertedWorkspace);
         assertThat(result.getCurrentUserRole()).isEqualTo("OWNER");
     }

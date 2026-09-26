@@ -9,6 +9,7 @@ import com.concordia.cloudcowork.core.workspace.model.dto.CreateWorkspaceRequest
 import com.concordia.cloudcowork.core.workspace.model.dto.UpdateWorkspaceRequestDto;
 import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
 import com.concordia.cloudcowork.core.workspace.model.entity.WorkspaceMember;
+import com.concordia.cloudcowork.core.workspace.model.enums.WorkspaceMemberStatus;
 import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,7 +54,7 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
         owner.setWorkspaceId(workspace.getId());
         owner.setUserId(userId);
         owner.setRole("OWNER");
-        owner.setStatus("ACTIVE");
+        owner.setStatus(WorkspaceMemberStatus.ACTIVE);
         owner.setPermissionVersion(1L);
         owner.setJoinedAt(now);
         owner.setCreatedAt(now);

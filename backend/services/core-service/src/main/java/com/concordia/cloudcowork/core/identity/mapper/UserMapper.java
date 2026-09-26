@@ -1,6 +1,7 @@
 package com.concordia.cloudcowork.core.identity.mapper;
 
 import com.concordia.cloudcowork.core.identity.model.dto.LoginDto;
+import com.concordia.cloudcowork.core.identity.model.entity.User;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
@@ -11,6 +12,13 @@ import java.util.Optional;
 
 @Mapper
 public interface UserMapper {
+
+    @Select("""
+            SELECT id, email, email_normalized, status
+            FROM core.app_user
+            WHERE email_normalized = #{emailNormalized}
+            """)
+    Optional<User> findByEmailNormalized(String emailNormalized);
 
     @Select("""
             SELECT

@@ -28,6 +28,27 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 
 上述接口沿用 `{code,message,data}` 响应格式。Workspace 的数据库迁移为 `V002`；文件夹、文档和上传文件尚未实现。
 
+空间成员管理同样需要 Access Token，所有返回值也包在 `ApiResponse` 的 `data` 字段中。只有当前 `ACTIVE` 成员能查看成员；`OWNER` 可管理非 Owner 成员，`ADMIN` 只能管理 `EDITOR/VIEWER`，也不能授予 `ADMIN`。Owner 转让不属于这组接口。
+
+| 方法 | 路径 | 用途 |
+|---|---|---|
+| `GET` | `/api/v1/workspaces/{id}/members?limit=20&offset=0` | 查看 `ACTIVE/SUSPENDED` 成员，返回 `data` 数组；`limit` 范围 1～100 |
+| `GET` | `/api/v1/workspaces/{id}/members/{userId}` | 查看指定成员，返回 `data` 对象 |
+| `PATCH` | `/api/v1/workspaces/{id}/members/{userId}` | 修改成员角色；请求体 `{ "role": "EDITOR" }`，角色限 `ADMIN/EDITOR/VIEWER`；返回更新后的成员 |
+| `DELETE` | `/api/v1/workspaces/{id}/members/{userId}` | 将成员标记为 `LEFT`，不物理删除；成功及重复移除均返回 `data: true` |
+
+没有直接添加成员的 `POST` 接口：新成员通过接受邀请加入；`LEFT` 用户重新接受新邀请时恢复原成员行。角色或状态真正改变时，同一事务递增成员和空间各自的 `permission_version`；同角色修改、重复移除不递增。空间群聊成员同步仍是聊天微服务的 TODO。
+
+成员邀请以已注册用户为对象。以下接口均需 Access Token；创建和撤销仅限 Workspace 的 `OWNER/ADMIN`，但 `ADMIN` 只能邀请 `EDITOR/VIEWER`，不能授予 `ADMIN`；接收仅限被邀请人本人：
+
+| 方法 | 路径 | 用途 |
+|---|---|---|
+| `POST` | `/api/v1/workspaces/{id}/invitations` | 按邮箱查找已注册用户，指定 `ADMIN/EDITOR/VIEWER`；可选 `expiresInHours`（默认 168）；用户不存在则创建失败 |
+| `DELETE` | `/api/v1/workspaces/{id}/invitations/{invitationId}` | 撤销待处理邀请，重复撤销返回成功 |
+| `POST` | `/api/v1/invitations/{invitationId}/accept` | 被邀请人用自己的 Access Token 接受邀请；无请求体，成功返回 `{"code":"OK","message":"success","data":true}` |
+
+邀请 ID 为 UUID。`V003` 邀请表保存被邀请人的 `invitee_user_id`，不保存邀请 token；请求邮箱仅用于查找账号。创建响应返回邀请元数据，不代表通知已送达。接收时服务端核对 JWT 用户 ID 与 `invitee_user_id`；不存在或不是指定接收人返回 `404`，已撤销、已过期或空间/用户不再可用返回 `409`。首次成功会在同一数据库事务中将邀请改为 `ACCEPTED`，新增 `ACTIVE` 成员或恢复该用户原有的 `LEFT` 成员行，并递增空间的 `permission_version`；同一人重复点击且仍为有效成员，仍返回 `200` 和 `data: true`。当前没有邀请列表接口。聊天微服务的私信邀请卡片发送及加入空间群聊均为 TODO，**目前创建邀请不会实际投递消息**；邮箱验证和邮件投递不在当前阶段。
+
 ## 项目结构
 
 ```text

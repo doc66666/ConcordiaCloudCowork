@@ -10,6 +10,7 @@ public class Workspace {
     private String slug;
     private Long ownerUserId;
     private String status;
+    /** Increments when membership/permissions change; distinct from rowVersion. */
     private Long permissionVersion;
     private Instant createdAt;
     private Instant updatedAt;
