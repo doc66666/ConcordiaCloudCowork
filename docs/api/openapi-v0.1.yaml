@@ -190,6 +190,12 @@ components:
       example: concordia_cloud_cowork_refresh=; Path=/api/v1/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=0
 
   responses:
+    NodeCreateError:
+      description: Node creation failed; code identifies validation, authentication, permission, parent, duplicate-name, lock contention, lock unavailability or internal errors.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
     BadRequest:
       description: Malformed JSON, invalid parameter syntax, missing required header, or invalid cursor.
       headers:
@@ -758,6 +764,88 @@ components:
           type: string
         data:
           type: 'null'
+
+    CreateDocumentNodeRequest:
+      type: object
+      required: [name, type]
+      properties:
+        parentId:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Null or omitted means workspace root. Otherwise identifies a folder in this workspace.
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Trimmed by the service; blank, dot/dot-dot, slashes and control characters are forbidden. Sibling names are case-sensitive and unique.
+        type:
+          type: string
+          enum: [FOLDER, DOCUMENT]
+
+    DocumentNode:
+      type: object
+      required: [id, workspaceId, parentId, name, type, path, createdBy, createdAt, updatedAt, rowVersion]
+      description: Current implementation returns numeric Long IDs. This is directory metadata, not document content.
+      properties:
+        id:
+          type: integer
+          format: int64
+        workspaceId:
+          type: integer
+          format: int64
+        parentId:
+          type: [integer, 'null']
+          format: int64
+        name:
+          type: string
+        type:
+          type: string
+          enum: [FOLDER, DOCUMENT]
+        path:
+          type: string
+          example: w7.n10.n20
+          description: Server-derived ID path, including workspace and this node; never supplied by the client.
+        createdBy:
+          type: integer
+          format: int64
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+        rowVersion:
+          type: integer
+          format: int64
+          minimum: 0
+
+    DocumentNodeApiResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/DocumentNode'
+
+    DocumentNodeListApiResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DocumentNode'
 
     CreateDocumentRequest:
       type: object
@@ -1608,6 +1696,149 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/workspaces/{workspaceId}/nodes:
+    get:
+      tags: [Documents]
+      operationId: listDocumentNodeChildren
+      summary: List immediate children of a folder or workspace root (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership; VIEWER is allowed.
+        Omit parentId for workspace root. Otherwise it must identify a FOLDER in this
+        workspace. Authorization happens before parent lookup. Only immediate children
+        are returned, not the entire subtree. No Redis tree lock or directory cache is used.
+        Returns ApiResponse with a data array, including an empty array for an empty folder.
+        Ordered by ID ascending (not folders-first or alphabetical). Pass the last returned
+        ID as afterId for the next page, keeping workspaceId and parentId unchanged.
+        Fewer than limit results means the current scan is complete; a full page may require
+        one additional request. There is no total count or cross-request snapshot guarantee;
+        concurrent changes require refreshing from afterId=0 for a fresh directory view.
+        Errors use ApiResponse: 400 INVALID_DOCUMENT_REQUEST for invalid ranges or
+        INVALID_REQUEST for malformed numbers; 401 UNAUTHORIZED; 404 WORKSPACE_NOT_FOUND
+        or DOCUMENT_PARENT_NOT_FOUND; 409 DOCUMENT_PARENT_NOT_FOLDER; 500 DATABASE_ERROR
+        or INTERNAL_SERVER_ERROR. A foreign-space parent is treated as missing.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: parentId
+          in: query
+          required: false
+          description: Omit for root; do not send the literal string "null".
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: afterId
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Immediate children ordered by ID, wrapped in ApiResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeListApiResponse'
+        '400':
+          description: Malformed or out-of-range query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Missing or invalid bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Invisible workspace or missing/cross-workspace parent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Parent is a document rather than a folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: Unexpected database or backend error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    post:
+      tags: [Documents]
+      operationId: createDocumentNode
+      summary: Create a folder or empty document directory entry (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        Workspace authorization happens before reading the parent node. The service loads
+        the parent in the same workspace, requires FOLDER, allocates an ID and derives path.
+        This endpoint uses ApiResponse, not the draft Problem Details convention elsewhere.
+        The controller acquires the Redisson workspace tree lock before entering the service
+        transaction and releases it after commit/rollback. Default contention wait is 1000 ms;
+        watchdog renews a 30000 ms lease. No fixed leaseTime is specified.
+        This does not yet coordinate membership revocation or workspace archival.
+        Errors: 400 invalid request; 401 missing/invalid token; 403 VIEWER; 404 invisible
+        workspace or missing/cross-workspace parent; 409 non-folder parent or sibling-name
+        conflict or DOCUMENT_TREE_BUSY; 503 DOCUMENT_LOCK_UNAVAILABLE on Redis acquisition
+        failure/interruption; 500 unexpected database/backend failure. Path and creator are server-owned.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentNodeRequest'
+            example:
+              parentId: null
+              name: 后端设计
+              type: FOLDER
+      responses:
+        '201':
+          description: Created node, with allocated ID and server-derived path.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeApiResponse'
+        '400':
+          $ref: '#/components/responses/NodeCreateError'
+        '401':
+          $ref: '#/components/responses/NodeCreateError'
+        '403':
+          $ref: '#/components/responses/NodeCreateError'
+        '404':
+          $ref: '#/components/responses/NodeCreateError'
+        '409':
+          $ref: '#/components/responses/NodeCreateError'
+        '500':
+          $ref: '#/components/responses/NodeCreateError'
+        '503':
+          $ref: '#/components/responses/NodeCreateError'
 
   /api/v1/workspaces/{workspaceId}/documents:
     parameters:

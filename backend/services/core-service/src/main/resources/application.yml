@@ -22,6 +22,9 @@ mybatis:
     map-underscore-to-camel-case: true
 
 app:
+  redis-lock:
+    wait-time-ms: ${REDIS_LOCK_WAIT_TIME_MS:1000}
+    watchdog-timeout-ms: ${REDIS_LOCK_WATCHDOG_TIMEOUT_MS:30000}
   auth:
     refresh-token-ttl-seconds: ${REFRESH_TOKEN_TTL_SECONDS:2592000}
     refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}

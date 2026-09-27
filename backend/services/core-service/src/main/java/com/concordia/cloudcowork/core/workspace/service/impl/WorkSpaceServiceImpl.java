@@ -111,6 +111,18 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Workspace requireEditableWorkspace(Long userId, Long workspaceId) {
+        // findVisibleById 同时检查用户、空间、成员均为 ACTIVE；不可见统一返回 404。
+        Workspace workspace = getWorkspace(userId, workspaceId);
+        String role = workspace.getCurrentUserRole();
+        if (!"OWNER".equals(role) && !"ADMIN".equals(role) && !"EDITOR".equals(role)) {
+            throw new WorkspaceForbiddenException();
+        }
+        return workspace;
+    }
+
+    @Override
     @Transactional
     public boolean archiveWorkspace(Long userId, Long workspaceId) {
         Workspace workspace = getWorkspace(userId, workspaceId);

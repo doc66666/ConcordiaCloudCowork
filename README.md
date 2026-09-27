@@ -26,7 +26,11 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 | `PUT` | `/api/v1/workspaces/{id}` | 更新名称和描述；请求体须带上次读取的 `rowVersion`，版本冲突返回 `409` |
 | `DELETE` | `/api/v1/workspaces/{id}` | 归档空间，不物理删除 |
 
-上述接口沿用 `{code,message,data}` 响应格式。Workspace 的数据库迁移为 `V002`；文件夹、文档和上传文件尚未实现。
+上述接口沿用 `{code,message,data}` 响应格式。Workspace 的数据库迁移为 `V002`。
+
+文件树使用 `V004` 的 `core.document_node` 表，同时保存 `parent_id` 与 `ltree` 完整 ID 路径。已实现 `POST /api/v1/workspaces/{workspaceId}/nodes`：Bearer JWT 登录后，ACTIVE 的 OWNER/ADMIN/EDITOR 可创建文件夹或空文档目录条目；请求为 `{ "parentId": null, "name": "后端设计", "type": "FOLDER" }`，成功 HTTP 201 返回 `ApiResponse<DocumentNode>`。前端不提供路径；服务端查询同空间父文件夹、提前取号后构造 `w{workspaceId}.n{祖先ID}…n{自身ID}`，同目录重名返回 409。VIEWER 创建时返回 403，不可见空间或不存在的父节点返回 404，文档不能作为父节点。**创建入口已用 Redisson 空间树锁，先拿锁再进入事务，提交/回滚后解锁；默认等锁 1 秒、watchdog 租期 30 秒自动续期。争用超时返回 409，获取锁时 Redis 故障/中断返回 503。并发撤权/归档的一致性仍需另行协调。** 移动、删除、正文和上传尚未实现。字段、流程及锁的边界集中在 [数据模型 §3.7](docs/04-data-model.md#37-document_nodev004-已实现的基础结构)。
+
+已实现目录列表 `GET /api/v1/workspaces/{workspaceId}/nodes?parentId=10&afterId=0&limit=50`：省略 `parentId` 查询根目录，否则只查询该文件夹的直接子节点。ACTIVE 的 VIEWER 也可读；返回 `ApiResponse<List<DocumentNode>>`，空目录为 `data: []`。`limit` 默认 50、最多 100；按 ID 升序，下一页传上一页最后一个 ID 为 `afterId`，不足一页即结束。查询不拿 Redis 结构锁、不递归、不缓存；多次翻页不是同一快照，目录变化后可从 `afterId=0` 刷新。无需新增数据库迁移。
 
 空间成员管理同样需要 Access Token，所有返回值也包在 `ApiResponse` 的 `data` 字段中。只有当前 `ACTIVE` 成员能查看成员；`OWNER` 可管理非 Owner 成员，`ADMIN` 只能管理 `EDITOR/VIEWER`，也不能授予 `ADMIN`。Owner 转让不属于这组接口。
 

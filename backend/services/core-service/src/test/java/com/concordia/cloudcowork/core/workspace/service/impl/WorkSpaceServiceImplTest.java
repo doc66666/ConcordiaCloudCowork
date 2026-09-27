@@ -82,6 +82,33 @@ class WorkSpaceServiceImplTest {
     }
 
     @Test
+    void contentEditingAllowsOwnerAdminAndEditorWithoutAcquiringLock() {
+        for (String role : List.of("OWNER", "ADMIN", "EDITOR")) {
+            Workspace workspace = new Workspace();
+            workspace.setCurrentUserRole(role);
+            when(mapper.findVisibleById(42L, 7L)).thenReturn(Optional.of(workspace));
+            assertThat(service.requireEditableWorkspace(7L, 42L)).isSameAs(workspace);
+        }
+        verify(mapper, never()).lockActiveWorkspace(anyLong());
+    }
+
+    @Test
+    void contentEditingRejectsViewer() {
+        Workspace workspace = new Workspace();
+        workspace.setCurrentUserRole("VIEWER");
+        when(mapper.findVisibleById(42L, 7L)).thenReturn(Optional.of(workspace));
+        assertThatThrownBy(() -> service.requireEditableWorkspace(7L, 42L))
+                .isInstanceOf(WorkspaceForbiddenException.class);
+    }
+
+    @Test
+    void contentEditingHidesMissingOrInvisibleWorkspace() {
+        when(mapper.findVisibleById(42L, 7L)).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.requireEditableWorkspace(7L, 42L))
+                .isInstanceOf(WorkspaceNotFoundException.class);
+    }
+
+    @Test
     void createWorkspacePropagatesMembershipInsertFailure() {
         when(mapper.insertWorkspace(any(Workspace.class))).thenAnswer(invocation -> {
             Workspace workspace = invocation.getArgument(0);
