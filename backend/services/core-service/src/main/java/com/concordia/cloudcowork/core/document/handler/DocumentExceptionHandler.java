@@ -6,6 +6,9 @@ import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFolder
 import com.concordia.cloudcowork.core.document.exception.InvalidDocumentRequestException;
 import com.concordia.cloudcowork.core.document.exception.DocumentTreeBusyException;
 import com.concordia.cloudcowork.core.document.exception.DocumentLockUnavailableException;
+import com.concordia.cloudcowork.core.document.exception.DocumentNotFoundException;
+import com.concordia.cloudcowork.core.document.exception.DocumentVersionConflictException;
+import com.concordia.cloudcowork.core.document.exception.DocumentMoveInvalidTargetException;
 import com.concordia.cloudcowork.core.shared.model.vo.ApiResponse;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -17,6 +20,24 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class DocumentExceptionHandler {
+    @ExceptionHandler(DocumentMoveInvalidTargetException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleInvalidMoveTarget(DocumentMoveInvalidTargetException e) {
+        return ApiResponse.fail("DOCUMENT_MOVE_INVALID_TARGET", e.getMessage());
+    }
+
+    @ExceptionHandler(DocumentNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiResponse<Void> handleNodeNotFound(DocumentNotFoundException e) {
+        return ApiResponse.fail("DOCUMENT_NOT_FOUND", e.getMessage());
+    }
+
+    @ExceptionHandler(DocumentVersionConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleVersionConflict(DocumentVersionConflictException e) {
+        return ApiResponse.fail("DOCUMENT_VERSION_CONFLICT", e.getMessage());
+    }
+
     @ExceptionHandler(DocumentTreeBusyException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiResponse<Void> handleTreeBusy(DocumentTreeBusyException e) {

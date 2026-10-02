@@ -5,7 +5,9 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.List;
 
@@ -13,7 +15,42 @@ import java.util.List;
 public interface DocumentMapper {
     @Select("SELECT nextval(pg_get_serial_sequence('core.document_node', 'id'))")
     Long nextId();
-
+    @Update("""
+        UPDATE core.document_node
+        SET parent_id = #{targetParentId,jdbcType=BIGINT},
+            path = CAST(#{newPath} AS public.ltree),
+            updated_at = #{updatedAt},
+            row_version = row_version + 1
+        WHERE workspace_id = #{workspaceId}
+          AND id = #{nodeId}
+          AND row_version = #{rowVersion}
+          AND path = CAST(#{oldPath} AS public.ltree)
+        """)
+    int moveNode(@Param("workspaceId") Long workspaceId,
+                 @Param("nodeId") Long nodeId,
+                 @Param("targetParentId") Long targetParentId,
+                 @Param("oldPath") String oldPath,
+                 @Param("newPath") String newPath,
+                 @Param("rowVersion") Long rowVersion,
+                 @Param("updatedAt") Instant updatedAt);
+    @Update("""
+        UPDATE core.document_node
+        SET path = CAST(#{newPath} AS public.ltree)
+                   || public.subpath(
+                       path,
+                       public.nlevel(CAST(#{oldPath} AS public.ltree))
+                   ),
+            updated_at = #{updatedAt},
+            row_version = row_version + 1
+        WHERE workspace_id = #{workspaceId}
+          AND path <@ CAST(#{oldPath} AS public.ltree)
+          AND id <> #{nodeId}
+        """)
+    int moveDescendants(@Param("workspaceId") Long workspaceId,
+                        @Param("nodeId") Long nodeId,
+                        @Param("oldPath") String oldPath,
+                        @Param("newPath") String newPath,
+                        @Param("updatedAt") Instant updatedAt);
     @Select("""
             SELECT id, workspace_id, parent_id, name, type, path::text AS path,
                    created_by, created_at, updated_at, row_version
@@ -54,4 +91,13 @@ public interface DocumentMapper {
             """)
     // 只有同目录重名才返回 0；其他数据库错误仍然抛出，交给全局处理器。
     int createNode(DocumentNode documentNode);
+
+    @Update("""
+            UPDATE core.document_node
+            SET name = #{name}, updated_at = #{updatedAt}, row_version = row_version + 1
+            WHERE workspace_id = #{workspaceId} AND id = #{nodeId} AND row_version = #{rowVersion}
+            """)
+    int renameNode(@Param("workspaceId") Long workspaceId, @Param("nodeId") Long nodeId,
+                   @Param("name") String name, @Param("rowVersion") Long rowVersion,
+                   @Param("updatedAt") Instant updatedAt);
 }

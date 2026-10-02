@@ -3,8 +3,14 @@ package com.concordia.cloudcowork.core.document;
 import com.concordia.cloudcowork.core.document.exception.DocumentAlreadyExistedException;
 import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFoundException;
 import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFolderException;
+import com.concordia.cloudcowork.core.document.exception.DocumentNotFoundException;
+import com.concordia.cloudcowork.core.document.exception.DocumentVersionConflictException;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentCreateDto;
+import com.concordia.cloudcowork.core.document.model.dto.DocumentRenameDto;
+import com.concordia.cloudcowork.core.document.model.dto.DocumentMoveDto;
+import com.concordia.cloudcowork.core.document.exception.DocumentMoveInvalidTargetException;
+import com.concordia.cloudcowork.core.document.service.DocumentService;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.service.impl.DocumentServiceImpl;
@@ -39,10 +45,14 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.*;
+import static org.mockito.AdditionalAnswers.delegatesTo;
 
 /**
  * Opt-in real PostgreSQL checks. Applies Flyway migrations to the selected development database;
- * all test users, workspaces and nodes are rolled back. Sequence gaps are normal.
+ * Test fixtures are rolled back, except the Spring transaction test which commits its
+ * isolated fixtures and deletes only those fixture IDs in finally. Sequence gaps are normal.
  * Set DOCUMENT_NODE_TEST_JDBC_URL, DOCUMENT_NODE_TEST_DB_USER and DOCUMENT_NODE_TEST_DB_PASSWORD.
  */
 @EnabledIfEnvironmentVariable(named = "DOCUMENT_NODE_TEST_JDBC_URL", matches = ".+")
@@ -103,6 +113,291 @@ class DocumentNodeSchemaTest {
             } finally {
                 connection.close();
             }
+        }
+    }
+
+    @Test
+    void actualMoveRewritesMultipleLevelsAndCanReturnToRoot() throws SQLException {
+        addEditorMembership();
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            var mapper = session.getMapper(DocumentMapper.class);
+            var original = mapper.findById(workspaceId, rootId).orElseThrow();
+            String movedPath = "w" + workspaceId + ".n" + secondRootId + ".n" + rootId;
+            var moved = service.moveNode(userId, workspaceId, rootId, new DocumentMoveDto(secondRootId, 0L));
+            assertEquals(movedPath, moved.getPath());
+            assertEquals(secondRootId, moved.getParentId());
+            assertEquals(1L, moved.getRowVersion());
+            assertEquals(original.getName(), moved.getName());
+            assertEquals(original.getCreatedAt(), moved.getCreatedAt());
+            assertEquals(original.getCreatedBy(), moved.getCreatedBy());
+            var folder = mapper.findById(workspaceId, folderId).orElseThrow();
+            var document = mapper.findById(workspaceId, documentId).orElseThrow();
+            assertEquals(movedPath + ".n" + folderId, folder.getPath());
+            assertEquals(movedPath + ".n" + folderId + ".n" + documentId, document.getPath());
+            assertEquals(rootId, folder.getParentId());
+            assertEquals(folderId, document.getParentId());
+            assertEquals(1L, folder.getRowVersion());
+            assertEquals(1L, document.getRowVersion());
+            assertEquals(moved.getUpdatedAt(), document.getUpdatedAt());
+            assertEquals(0L, mapper.findById(workspaceId, secondRootId).orElseThrow().getRowVersion());
+            var restored = service.moveNode(userId, workspaceId, rootId, new DocumentMoveDto(null, 1L));
+            assertEquals(rootPath, restored.getPath());
+            assertEquals(null, restored.getParentId());
+            assertEquals(2L, restored.getRowVersion());
+            assertEquals(rootPath + ".n" + folderId + ".n" + documentId,
+                    mapper.findById(workspaceId, documentId).orElseThrow().getPath());
+            assertEquals(2L, mapper.findById(workspaceId, documentId).orElseThrow().getRowVersion());
+        }
+    }
+
+    @Test
+    void actualMoveAllowsAncestorAndLeafMovesAndSameParentDoesNotWrite() throws SQLException {
+        addEditorMembership();
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            var original = session.getMapper(DocumentMapper.class).findById(workspaceId, rootId).orElseThrow();
+            var unchanged = service.moveNode(userId, workspaceId, rootId, new DocumentMoveDto(null, 0L));
+            assertEquals(original.getUpdatedAt(), unchanged.getUpdatedAt());
+            assertEquals(0L, unchanged.getRowVersion());
+            var moved = service.moveNode(userId, workspaceId, documentId, new DocumentMoveDto(rootId, 0L));
+            assertEquals(rootPath + ".n" + documentId, moved.getPath());
+            assertEquals(rootId, moved.getParentId());
+            assertEquals(1L, moved.getRowVersion());
+            assertThrows(DocumentVersionConflictException.class,
+                    () -> service.moveNode(userId, workspaceId, documentId, new DocumentMoveDto(rootId, 0L)));
+            assertEquals(1L, service.moveNode(userId, workspaceId, documentId,
+                    new DocumentMoveDto(rootId, 1L)).getRowVersion());
+        }
+    }
+
+    @Test
+    void actualMoveRejectsCyclesForeignNodesDocumentTargetsAndViewer() throws SQLException {
+        addEditorMembership();
+        long foreign = nextId();
+        insertNode(foreign, otherWorkspaceId, null, "foreign", "FOLDER", "w" + otherWorkspaceId + ".n" + foreign);
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            for (long invalid : new long[]{rootId, folderId}) {
+                assertThrows(DocumentMoveInvalidTargetException.class, () -> service.moveNode(userId, workspaceId,
+                        rootId, new DocumentMoveDto(invalid, 0L)));
+            }
+            assertThrows(DocumentParentNotFolderException.class, () -> service.moveNode(userId, workspaceId,
+                    rootId, new DocumentMoveDto(documentId, 0L)));
+            assertThrows(DocumentParentNotFoundException.class, () -> service.moveNode(userId, workspaceId,
+                    rootId, new DocumentMoveDto(foreign, 0L)));
+            assertThrows(DocumentNotFoundException.class, () -> service.moveNode(userId, workspaceId,
+                    foreign, new DocumentMoveDto(null, 0L)));
+            execute("UPDATE core.workspace_member SET role = 'VIEWER' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertThrows(WorkspaceForbiddenException.class, () -> service.moveNode(userId, workspaceId,
+                    rootId, new DocumentMoveDto(secondRootId, 0L)));
+            assertEquals(0, scalar("SELECT sum(row_version) FROM core.document_node WHERE workspace_id = ?", workspaceId));
+        }
+    }
+
+    @Test
+    void actualMoveSqlGuardsWorkspaceOldPathAndVersion() throws SQLException {
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            String oldPath = rootPath + ".n" + folderId;
+            String newPath = "w" + workspaceId + ".n" + folderId;
+            var now = java.time.Instant.now();
+            assertEquals(0, mapper.moveNode(otherWorkspaceId, folderId, null, oldPath, newPath, 0L, now));
+            assertEquals(0, mapper.moveNode(workspaceId, folderId, null, rootPath, newPath, 0L, now));
+            assertEquals(0, mapper.moveNode(workspaceId, folderId, null, oldPath, newPath, 1L, now));
+            assertEquals(1, mapper.moveNode(workspaceId, folderId, null, oldPath, newPath, 0L, now));
+            assertEquals(0, mapper.moveNode(workspaceId, folderId, null, oldPath, newPath, 0L, now));
+            assertEquals(0, mapper.moveDescendants(otherWorkspaceId, folderId, oldPath, newPath, now));
+            assertEquals(1, mapper.moveDescendants(workspaceId, folderId, oldPath, newPath, now));
+            assertEquals(newPath + ".n" + documentId, mapper.findById(workspaceId, documentId).orElseThrow().getPath());
+        }
+    }
+
+    @Test
+    void springTransactionRollsBackPartialAndCompleteUpdatesAndCommitsSuccess() throws Exception {
+        addEditorMembership();
+        long collisionId = nextId();
+        String targetPath = "w" + workspaceId + ".n" + secondRootId;
+        insertNode(collisionId, workspaceId, secondRootId, "root", "FOLDER", targetPath + ".n" + collisionId);
+        // Only this test commits isolated fixtures so a separate Spring-managed transaction can see them.
+        connection.commit();
+        try {
+            var dataSource = new UnpooledDataSource("org.postgresql.Driver",
+                    System.getenv("DOCUMENT_NODE_TEST_JDBC_URL"), System.getenv("DOCUMENT_NODE_TEST_DB_USER"),
+                    System.getenv("DOCUMENT_NODE_TEST_DB_PASSWORD"));
+            var config = new Configuration(new Environment("spring-move-test",
+                    new org.mybatis.spring.transaction.SpringManagedTransactionFactory(), dataSource));
+            config.setMapUnderscoreToCamelCase(true);
+            config.addMapper(DocumentMapper.class);
+            config.addMapper(WorkspaceMapper.class);
+            var template = new org.mybatis.spring.SqlSessionTemplate(new SqlSessionFactoryBuilder().build(config));
+            var realMapper = template.getMapper(DocumentMapper.class);
+            var workspace = new WorkSpaceServiceImpl(template.getMapper(WorkspaceMapper.class), Clock.systemUTC());
+            var txManager = new org.springframework.jdbc.datasource.DataSourceTransactionManager(dataSource);
+            DocumentService normal = transactionalService(realMapper, workspace, txManager);
+            var request = new DocumentMoveDto(secondRootId, 0L);
+            assertThrows(DocumentAlreadyExistedException.class,
+                    () -> normal.moveNode(userId, workspaceId, rootId, request));
+            assertOriginalTree();
+            execute("DELETE FROM core.document_node WHERE id = ? AND workspace_id = ?", collisionId, workspaceId);
+            connection.commit();
+
+            for (boolean updateDescendantsBeforeFailure : new boolean[]{false, true}) {
+                DocumentMapper failingMapper = mock(DocumentMapper.class, delegatesTo(realMapper));
+                var failure = new IllegalStateException("deliberate failure inside transaction");
+                doAnswer(invocation -> {
+                    assertEquals(targetPath + ".n" + rootId, realMapper.findById(workspaceId, rootId).orElseThrow().getPath());
+                    if (updateDescendantsBeforeFailure) {
+                        assertEquals(2, realMapper.moveDescendants(workspaceId, rootId, rootPath,
+                                targetPath + ".n" + rootId, invocation.getArgument(4)));
+                        assertEquals(1L, realMapper.findById(workspaceId, documentId).orElseThrow().getRowVersion());
+                    }
+                    throw failure;
+                }).when(failingMapper).moveDescendants(eq(workspaceId), eq(rootId), eq(rootPath),
+                        eq(targetPath + ".n" + rootId), any());
+                DocumentService failing = transactionalService(failingMapper, workspace, txManager);
+                assertSame(failure, assertThrows(IllegalStateException.class,
+                        () -> failing.moveNode(userId, workspaceId, rootId, request)));
+                // A different JDBC connection sees the original data after the proxy has rolled back.
+                assertOriginalTree();
+            }
+            normal.moveNode(userId, workspaceId, rootId, request);
+            assertEquals(3, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ? AND row_version = 1", workspaceId));
+            assertEquals(secondRootId, scalar("SELECT parent_id FROM core.document_node WHERE id = ?", rootId));
+            assertEquals(3, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ? AND path <@ CAST(? AS public.ltree)",
+                    workspaceId, targetPath + ".n" + rootId));
+        } finally {
+            connection.rollback();
+            // Exact fixture IDs only; never delete shared seed data or other workspaces.
+            execute("DELETE FROM core.document_node WHERE workspace_id IN (?, ?)", workspaceId, otherWorkspaceId);
+            execute("DELETE FROM core.workspace_member WHERE workspace_id IN (?, ?)", workspaceId, otherWorkspaceId);
+            execute("DELETE FROM core.workspace WHERE id IN (?, ?)", workspaceId, otherWorkspaceId);
+            execute("DELETE FROM core.app_user WHERE id = ?", userId);
+            connection.commit();
+        }
+    }
+
+    private DocumentService transactionalService(DocumentMapper mapper, WorkSpaceServiceImpl workspace,
+            org.springframework.transaction.PlatformTransactionManager manager) {
+        var target = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC());
+        var interceptor = new org.springframework.transaction.interceptor.TransactionInterceptor();
+        interceptor.setTransactionManager(manager);
+        interceptor.setTransactionAttributeSource(new org.springframework.transaction.annotation.AnnotationTransactionAttributeSource());
+        var proxy = new org.springframework.aop.framework.ProxyFactory(target);
+        proxy.addAdvice(interceptor);
+        return (DocumentService) proxy.getProxy();
+    }
+
+    private void assertOriginalTree() throws SQLException {
+        assertEquals(0, scalar("SELECT sum(row_version) FROM core.document_node WHERE workspace_id = ?", workspaceId));
+        assertEquals(3, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ? AND path <@ CAST(? AS public.ltree)",
+                workspaceId, rootPath));
+        assertEquals(1, scalar("SELECT count(*) FROM core.document_node WHERE id = ? AND parent_id IS NULL", rootId));
+        assertEquals(1, scalar("SELECT count(*) FROM core.document_node WHERE id = ? AND path = CAST(? AS public.ltree)",
+                documentId, rootPath + ".n" + folderId + ".n" + documentId));
+    }
+
+    @Test
+    void actualRenameUpdatesNameAndVersionWithoutChangingDescendantPaths() throws SQLException {
+        addEditorMembership();
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            var mapper = session.getMapper(DocumentMapper.class);
+            var original = mapper.findById(workspaceId, rootId).orElseThrow();
+            var folderBefore = mapper.findById(workspaceId, folderId).orElseThrow();
+            var documentBefore = mapper.findById(workspaceId, documentId).orElseThrow();
+            var renamed = service.renameNode(userId, workspaceId, rootId, new DocumentRenameDto("  renamed root  ", 0L));
+            assertEquals("renamed root", renamed.getName());
+            assertEquals(1L, renamed.getRowVersion());
+            assertEquals(rootId, renamed.getId());
+            assertEquals(workspaceId, renamed.getWorkspaceId());
+            assertEquals(original.getParentId(), renamed.getParentId());
+            assertEquals(original.getType(), renamed.getType());
+            assertEquals(original.getPath(), renamed.getPath());
+            assertEquals(original.getCreatedBy(), renamed.getCreatedBy());
+            assertEquals(original.getCreatedAt(), renamed.getCreatedAt());
+            assertEquals(folderBefore.getPath(), mapper.findById(workspaceId, folderId).orElseThrow().getPath());
+            assertEquals(documentBefore.getPath(), mapper.findById(workspaceId, documentId).orElseThrow().getPath());
+            assertThrows(DocumentVersionConflictException.class,
+                    () -> service.renameNode(userId, workspaceId, rootId, new DocumentRenameDto("stale rename", 0L)));
+            // 同名请求也进行版本化写入，返回新的版本；不存在成功却复用旧版本的特例。
+            assertEquals(2L, service.renameNode(userId, workspaceId, rootId,
+                    new DocumentRenameDto("renamed root", 1L)).getRowVersion());
+            assertEquals("renamed root", mapper.findById(workspaceId, rootId).orElseThrow().getName());
+        }
+    }
+
+    @Test
+    void actualRenameReportsRootAndChildSiblingConflictsButAllowsOtherDirectories() throws SQLException {
+        addEditorMembership();
+        long siblingId = nextId();
+        insertNode(siblingId, workspaceId, rootId, "sibling", "DOCUMENT", rootPath + ".n" + siblingId);
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            for (var request : List.of(new DocumentRenameDto("second", 0L), new DocumentRenameDto(" second ", 0L))) {
+                Savepoint savepoint = connection.setSavepoint();
+                try {
+                    assertThrows(DocumentAlreadyExistedException.class,
+                            () -> service.renameNode(userId, workspaceId, rootId, request));
+                } finally {
+                    connection.rollback(savepoint);
+                    connection.releaseSavepoint(savepoint);
+                    session.clearCache();
+                }
+            }
+            Savepoint savepoint = connection.setSavepoint();
+            try {
+                assertThrows(DocumentAlreadyExistedException.class,
+                        () -> service.renameNode(userId, workspaceId, folderId, new DocumentRenameDto("sibling", 0L)));
+            } finally {
+                connection.rollback(savepoint);
+                connection.releaseSavepoint(savepoint);
+                session.clearCache();
+            }
+            assertEquals("root", session.getMapper(DocumentMapper.class).findById(workspaceId, rootId).orElseThrow().getName());
+            assertEquals(0L, session.getMapper(DocumentMapper.class).findById(workspaceId, folderId).orElseThrow().getRowVersion());
+            // 同一个名字在不同目录合法；根目录 ROOT 与 root 也不冲突。
+            assertEquals("root", service.renameNode(userId, workspaceId, documentId,
+                    new DocumentRenameDto("root", 0L)).getName());
+            assertEquals("ROOT", service.renameNode(userId, workspaceId, secondRootId,
+                    new DocumentRenameDto("ROOT", 0L)).getName());
+        }
+    }
+
+    @Test
+    void actualRenameSqlRejectsStaleVersionAndWrongWorkspace() throws SQLException {
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            assertEquals(1, mapper.renameNode(workspaceId, documentId, "first winner", 0L, java.time.Instant.now()));
+            assertEquals(0, mapper.renameNode(workspaceId, documentId, "stale loser", 0L, java.time.Instant.now()));
+            assertEquals(0, mapper.renameNode(otherWorkspaceId, documentId, "wrong workspace", 1L, java.time.Instant.now()));
+            var node = mapper.findById(workspaceId, documentId).orElseThrow();
+            assertEquals("first winner", node.getName());
+            assertEquals(1L, node.getRowVersion());
+        }
+    }
+
+    @Test
+    void actualRenameRejectsViewerInvisibleWorkspaceAndForeignNode() throws SQLException {
+        addEditorMembership();
+        long foreignNode = nextId();
+        insertNode(foreignNode, otherWorkspaceId, null, "foreign", "DOCUMENT", "w" + otherWorkspaceId + ".n" + foreignNode);
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            assertThrows(DocumentNotFoundException.class, () -> service.renameNode(userId, workspaceId, foreignNode,
+                    new DocumentRenameDto("bad", 0L)));
+            assertThrows(WorkspaceNotFoundException.class, () -> service.renameNode(userId, otherWorkspaceId, foreignNode,
+                    new DocumentRenameDto("bad", 0L)));
+            execute("UPDATE core.workspace_member SET role = 'VIEWER' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertThrows(WorkspaceForbiddenException.class, () -> service.renameNode(userId, workspaceId, rootId,
+                    new DocumentRenameDto("bad", 0L)));
+            execute("UPDATE core.workspace_member SET role = 'EDITOR', status = 'LEFT' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertThrows(WorkspaceNotFoundException.class, () -> service.renameNode(userId, workspaceId, rootId,
+                    new DocumentRenameDto("bad", 0L)));
+            assertEquals("root", session.getMapper(DocumentMapper.class).findById(workspaceId, rootId).orElseThrow().getName());
         }
     }
 

@@ -248,15 +248,15 @@ Phase 2～3 不提前创建 Phase 4、6、7、9 的表。迁移的出现应与�
 - `(workspace_id, parent_id, id)` B-tree 索引用于当前层分页；`path` GiST 索引用于子树查询。所有业务查询仍必须带 `workspace_id` 和权限检查。
 - 无级联删除：不能直接删父目录让数据库隐式清空后代。
 
-当前创建 Service 已检查空间写权限、同空间父节点存在且为 `FOLDER`，并由服务端将父路径追加自身 ID 后插入。数据库的逐行 CHECK 不会检查父节点的类型或祖先链，这些业务检查不可省略。移动接口尚未实现，因此防环与批量路径改写也未实现。
+当前创建 Service 已检查空间写权限、同空间父节点存在且为 `FOLDER`，并由服务端将父路径追加自身 ID 后插入。数据库的逐行 CHECK 不会检查父节点的类型或祖先链，这些业务检查不可省略。移动接口已实现防环校验与同事务批量路径改写，见下文。
 
-并发边界：`DocumentController` 使用 Redisson 获取 `ccw:workspace:{workspaceId}:tree:lock`，进入事务前加锁，提交/回滚完成后解锁。不能在 `@Transactional` 方法内部 finally 提前解锁。保留事务、唯一约束和外键；将来的移动/删除及其他调用入口必须遵循相同锁协议。成员撤权、空间归档尚未与文件树操作协调；已有业务的 PG 行锁不会自动与 Redis 锁互斥。watchdog 不能解决网络分区、长时间 JVM 停顿等所有失锁情况，当前没有 fencing，不能宣称数据库写入在所有故障下严格互斥。
+并发边界：`DocumentController` 使用 Redisson 获取 `ccw:workspace:{workspaceId}:tree:lock`，进入事务前加锁，提交/回滚完成后解锁。不能在 `@Transactional` 方法内部 finally 提前解锁。保留事务、唯一约束和外键；移动/重命名已使用相同锁，将来的删除及其他调用入口也必须遵循相同锁协议。成员撤权、空间归档尚未与文件树操作协调；已有业务的 PG 行锁不会自动与 Redis 锁互斥。watchdog 不能解决网络分区、长时间 JVM 停顿等所有失锁情况，当前没有 fencing，不能宣称数据库写入在所有故障下严格互斥。
 
 #### 已实现的创建流程与 Redisson 锁
 
 位置沿用用户代码：`core.document.mapper.DocumentMapper`、`DocumentService/DocumentServiceImpl`、`DocumentController`、`DocumentCreateDto`。不创建 Row/Snapshot/Converter，查询直接返回 `DocumentNode`；Java `path` 是 String。查询写 `path::text AS path`，插入写 `CAST(#{path} AS public.ltree)`；枚举按名称保存。MyBatis 的下划线转驼峰已开启。Document 和 Workspace 是同一个 core-service 内的业务包，不是两个微服务；通过 `WorkSpaceService.requireEditableWorkspace` 本地调用校验权限，不调用 Controller 或发 HTTP。
 
-Mapper 当前三个方法：
+创建流程使用的三个 Mapper 方法：
 
 ```java
 Long nextId();
@@ -281,7 +281,43 @@ int createNode(DocumentNode node);
 - Service 先复用 `WorkSpaceService.getWorkspace` 检查用户、空间、成员均 ACTIVE，VIEWER 也可读；再检查父节点存在、属于同空间且为 FOLDER，最后查询当前层。
 - SQL 使用 `workspace_id`、`parent_id IS NULL` 或 `parent_id = ?`、`id > ?`、`ORDER BY id LIMIT ?`，与已有 `(workspace_id,parent_id,id)` 索引对应。不需要迁移表或添加索引。
 - 非法数字格式返回 400 `INVALID_REQUEST`；参数越界返回 400 `INVALID_DOCUMENT_REQUEST`；不可见空间返回 404 `WORKSPACE_NOT_FOUND`；不存在/其他空间父节点返回 404 `DOCUMENT_PARENT_NOT_FOUND`；父节点为文档返回 409 `DOCUMENT_PARENT_NOT_FOLDER`。
-- 使用普通只读事务，不获取结构写锁，不增加 Redis 目录缓存。它不是跨请求一致快照；并发新增、删除、移动后，客户端需要从 afterId=0 重新加载才能获取新的一轮目录视图。后续移动/删除实现时仍需单独设计写入协调。
+- 使用普通只读事务，不获取结构写锁，不增加 Redis 目录缓存。它不是跨请求一致快照；并发新增、删除、移动后，客户端需要从 afterId=0 重新加载才能获取新的一轮目录视图。移动已复用空间树锁，后续删除也需遵循写入协调协议。
+
+#### 已实现的重命名
+
+`PATCH /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/name`，需要 Bearer JWT。请求 `{"name":"新的名称","rowVersion":0}`，成功 HTTP 200 返回 `ApiResponse<DocumentNode>`，复用同一实体，不增加 Row/Snapshot/Converter。文件夹和文档都可重命名，OWNER/ADMIN/EDITOR 可操作，VIEWER 返回 403。
+
+- `DocumentRenameDto` 是普通 JavaBean，两个必填字段：名称按创建规则 strip 并校验，版本必须非负。
+- Controller 使用与创建相同的空间树锁，进入事务前获取、提交/回滚后释放。两个接口共用 Controller 内的获取/释放方法，不新增锁工具类或业务层。
+- Service 先校验编辑权限，按 `workspaceId + nodeId` 查询节点。不存在或跨空间节点返回 404 `DOCUMENT_NOT_FOUND`；不可见空间仍为 404 `WORKSPACE_NOT_FOUND`，不泄露节点信息。
+- 先比较查询到的 `rowVersion`，再由 `UPDATE ... WHERE workspace_id = ? AND id = ? AND row_version = ?` 原子检查版本。SQL 返回 0 表示读后发生变化，返回 409 `DOCUMENT_VERSION_CONFLICT`；不是仅依赖 Java 的一次检查。
+- 更新只改 `name/updated_at/row_version`，版本加一。每个成功请求都加版本，名称没变也一样。网络重试若使用旧版本会冲突，应先刷新目录确认状态。
+- PostgreSQL 唯一约束继续保护根目录和子目录的命名空间。仅 SQLSTATE 23505 且约束名为 `uk_document_node_sibling_name` 时映射 409 `DOCUMENT_ALREADY_EXISTED`，其他数据库异常原样抛出交给全局处理。读取驱动提供的结构化约束名称，不匹配错误文本。
+- 更新成功后从数据库重读同一个 `DocumentNode`，返回真实保存的时间和版本。ID、parentId、type、path、createdBy、createdAt 和后代路径不变；无需新迁移或修改已应用的 V004。
+- 锁争用和获取失败沿用 409 `DOCUMENT_TREE_BUSY` / 503 `DOCUMENT_LOCK_UNAVAILABLE`。事务已经结束后的解锁异常只记录日志，不覆盖业务结果。已有空间撤权/归档的协调边界保持原状。
+
+`DocumentNodeSchemaTest` 已增加真实 PostgreSQL 的目录及文档重命名、根/子目录重名、不同目录同名、版本条件更新、跨空间节点和 VIEWER 拒绝测试。测试数据回滚；Controller/Service 测试覆盖请求验证、异常响应和锁释放。
+
+#### 已实现的同空间移动
+
+接口 `PATCH /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/parent`，请求 `{"targetParentId":20,"rowVersion":0}`。`nodeId` 为待移动的文件/文件夹，`targetParentId` 为同空间目标父文件夹 ID；null 或省略表示空间根目录，0 不合法。版本是待移动节点的当前版本，不能填目标目录版本。成功 HTTP 200 返回 `ApiResponse<DocumentNode>` 中的已移动节点。
+
+Controller、Service、Mapper 已接通；复用 `DocumentNode` 返回，不新增实体包装。非法移动目标返回 409 `DOCUMENT_MOVE_INVALID_TARGET`。
+
+约定规则：
+
+- 只在同一空间移动；使用与创建/重命名相同的空间树锁，并在事务中验权、查询和修改。OWNER/ADMIN/EDITOR 可操作，VIEWER 拒绝。
+- 源节点不存在或跨空间返回 404 `DOCUMENT_NOT_FOUND`；非空目标 ID 查不到或跨空间返回 404 `DOCUMENT_PARENT_NOT_FOUND`，不能当作移到根目录。
+- 目标必须为 FOLDER，否则 409 `DOCUMENT_PARENT_NOT_FOLDER`。目标为自身或后代时拒绝，避免目录环。
+- 目标与源节点的原父目录相同，在验权和版本检查后直接返回当前节点，版本不变；过旧版本仍返回 409 `DOCUMENT_VERSION_CONFLICT`。
+- 移动保留名字。目标目录同名冲突返回 409 `DOCUMENT_ALREADY_EXISTED`，不覆盖目标文件。
+- 真正移动时，在同一个事务内修改源节点 parent_id 和 path，以及后代的路径前缀；修改了路径的节点都增加 row_version、更新 updated_at。后代的直接 parent_id 不变。
+
+实现顺序：验权 → 查询源节点并核对版本 → 查询同空间目标并校验 FOLDER/防环 → 同父目录直接返回 → 保存旧路径并计算新路径 → 源节点条件更新（同时检查 ID、空间、旧路径和版本，必须影响 1 行）→ 后代批量更新 → 重读源节点返回。防环使用完整路径段比较；目标层级更浅时允许，不越界；`n20` 不会误匹配 `n200`。
+
+后代 SQL 使用 `path <@ oldPath AND id <> nodeId`，通过 `newPath || subpath(path, nlevel(oldPath))` 保留尾部、替换前缀。空文件夹/文档影响 0 条后代是正常情况。两条 SQL 使用同一修改时间，异常必须向外抛出，由 Spring 事务代理回滚。批量更新仍与后代数量有关，不是常数成本，也没有异步拆批。
+
+测试覆盖 Service 参数/边界、Controller 校验/异常/锁释放、真实 PostgreSQL 多层移动与根目录移动。Spring 事务代理测试在源节点更新后、后代更新后分别注入异常，用另一连接确认原路径、父节点和版本恢复，并验证正常提交。该测试仅短暂提交独立测试夹具，finally 按确切测试 ID 清理；其他数据库测试通过回滚清理。现阶段不宣称解决 Redis 失锁、撤权/归档协调问题。
 
 #### Redisson 接入约定
 

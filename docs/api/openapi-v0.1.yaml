@@ -196,6 +196,18 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiErrorResponse'
+    NodeRenameError:
+      description: Rename failed; code identifies invalid input, authentication, permission, missing node, duplicate sibling name, stale version, lock contention, lock unavailability or internal errors.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NodeMoveError:
+      description: Move failed; code identifies invalid input, authentication, permission, missing source or target, invalid target, duplicate sibling name, stale version, lock or internal errors.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
     BadRequest:
       description: Malformed JSON, invalid parameter syntax, missing required header, or invalid cursor.
       headers:
@@ -782,6 +794,36 @@ components:
         type:
           type: string
           enum: [FOLDER, DOCUMENT]
+
+    RenameDocumentNodeRequest:
+      type: object
+      required: [name, rowVersion]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Same normalization and sibling uniqueness rules as node creation.
+        rowVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Version from the latest node listing or mutation response; incremented on every successful rename, including an unchanged name.
+
+    MoveDocumentNodeRequest:
+      type: object
+      required: [rowVersion]
+      properties:
+        targetParentId:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Null or omitted means workspace root; otherwise a FOLDER in the same workspace. Self and descendant targets are forbidden.
+        rowVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Current source node version, not the target folder version. Same-parent requests still check this version but do not increment it.
 
     DocumentNode:
       type: object
@@ -1839,6 +1881,149 @@ paths:
           $ref: '#/components/responses/NodeCreateError'
         '503':
           $ref: '#/components/responses/NodeCreateError'
+
+  /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/name:
+    patch:
+      tags: [Documents]
+      operationId: renameDocumentNode
+      summary: Rename a folder or document directory entry (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        The controller uses the same workspace tree lock as creation, held until the
+        service transaction commits or rolls back. Authorization precedes node lookup.
+        Only name, updatedAt and rowVersion change. ID, parentId, path, type, creator,
+        creation time and descendant paths remain unchanged. No document body is modified.
+        The service trims and validates name, checks the supplied rowVersion, then the
+        UPDATE checks row_version again atomically. Every successful request increments
+        the version, including a rename to the current normalized name. Fetch a fresh
+        directory listing after a version conflict; a network retry with an old version
+        can conflict even if the earlier request committed successfully.
+        Sibling names are case-sensitive; folders and documents share the same namespace,
+        including roots with parentId null. Only PostgreSQL unique violation 23505 on
+        uk_document_node_sibling_name becomes DOCUMENT_ALREADY_EXISTED.
+        Errors use ApiResponse: 400 VALIDATION_ERROR/INVALID_DOCUMENT_REQUEST/INVALID_REQUEST;
+        401 UNAUTHORIZED; 403 WORKSPACE_FORBIDDEN; 404 WORKSPACE_NOT_FOUND/DOCUMENT_NOT_FOUND
+        (foreign-workspace nodes are treated as missing); 409 DOCUMENT_ALREADY_EXISTED,
+        DOCUMENT_VERSION_CONFLICT or DOCUMENT_TREE_BUSY; 503 DOCUMENT_LOCK_UNAVAILABLE;
+        500 DATABASE_ERROR/INTERNAL_SERVER_ERROR. Unlock failure is logged without replacing
+        an already completed business result. Workspace archival/revocation coordination
+        remains outside the implemented lock protocol.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameDocumentNodeRequest'
+            example:
+              name: 新的名称
+              rowVersion: 0
+      responses:
+        '200':
+          description: Updated node, including the new name, persisted timestamp and incremented version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeApiResponse'
+        '400':
+          $ref: '#/components/responses/NodeRenameError'
+        '401':
+          $ref: '#/components/responses/NodeRenameError'
+        '403':
+          $ref: '#/components/responses/NodeRenameError'
+        '404':
+          $ref: '#/components/responses/NodeRenameError'
+        '409':
+          $ref: '#/components/responses/NodeRenameError'
+        '500':
+          $ref: '#/components/responses/NodeRenameError'
+        '503':
+          $ref: '#/components/responses/NodeRenameError'
+
+  /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/parent:
+    patch:
+      tags: [Documents]
+      operationId: moveDocumentNode
+      summary: Move a folder or document within a workspace (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        Authorization precedes node lookup. Null or omitted targetParentId means root;
+        a supplied missing or foreign-workspace target is not treated as root.
+        The target must be a folder and must not be the source or any of its descendants.
+        Keeps the name and ID. Duplicate sibling names are rejected, never overwritten.
+        Uses the same workspace tree lock as creation and rename, held until the service
+        transaction commits or rolls back. Updates source parentId and path, then replaces
+        descendant path prefixes in one transaction; descendant parentIds stay unchanged.
+        Every path-changed node increments rowVersion and updates updatedAt.
+        A same-parent request returns the current node without writes after permission,
+        version and target validation. Old versions still conflict, including on retries.
+        Success returns only the moved source node; refresh affected directory listings.
+        Errors use ApiResponse: 400 VALIDATION_ERROR/INVALID_DOCUMENT_REQUEST/INVALID_REQUEST;
+        401 UNAUTHORIZED; 403 WORKSPACE_FORBIDDEN; 404 WORKSPACE_NOT_FOUND/DOCUMENT_NOT_FOUND/
+        DOCUMENT_PARENT_NOT_FOUND; 409 DOCUMENT_PARENT_NOT_FOLDER/DOCUMENT_MOVE_INVALID_TARGET/
+        DOCUMENT_ALREADY_EXISTED/DOCUMENT_VERSION_CONFLICT/DOCUMENT_TREE_BUSY;
+        503 DOCUMENT_LOCK_UNAVAILABLE; 500 DATABASE_ERROR/INTERNAL_SERVER_ERROR.
+        Unlock failures are logged without replacing the completed business result.
+        Redis lock-loss fencing and concurrent archival/revocation remain future work.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveDocumentNodeRequest'
+            example:
+              targetParentId: 20
+              rowVersion: 0
+      responses:
+        '200':
+          description: Moved source node, or unchanged current node for a same-parent request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeApiResponse'
+        '400':
+          $ref: '#/components/responses/NodeMoveError'
+        '401':
+          $ref: '#/components/responses/NodeMoveError'
+        '403':
+          $ref: '#/components/responses/NodeMoveError'
+        '404':
+          $ref: '#/components/responses/NodeMoveError'
+        '409':
+          $ref: '#/components/responses/NodeMoveError'
+        '500':
+          $ref: '#/components/responses/NodeMoveError'
+        '503':
+          $ref: '#/components/responses/NodeMoveError'
 
   /api/v1/workspaces/{workspaceId}/documents:
     parameters:

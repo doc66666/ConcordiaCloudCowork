@@ -5,6 +5,9 @@ import com.concordia.cloudcowork.core.document.exception.DocumentAlreadyExistedE
 import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFolderException;
 import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFoundException;
 import com.concordia.cloudcowork.core.document.exception.InvalidDocumentRequestException;
+import com.concordia.cloudcowork.core.document.exception.DocumentNotFoundException;
+import com.concordia.cloudcowork.core.document.exception.DocumentVersionConflictException;
+import com.concordia.cloudcowork.core.document.exception.DocumentMoveInvalidTargetException;
 import com.concordia.cloudcowork.core.document.handler.DocumentExceptionHandler;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
@@ -36,6 +39,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Controller/validation/advice checks, not a replacement for JWT filter-chain integration tests. */
@@ -63,6 +67,165 @@ class DocumentControllerTest {
     void clearContext() {
         SecurityContextHolder.clearContext();
         Thread.interrupted();
+    }
+
+    @Test
+    void movesAndWrapsUpdatedNodeUnderTreeLock() throws Exception {
+        DocumentNode node = new DocumentNode();
+        node.setId(10L);
+        node.setParentId(20L);
+        node.setPath("w7.n20.n10");
+        node.setRowVersion(1L);
+        when(service.moveNode(eq(8L), eq(7L), eq(10L), any())).thenReturn(node);
+        mvc.perform(patch(url + "/10/parent").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"targetParentId\":20,\"rowVersion\":0}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.parentId").value(20))
+                .andExpect(jsonPath("$.data.path").value("w7.n20.n10"))
+                .andExpect(jsonPath("$.data.rowVersion").value(1));
+        var order = inOrder(redisson, lock, service);
+        order.verify(redisson).getLock("ccw:workspace:7:tree:lock");
+        order.verify(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+        order.verify(service).moveNode(eq(8L), eq(7L), eq(10L), argThat(request ->
+                request.getTargetParentId() == 20L && request.getRowVersion() == 0L));
+        order.verify(lock).unlock();
+    }
+
+    @Test
+    void nullAndOmittedMoveTargetBothMeanRoot() throws Exception {
+        when(service.moveNode(eq(8L), eq(7L), eq(10L), any())).thenReturn(new DocumentNode());
+        for (String body : new String[]{"{\"rowVersion\":0}", "{\"targetParentId\":null,\"rowVersion\":0}"}) {
+            mvc.perform(patch(url + "/10/parent").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk());
+        }
+        verify(service, times(2)).moveNode(eq(8L), eq(7L), eq(10L),
+                argThat(request -> request.getTargetParentId() == null && request.getRowVersion() == 0L));
+        verify(lock, times(2)).unlock();
+    }
+
+    @Test
+    void invalidMoveBodyDoesNotAcquireLock() throws Exception {
+        for (String body : new String[]{"{}", "{\"targetParentId\":20}", "{\"rowVersion\":-1}",
+                "{\"targetParentId\":0,\"rowVersion\":0}", "{\"targetParentId\":-1,\"rowVersion\":0}"}) {
+            mvc.perform(patch(url + "/10/parent").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+        verifyNoInteractions(service, redisson, lock);
+    }
+
+    @Test
+    void moveMapsErrorsAndReleasesAcquiredLock() throws Exception {
+        RuntimeException[] errors = {new WorkspaceForbiddenException(), new WorkspaceNotFoundException(),
+                new DocumentNotFoundException(), new DocumentParentNotFoundException(),
+                new DocumentParentNotFolderException(), new DocumentMoveInvalidTargetException(),
+                new DocumentVersionConflictException(), new DocumentAlreadyExistedException(),
+                new InvalidDocumentRequestException(), new DataIntegrityViolationException("test failure")};
+        int[] statuses = {403, 404, 404, 404, 409, 409, 409, 409, 400, 500};
+        String[] codes = {"WORKSPACE_FORBIDDEN", "WORKSPACE_NOT_FOUND", "DOCUMENT_NOT_FOUND",
+                "DOCUMENT_PARENT_NOT_FOUND", "DOCUMENT_PARENT_NOT_FOLDER", "DOCUMENT_MOVE_INVALID_TARGET",
+                "DOCUMENT_VERSION_CONFLICT", "DOCUMENT_ALREADY_EXISTED", "INVALID_DOCUMENT_REQUEST", "DATABASE_ERROR"};
+        for (int i = 0; i < errors.length; i++) {
+            clearInvocations(lock, service);
+            doThrow(errors[i]).when(service).moveNode(eq(8L), eq(7L), eq(10L), any());
+            mvc.perform(patch(url + "/10/parent").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"targetParentId\":20,\"rowVersion\":0}"))
+                    .andExpect(status().is(statuses[i])).andExpect(jsonPath("$.code").value(codes[i]));
+            var order = inOrder(lock, service);
+            order.verify(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+            order.verify(service).moveNode(eq(8L), eq(7L), eq(10L), any());
+            order.verify(lock).unlock();
+        }
+    }
+
+    @Test
+    void moveDoesNotWriteWhenLockIsBusyOrUnavailable() throws Exception {
+        when(lock.tryLock(1000, TimeUnit.MILLISECONDS)).thenReturn(false);
+        mvc.perform(patch(url + "/10/parent").contentType(MediaType.APPLICATION_JSON).content("{\"rowVersion\":0}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DOCUMENT_TREE_BUSY"));
+        when(lock.tryLock(1000, TimeUnit.MILLISECONDS)).thenThrow(new RedisException("test unavailable"));
+        mvc.perform(patch(url + "/10/parent").contentType(MediaType.APPLICATION_JSON).content("{\"rowVersion\":0}"))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("DOCUMENT_LOCK_UNAVAILABLE"));
+        verifyNoInteractions(service);
+        verify(lock, never()).unlock();
+    }
+
+    @Test
+    void renamesAndWrapsUpdatedNodeUnderTheSameTreeLock() throws Exception {
+        DocumentNode node = new DocumentNode();
+        node.setId(10L);
+        node.setName("renamed");
+        node.setPath("w7.n10");
+        node.setRowVersion(1L);
+        when(service.renameNode(eq(8L), eq(7L), eq(10L), any())).thenReturn(node);
+        mvc.perform(patch(url + "/10/name").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"renamed\",\"rowVersion\":0}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data.name").value("renamed"))
+                .andExpect(jsonPath("$.data.rowVersion").value(1))
+                .andExpect(jsonPath("$.data.path").value("w7.n10"));
+        var order = inOrder(redisson, lock, service);
+        order.verify(redisson).getLock("ccw:workspace:7:tree:lock");
+        order.verify(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+        order.verify(service).renameNode(eq(8L), eq(7L), eq(10L), argThat(request ->
+                "renamed".equals(request.getName()) && request.getRowVersion() == 0L));
+        order.verify(lock).unlock();
+    }
+
+    @Test
+    void invalidRenameBodyDoesNotAcquireLock() throws Exception {
+        for (String body : new String[]{"{}", "{\"name\":\"ok\"}", "{\"rowVersion\":0}",
+                "{\"name\":\" \",\"rowVersion\":0}", "{\"name\":\"ok\",\"rowVersion\":-1}",
+                "{\"name\":\"" + "x".repeat(256) + "\",\"rowVersion\":0}"}) {
+            mvc.perform(patch(url + "/10/name").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+        }
+        verifyNoInteractions(service, redisson, lock);
+    }
+
+    @Test
+    void renameMapsBusinessAndDatabaseErrorsAndAlwaysReleasesAcquiredLock() throws Exception {
+        RuntimeException[] errors = {new WorkspaceForbiddenException(), new WorkspaceNotFoundException(),
+                new DocumentNotFoundException(), new DocumentVersionConflictException(),
+                new DocumentAlreadyExistedException(), new InvalidDocumentRequestException(),
+                new DataIntegrityViolationException("test database failure")};
+        int[] statuses = {403, 404, 404, 409, 409, 400, 500};
+        String[] codes = {"WORKSPACE_FORBIDDEN", "WORKSPACE_NOT_FOUND", "DOCUMENT_NOT_FOUND",
+                "DOCUMENT_VERSION_CONFLICT", "DOCUMENT_ALREADY_EXISTED", "INVALID_DOCUMENT_REQUEST", "DATABASE_ERROR"};
+        for (int i = 0; i < errors.length; i++) {
+            clearInvocations(redisson, lock, service);
+            doThrow(errors[i]).when(service).renameNode(eq(8L), eq(7L), eq(10L), any());
+            mvc.perform(patch(url + "/10/name").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"name\":\"renamed\",\"rowVersion\":0}"))
+                    .andExpect(status().is(statuses[i])).andExpect(jsonPath("$.code").value(codes[i]));
+            var order = inOrder(lock, service);
+            order.verify(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+            order.verify(service).renameNode(eq(8L), eq(7L), eq(10L), any());
+            order.verify(lock).unlock();
+        }
+    }
+
+    @Test
+    void renameDoesNotWriteWhenLockIsBusyOrRedisUnavailable() throws Exception {
+        when(lock.tryLock(1000, TimeUnit.MILLISECONDS)).thenReturn(false);
+        mvc.perform(patch(url + "/10/name").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"renamed\",\"rowVersion\":0}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DOCUMENT_TREE_BUSY"));
+        when(lock.tryLock(1000, TimeUnit.MILLISECONDS)).thenThrow(new RedisException("test unavailable"));
+        mvc.perform(patch(url + "/10/name").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"renamed\",\"rowVersion\":0}"))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.code").value("DOCUMENT_LOCK_UNAVAILABLE"));
+        verifyNoInteractions(service);
+        verify(lock, never()).unlock();
+    }
+
+    @Test
+    void renameReleaseFailurePreservesSuccessfulResult() throws Exception {
+        when(service.renameNode(eq(8L), eq(7L), eq(10L), any())).thenReturn(new DocumentNode());
+        doThrow(new RedisException("test release failure")).when(lock).unlock();
+        mvc.perform(patch(url + "/10/name").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\":\"renamed\",\"rowVersion\":0}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"));
     }
 
     @Test

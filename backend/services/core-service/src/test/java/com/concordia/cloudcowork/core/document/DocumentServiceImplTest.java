@@ -3,6 +3,7 @@ package com.concordia.cloudcowork.core.document;
 import com.concordia.cloudcowork.core.document.exception.*;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentCreateDto;
+import com.concordia.cloudcowork.core.document.model.dto.DocumentRenameDto;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.service.impl.DocumentServiceImpl;
@@ -12,6 +13,8 @@ import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
 import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.postgresql.util.PSQLException;
+import org.postgresql.util.ServerErrorMessage;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.time.Clock;
@@ -206,6 +209,118 @@ class DocumentServiceImplTest {
         assertThrows(InvalidDocumentRequestException.class, () -> service.listChildren(8L, 7L, null, 0, 0));
         assertThrows(InvalidDocumentRequestException.class, () -> service.listChildren(8L, 7L, null, 0, 101));
         verifyNoInteractions(mapper, workspaceService);
+    }
+
+    @Test
+    void renamesWithExpectedVersionAndReturnsDatabaseEntity() {
+        DocumentNode original = existingNode();
+        DocumentNode renamed = existingNode();
+        renamed.setName("renamed");
+        renamed.setRowVersion(1L);
+        renamed.setUpdatedAt(now);
+        when(mapper.findById(7L, 10L)).thenReturn(Optional.of(original), Optional.of(renamed));
+        when(mapper.renameNode(7L, 10L, "renamed", 0L, now)).thenReturn(1);
+        assertSame(renamed, service.renameNode(8L, 7L, 10L, new DocumentRenameDto("  renamed  ", 0L)));
+        assertEquals("w7.n10", renamed.getPath());
+        var order = inOrder(workspaceService, mapper);
+        order.verify(workspaceService).requireEditableWorkspace(8L, 7L);
+        order.verify(mapper).findById(7L, 10L);
+        order.verify(mapper).renameNode(7L, 10L, "renamed", 0L, now);
+        order.verify(mapper).findById(7L, 10L);
+    }
+
+    @Test
+    void renameChecksPermissionBeforeQueryingNode() {
+        when(workspaceService.requireEditableWorkspace(8L, 7L)).thenThrow(new WorkspaceForbiddenException());
+        assertThrows(WorkspaceForbiddenException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("renamed", 0L)));
+        verifyNoInteractions(mapper);
+    }
+
+    @Test
+    void renameRejectsMissingOrForeignNode() {
+        when(mapper.findById(7L, 10L)).thenReturn(Optional.empty());
+        assertThrows(DocumentNotFoundException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("renamed", 0L)));
+        verify(mapper, never()).renameNode(any(), any(), anyString(), anyLong(), any());
+    }
+
+    @Test
+    void renameRejectsStaleVersionBeforeUpdate() {
+        DocumentNode node = existingNode();
+        node.setRowVersion(1L);
+        when(mapper.findById(7L, 10L)).thenReturn(Optional.of(node));
+        assertThrows(DocumentVersionConflictException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("renamed", 0L)));
+        verify(mapper, never()).renameNode(any(), any(), anyString(), anyLong(), any());
+    }
+
+    @Test
+    void conditionalUpdateFailureIsVersionConflictEvenAfterJavaCheckPassed() {
+        when(mapper.findById(7L, 10L)).thenReturn(Optional.of(existingNode()));
+        when(mapper.renameNode(7L, 10L, "renamed", 0L, now)).thenReturn(0);
+        assertThrows(DocumentVersionConflictException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("renamed", 0L)));
+        verify(mapper, times(1)).findById(7L, 10L);
+    }
+
+    @Test
+    void renameMapsOnlySiblingNameUniqueViolationToBusinessError() {
+        when(mapper.findById(7L, 10L)).thenReturn(Optional.of(existingNode()));
+        var failure = databaseFailure("23505", "uk_document_node_sibling_name");
+        doThrow(failure).when(mapper).renameNode(7L, 10L, "renamed", 0L, now);
+        assertThrows(DocumentAlreadyExistedException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("renamed", 0L)));
+    }
+
+    @Test
+    void renameDoesNotMisreportOtherConstraintsOrDatabaseFailures() {
+        when(mapper.findById(7L, 10L)).thenReturn(Optional.of(existingNode()));
+        for (var failure : List.of(databaseFailure("23505", "some_other_constraint"),
+                databaseFailure("23503", "fk_document_node_workspace"),
+                new DataIntegrityViolationException("test unavailable"))) {
+            doThrow(failure).when(mapper).renameNode(7L, 10L, "renamed", 0L, now);
+            assertSame(failure, assertThrows(DataIntegrityViolationException.class,
+                    () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("renamed", 0L))));
+        }
+    }
+
+    @Test
+    void renameRejectsInvalidNameAndVersionWithoutAccessingNodes() {
+        for (String name : List.of("", " ", ".", "..", "a/b", "a\\b", "a\nb", "x".repeat(256))) {
+            assertThrows(InvalidDocumentRequestException.class,
+                    () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto(name, 0L)));
+        }
+        assertThrows(InvalidDocumentRequestException.class, () -> service.renameNode(8L, 7L, 10L, null));
+        assertThrows(InvalidDocumentRequestException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto(null, 0L)));
+        assertThrows(InvalidDocumentRequestException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("ok", null)));
+        assertThrows(InvalidDocumentRequestException.class,
+                () -> service.renameNode(8L, 7L, 10L, new DocumentRenameDto("ok", -1L)));
+        assertThrows(InvalidDocumentRequestException.class,
+                () -> service.renameNode(8L, 7L, 0L, new DocumentRenameDto("ok", 0L)));
+        assertThrows(InvalidDocumentRequestException.class,
+                () -> service.renameNode(8L, 0L, 10L, new DocumentRenameDto("ok", 0L)));
+        verifyNoInteractions(mapper);
+    }
+
+    private DocumentNode existingNode() {
+        DocumentNode node = new DocumentNode();
+        node.setId(10L);
+        node.setWorkspaceId(7L);
+        node.setType(DocumentNodeType.FOLDER);
+        node.setName("original");
+        node.setPath("w7.n10");
+        node.setRowVersion(0L);
+        return node;
+    }
+
+    private DataIntegrityViolationException databaseFailure(String state, String constraint) {
+        var message = mock(ServerErrorMessage.class);
+        when(message.getSQLState()).thenReturn(state);
+        when(message.getConstraint()).thenReturn(constraint);
+        return new DataIntegrityViolationException("test constraint violation", new PSQLException(message, false));
     }
 
     private DocumentCreateDto request(Long parent, String name, DocumentNodeType type) {

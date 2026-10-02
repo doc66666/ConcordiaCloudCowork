@@ -1,21 +1,23 @@
 package com.concordia.cloudcowork.core.document.service.impl;
 
-import com.concordia.cloudcowork.core.document.exception.DocumentAlreadyExistedException;
-import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFoundException;
-import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFolderException;
-import com.concordia.cloudcowork.core.document.exception.InvalidDocumentRequestException;
+import com.concordia.cloudcowork.core.document.exception.*;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentCreateDto;
+import com.concordia.cloudcowork.core.document.model.dto.DocumentMoveDto;
+import com.concordia.cloudcowork.core.document.model.dto.DocumentRenameDto;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.service.DocumentService;
 import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
+import org.postgresql.util.PSQLException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class DocumentServiceImpl implements DocumentService {
@@ -35,7 +37,7 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     // HTTP 入口由 DocumentController 获取 Redisson 空间树锁，事务结束后释放。
     // 不要把解锁移到本方法 finally：Spring 在方法返回后才提交事务。
-    // TODO(concurrency): 将来的移动/删除及其它调用入口需采用同一锁协议。
+    // 移动/重命名已使用相同锁；将来的删除及其它调用入口也需采用同一锁协议。
     // 空间归档、成员撤权仍需数据库侧协调；现有 PG 行锁不会自动与 Redis 锁互斥。
     // watchdog 不能防止所有失锁场景，唯一约束等数据库保护必须保留。
     @Transactional
@@ -102,13 +104,154 @@ public class DocumentServiceImpl implements DocumentService {
         // 普通分页读不拿结构写锁；多次翻页不是同一个数据库快照。
         return documentMapper.findChildren(workspaceId, parentId, afterId, limit);
     }
+    @Override
+    @Transactional
+    public DocumentNode moveNode(Long userId, Long workspaceId,
+                                 Long nodeId, DocumentMoveDto request) {
+        if(workspaceId==null||workspaceId<=0||nodeId==null||nodeId<=0
+            ||request==null||request.getRowVersion()==null||request.getRowVersion()<0
+            ||(request.getTargetParentId()!=null&&request.getTargetParentId()<=0)) {
+            throw new InvalidDocumentRequestException("Node IDs must be positive and rowVersion must be nonnegative");
+        }
+        workSpaceService.requireEditableWorkspace(userId, workspaceId);
+
+        DocumentNode node = documentMapper.findById(workspaceId, nodeId)
+                .orElseThrow(DocumentNotFoundException::new);
+        if (!node.getRowVersion().equals(request.getRowVersion())) {
+            throw new DocumentVersionConflictException();
+        }
+        DocumentNode targetParent = null;
+
+        if (request.getTargetParentId() != null) {
+            targetParent = documentMapper
+                    .findById(workspaceId, request.getTargetParentId())
+                    .orElseThrow(DocumentParentNotFoundException::new);
+        }
+
+        validateMoveTarget(node, targetParent);
+        if (Objects.equals(node.getParentId(), request.getTargetParentId())) {
+            return node;
+        }
+        String oldPath = node.getPath();
+        String newPath = buildMovedPath(node, targetParent);
+        Instant now = clock.instant();
+        try {
+            int updated = documentMapper.moveNode(
+                    workspaceId, nodeId, request.getTargetParentId(),
+                    oldPath, newPath, request.getRowVersion(), now);
+            if (updated == 0) {
+                throw new DocumentVersionConflictException();
+            }
+            if (updated != 1) {
+                throw new IllegalStateException("Expected one moved document node");
+            }
+            documentMapper.moveDescendants(workspaceId, nodeId, oldPath, newPath, now);
+        } catch (RuntimeException e) {
+            if (isSiblingNameConflict(e)) {
+                throw new DocumentAlreadyExistedException();
+            }
+            throw e;
+        }
+        return documentMapper
+                .findById(workspaceId, nodeId)
+                .orElseThrow(() -> new IllegalStateException("Moved document node disappeared inside transaction"));
+    }
+    @Override
+    @Transactional
+    public DocumentNode renameNode(Long userId, Long workspaceId, Long nodeId, DocumentRenameDto request) {
+        if (workspaceId == null || workspaceId <= 0 || nodeId == null || nodeId <= 0
+                || request == null || request.getRowVersion() == null || request.getRowVersion() < 0) {
+            throw new InvalidDocumentRequestException("Node IDs must be positive and rowVersion must be nonnegative");
+        }
+        workSpaceService.requireEditableWorkspace(userId, workspaceId);
+        String name = normalizeName(request.getName());
+        DocumentNode node = documentMapper.findById(workspaceId, nodeId)
+                .orElseThrow(DocumentNotFoundException::new);
+        if (!node.getRowVersion().equals(request.getRowVersion())) {
+            throw new DocumentVersionConflictException();
+        }
+        int updated;
+        try {
+            // 版本必须在 SQL 中再检查一次；不能只依赖上面的 Java 判断或 Redis 锁。
+            updated = documentMapper.renameNode(workspaceId, nodeId, name, request.getRowVersion(), clock.instant());
+        } catch (RuntimeException e) {
+            // Spring/MyBatis 可能包装原始异常；仅精确匹配 PostgreSQL 同目录名称约束。
+            if (isSiblingNameConflict(e)) {
+                throw new DocumentAlreadyExistedException();
+            }
+            throw e;
+        }
+        if (updated == 0) {
+            throw new DocumentVersionConflictException();
+        }
+        if (updated != 1) {
+            throw new IllegalStateException("Expected one renamed document node row, updated " + updated);
+        }
+        // 从数据库重读更新后的时间和版本，直接返回同一个实体类型。
+        return documentMapper.findById(workspaceId, nodeId)
+                .orElseThrow(() -> new IllegalStateException("Renamed document node disappeared inside transaction"));
+    }
+
+    /**
+     * 只判断移动目标是否合法，不查询、不写库、不加锁。
+     * node 是待移动节点；targetParent 是查出的同空间目标父节点。
+     * targetParent == null 仅表示请求移动到空间根目录；查询不到目标应由调用方抛 404。
+     * 调用方负责先校验权限、节点存在性和版本，并在持有空间树锁的事务内查询这两个节点。
+     */
+    private void validateMoveTarget(DocumentNode node, DocumentNode targetParent) {
+        // 目标为空时允许移动到空间根目录。
+        if(targetParent==null){return;}
+        // 目标必须为 FOLDER。
+        if(targetParent.getType() != DocumentNodeType.FOLDER){throw  new DocumentParentNotFolderException();}
+        // 目标是自身或后代时禁止移动。
+        String nodePath= node.getPath();
+        String targetParentPath= targetParent.getPath();
+        List<String> nodePathList = Arrays.stream(nodePath.split("\\.")).toList();
+        List<String> targetPathList = Arrays.stream(targetParentPath.split("\\.")).toList();
+        // 目标层级更浅，不可能是节点自身，也不可能是它的后代。
+        if (targetPathList.size() < nodePathList.size()) {
+            return;
+        }
+        for(int i=0;i<nodePathList.size();i++){
+            if(!targetPathList.get(i).equals(nodePathList.get(i))){
+                return;
+            }
+        }
+        // 判断后代须匹配完整路径段边界：w7.n10.n20 是 w7.n10 的后代，w7.n100 不是。
+        throw new DocumentMoveInvalidTargetException();
+    }
+    private String buildMovedPath(DocumentNode node, DocumentNode targetParent) {
+        // 调用方先执行 validateMoveTarget；这里仅计算路径。
+        String parentPath = targetParent == null
+                ? "w" + node.getWorkspaceId()
+                : targetParent.getPath();
+
+        return parentPath + ".n" + node.getId();
+    }
+    private boolean isSiblingNameConflict(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof PSQLException sql && "23505".equals(sql.getSQLState())
+                    && sql.getServerErrorMessage() != null
+                    && "uk_document_node_sibling_name".equals(sql.getServerErrorMessage().getConstraint())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     private String validateAndNormalize(DocumentCreateDto request) {
-        if (request == null || request.getName() == null || request.getName().length() > 255
-                || request.getType() == null || (request.getParentId() != null && request.getParentId() <= 0)) {
+        if (request == null || request.getType() == null
+                || (request.getParentId() != null && request.getParentId() <= 0)) {
             throw new InvalidDocumentRequestException();
         }
-        String name = request.getName().strip();
+        return normalizeName(request.getName());
+    }
+
+    private String normalizeName(String rawName) {
+        if (rawName == null || rawName.length() > 255) {
+            throw new InvalidDocumentRequestException();
+        }
+        String name = rawName.strip();
         if (name.isEmpty() || name.equals(".") || name.equals("..")
                 || name.indexOf('/') >= 0 || name.indexOf('\\') >= 0
                 || name.codePoints().anyMatch(Character::isISOControl)) {
