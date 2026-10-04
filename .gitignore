@@ -1,6 +1,11 @@
 .idea/
 *.iml
 **/target/
+**/node_modules/
+frontend/web/dist/
+frontend/web/coverage/
+frontend/web/.vite/
+*.tsbuildinfo
 **/.env
 **/.env.*
 !**/.env.example

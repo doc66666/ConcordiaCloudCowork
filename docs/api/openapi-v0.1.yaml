@@ -202,6 +202,12 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ApiErrorResponse'
+    NodeDeleteError:
+      description: Deletion failed; code identifies invalid input, authentication, permission, missing node, stale version, subtree size limit, lock or internal errors. No partial deletion is committed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
     NodeMoveError:
       description: Move failed; code identifies invalid input, authentication, permission, missing source or target, invalid target, duplicate sibling name, stale version, lock or internal errors.
       content:
@@ -961,6 +967,7 @@ components:
     CreateWebSocketTicketRequest:
       type: object
       additionalProperties: false
+      required: [deviceId, clientInstanceId]
       properties:
         clientInstanceId:
           type: string
@@ -969,44 +976,42 @@ components:
           example: 2a3cbf09-9e1d-4dc7-b0c3-a89fbf10bc28
         deviceId:
           type: string
-          minLength: 8
-          maxLength: 128
-          description: Stable opaque browser-device identifier; it is not a hardware fingerprint.
-          example: dev_01J7Z8Y5RN0B8X9ZMQ63J2D7VC
+          format: uuid
+          description: Browser-generated UUID; not a hardware fingerprint or authentication factor.
+          example: 4ca1f0c4-32b7-4c32-9e9f-9b50745db873
 
     WebSocketTicket:
       type: object
       additionalProperties: false
-      required: [ticket, webSocketUrl, expiresAt, documentId, effectivePermission, protocolVersion]
+      required: [webSocketUrl, expiresAt, expiresInSeconds]
       properties:
-        ticket:
-          type: string
-          format: password
-          minLength: 32
-          maxLength: 512
-          description: Secret, short-lived, and single-use. Never log or persist in browser storage.
-          example: wst_2qY8rN1mV4xK7pT0cA3dF6hJ9sL5zB8e
         webSocketUrl:
           type: string
           format: uri
           pattern: '^wss?://'
-          example: wss://realtime.concordia-cloud-cowork.example/ws
+          description: Contains the secret ticket query parameter. Never log or persist this URL.
+          example: ws://127.0.0.1:8082/realtime?ticket=EXAMPLE_ONLY
         expiresAt:
           $ref: '#/components/schemas/Timestamp'
-        documentId:
-          $ref: '#/components/schemas/ResourceId'
-        effectivePermission:
-          $ref: '#/components/schemas/DocumentPermission'
-        permissionVersion:
+        expiresInSeconds:
           type: integer
           format: int64
           minimum: 1
-          description: Allows the realtime plane to invalidate sessions after a permission change.
-          example: 9
-        protocolVersion:
+          maximum: 60
+          example: 30
+
+    WebSocketTicketApiResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
           type: string
-          pattern: '^v[0-9]+$'
-          example: v1
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/WebSocketTicket'
 
     CommentAnchor:
       type: object
@@ -1954,6 +1959,82 @@ paths:
         '503':
           $ref: '#/components/responses/NodeRenameError'
 
+  /api/v1/workspaces/{workspaceId}/nodes/{nodeId}:
+    delete:
+      tags: [Documents]
+      operationId: deleteDocumentNode
+      summary: Permanently delete a node and its subtree (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        Authorization precedes node lookup. Deletes the node and all current descendants,
+        not the workspace itself. There is no archive, recycle bin or undo.
+        The workspace tree lock is acquired before the service transaction and released
+        after commit/rollback. The source version is checked in Java and SQL.
+        rowVersion is NOT a subtree snapshot version: child creation does not increment
+        its parent's version. All descendants present at execution are deletion targets.
+        The configurable app.document.max-delete-nodes limit defaults to 1000 including
+        the source node. This is a development guard, not a measured production capacity.
+        An over-limit subtree is rejected without partial deletion. SQL also bounds its
+        target set and rechecks the limit. All targets are deleted in one statement;
+        unexpected affected-row counts roll back the transaction.
+        Successful deletion frees sibling names. Retrying a deleted ID returns 404 and
+        cannot delete a replacement with the same name. No file bytes or document body
+        exist in this metadata table. Future object cleanup and large background tasks
+        require separate reliable asynchronous design; no MQ is invoked here.
+        Errors use ApiResponse: 400 INVALID_REQUEST/INVALID_DOCUMENT_REQUEST;
+        401 UNAUTHORIZED; 403 WORKSPACE_FORBIDDEN; 404 WORKSPACE_NOT_FOUND/DOCUMENT_NOT_FOUND;
+        409 DOCUMENT_VERSION_CONFLICT/DOCUMENT_DELETE_LIMIT_EXCEEDED/DOCUMENT_TREE_BUSY;
+        503 DOCUMENT_LOCK_UNAVAILABLE; 500 DATABASE_ERROR/INTERNAL_SERVER_ERROR.
+        Concurrent archival/revocation and Redis lock-loss fencing remain future work.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: rowVersion
+          in: query
+          required: true
+          description: Source node version from the last read; no DELETE request body.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+      responses:
+        '200':
+          description: Entire subtree permanently deleted; data is true.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooleanApiResponse'
+              example:
+                code: OK
+                message: success
+                data: true
+        '400':
+          $ref: '#/components/responses/NodeDeleteError'
+        '401':
+          $ref: '#/components/responses/NodeDeleteError'
+        '403':
+          $ref: '#/components/responses/NodeDeleteError'
+        '404':
+          $ref: '#/components/responses/NodeDeleteError'
+        '409':
+          $ref: '#/components/responses/NodeDeleteError'
+        '500':
+          $ref: '#/components/responses/NodeDeleteError'
+        '503':
+          $ref: '#/components/responses/NodeDeleteError'
+
   /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/parent:
     patch:
       tags: [Documents]
@@ -2219,12 +2300,17 @@ paths:
       operationId: createWebSocketTicket
       summary: Create a short-lived WebSocket ticket
       description: |
-        Requires DOCUMENT_READ. The response contains a secret, single-use ticket
-        bound to this user, document, permission version, and optional client instance.
-        It normally expires in 30 seconds. Yjs frames themselves are not REST resources.
+        Issuance and Netty atomic consumption/authenticated upgrade are implemented for local diagnostic echo.
+        Document JOIN, live permission checks, protocol negotiation and Yjs editing are not implemented.
+        Requires Bearer JWT and an ACTIVE user, workspace and membership; VIEWER is allowed.
+        Requires a DOCUMENT node. Invisible or missing nodes return 404, visible folders 400.
+        Both client UUIDs are required. Server-derived user/document/role/workspace permission
+        version and client identifiers are stored in Redis for 30 seconds by default.
+        Every successful call issues a new secret ticket; no idempotency replay is supported.
+        Responses use ApiResponse, not the draft Problem Details convention elsewhere.
+        Consumer enforces GETDEL single use on the active Redis instance. Issuance rate limiting is pending.
+        Yjs frames themselves are not REST resources.
       x-required-action: DOCUMENT_READ
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -2237,28 +2323,40 @@ paths:
           headers:
             Cache-Control:
               $ref: '#/components/headers/NoStore'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/IdempotencyReplayed'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WebSocketTicket'
+                $ref: '#/components/schemas/WebSocketTicketApiResponse'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Invalid body/ID (INVALID_REQUEST, VALIDATION_ERROR or INVALID_DOCUMENT_REQUEST), or a folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: UNAUTHORIZED; missing, invalid or revoked access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
+          description: DOCUMENT_NOT_FOUND; node missing or not visible to the current active member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: DATABASE_ERROR or INTERNAL_SERVER_ERROR.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailable'
+          description: WS_TICKET_UNAVAILABLE; no usable ticket was returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
   /api/v1/documents/{documentId}/comments:
     parameters:

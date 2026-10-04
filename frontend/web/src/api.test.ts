@@ -1,0 +1,160 @@
+import { describe, it, expect, vi } from "vitest";
+import { ApiClient, ApiError, json } from "./api";
+import { canEdit, invalidMoveTarget } from "./types";
+import type { DocumentNode } from "./types";
+
+const ok = (data: unknown) =>
+  new Response(JSON.stringify({ code: "OK", message: "success", data }));
+const fail = (status: number, code: string) =>
+  new Response(JSON.stringify({ code, message: code, data: null }), { status });
+const session = {
+  id: 1,
+  email: "test@example.test",
+  displayName: "Test",
+  accessToken: "memory-only-token",
+  expiresIn: 86400,
+};
+
+describe("API contract", () => {
+  it("unwraps envelopes and sends bearer credentials without persisting tokens", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(ok(session))
+      .mockResolvedValueOnce(ok([]));
+    const client = new ApiClient(transport);
+    await client.login(" test@example.test ", "password");
+    expect(await client.request("/workspaces")).toEqual([]);
+    expect(JSON.parse(transport.mock.calls[0][1]!.body as string).email).toBe(
+      "test@example.test",
+    );
+    expect(
+      new Headers(transport.mock.calls[1][1]?.headers).get("Authorization"),
+    ).toBe("Bearer memory-only-token");
+    expect(transport.mock.calls[1][1]?.credentials).toBe("same-origin");
+  });
+  it("shares one in-flight refresh across parallel callers", async () => {
+    let complete!: (response: Response) => void;
+    const transport = vi.fn<typeof fetch>().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve;
+        }),
+    );
+    const client = new ApiClient(transport);
+    const first = client.refresh();
+    const second = client.refresh();
+    expect(first).toBe(second);
+    complete(ok(session));
+    await Promise.all([first, second]);
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+  it("refreshes a 401 once but never loops", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(fail(401, "UNAUTHORIZED"))
+      .mockResolvedValueOnce(ok(session))
+      .mockResolvedValueOnce(fail(401, "UNAUTHORIZED"));
+    await expect(
+      new ApiClient(transport).request("/workspaces"),
+    ).rejects.toMatchObject({ status: 401 });
+    expect(transport).toHaveBeenCalledTimes(3);
+  });
+  it("does not retry destructive writes on conflicts or transport errors", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(fail(409, "DOCUMENT_VERSION_CONFLICT"));
+    await expect(
+      new ApiClient(transport).request("/workspaces/1/nodes/2?rowVersion=0", {
+        method: "DELETE",
+      }),
+    ).rejects.toBeInstanceOf(ApiError);
+    expect(transport).toHaveBeenCalledTimes(1);
+    const disconnected = vi
+      .fn<typeof fetch>()
+      .mockRejectedValue(new TypeError("offline"));
+    await expect(
+      new ApiClient(disconnected).request(
+        "/workspaces",
+        json("POST", { name: "test" }),
+      ),
+    ).rejects.toThrow("请先刷新确认结果");
+    expect(disconnected).toHaveBeenCalledTimes(1);
+  });
+  it("reports non-JSON gateway failures and clears invalid sessions", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("Bad Gateway", { status: 502 }))
+      .mockResolvedValueOnce(fail(401, "INVALID_REFRESH_TOKEN"));
+    const client = new ApiClient(transport);
+    client.onSession = vi.fn();
+    await expect(client.request("/workspaces")).rejects.toMatchObject({
+      code: "SERVICE_UNAVAILABLE",
+    });
+    await expect(client.refresh()).rejects.toMatchObject({ status: 401 });
+    expect(client.onSession).toHaveBeenCalledWith(null);
+  });
+  it("only clears local session when server logout succeeds", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(ok(session))
+      .mockResolvedValueOnce(fail(503, "DATABASE_ERROR"))
+      .mockResolvedValueOnce(ok(true));
+    const client = new ApiClient(transport);
+    client.onSession = vi.fn();
+    await client.login("test@example.test", "password");
+    await expect(client.logout()).rejects.toMatchObject({ status: 503 });
+    expect(client.onSession).not.toHaveBeenCalledWith(null);
+    await client.logout();
+    expect(client.onSession).toHaveBeenCalledWith(null);
+  });
+  it("retries logout with the refresh cookie when the bearer has expired", async () => {
+    const transport = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(ok(session))
+      .mockResolvedValueOnce(fail(401, "UNAUTHORIZED"))
+      .mockResolvedValueOnce(ok(true));
+    const client = new ApiClient(transport);
+    client.onSession = vi.fn();
+    await client.login("test@example.test", "password");
+    await client.logout();
+    expect(
+      new Headers(transport.mock.calls[1][1]?.headers).get("Authorization"),
+    ).toBe("Bearer memory-only-token");
+    expect(
+      new Headers(transport.mock.calls[2][1]?.headers).has("Authorization"),
+    ).toBe(false);
+    expect(transport.mock.calls[2][1]?.credentials).toBe("same-origin");
+    expect(client.onSession).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe("file-tree UI guards", () => {
+  it("allows ancestors and similar labels, rejects self, descendants and files", () => {
+    const source = { path: "w7.n20", type: "FOLDER" } as DocumentNode;
+    expect(invalidMoveTarget(source, source)).toBe(true);
+    expect(invalidMoveTarget(source, { ...source, path: "w7.n20.n30" })).toBe(
+      true,
+    );
+    expect(invalidMoveTarget(source, { ...source, path: "w7.n200" })).toBe(
+      false,
+    );
+    expect(
+      invalidMoveTarget(
+        { ...source, path: "w7.n10.n20" },
+        { ...source, path: "w7.n10" },
+      ),
+    ).toBe(false);
+    expect(
+      invalidMoveTarget(source, {
+        ...source,
+        path: "w7.n30",
+        type: "DOCUMENT",
+      }),
+    ).toBe(true);
+  });
+  it("does not show mutation actions for viewers", () => {
+    expect(canEdit("VIEWER")).toBe(false);
+    for (const role of ["OWNER", "ADMIN", "EDITOR"] as const)
+      expect(canEdit(role)).toBe(true);
+  });
+});

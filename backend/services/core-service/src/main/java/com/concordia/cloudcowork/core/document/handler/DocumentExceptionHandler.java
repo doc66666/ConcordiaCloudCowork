@@ -9,6 +9,8 @@ import com.concordia.cloudcowork.core.document.exception.DocumentLockUnavailable
 import com.concordia.cloudcowork.core.document.exception.DocumentNotFoundException;
 import com.concordia.cloudcowork.core.document.exception.DocumentVersionConflictException;
 import com.concordia.cloudcowork.core.document.exception.DocumentMoveInvalidTargetException;
+import com.concordia.cloudcowork.core.document.exception.DocumentDeleteLimitExceededException;
+import com.concordia.cloudcowork.core.document.exception.WsTicketUnavailableException;
 import com.concordia.cloudcowork.core.shared.model.vo.ApiResponse;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -20,6 +22,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class DocumentExceptionHandler {
+    @ExceptionHandler(WsTicketUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ApiResponse<Void> handleTicketUnavailable(WsTicketUnavailableException e) {
+        return ApiResponse.fail("WS_TICKET_UNAVAILABLE", e.getMessage());
+    }
+
+    @ExceptionHandler(DocumentDeleteLimitExceededException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> handleDeleteLimit(DocumentDeleteLimitExceededException e) {
+        return ApiResponse.fail("DOCUMENT_DELETE_LIMIT_EXCEEDED", e.getMessage());
+    }
+
     @ExceptionHandler(DocumentMoveInvalidTargetException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiResponse<Void> handleInvalidMoveTarget(DocumentMoveInvalidTargetException e) {

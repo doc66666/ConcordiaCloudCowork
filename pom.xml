@@ -18,6 +18,7 @@
 
     <modules>
         <module>backend/services/core-service</module>
+        <module>backend/services/collaboration-service</module>
     </modules>
 
     <properties>

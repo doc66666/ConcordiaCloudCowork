@@ -10,6 +10,7 @@ import com.concordia.cloudcowork.core.document.model.dto.DocumentCreateDto;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentRenameDto;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentMoveDto;
 import com.concordia.cloudcowork.core.document.exception.DocumentMoveInvalidTargetException;
+import com.concordia.cloudcowork.core.document.exception.DocumentDeleteLimitExceededException;
 import com.concordia.cloudcowork.core.document.service.DocumentService;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
@@ -117,6 +118,117 @@ class DocumentNodeSchemaTest {
     }
 
     @Test
+    void ticketQueryMapsServerPermissionAndRejectsInactiveOrUnrelatedUsers() throws SQLException {
+        addEditorMembership();
+        execute("UPDATE core.workspace_member SET role = 'VIEWER' WHERE workspace_id = ?", workspaceId);
+        execute("UPDATE core.workspace SET permission_version = 9 WHERE id = ?", workspaceId);
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            var data = mapper.findReadableTicketData(userId, documentId).orElseThrow();
+            assertEquals(userId, data.getUserId());
+            assertEquals(workspaceId, data.getWorkspaceId());
+            assertEquals(documentId, data.getDocumentId());
+            assertEquals(DocumentNodeType.DOCUMENT, data.getNodeType());
+            assertEquals("VIEWER", data.getRole());
+            assertEquals(9L, data.getPermissionVersion());
+            assertEquals(true, mapper.findReadableTicketData(Long.MAX_VALUE, documentId).isEmpty());
+            assertEquals(true, mapper.findReadableTicketData(userId, Long.MAX_VALUE).isEmpty());
+            assertEquals(DocumentNodeType.FOLDER, mapper.findReadableTicketData(userId, folderId).orElseThrow().getNodeType());
+
+            execute("UPDATE core.workspace_member SET status = 'LEFT' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertEquals(true, mapper.findReadableTicketData(userId, documentId).isEmpty());
+            execute("UPDATE core.workspace_member SET status = 'ACTIVE' WHERE workspace_id = ?", workspaceId);
+            execute("UPDATE core.app_user SET status = 'DISABLED' WHERE id = ?", userId);
+            session.clearCache();
+            assertEquals(true, mapper.findReadableTicketData(userId, documentId).isEmpty());
+            execute("UPDATE core.app_user SET status = 'ACTIVE' WHERE id = ?", userId);
+            execute("UPDATE core.workspace SET status = 'ARCHIVED' WHERE id = ?", workspaceId);
+            session.clearCache();
+            assertEquals(true, mapper.findReadableTicketData(userId, documentId).isEmpty());
+        }
+    }
+
+    @Test
+    void actualDeleteRemovesNestedTreeButNotOtherRootsOrWorkspacesAndFreesName() throws SQLException {
+        addEditorMembership();
+        long foreign = nextId();
+        insertNode(foreign, otherWorkspaceId, null, "foreign", "FOLDER", "w" + otherWorkspaceId + ".n" + foreign);
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            assertEquals(true, service.deleteNode(userId, workspaceId, rootId, 0L));
+            assertEquals(List.of(secondRootId), ids("SELECT id FROM core.document_node WHERE workspace_id = ?", workspaceId));
+            assertEquals(List.of(foreign), ids("SELECT id FROM core.document_node WHERE workspace_id = ?", otherWorkspaceId));
+            assertThrows(DocumentNotFoundException.class, () -> service.deleteNode(userId, workspaceId, rootId, 0L));
+            var replacement = service.createNode(userId, workspaceId,
+                    new DocumentCreateDto(null, "root", DocumentNodeType.FOLDER));
+            assertEquals("root", replacement.getName());
+            // Old-ID retry must never delete a newly created node with the same name.
+            assertThrows(DocumentNotFoundException.class, () -> service.deleteNode(userId, workspaceId, rootId, 0L));
+            assertEquals(1, scalar("SELECT count(*) FROM core.document_node WHERE id = ?", replacement.getId()));
+            assertEquals(true, service.deleteNode(userId, workspaceId, secondRootId, 0L));
+        }
+    }
+
+    @Test
+    void actualDeleteLeafGuardsVersionWorkspaceAndPermissions() throws SQLException {
+        addEditorMembership();
+        try (SqlSession session = openMapperSession()) {
+            var service = documentService(session);
+            assertThrows(DocumentNotFoundException.class, () -> service.deleteNode(userId, workspaceId, nextId(), 0L));
+            assertThrows(DocumentVersionConflictException.class, () -> service.deleteNode(userId, workspaceId, documentId, 1L));
+            assertThrows(WorkspaceNotFoundException.class, () -> service.deleteNode(userId, otherWorkspaceId, documentId, 0L));
+            execute("UPDATE core.workspace_member SET role = 'VIEWER' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertThrows(WorkspaceForbiddenException.class, () -> service.deleteNode(userId, workspaceId, documentId, 0L));
+            execute("UPDATE core.workspace_member SET role = 'EDITOR', status = 'LEFT' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertThrows(WorkspaceNotFoundException.class, () -> service.deleteNode(userId, workspaceId, documentId, 0L));
+            execute("UPDATE core.workspace_member SET status = 'ACTIVE' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertEquals(true, service.deleteNode(userId, workspaceId, documentId, 0L));
+            assertEquals(List.of(rootId, folderId, secondRootId), ids("SELECT id FROM core.document_node WHERE workspace_id = ? ORDER BY id", workspaceId));
+        }
+    }
+
+    @Test
+    void actualDeleteRejects1001NodesAndAccepts1000WithoutPartialDeletion() throws SQLException {
+        addEditorMembership();
+        execute("""
+                INSERT INTO core.document_node(id, workspace_id, parent_id, name, type, path, created_by, created_at, updated_at)
+                SELECT generated.id, ?, ?, 'batch-' || generated.id, 'DOCUMENT',
+                       CAST(? || '.n' || generated.id AS public.ltree), ?, now(), now()
+                FROM (SELECT nextval(pg_get_serial_sequence('core.document_node', 'id')) AS id
+                      FROM generate_series(1, 997)) AS generated
+                """, workspaceId, rootId, rootPath, userId);
+        long excess = nextId();
+        insertNode(excess, workspaceId, rootId, "excess", "DOCUMENT", rootPath + ".n" + excess);
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            var service = documentService(session);
+            assertEquals(11, mapper.countSubtreeUpTo(workspaceId, rootPath, 11));
+            assertThrows(DocumentDeleteLimitExceededException.class, () -> service.deleteNode(userId, workspaceId, rootId, 0L));
+            assertEquals(0, mapper.deleteSubtree(workspaceId, rootId, rootPath, 0L, 1000));
+            assertEquals(1002, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ?", workspaceId));
+            assertEquals(true, service.deleteNode(userId, workspaceId, excess, 0L));
+            assertEquals(true, service.deleteNode(userId, workspaceId, rootId, 0L));
+            assertEquals(List.of(secondRootId), ids("SELECT id FROM core.document_node WHERE workspace_id = ?", workspaceId));
+        }
+    }
+
+    @Test
+    void actualDeleteSqlRechecksSourceVersionPathAndWorkspace() throws SQLException {
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            assertEquals(0, mapper.deleteSubtree(workspaceId, rootId, rootPath, 1L, 1000));
+            assertEquals(0, mapper.deleteSubtree(otherWorkspaceId, rootId, rootPath, 0L, 1000));
+            assertEquals(0, mapper.deleteSubtree(workspaceId, secondRootId, rootPath, 0L, 1000));
+            assertEquals(4, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ?", workspaceId));
+            assertEquals(3, mapper.deleteSubtree(workspaceId, rootId, rootPath, 0L, 1000));
+        }
+    }
+
+    @Test
     void actualMoveRewritesMultipleLevelsAndCanReturnToRoot() throws SQLException {
         addEditorMembership();
         try (SqlSession session = openMapperSession()) {
@@ -215,7 +327,7 @@ class DocumentNodeSchemaTest {
     }
 
     @Test
-    void springTransactionRollsBackPartialAndCompleteUpdatesAndCommitsSuccess() throws Exception {
+    void springTransactionsRollBackMovesAndDeletesAndCommitSuccess() throws Exception {
         addEditorMembership();
         long collisionId = nextId();
         String targetPath = "w" + workspaceId + ".n" + secondRootId;
@@ -267,6 +379,24 @@ class DocumentNodeSchemaTest {
             assertEquals(secondRootId, scalar("SELECT parent_id FROM core.document_node WHERE id = ?", rootId));
             assertEquals(3, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ? AND path <@ CAST(? AS public.ltree)",
                     workspaceId, targetPath + ".n" + rootId));
+            for (boolean throwAfterDelete : new boolean[]{true, false}) {
+                DocumentMapper failingMapper = mock(DocumentMapper.class, delegatesTo(realMapper));
+                doAnswer(invocation -> {
+                    assertEquals(3, realMapper.deleteSubtree(workspaceId, rootId, targetPath + ".n" + rootId, 1L, 1000));
+                    if (throwAfterDelete) throw new IllegalStateException("deliberate failure after physical delete");
+                    return 2; // Service must reject unexpected row counts and roll back too.
+                }).when(failingMapper).deleteSubtree(workspaceId, rootId, targetPath + ".n" + rootId, 1L, 1000);
+                DocumentService failing = transactionalService(failingMapper, workspace, txManager);
+                if (throwAfterDelete) {
+                    assertThrows(IllegalStateException.class, () -> failing.deleteNode(userId, workspaceId, rootId, 1L));
+                } else {
+                    assertThrows(DocumentVersionConflictException.class, () -> failing.deleteNode(userId, workspaceId, rootId, 1L));
+                }
+                assertEquals(3, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ? AND row_version = 1", workspaceId));
+                assertEquals(secondRootId, scalar("SELECT parent_id FROM core.document_node WHERE id = ?", rootId));
+            }
+            assertEquals(true, normal.deleteNode(userId, workspaceId, rootId, 1L));
+            assertEquals(List.of(secondRootId), ids("SELECT id FROM core.document_node WHERE workspace_id = ?", workspaceId));
         } finally {
             connection.rollback();
             // Exact fixture IDs only; never delete shared seed data or other workspaces.
@@ -280,7 +410,7 @@ class DocumentNodeSchemaTest {
 
     private DocumentService transactionalService(DocumentMapper mapper, WorkSpaceServiceImpl workspace,
             org.springframework.transaction.PlatformTransactionManager manager) {
-        var target = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC());
+        var target = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), 1000);
         var interceptor = new org.springframework.transaction.interceptor.TransactionInterceptor();
         interceptor.setTransactionManager(manager);
         interceptor.setTransactionAttributeSource(new org.springframework.transaction.annotation.AnnotationTransactionAttributeSource());
@@ -546,7 +676,7 @@ class DocumentNodeSchemaTest {
 
     private DocumentServiceImpl documentService(SqlSession session) {
         var workspaceService = new WorkSpaceServiceImpl(session.getMapper(WorkspaceMapper.class), Clock.systemUTC());
-        return new DocumentServiceImpl(session.getMapper(DocumentMapper.class), workspaceService, Clock.systemUTC());
+        return new DocumentServiceImpl(session.getMapper(DocumentMapper.class), workspaceService, Clock.systemUTC(), 1000);
     }
 
     @Test

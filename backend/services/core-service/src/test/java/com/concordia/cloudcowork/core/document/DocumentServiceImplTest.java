@@ -35,7 +35,7 @@ class DocumentServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new DocumentServiceImpl(mapper, workspaceService, Clock.fixed(now, ZoneOffset.UTC));
+        service = new DocumentServiceImpl(mapper, workspaceService, Clock.fixed(now, ZoneOffset.UTC), 1000);
     }
 
     @Test

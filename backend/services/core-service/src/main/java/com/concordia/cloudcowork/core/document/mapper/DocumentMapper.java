@@ -1,11 +1,13 @@
 package com.concordia.cloudcowork.core.document.mapper;
 
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
+import com.concordia.cloudcowork.core.document.model.dto.WsTicketDataDto;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.Delete;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -13,6 +15,51 @@ import java.util.List;
 
 @Mapper
 public interface DocumentMapper {
+    @Select("""
+            SELECT d.id AS document_id, d.workspace_id, d.type AS node_type,
+                   m.user_id, m.role, w.permission_version
+            FROM core.document_node d
+            JOIN core.workspace w ON w.id = d.workspace_id
+            JOIN core.workspace_member m ON m.workspace_id = w.id
+            JOIN core.app_user u ON u.id = m.user_id
+            WHERE d.id = #{documentId} AND m.user_id = #{userId}
+              AND w.status = 'ACTIVE' AND m.status = 'ACTIVE' AND u.status = 'ACTIVE'
+              AND m.role IN ('OWNER', 'ADMIN', 'EDITOR', 'VIEWER')
+            """)
+    Optional<WsTicketDataDto> findReadableTicketData(
+            @Param("userId") Long userId, @Param("documentId") Long documentId);
+
+    @Select("""
+            SELECT count(*) FROM (
+                SELECT id FROM core.document_node
+                WHERE workspace_id = #{workspaceId} AND path <@ CAST(#{path} AS public.ltree)
+                LIMIT #{scanLimit}
+            ) AS bounded_subtree
+            """)
+    int countSubtreeUpTo(@Param("workspaceId") Long workspaceId, @Param("path") String path,
+                         @Param("scanLimit") int scanLimit);
+
+    @Delete("""
+            WITH source AS MATERIALIZED (
+                SELECT id FROM core.document_node
+                WHERE workspace_id = #{workspaceId} AND id = #{nodeId}
+                  AND row_version = #{rowVersion} AND path = CAST(#{path} AS public.ltree)
+                FOR UPDATE
+            ), targets AS MATERIALIZED (
+                SELECT id FROM core.document_node
+                WHERE workspace_id = #{workspaceId} AND path <@ CAST(#{path} AS public.ltree)
+                LIMIT (#{maxNodes} + 1)
+            )
+            DELETE FROM core.document_node AS node USING targets
+            WHERE node.workspace_id = #{workspaceId} AND node.id = targets.id
+              AND node.path <@ CAST(#{path} AS public.ltree)
+              AND EXISTS (SELECT 1 FROM source)
+              AND (SELECT count(*) FROM targets) <= #{maxNodes}
+            """)
+    int deleteSubtree(@Param("workspaceId") Long workspaceId, @Param("nodeId") Long nodeId,
+                      @Param("path") String path, @Param("rowVersion") Long rowVersion,
+                      @Param("maxNodes") int maxNodes);
+
     @Select("SELECT nextval(pg_get_serial_sequence('core.document_node', 'id'))")
     Long nextId();
     @Update("""

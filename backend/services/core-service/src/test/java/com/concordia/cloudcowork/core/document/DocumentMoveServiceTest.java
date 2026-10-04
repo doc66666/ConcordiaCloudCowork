@@ -29,7 +29,7 @@ class DocumentMoveServiceTest {
     private final WorkSpaceService workspace = mock(WorkSpaceService.class);
     private final Instant now = Instant.parse("2026-10-02T08:00:00Z");
     private final DocumentServiceImpl service = new DocumentServiceImpl(
-            mapper, workspace, Clock.fixed(now, ZoneOffset.UTC));
+            mapper, workspace, Clock.fixed(now, ZoneOffset.UTC), 1000);
 
     @ParameterizedTest
     @CsvSource({"80,w7.n80,w7.n80.n20", "10,w7.n10,w7.n10.n20",

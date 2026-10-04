@@ -250,7 +250,7 @@ Phase 2～3 不提前创建 Phase 4、6、7、9 的表。迁移的出现应与�
 
 当前创建 Service 已检查空间写权限、同空间父节点存在且为 `FOLDER`，并由服务端将父路径追加自身 ID 后插入。数据库的逐行 CHECK 不会检查父节点的类型或祖先链，这些业务检查不可省略。移动接口已实现防环校验与同事务批量路径改写，见下文。
 
-并发边界：`DocumentController` 使用 Redisson 获取 `ccw:workspace:{workspaceId}:tree:lock`，进入事务前加锁，提交/回滚完成后解锁。不能在 `@Transactional` 方法内部 finally 提前解锁。保留事务、唯一约束和外键；移动/重命名已使用相同锁，将来的删除及其他调用入口也必须遵循相同锁协议。成员撤权、空间归档尚未与文件树操作协调；已有业务的 PG 行锁不会自动与 Redis 锁互斥。watchdog 不能解决网络分区、长时间 JVM 停顿等所有失锁情况，当前没有 fencing，不能宣称数据库写入在所有故障下严格互斥。
+并发边界：`DocumentController` 使用 Redisson 获取 `ccw:workspace:{workspaceId}:tree:lock`，进入事务前加锁，提交/回滚完成后解锁。不能在 `@Transactional` 方法内部 finally 提前解锁。保留事务、唯一约束和外键；移动/重命名/删除已使用相同锁，其他调用入口也必须遵循相同锁协议。成员撤权、空间归档尚未与文件树操作协调；已有业务的 PG 行锁不会自动与 Redis 锁互斥。watchdog 不能解决网络分区、长时间 JVM 停顿等所有失锁情况，当前没有 fencing，不能宣称数据库写入在所有故障下严格互斥。
 
 #### 已实现的创建流程与 Redisson 锁
 
@@ -281,7 +281,7 @@ int createNode(DocumentNode node);
 - Service 先复用 `WorkSpaceService.getWorkspace` 检查用户、空间、成员均 ACTIVE，VIEWER 也可读；再检查父节点存在、属于同空间且为 FOLDER，最后查询当前层。
 - SQL 使用 `workspace_id`、`parent_id IS NULL` 或 `parent_id = ?`、`id > ?`、`ORDER BY id LIMIT ?`，与已有 `(workspace_id,parent_id,id)` 索引对应。不需要迁移表或添加索引。
 - 非法数字格式返回 400 `INVALID_REQUEST`；参数越界返回 400 `INVALID_DOCUMENT_REQUEST`；不可见空间返回 404 `WORKSPACE_NOT_FOUND`；不存在/其他空间父节点返回 404 `DOCUMENT_PARENT_NOT_FOUND`；父节点为文档返回 409 `DOCUMENT_PARENT_NOT_FOLDER`。
-- 使用普通只读事务，不获取结构写锁，不增加 Redis 目录缓存。它不是跨请求一致快照；并发新增、删除、移动后，客户端需要从 afterId=0 重新加载才能获取新的一轮目录视图。移动已复用空间树锁，后续删除也需遵循写入协调协议。
+- 使用普通只读事务，不获取结构写锁，不增加 Redis 目录缓存。它不是跨请求一致快照；并发新增、删除、移动后，客户端需要从 afterId=0 重新加载才能获取新的一轮目录视图。移动和删除均已复用空间树锁。
 
 #### 已实现的重命名
 
@@ -318,6 +318,19 @@ Controller、Service、Mapper 已接通；复用 `DocumentNode` 返回，不新�
 后代 SQL 使用 `path <@ oldPath AND id <> nodeId`，通过 `newPath || subpath(path, nlevel(oldPath))` 保留尾部、替换前缀。空文件夹/文档影响 0 条后代是正常情况。两条 SQL 使用同一修改时间，异常必须向外抛出，由 Spring 事务代理回滚。批量更新仍与后代数量有关，不是常数成本，也没有异步拆批。
 
 测试覆盖 Service 参数/边界、Controller 校验/异常/锁释放、真实 PostgreSQL 多层移动与根目录移动。Spring 事务代理测试在源节点更新后、后代更新后分别注入异常，用另一连接确认原路径、父节点和版本恢复，并验证正常提交。该测试仅短暂提交独立测试夹具，finally 按确切测试 ID 清理；其他数据库测试通过回滚清理。现阶段不宣称解决 Redis 失锁、撤权/归档协调问题。
+
+#### 已实现的同步物理删除（2026-10-04）
+
+`DELETE /api/v1/workspaces/{workspaceId}/nodes/{nodeId}?rowVersion=0`，无请求体，成功 HTTP 200 返回 `ApiResponse<Boolean>`、`data: true`。删除当前节点及所有后代，不删除空间本身；无归档、回收站、恢复接口，名称被释放。同名重建得到新 ID，旧 ID 重试返回 404，不影响新节点。无需更改 V004 或新增迁移。
+
+- OWNER/ADMIN/EDITOR 可操作，VIEWER 返回 403；先验权再读节点，跨空间或缺失节点返回 404。参数错误 400，源版本过期 409 `DOCUMENT_VERSION_CONFLICT`。
+- 共用空间树锁；Service 事务内读取源节点、校验版本、有限探测子树规模，再执行单条 DELETE。最多探测上限 + 1 条，超限返回 409 `DOCUMENT_DELETE_LIMIT_EXCEEDED`，没有部分提交。
+- `app.document.max-delete-nodes` / `DOCUMENT_MAX_DELETE_NODES` 默认 1000，包含源节点。测试覆盖 1000 成功/1001 拒绝；默认值仅是开发保护值，正式容量要结合压测与延迟目标调整。
+- DELETE 的 source CTE 重新核对源空间/ID/路径/版本并锁定源行，targets CTE 将候选行数限制为上限 + 1；超限禁止删除。整棵子树同语句删除以满足自引用外键，不使用 ON DELETE CASCADE，不在 Java 中递归逐行删除。影响行数与预检查不符则抛异常回滚。
+- 源节点 rowVersion 不是树版本：创建子节点不会递增父版本，因此删除作用于执行时的整棵子树，不承诺“仅删除用户预览时看到的后代”。空间树锁仍是所有结构写入必须遵守的协议；该方案不声称解决 Redis 失锁或并发撤权/归档。
+- 真实 PG 测试覆盖叶子/空目录/多层目录、跨空间隔离、同名重建、边界上限和 Spring 事务删除后故障回滚。测试只删除自建夹具，不删除用户业务数据。
+
+后续批量任务规划：大型打包下载、上传后的解析/转码、对象存储清理适合异步任务。消息只携带任务 ID/引用，不承载文件字节；需任务状态、可靠投递和消费幂等。大规模移动/删除仍需设计操作期间的写入屏障和失败恢复；MQ 本身不会消除长事务开销。当前不增加空 MQ 模块。
 
 #### Redisson 接入约定
 

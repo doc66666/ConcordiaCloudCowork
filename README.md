@@ -28,13 +28,15 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 
 上述接口沿用 `{code,message,data}` 响应格式。Workspace 的数据库迁移为 `V002`。
 
-文件树使用 `V004` 的 `core.document_node` 表，同时保存 `parent_id` 与 `ltree` 完整 ID 路径。已实现 `POST /api/v1/workspaces/{workspaceId}/nodes`：Bearer JWT 登录后，ACTIVE 的 OWNER/ADMIN/EDITOR 可创建文件夹或空文档目录条目；请求为 `{ "parentId": null, "name": "后端设计", "type": "FOLDER" }`，成功 HTTP 201 返回 `ApiResponse<DocumentNode>`。前端不提供路径；服务端查询同空间父文件夹、提前取号后构造 `w{workspaceId}.n{祖先ID}…n{自身ID}`，同目录重名返回 409。VIEWER 创建时返回 403，不可见空间或不存在的父节点返回 404，文档不能作为父节点。**创建入口已用 Redisson 空间树锁，先拿锁再进入事务，提交/回滚后解锁；默认等锁 1 秒、watchdog 租期 30 秒自动续期。争用超时返回 409，获取锁时 Redis 故障/中断返回 503。并发撤权/归档的一致性仍需另行协调。** 删除、正文和上传尚未实现；重命名和移动见下文。字段、流程及锁的边界集中在 [数据模型 §3.7](docs/04-data-model.md#37-document_nodev004-已实现的基础结构)。
+文件树使用 `V004` 的 `core.document_node` 表，同时保存 `parent_id` 与 `ltree` 完整 ID 路径。已实现 `POST /api/v1/workspaces/{workspaceId}/nodes`：Bearer JWT 登录后，ACTIVE 的 OWNER/ADMIN/EDITOR 可创建文件夹或空文档目录条目；请求为 `{ "parentId": null, "name": "后端设计", "type": "FOLDER" }`，成功 HTTP 201 返回 `ApiResponse<DocumentNode>`。前端不提供路径；服务端查询同空间父文件夹、提前取号后构造 `w{workspaceId}.n{祖先ID}…n{自身ID}`，同目录重名返回 409。VIEWER 创建时返回 403，不可见空间或不存在的父节点返回 404，文档不能作为父节点。**创建入口已用 Redisson 空间树锁，先拿锁再进入事务，提交/回滚后解锁；默认等锁 1 秒、watchdog 租期 30 秒自动续期。争用超时返回 409，获取锁时 Redis 故障/中断返回 503。并发撤权/归档的一致性仍需另行协调。** 正文和上传尚未实现；重命名、移动和删除见下文。字段、流程及锁的边界集中在 [数据模型 §3.7](docs/04-data-model.md#37-document_nodev004-已实现的基础结构)。
 
 已实现目录列表 `GET /api/v1/workspaces/{workspaceId}/nodes?parentId=10&afterId=0&limit=50`：省略 `parentId` 查询根目录，否则只查询该文件夹的直接子节点。ACTIVE 的 VIEWER 也可读；返回 `ApiResponse<List<DocumentNode>>`，空目录为 `data: []`。`limit` 默认 50、最多 100；按 ID 升序，下一页传上一页最后一个 ID 为 `afterId`，不足一页即结束。查询不拿 Redis 结构锁、不递归、不缓存；多次翻页不是同一快照，目录变化后可从 `afterId=0` 刷新。无需新增数据库迁移。
 
 已实现重命名 `PATCH /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/name`：请求 `{ "name": "新的名称", "rowVersion": 0 }`，ACTIVE 的 OWNER/ADMIN/EDITOR 可操作。成功 HTTP 200 返回更新后的 `ApiResponse<DocumentNode>`，版本加一；名称、修改时间之外，ID、父节点和路径等保持不变，目录后代不需要修改。使用与创建相同的 Redisson 空间树锁和 SQL 条件版本更新；同目录重名返回 409 `DOCUMENT_ALREADY_EXISTED`，旧版本返回 409 `DOCUMENT_VERSION_CONFLICT`，不存在/跨空间节点返回 404 `DOCUMENT_NOT_FOUND`。无需数据库迁移。
 
-已实现同空间移动 `PATCH /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/parent`：请求 `{ "targetParentId": 20, "rowVersion": 0 }`，目标 ID 为 null/省略表示空间根目录。禁止移到自身或后代；目标必须为同空间文件夹。复用空间树锁，在同一事务中修改源节点的父节点和路径、批量替换后代路径前缀；路径改变的节点版本加一。同父目录请求经过权限/版本检查后直接返回，版本不变。成功返回更新后的 `ApiResponse<DocumentNode>`；冲突不覆盖文件，也不会只提交半棵树。测试包含真实 PostgreSQL 子树更新、Spring 事务提交/失败回滚。删除、正文及上传仍待实现。
+已实现同空间移动 `PATCH /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/parent`：请求 `{ "targetParentId": 20, "rowVersion": 0 }`，目标 ID 为 null/省略表示空间根目录。禁止移到自身或后代；目标必须为同空间文件夹。复用空间树锁，在同一事务中修改源节点的父节点和路径、批量替换后代路径前缀；路径改变的节点版本加一。同父目录请求经过权限/版本检查后直接返回，版本不变。成功返回更新后的 `ApiResponse<DocumentNode>`；冲突不覆盖文件，也不会只提交半棵树。测试包含真实 PostgreSQL 子树更新、Spring 事务提交/失败回滚。删除见下文；正文及上传仍待实现。
+
+已实现物理删除 `DELETE /api/v1/workspaces/{workspaceId}/nodes/{nodeId}?rowVersion=0`：无请求体，OWNER/ADMIN/EDITOR 可删除节点及全部当前后代，成功返回 HTTP 200、`ApiResponse<Boolean>` 的 `data: true`。无归档或撤销，重复删除已不存在的 ID 返回 404。使用同一空间树锁和单事务；默认最多删除 1000 个节点（含自身），由 `DOCUMENT_MAX_DELETE_NODES` 配置，超限返回 409 `DOCUMENT_DELETE_LIMIT_EXCEEDED` 且不删除任何节点。该值是开发保护值，不是性能容量承诺。源版本不代表整棵子树版本。无需数据库迁移。大规模异步操作/对象存储清理留待后续 MQ 任务设计。
 
 空间成员管理同样需要 Access Token，所有返回值也包在 `ApiResponse` 的 `data` 字段中。只有当前 `ACTIVE` 成员能查看成员；`OWNER` 可管理非 Owner 成员，`ADMIN` 只能管理 `EDITOR/VIEWER`，也不能授予 `ADMIN`。Owner 转让不属于这组接口。
 
@@ -61,11 +63,19 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 
 ```text
 backend/services/core-service/   当前 Java 21 Spring Boot 服务
+backend/services/collaboration-service/ 独立实时服务（健康检查；本机开发 WebSocket echo）
+frontend/web/                   React + TypeScript 基础工作台
 deploy/compose/local/            PostgreSQL、Redis、Nacos 本地环境
 docs/                            架构、实施计划和 API 文档
 ```
 
 ## 本地基础设施
+
+实时接入已贯通：`POST /api/v1/documents/{documentId}/ws-tickets` 使用 Bearer JWT + 两个客户端 UUID，签发默认 30 秒的 Redis 票据；前端主动连接返回的 URL，Netty 在升级前用 GETDEL 消费票据并校验，将身份绑定到 Channel。文档弹窗可“建立实时连接”并发送测试消息。**当前只有本机鉴权 echo；JOIN、持续权限复核和 Yjs 编辑仍未实现。** 请求/响应及 Redis 契约见 [实时协议 §4.2](docs/06-realtime-protocol.md#42-ws-ticket)。
+
+最小前端已接入真实后端：登录/会话恢复、空间列表与创建、目录浏览、创建、重命名、移动和永久删除。正文编辑、上传和实时协作尚未接入。
+
+Java 服务启动到 8080 后，在 `frontend/web` 运行 `npm ci`、`npm run dev`，访问 <http://127.0.0.1:5173/>。开发账号、测试命令及功能边界见 [前端使用说明](frontend/web/README.md)。
 
 在 WSL 中进入 `deploy/compose/local`，复制环境变量示例并启动容器：
 
@@ -75,5 +85,7 @@ docker compose up -d
 ```
 
 Java 应用使用 `local` Profile，从 Windows/IDEA 启动 `core-service`。
+
+新建的 `collaboration-service` 可独立启动，不需要数据库或 `local` Profile；HTTP 默认 `127.0.0.1:8081`。父 POM 统一依赖版本，不合并两个服务的运行进程。启动及验证方式见 [实时服务骨架说明](backend/services/collaboration-service/README.md)。
 
 详细步骤参见 [Day 1 启动文档](docs/10-day-1-bootstrap.md)，当前已实现认证接口参见 [OpenAPI 文档](docs/api/openapi-implemented-auth-v0.1.yaml)。

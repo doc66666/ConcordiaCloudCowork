@@ -1,0 +1,130 @@
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+
+export function Icon({
+  name,
+  size = 18,
+}: {
+  name:
+    | "folder"
+    | "file"
+    | "plus"
+    | "arrow"
+    | "refresh"
+    | "grid"
+    | "logout"
+    | "search"
+    | "edit"
+    | "move"
+    | "trash"
+    | "close";
+  size?: number;
+}) {
+  const paths: Record<string, ReactNode> = {
+    folder: <path d="M3 7V5h6l2 2h10v13H3V7Z" />,
+    file: (
+      <>
+        <path d="M5 3h9l5 5v13H5V3Z M14 3v6h5" />
+        <path d="M9 13h6M9 17h5" />
+      </>
+    ),
+    plus: <path d="M12 5v14M5 12h14" />,
+    arrow: <path d="m9 5 7 7-7 7" />,
+    refresh: (
+      <>
+        <path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" />
+      </>
+    ),
+    grid: (
+      <>
+        <rect x="3" y="3" width="7" height="7" rx="1" />
+        <rect x="14" y="3" width="7" height="7" rx="1" />
+        <rect x="3" y="14" width="7" height="7" rx="1" />
+        <rect x="14" y="14" width="7" height="7" rx="1" />
+      </>
+    ),
+    logout: <path d="M10 4H4v16h6M9 12h12m-5-5 5 5-5 5" />,
+    search: (
+      <>
+        <circle cx="10" cy="10" r="6" />
+        <path d="m15 15 5 5" />
+      </>
+    ),
+    edit: <path d="m4 16 12-12 4 4-12 12H4v-4Z M13 7l4 4" />,
+    move: <path d="M3 7V5h6l2 2h10v13H3V7Z M8 13h8m-3-3 3 3-3 3" />,
+    trash: <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7" />,
+    close: <path d="m6 6 12 12M6 18 18 6" />,
+  };
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
+export function Logo() {
+  return (
+    <span className="brand">
+      <img src="/favicon.svg" alt="" />
+      Concordia<span className="brand-dot">.</span>
+    </span>
+  );
+}
+export function Modal({
+  title,
+  children,
+  close,
+  busy = false,
+}: {
+  title: string;
+  children: ReactNode;
+  close: () => void;
+  busy?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="modal"
+      aria-labelledby="modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) close();
+      }}
+    >
+      <div className="modal-head">
+        <h2 id="modal-title">{title}</h2>
+        <button
+          className="icon-button"
+          aria-label="关闭窗口"
+          disabled={busy}
+          onClick={close}
+        >
+          <Icon name="close" />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+export function Alert({ message }: { message: string }) {
+  return message ? (
+    <div className="alert" role="alert">
+      {message}
+    </div>
+  ) : null;
+}

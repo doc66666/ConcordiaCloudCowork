@@ -98,6 +98,8 @@ Origin: https://allowed-ui.example
 
 ### 4.2 WS ticket
 
+**实现状态（2026-10-04）：已接通 core 签发 → 前端主动建立 WebSocket → collaboration 原子消费票据并鉴权 → 文本回显。只允许本机诊断；JOIN、持续权限复核、协议子版本协商、正文/Yjs 均未实现。当前 echo 不实现本文后续 JSON 控制帧协议。**
+
 浏览器先使用 HTTPS access token 请求一次性 ticket：
 
 ```http
@@ -111,10 +113,44 @@ Content-Type: application/json
 }
 ```
 
-ticket 的服务端语义：
+签发成功返回 HTTP 201，`Cache-Control: no-store`，沿用现有 `ApiResponse`，不额外包装：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "webSocketUrl": "ws://127.0.0.1:8082/realtime?ticket=<随机值>",
+    "expiresInSeconds": 30,
+    "expiresAt": "2026-10-04T08:00:30Z"
+  }
+}
+```
+
+当前签发逻辑：
+
+- JWT 提供 userId；前端只提供两个 UUID。deviceId 标识浏览器端，clientInstanceId 标识本次编辑器实例，都不是认证凭据。
+- 一个数据库查询验证用户、空间、成员均 ACTIVE，以及角色为 OWNER/ADMIN/EDITOR/VIEWER；不可见/不存在统一 404，文件夹返回 400。
+- `SecureRandom` 生成 32 字节，Base64URL 编码为 43 字符 ticket。Redis key 为 `ccw:ws:ticket:<SHA-256(ticket)的小写十六进制>`，不会直接存原始 ticket。
+- Redis value 是 JSON：`schemaVersion=1`、`userId`、`workspaceId`、`documentId`、`nodeType=DOCUMENT`、`role`、`permissionVersion`、`deviceId`、`clientInstanceId`、`issuedAt`、`expiresAt`。时间使用 UTC ISO-8601；ID/版本为整数；UUID 转小写。
+- `permissionVersion` 是 **workspace.permission_version**，不是文件 rowVersion 或成员自己的版本。role/version 仅是签发时快照，不能代替 JOIN 时权限复核。
+- 一条 Redis SET NX + TTL 完成存储；默认 30 秒，配置仅允许 1～60 秒。Redis 失败返回 503，不降级匿名放行。不新增数据库表。
+- `REALTIME_PUBLIC_URL` 配置返回的连接地址；本机可用 ws，非本机要求 wss，地址不含 query/fragment。`WS_TICKET_TTL_SECONDS` 配置票据期限，与登录 JWT 的 24 小时有效期无关。
+- 每次请求都生成新票据，不做幂等重放。签发限流待补，正式部署前必须完成；含 ticket 的 URL 不能写日志或浏览器持久存储。
+
+当前消费端行为：
+
+- `WsTicketHandshakeHandler` 位于 HTTP 聚合之后、WebSocket 升级之前；校验 GET/Upgrade/路径/Origin 与单个 ticket 参数。
+- 独立有界 authWorkers 负责同步 Redis 查询，避免阻塞 I/O 线程；GETDEL 原子取出并删除。随后校验 schemaVersion、文档类型、身份字段、角色、UUID、issuedAt/expiresAt。未知 schema、损坏数据与过期票据均拒绝且不回填。
+- 成功后将同一个 DTO 放入 Channel Attribute，并清除请求 URI 的敏感 query，再交给 Netty 升级。票据不是 JWT，不重新信任前端自报 userId/role。
+- 无效票据 401，非法/缺失 Origin 403，错误路径 404，Redis 故障 503。每次重连重新申请票据；网络失败可能已消费票据，不重试旧值。
+- 前端显式点击“建立实时连接”申请票据并 new WebSocket；关闭弹窗/切换空间/退出登录时销毁连接，晚到的申请结果不会重新连接。只保存非秘密的 deviceId，不持久化票据。
+- 单次消费保证针对正常工作的 Redis 实例；复制/故障转移场景不宣称端到端 exactly-once。尚无连接撤权机制，因此当前只允许诊断回显，不能把接入认证当正文写权限。
+
+正式协议仍须遵循的语义：
 
 - 高熵随机值，默认 30 秒过期、只能消费一次，并绑定 `userId/documentId/deviceId/clientInstanceId/permissionVersion`。
-- Redis 原子执行“存在、未消费、绑定信息匹配 → 标记已消费”。
+- Redis 原子取出并删除，消费后校验服务端绑定信息；校验失败同样不恢复票据。
 - gateway 在返回 HTTP `101 Switching Protocols` 前消费 ticket；无效/过期 ticket 直接以 HTTP `401/403` 拒绝升级。
 - ticket 不包含长期权限承诺；JOIN 时仍查询/校验当前文档权限，并要求 JOIN 的 document/client instance 与 ticket 绑定一致。
 - ticket、JWT、update bytes 不写日志。

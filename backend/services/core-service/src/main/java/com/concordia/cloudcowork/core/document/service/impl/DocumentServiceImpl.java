@@ -10,6 +10,7 @@ import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.service.DocumentService;
 import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
 import org.postgresql.util.PSQLException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,20 +25,57 @@ public class DocumentServiceImpl implements DocumentService {
     private final DocumentMapper documentMapper;
     private final WorkSpaceService workSpaceService;
     private final Clock clock;
+    private final int maxDeleteNodes;
 
 
     public DocumentServiceImpl(DocumentMapper documentMapper,
                                WorkSpaceService workSpaceService,
-                               Clock clock) {
+                               Clock clock,
+                               @Value("${app.document.max-delete-nodes:1000}") int maxDeleteNodes) {
+        if (maxDeleteNodes < 1 || maxDeleteNodes == Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("max-delete-nodes must be between 1 and 2147483646");
+        }
         this.documentMapper = documentMapper;
         this.workSpaceService = workSpaceService;
         this.clock = clock;
+        this.maxDeleteNodes = maxDeleteNodes;
+    }
+
+    @Override
+    @Transactional
+    public boolean deleteNode(Long userId, Long workspaceId, Long nodeId, Long rowVersion) {
+        if (workspaceId == null || workspaceId <= 0 || nodeId == null || nodeId <= 0
+                || rowVersion == null || rowVersion < 0) {
+            throw new InvalidDocumentRequestException("Node IDs must be positive and rowVersion must be nonnegative");
+        }
+        workSpaceService.requireEditableWorkspace(userId, workspaceId);
+        DocumentNode node = documentMapper.findById(workspaceId, nodeId)
+                .orElseThrow(DocumentNotFoundException::new);
+        if (!node.getRowVersion().equals(rowVersion)) {
+            throw new DocumentVersionConflictException();
+        }
+        // 最多探测上限 + 1 条，而不是为超大树计算完整 COUNT(*)。
+        int expected = documentMapper.countSubtreeUpTo(workspaceId, node.getPath(), maxDeleteNodes + 1);
+        if (expected > maxDeleteNodes) {
+            throw new DocumentDeleteLimitExceededException(maxDeleteNodes);
+        }
+        if (expected < 1) {
+            throw new DocumentVersionConflictException();
+        }
+        // SQL 再次检查源版本、路径和规模；整棵子树用一条 DELETE，不分批提交。
+        int deleted = documentMapper.deleteSubtree(workspaceId, nodeId, node.getPath(), rowVersion, maxDeleteNodes);
+        if (deleted != expected) {
+            // 包括 0 行或查询后树发生变化的情况；异常让已执行的删除也回滚。
+            throw new DocumentVersionConflictException();
+        }
+        // TODO(async-files): 接入正文/对象存储后，用可靠任务处理关联数据清理，禁止直接 DB + MQ 双写。
+        return true;
     }
 
     @Override
     // HTTP 入口由 DocumentController 获取 Redisson 空间树锁，事务结束后释放。
     // 不要把解锁移到本方法 finally：Spring 在方法返回后才提交事务。
-    // 移动/重命名已使用相同锁；将来的删除及其它调用入口也需采用同一锁协议。
+    // 创建/移动/重命名/删除共用此锁；其他调用入口也需采用同一锁协议。
     // 空间归档、成员撤权仍需数据库侧协调；现有 PG 行锁不会自动与 Redis 锁互斥。
     // watchdog 不能防止所有失锁场景，唯一约束等数据库保护必须保留。
     @Transactional

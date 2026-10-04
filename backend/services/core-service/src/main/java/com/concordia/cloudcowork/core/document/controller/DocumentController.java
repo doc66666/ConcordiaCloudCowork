@@ -41,6 +41,20 @@ public class DocumentController {
         this.redissonClient = redissonClient;
         this.lockWaitMs = lockWaitMs;
     }
+    @DeleteMapping("/{nodeId}")
+    public ApiResponse<Boolean> deleteNode(
+            @PathVariable Long workspaceId,
+            @PathVariable Long nodeId,
+            @RequestParam Long rowVersion,
+            @AuthenticationPrincipal Jwt jwt) {
+        RLock lock = acquireWorkspaceTreeLock(workspaceId);
+        try {
+            return ApiResponse.ok(documentService.deleteNode(userId(jwt), workspaceId, nodeId, rowVersion));
+        } finally {
+            releaseWorkspaceTreeLock(lock, workspaceId);
+        }
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<DocumentNode> createNode(

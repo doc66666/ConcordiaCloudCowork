@@ -1,0 +1,54 @@
+package com.concordia.cloudcowork.collaborationservice.config;
+
+import com.concordia.cloudcowork.collaborationservice.handler.RealtimeTextHandler;
+import com.concordia.cloudcowork.collaborationservice.handler.WsTicketHandshakeHandler;
+import com.concordia.cloudcowork.collaborationservice.service.WsTicketService;
+import io.netty.util.concurrent.EventExecutorGroup;
+import io.netty.handler.timeout.ReadTimeoutHandler;
+import java.util.Set;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelPipeline;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.handler.codec.http.HttpObjectAggregator;
+import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.codec.http.websocketx.WebSocketFrameAggregator;
+import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolConfig;
+import io.netty.handler.codec.http.websocketx.WebSocketServerProtocolHandler;
+
+public class RealtimeChannelInitializer
+        extends ChannelInitializer<SocketChannel> {
+    private final WsTicketService tickets;
+    private final EventExecutorGroup authWorkers;
+    private final Set<String> origins;
+
+    public RealtimeChannelInitializer(WsTicketService tickets, EventExecutorGroup authWorkers, Set<String> origins) {
+        this.tickets = tickets;
+        this.authWorkers = authWorkers;
+        this.origins = origins;
+    }
+
+    @Override
+    protected void initChannel(SocketChannel channel) {
+
+        ChannelPipeline pipeline = channel.pipeline();
+        pipeline.addLast("handshakeDeadline", new ReadTimeoutHandler(10));
+
+        pipeline.addLast(new HttpServerCodec());
+
+        pipeline.addLast(new HttpObjectAggregator(8 * 1024));
+        // 同步 Redis 调用在独立线程执行，不占用连接的 I/O 线程。
+        pipeline.addLast(authWorkers, "ticketAuth", new WsTicketHandshakeHandler(tickets, origins));
+
+        WebSocketServerProtocolConfig config =
+                WebSocketServerProtocolConfig.newBuilder()
+                        .websocketPath("/realtime")
+                        .maxFramePayloadLength(64 * 1024)
+                        .build();
+
+        pipeline.addLast(new WebSocketServerProtocolHandler(config));
+
+        pipeline.addLast(new WebSocketFrameAggregator(64 * 1024));
+
+        pipeline.addLast(new RealtimeTextHandler());
+    }
+}

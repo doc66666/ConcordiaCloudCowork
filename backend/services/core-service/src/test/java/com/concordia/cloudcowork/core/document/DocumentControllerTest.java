@@ -8,6 +8,7 @@ import com.concordia.cloudcowork.core.document.exception.InvalidDocumentRequestE
 import com.concordia.cloudcowork.core.document.exception.DocumentNotFoundException;
 import com.concordia.cloudcowork.core.document.exception.DocumentVersionConflictException;
 import com.concordia.cloudcowork.core.document.exception.DocumentMoveInvalidTargetException;
+import com.concordia.cloudcowork.core.document.exception.DocumentDeleteLimitExceededException;
 import com.concordia.cloudcowork.core.document.handler.DocumentExceptionHandler;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Controller/validation/advice checks, not a replacement for JWT filter-chain integration tests. */
@@ -67,6 +69,61 @@ class DocumentControllerTest {
     void clearContext() {
         SecurityContextHolder.clearContext();
         Thread.interrupted();
+    }
+
+    @Test
+    void deletesAndReturnsBooleanUnderTreeLock() throws Exception {
+        when(service.deleteNode(8L, 7L, 10L, 0L)).thenReturn(true);
+        mvc.perform(delete(url + "/10").param("rowVersion", "0"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value("OK"))
+                .andExpect(jsonPath("$.data").value(true));
+        var order = inOrder(lock, service);
+        order.verify(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+        order.verify(service).deleteNode(8L, 7L, 10L, 0L);
+        order.verify(lock).unlock();
+    }
+
+    @Test
+    void missingAndMalformedDeleteVersionDoNotAcquireLock() throws Exception {
+        mvc.perform(delete(url + "/10")).andExpect(status().isBadRequest());
+        mvc.perform(delete(url + "/10").param("rowVersion", "invalid")).andExpect(status().isBadRequest());
+        verifyNoInteractions(service, redisson, lock);
+    }
+
+    @Test
+    void deleteMapsErrorsAndAlwaysReleasesAcquiredLock() throws Exception {
+        RuntimeException[] errors = {new WorkspaceForbiddenException(), new WorkspaceNotFoundException(),
+                new DocumentNotFoundException(), new DocumentVersionConflictException(),
+                new DocumentDeleteLimitExceededException(1000), new InvalidDocumentRequestException(),
+                new DataIntegrityViolationException("test database failure")};
+        int[] statuses = {403, 404, 404, 409, 409, 400, 500};
+        String[] codes = {"WORKSPACE_FORBIDDEN", "WORKSPACE_NOT_FOUND", "DOCUMENT_NOT_FOUND",
+                "DOCUMENT_VERSION_CONFLICT", "DOCUMENT_DELETE_LIMIT_EXCEEDED", "INVALID_DOCUMENT_REQUEST", "DATABASE_ERROR"};
+        for (int i = 0; i < errors.length; i++) {
+            clearInvocations(lock, service);
+            doThrow(errors[i]).when(service).deleteNode(8L, 7L, 10L, 0L);
+            mvc.perform(delete(url + "/10").param("rowVersion", "0"))
+                    .andExpect(status().is(statuses[i])).andExpect(jsonPath("$.code").value(codes[i]));
+            var order = inOrder(lock, service);
+            order.verify(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+            order.verify(service).deleteNode(8L, 7L, 10L, 0L);
+            order.verify(lock).unlock();
+        }
+    }
+
+    @Test
+    void deleteLockFailuresDoNotReachServiceAndUnlockFailurePreservesSuccess() throws Exception {
+        when(lock.tryLock(1000, TimeUnit.MILLISECONDS)).thenReturn(false);
+        mvc.perform(delete(url + "/10").param("rowVersion", "0")).andExpect(status().isConflict());
+        when(lock.tryLock(1000, TimeUnit.MILLISECONDS)).thenThrow(new RedisException("test unavailable"));
+        mvc.perform(delete(url + "/10").param("rowVersion", "0")).andExpect(status().isServiceUnavailable());
+        verifyNoInteractions(service);
+        verify(lock, never()).unlock();
+        doReturn(true).when(lock).tryLock(1000, TimeUnit.MILLISECONDS);
+        when(service.deleteNode(8L, 7L, 10L, 0L)).thenReturn(true);
+        doThrow(new RedisException("test release failure")).when(lock).unlock();
+        mvc.perform(delete(url + "/10").param("rowVersion", "0"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data").value(true));
     }
 
     @Test
