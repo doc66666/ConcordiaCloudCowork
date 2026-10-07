@@ -73,8 +73,62 @@ services:
       retries: 20
     restart: unless-stopped
 
+  mq-namesrv:
+    image: apache/rocketmq:5.5.0
+    profiles: ["mq"]
+    environment:
+      JAVA_OPT_EXT: "-Xms128m -Xmx256m -Xmn64m -XX:ActiveProcessorCount=2"
+    command: ["sh", "mqnamesrv"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/9876'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  mq-broker:
+    image: apache/rocketmq:5.5.0
+    profiles: ["mq"]
+    depends_on:
+      mq-volume-init:
+        condition: service_completed_successfully
+      mq-namesrv:
+        condition: service_healthy
+    environment:
+      NAMESRV_ADDR: mq-namesrv:9876
+      JAVA_OPT_EXT: "-Xms256m -Xmx768m -Xmn128m -XX:MaxDirectMemorySize=256m -XX:ActiveProcessorCount=2"
+    command: ["sh", "mqbroker", "--enable-proxy", "-c", "/home/rocketmq/broker.conf", "-pc", "/home/rocketmq/rmq-proxy.json"]
+    # 无 ACL/TLS 的学习环境只绑定回环地址，不能直接开放公网。
+    ports:
+      - "127.0.0.1:18081:18081"
+    volumes:
+      - ./rocketmq/broker.conf:/home/rocketmq/broker.conf:ro
+      - ./rocketmq/rmq-proxy.json:/home/rocketmq/rmq-proxy.json:ro
+      - mq_store:/home/rocketmq/store
+      - mq_logs:/home/rocketmq/logs
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/18081'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  mq-volume-init:
+    image: apache/rocketmq:5.5.0
+    profiles: ["mq"]
+    user: "0:0"
+    # 官方镜像使用 UID 3000；只调整这两个专用 volume 根目录的所有者。
+    entrypoint: ["sh", "-c", "chown 3000:3000 /home/rocketmq/store /home/rocketmq/logs"]
+    volumes:
+      - mq_store:/home/rocketmq/store
+      - mq_logs:/home/rocketmq/logs
+    restart: "no"
+
 volumes:
   postgres_data:
   nacos_data:
   nacos_logs:
   redis_data:
+  mq_store:
+  mq_logs:

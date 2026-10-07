@@ -16,6 +16,16 @@ import java.util.Optional;
 @Mapper
 public interface WorkspaceMapper {
 
+    @Select("SELECT permission_version FROM core.workspace WHERE id = #{workspaceId}")
+    Long findPermissionVersion(@Param("workspaceId") long workspaceId);
+
+    @Select("""
+            SELECT id, name, description, slug, owner_user_id, status,
+                   permission_version, created_at, updated_at, row_version
+            FROM core.workspace WHERE id = #{workspaceId}
+            """)
+    Optional<Workspace> findById(@Param("workspaceId") long workspaceId);
+
     @Insert("""
             INSERT INTO core.workspace (
                 name, description, slug, owner_user_id, status,

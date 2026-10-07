@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.workspace.service.impl;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.workspace.exception.InvalidWorkspaceListRequestException;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceForbiddenException;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceNotFoundException;
@@ -48,7 +50,7 @@ class WorkSpaceServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new WorkSpaceServiceImpl(mapper,
-                Clock.fixed(Instant.parse("2026-09-25T00:00:00Z"), ZoneOffset.UTC));
+                Clock.fixed(Instant.parse("2026-09-25T00:00:00Z"), ZoneOffset.UTC), references(null, mapper, null, null));
     }
 
     @Test

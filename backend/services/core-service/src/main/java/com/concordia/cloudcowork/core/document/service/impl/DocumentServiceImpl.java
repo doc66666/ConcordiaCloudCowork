@@ -13,6 +13,7 @@ import org.postgresql.util.PSQLException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -26,12 +27,14 @@ public class DocumentServiceImpl implements DocumentService {
     private final WorkSpaceService workSpaceService;
     private final Clock clock;
     private final int maxDeleteNodes;
+    private final ReferenceDataService references;
 
 
     public DocumentServiceImpl(DocumentMapper documentMapper,
                                WorkSpaceService workSpaceService,
                                Clock clock,
-                               @Value("${app.document.max-delete-nodes:1000}") int maxDeleteNodes) {
+                               @Value("${app.document.max-delete-nodes:1000}") int maxDeleteNodes,
+                               ReferenceDataService references) {
         if (maxDeleteNodes < 1 || maxDeleteNodes == Integer.MAX_VALUE) {
             throw new IllegalArgumentException("max-delete-nodes must be between 1 and 2147483646");
         }
@@ -39,6 +42,7 @@ public class DocumentServiceImpl implements DocumentService {
         this.workSpaceService = workSpaceService;
         this.clock = clock;
         this.maxDeleteNodes = maxDeleteNodes;
+        this.references = references;
     }
 
     @Override
@@ -63,12 +67,14 @@ public class DocumentServiceImpl implements DocumentService {
             throw new DocumentVersionConflictException();
         }
         // SQL 再次检查源版本、路径和规模；整棵子树用一条 DELETE，不分批提交。
+        List<Long> affectedIds = documentMapper.findSubtreeIds(workspaceId, node.getPath());
         int deleted = documentMapper.deleteSubtree(workspaceId, nodeId, node.getPath(), rowVersion, maxDeleteNodes);
         if (deleted != expected) {
             // 包括 0 行或查询后树发生变化的情况；异常让已执行的删除也回滚。
             throw new DocumentVersionConflictException();
         }
         // TODO(async-files): 接入正文/对象存储后，用可靠任务处理关联数据清理，禁止直接 DB + MQ 双写。
+        references.documentsDeleted(affectedIds);
         return true;
     }
 
@@ -120,6 +126,7 @@ public class DocumentServiceImpl implements DocumentService {
         if (inserted != 1) {
             throw new IllegalStateException("Expected one document node row, inserted " + inserted);
         }
+        references.documentChanged(nodeId);
         return documentNode;
     }
 
@@ -133,7 +140,7 @@ public class DocumentServiceImpl implements DocumentService {
         // 查看不要求编辑权限：ACTIVE 的 VIEWER 也可读。先验权，再查询父节点。
         workSpaceService.getWorkspace(userId, workspaceId);
         if (parentId != null) {
-            DocumentNode parent = documentMapper.findById(workspaceId, parentId)
+            DocumentNode parent = references.findDocument(workspaceId, parentId)
                     .orElseThrow(DocumentParentNotFoundException::new);
             if (parent.getType() != DocumentNodeType.FOLDER) {
                 throw new DocumentParentNotFolderException();
@@ -172,6 +179,7 @@ public class DocumentServiceImpl implements DocumentService {
         }
         String oldPath = node.getPath();
         String newPath = buildMovedPath(node, targetParent);
+        List<Long> affectedIds = documentMapper.findSubtreeIds(workspaceId, oldPath);
         Instant now = clock.instant();
         try {
             int updated = documentMapper.moveNode(
@@ -190,6 +198,7 @@ public class DocumentServiceImpl implements DocumentService {
             }
             throw e;
         }
+        references.documentsChanged(affectedIds);
         return documentMapper
                 .findById(workspaceId, nodeId)
                 .orElseThrow(() -> new IllegalStateException("Moved document node disappeared inside transaction"));
@@ -226,6 +235,7 @@ public class DocumentServiceImpl implements DocumentService {
             throw new IllegalStateException("Expected one renamed document node row, updated " + updated);
         }
         // 从数据库重读更新后的时间和版本，直接返回同一个实体类型。
+        references.documentChanged(nodeId);
         return documentMapper.findById(workspaceId, nodeId)
                 .orElseThrow(() -> new IllegalStateException("Renamed document node disappeared inside transaction"));
     }

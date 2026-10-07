@@ -15,7 +15,7 @@ function deviceId() {
   } catch { return crypto.randomUUID(); }
 }
 
-/** 连接诊断，不是文档编辑器；关闭文档/切换空间/退出登录时随组件销毁断开。 */
+/** JOIN 会话诊断，不是文档编辑器；关闭文档/切换空间/退出登录时销毁连接。 */
 export default function RealtimeConnection({ documentId }: { documentId: number }) {
   const [status, setStatus] = useState("尚未连接");
   const [error, setError] = useState("");
@@ -65,15 +65,36 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
       if (current !== generation.current) return;
       setStatus("正在验证票据并建立连接…");
       const ws = new WebSocket(ticket.webSocketUrl);
+      const joinRequestId = crypto.randomUUID();
+      let joined = false;
       socket.current = ws;
       ws.onopen = () => {
         if (current !== generation.current) { ws.close(); return; }
-        if (timer.current) clearTimeout(timer.current);
-        pending.current = false;
-        setBusy(false); setConnected(true); setStatus("已连接（票据验证通过）");
+        setStatus("连接已建立，正在复核权限并加入文档会话…");
+        ws.send(JSON.stringify({ v: "0.1", type: "JOIN", requestId: joinRequestId,
+          data: { documentId: String(documentId), clientInstanceId: clientId.current,
+            lastSeenServerSeq: "0", schemaVersion: 1 } }));
       };
       ws.onmessage = (event) => {
-        if (current === generation.current && typeof event.data === "string") setReply(event.data.slice(0, 256));
+        if (current !== generation.current || typeof event.data !== "string") return;
+        try {
+          const message = JSON.parse(event.data);
+          if (message?.v !== "0.1" || typeof message.type !== "string" || !message.data) {
+            fail("服务器返回了无法识别的实时协议消息。"); return;
+          }
+          if (message.type === "JOIN_ACCEPTED" && message.requestId === joinRequestId
+            && message.data.documentId === String(documentId)) {
+            joined = true;
+            if (timer.current) clearTimeout(timer.current);
+            pending.current = false;
+            setBusy(false); setConnected(true); setStatus("已加入文档会话（当前权限验证通过）");
+          } else if (message.type === "ERROR") {
+            const description = typeof message.data.message === "string" ? message.data.message.slice(0, 256) : "实时请求失败";
+            if (!joined) fail(description);
+            else setError(description);
+          }
+          setReply(event.data.slice(0, 512));
+        } catch { fail("服务器返回了无法识别的实时协议消息。"); }
       };
       ws.onerror = () => fail("握手失败：请检查服务、票据有效期与允许的页面来源。重试会申请新票据。");
       ws.onclose = () => {
@@ -86,17 +107,19 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
   }
 
   return <section aria-label="实时连接诊断">
-    <p className="muted">仅验证实时连接与文本回显，不会读取或保存文档正文。</p>
+    <p className="muted">验证票据、最新权限与文档会话；测试消息为 PING，不会读取或保存文档正文。</p>
     <p role="status">{status}</p>
     <Alert message={error} />
-    {reply && <p aria-label="服务器回显">{reply}</p>}
+    {reply && <p aria-label="服务器响应">{reply}</p>}
     <div className="modal-actions">
       {!connected && <button className="primary" disabled={busy} onClick={() => void connect()}>
         {busy ? "正在连接…" : "建立实时连接"}
       </button>}
       {connected && <>
         <button className="primary" onClick={() => {
-          if (socket.current?.readyState === WebSocket.OPEN) socket.current.send("连接测试");
+          if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify({
+            v: "0.1", type: "PING", requestId: crypto.randomUUID(), data: {},
+          }));
         }}>发送测试消息</button>
         <button className="secondary" onClick={() => {
           dispose(); setBusy(false); setConnected(false); setStatus("已主动断开");

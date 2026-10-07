@@ -7,7 +7,7 @@ import com.concordia.cloudcowork.core.document.handler.DocumentExceptionHandler;
 import com.concordia.cloudcowork.core.document.model.vo.WsTicketVo;
 import com.concordia.cloudcowork.core.document.service.WsTicketService;
 import com.concordia.cloudcowork.core.identity.config.SecurityConfig;
-import com.concordia.cloudcowork.core.shared.exception.GlobalExceptionHandler;
+import com.concordia.cloudcowork.core.shared.handler.GlobalExceptionHandler;
 import org.junit.jupiter.api.*;
 import org.springframework.context.annotation.*;
 import org.springframework.mock.web.MockServletContext;

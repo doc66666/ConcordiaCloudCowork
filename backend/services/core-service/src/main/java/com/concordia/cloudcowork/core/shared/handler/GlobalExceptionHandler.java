@@ -1,4 +1,4 @@
-package com.concordia.cloudcowork.core.shared.exception;
+package com.concordia.cloudcowork.core.shared.handler;
 
 import com.concordia.cloudcowork.core.shared.model.vo.ApiResponse;
 import org.slf4j.Logger;

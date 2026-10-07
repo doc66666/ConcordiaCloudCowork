@@ -1,0 +1,19 @@
+package com.concordia.cloudcowork.collaborationservice.model.enums;
+
+/** 沿用实时协议中已经约定的错误码；按实际实现逐步补充。 */
+public enum RealtimeErrorCode {
+    AUTH_REQUIRED,
+    MALFORMED_CONTROL_FRAME,
+    DOCUMENT_NOT_ACCESSIBLE,
+    AUTHORIZATION_UNAVAILABLE,
+    JOIN_REQUIRED,
+    JOIN_IN_PROGRESS,
+    JOIN_TIMEOUT,
+    ONE_DOCUMENT_PER_CONNECTION,
+    UNSUPPORTED_MESSAGE_TYPE,
+    PROTOCOL_VERSION_UNSUPPORTED,
+    CONTROL_FRAME_TOO_LARGE,
+    INVALID_BINARY_KIND,
+    SERVER_OVERLOADED,
+    INTERNAL_ERROR
+}

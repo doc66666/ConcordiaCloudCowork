@@ -6,7 +6,7 @@ spring:
       discovery:
         enabled: ${NACOS_DISCOVERY_ENABLED:false}
         server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
-
+        ip: 127.0.0.1
 server:
   port: 8080
 
@@ -21,11 +21,26 @@ mybatis:
   configuration:
     map-underscore-to-camel-case: true
 
+# 当前启动时读取；未来 Nacos Config 使用相同 key，并显式实现动态刷新。
+outbox:
+  lease-seconds: ${OUTBOX_LEASE_SECONDS:30}
+  dispatch:
+    interval-ms: ${OUTBOX_DISPATCH_INTERVAL_MS:500}
+    initial-delay-ms: ${OUTBOX_DISPATCH_INITIAL_DELAY_MS:5000}
+    batch-size: ${OUTBOX_DISPATCH_BATCH_SIZE:4}
+    worker-count: ${OUTBOX_DISPATCH_WORKER_COUNT:4}
+    retry-delay-seconds: ${OUTBOX_RETRY_DELAY_SECONDS:5}
+
 app:
+  lookup-cache:
+    # 仅基础数据查询缓存；不是 JWT、刷新令牌或 WebSocket 票据有效期。
+    ttl-seconds: ${LOOKUP_CACHE_TTL_SECONDS:30}
   realtime:
-    # 已接通 Netty 票据鉴权；当前仅本机诊断 echo，尚未实现 JOIN/正文协作。
+    # 票据鉴权 + JOIN 会话接入；尚未实现正文协作。
     public-url: ${REALTIME_PUBLIC_URL:ws://127.0.0.1:8082/realtime}
     ticket-ttl-seconds: ${WS_TICKET_TTL_SECONDS:30}
+    # 未配置时拒绝所有内部验权请求；非本机部署还必须隔离内部路由并使用 TLS。
+    internal-service-token: ${INTERNAL_SERVICE_TOKEN:}
   document:
     # 开发阶段保护值，不是性能承诺；包含被删除节点本身。
     max-delete-nodes: ${DOCUMENT_MAX_DELETE_NODES:1000}

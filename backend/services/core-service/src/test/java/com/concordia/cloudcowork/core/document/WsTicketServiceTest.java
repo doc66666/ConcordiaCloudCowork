@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.document;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.document.exception.*;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.dto.CreateWsTicketDto;
@@ -32,7 +34,7 @@ class WsTicketServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new WsTicketServiceImpl(mapper, redis, json, Clock.fixed(now, ZoneOffset.UTC),
+        service = new WsTicketServiceImpl(references(null, null, null, mapper), redis, json, Clock.fixed(now, ZoneOffset.UTC),
                 30, "ws://127.0.0.1:8082/realtime");
         when(redis.opsForValue()).thenReturn(values);
         when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
@@ -145,13 +147,13 @@ class WsTicketServiceTest {
 
     @Test
     void rejectsLongLivedTicketsAndUnsafePublicUrls() {
-        assertThrows(IllegalArgumentException.class, () -> new WsTicketServiceImpl(mapper, redis,
+        assertThrows(IllegalArgumentException.class, () -> new WsTicketServiceImpl(references(null, null, null, mapper), redis,
                 json, Clock.systemUTC(), 86400, "ws://127.0.0.1:8082/realtime"));
         for (String url : new String[]{"http://localhost/realtime", "ws://example.com/realtime",
                 "wss://user:secret@example.com/realtime", "wss://example.com/realtime?ticket=foo",
                 "wss://example.com/realtime#foo"}) {
             assertThrows(IllegalArgumentException.class, () -> new WsTicketServiceImpl(
-                    mapper, redis, json, Clock.systemUTC(), 30, url));
+                    references(null, null, null, mapper), redis, json, Clock.systemUTC(), 30, url));
         }
     }
 }

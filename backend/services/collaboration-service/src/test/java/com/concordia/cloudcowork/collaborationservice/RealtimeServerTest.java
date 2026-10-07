@@ -13,15 +13,22 @@ import java.util.concurrent.*;
 import com.concordia.cloudcowork.collaborationservice.model.dto.WsTicketDataDto;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient;
+import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentAccessDto;
+import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeMessageCodec;
+import com.concordia.cloudcowork.collaborationservice.service.impl.DocumentSessionServiceImpl;
+import com.concordia.cloudcowork.collaborationservice.service.impl.ConnectionRegistryServiceImpl;
 
 class RealtimeServerTest {
     @Test
-    void actualWebSocketEchoAndShutdown() throws Exception {
+    void actualWebSocketHelloAndShutdown() throws Exception {
         var authThread = new java.util.concurrent.atomic.AtomicReference<String>();
         var server = new RealtimeServer(0, ticket -> {
             authThread.set(Thread.currentThread().getName());
-            return new WsTicketDataDto();
-        }, "http://localhost:5173");
+            return WsTicketServiceTest.data();
+        }, "http://localhost:5173", new DocumentSessionServiceImpl(mock(CoreDocumentAccessClient.class)),
+                new RealtimeMessageCodec(), new ConnectionRegistryServiceImpl());
         WebSocket socket = null;
         try (var client = HttpClient.newHttpClient()) {
             server.start();
@@ -40,8 +47,7 @@ class RealtimeServerTest {
                         }
                         @Override public void onError(WebSocket ws, Throwable error) { received.completeExceptionally(error); }
                     }).get(5, TimeUnit.SECONDS);
-            socket.sendText("hello", true).get(5, TimeUnit.SECONDS);
-            assertEquals("服务器收到：hello", received.get(5, TimeUnit.SECONDS));
+            assertTrue(received.get(5, TimeUnit.SECONDS).contains("\"type\":\"HELLO\""));
             assertTrue(authThread.get().startsWith("ticket-auth"), "Blocking auth must not run on an I/O thread");
             socket.abort();
             server.stop();
@@ -56,7 +62,9 @@ class RealtimeServerTest {
     @Test
     void bindFailureAlsoReleasesBothEventLoopGroups() throws Exception {
         try (var occupied = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))) {
-            var server = new RealtimeServer(occupied.getLocalPort(), ticket -> new WsTicketDataDto(), "http://localhost:5173");
+            var server = new RealtimeServer(occupied.getLocalPort(), ticket -> WsTicketServiceTest.data(), "http://localhost:5173",
+                    new DocumentSessionServiceImpl(mock(CoreDocumentAccessClient.class)), new RealtimeMessageCodec(),
+                    new ConnectionRegistryServiceImpl());
             try {
                 assertThrows(BindException.class, server::start);
                 assertTerminated(server);

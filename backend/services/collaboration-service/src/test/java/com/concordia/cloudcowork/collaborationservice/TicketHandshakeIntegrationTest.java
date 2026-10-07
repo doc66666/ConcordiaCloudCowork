@@ -3,6 +3,7 @@ package com.concordia.cloudcowork.collaborationservice;
 import com.concordia.cloudcowork.collaborationservice.server.RealtimeServer;
 import com.concordia.cloudcowork.collaborationservice.service.WsTicketService;
 import com.concordia.cloudcowork.collaborationservice.service.impl.WsTicketServiceImpl;
+import com.concordia.cloudcowork.collaborationservice.service.impl.ConnectionRegistryServiceImpl;
 import com.concordia.cloudcowork.collaborationservice.exception.WsTicketUnavailableException;
 import io.netty.channel.Channel;
 import org.junit.jupiter.api.*;
@@ -19,14 +20,19 @@ import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
+import com.concordia.cloudcowork.collaborationservice.service.DocumentSessionService;
+import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeMessageCodec;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
+        properties = "spring.cloud.nacos.discovery.enabled=false")
 @ActiveProfiles("local")
 @EnabledIfEnvironmentVariable(named = "COLLAB_REDIS_TEST", matches = "true")
 class TicketHandshakeIntegrationTest {
     @Autowired WsTicketService tickets;
     @Autowired StringRedisTemplate redis;
     @Autowired ObjectMapper json;
+    @Autowired DocumentSessionService sessions;
+    @Autowired RealtimeMessageCodec codec;
     RealtimeServer server;
     HttpClient client;
     int port;
@@ -34,7 +40,7 @@ class TicketHandshakeIntegrationTest {
     List<WebSocket> sockets = new ArrayList<>();
 
     @BeforeEach void start() throws Exception {
-        server = new RealtimeServer(0, tickets, "http://localhost:5173");
+        server = new RealtimeServer(0, tickets, "http://localhost:5173", sessions, codec, new ConnectionRegistryServiceImpl());
         server.start();
         port = ((InetSocketAddress)((Channel)ReflectionTestUtils.getField(server, "serverChannel")).localAddress()).getPort();
         client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -64,7 +70,7 @@ class TicketHandshakeIntegrationTest {
         assertEquals(status, failure.getResponse().statusCode());
     }
 
-    @Test void validTicketUpgradesAndEchoesButCannotBeReplayed() throws Exception {
+    @Test void validTicketUpgradesAndSendsHelloButCannotBeReplayed() throws Exception {
         String ticket = issue(false);
         var reply = new CompletableFuture<String>();
         var text = new StringBuilder();
@@ -74,8 +80,7 @@ class TicketHandshakeIntegrationTest {
             }
         }).get(5, TimeUnit.SECONDS);
         sockets.add(socket);
-        socket.sendText("hello", true).get(5, TimeUnit.SECONDS);
-        assertEquals("服务器收到：hello", reply.get(5, TimeUnit.SECONDS));
+        assertEquals("HELLO", json.readTree(reply.get(5, TimeUnit.SECONDS)).path("type").asText());
         assertFalse(redis.hasKey(WsTicketServiceImpl.redisKey(ticket)));
         rejected("/realtime?ticket=" + ticket, "http://localhost:5173", 401);
     }
@@ -113,7 +118,8 @@ class TicketHandshakeIntegrationTest {
 
     @Test void redisFailureReturns503BeforeUpgrade() throws Exception {
         server.stop();
-        server = new RealtimeServer(0, ticket -> { throw new WsTicketUnavailableException(); }, "http://localhost:5173");
+        server = new RealtimeServer(0, ticket -> { throw new WsTicketUnavailableException(); }, "http://localhost:5173",
+                sessions, codec, new ConnectionRegistryServiceImpl());
         server.start();
         port = ((InetSocketAddress)((Channel)ReflectionTestUtils.getField(server, "serverChannel")).localAddress()).getPort();
         rejected("/realtime?ticket=" + WsTicketServiceTest.TICKET, "http://localhost:5173", 503);

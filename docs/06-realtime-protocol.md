@@ -98,7 +98,7 @@ Origin: https://allowed-ui.example
 
 ### 4.2 WS ticket
 
-**实现状态（2026-10-04）：已接通 core 签发 → 前端主动建立 WebSocket → collaboration 原子消费票据并鉴权 → 文本回显。只允许本机诊断；JOIN、持续权限复核、协议子版本协商、正文/Yjs 均未实现。当前 echo 不实现本文后续 JSON 控制帧协议。**
+**实现状态（2026-10-05）：已接通 core 签发 → collaboration 原子消费票据并鉴权 → HELLO → JOIN 向 core 复核当前权限 → 单 JVM 文档会话 → PING/PONG、LEAVE/断线清理。仅实现接入子集；持续撤权、子协议协商、正文/Yjs、操作序号/快照/同步仍未实现。以下完整同步契约仍为目标，不能把 JOIN_ACCEPTED 当成已进入正文 LIVE。当前实际字段见 §5.3 阶段说明。**
 
 浏览器先使用 HTTPS access token 请求一次性 ticket：
 
@@ -130,7 +130,7 @@ Content-Type: application/json
 当前签发逻辑：
 
 - JWT 提供 userId；前端只提供两个 UUID。deviceId 标识浏览器端，clientInstanceId 标识本次编辑器实例，都不是认证凭据。
-- 一个数据库查询验证用户、空间、成员均 ACTIVE，以及角色为 OWNER/ADMIN/EDITOR/VIEWER；不可见/不存在统一 404，文件夹返回 400。
+- 通过 core 的 ReferenceDataService 查询用户、空间、成员与节点：先 Redis，未命中再查 PostgreSQL 并回填；不另外缓存一份 ticket 权限结果。验证 ACTIVE 与 OWNER/ADMIN/EDITOR/VIEWER；不可见/不存在统一 404，文件夹返回 400。默认基础数据缓存 TTL 30 秒，业务写入提交后更新已有缓存；缓存一致性边界见 [数据模型 §14](04-data-model.md#14-查询缓存已实现2026-10-05)。
 - `SecureRandom` 生成 32 字节，Base64URL 编码为 43 字符 ticket。Redis key 为 `ccw:ws:ticket:<SHA-256(ticket)的小写十六进制>`，不会直接存原始 ticket。
 - Redis value 是 JSON：`schemaVersion=1`、`userId`、`workspaceId`、`documentId`、`nodeType=DOCUMENT`、`role`、`permissionVersion`、`deviceId`、`clientInstanceId`、`issuedAt`、`expiresAt`。时间使用 UTC ISO-8601；ID/版本为整数；UUID 转小写。
 - `permissionVersion` 是 **workspace.permission_version**，不是文件 rowVersion 或成员自己的版本。role/version 仅是签发时快照，不能代替 JOIN 时权限复核。
@@ -145,7 +145,7 @@ Content-Type: application/json
 - 成功后将同一个 DTO 放入 Channel Attribute，并清除请求 URI 的敏感 query，再交给 Netty 升级。票据不是 JWT，不重新信任前端自报 userId/role。
 - 无效票据 401，非法/缺失 Origin 403，错误路径 404，Redis 故障 503。每次重连重新申请票据；网络失败可能已消费票据，不重试旧值。
 - 前端显式点击“建立实时连接”申请票据并 new WebSocket；关闭弹窗/切换空间/退出登录时销毁连接，晚到的申请结果不会重新连接。只保存非秘密的 deviceId，不持久化票据。
-- 单次消费保证针对正常工作的 Redis 实例；复制/故障转移场景不宣称端到端 exactly-once。尚无连接撤权机制，因此当前只允许诊断回显，不能把接入认证当正文写权限。
+- 单次消费保证针对正常工作的 Redis 实例；复制/故障转移场景不宣称端到端 exactly-once。尚无持续连接撤权机制，JOIN 只复核加入时权限；当前不接收正文更新，不能把接入认证当永久正文写权限。
 
 正式协议仍须遵循的语义：
 
@@ -218,6 +218,10 @@ server 升级连接后首先发送：
 能够收到 `HELLO` 表示一次性 ticket 已被 gateway 原子消费，但不代表当前仍有文档权限；browser 必须在 5 秒内发送与 ticket 绑定信息一致的 `JOIN`，owner 会重新验权。v0.1 不再发送 JSON `AUTH`，避免同时维护“upgrade 鉴权”和“连接内鉴权”两套模式。
 
 ### 5.3 JOIN
+
+当前内部权限接口使用与 ticket 签发相同的基础实体缓存，**不是每次 JOIN 都查数据库，也不是持续每帧请求 core**。首次 JOIN 仍有一次 collaboration→core HTTP 调用；命中缓存时 core 无须查表。已有 Channel 权限仍只在 JOIN 保存，没有本次变更通知/CDC；缓存 TTL 不会自动刷新 Channel 内的 joinedAccess。本轮未修改连接状态机或集群分发。
+
+**当前接入子集（2026-10-05）：** 校验 JOIN 绑定、lastSeenServerSeq 非负 long 和 schemaVersion=1；有界 worker 调用 core 内部 `GET /internal/v1/documents/{documentId}/access?userId=...&workspaceId=...`，使用独立服务凭据。成功后回到 EventLoop 注册连接，返回 `JOIN_ACCEPTED {documentId,accessMode,permissionVersion,contentSyncReady:false}`；没有 ownerEpoch/durableHighWatermark/syncPlan，不启动内容同步。HELLO 只公告 document-session feature、5 秒 JOIN 截止时间和 32 KiB 控制帧限制，不公告未实现的心跳/正文能力。同文档重复 JOIN 幂等回复；LEAVE `{documentId}` 返回 LEAVE_OK 后以 1000 关闭，断线移除最后一个参与者时清理空会话。第三次格式错误关闭 4400。新增 JOIN_IN_PROGRESS（保持连接）、JOIN_TIMEOUT（关闭 4408）、AUTHORIZATION_UNAVAILABLE（可重试、关闭 4503）。详见 [实时服务 README](../backend/services/collaboration-service/README.md)。下文 high watermark/catch-up 是后续目标。
 
 ```json
 {

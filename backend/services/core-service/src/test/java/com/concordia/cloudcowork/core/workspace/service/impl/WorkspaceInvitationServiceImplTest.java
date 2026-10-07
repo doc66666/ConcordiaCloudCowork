@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.workspace.service.impl;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.identity.mapper.UserMapper;
 import com.concordia.cloudcowork.core.identity.model.entity.User;
 import com.concordia.cloudcowork.core.identity.model.enums.UserStatus;
@@ -61,7 +63,7 @@ class WorkspaceInvitationServiceImplTest {
     void setUp() {
         service = new WorkspaceInvitationServiceImpl(
                 invitationMapper, workspaceMapper, Clock.fixed(NOW, ZoneOffset.UTC),
-                userMapper, memberMapper);
+                memberMapper, references(userMapper, workspaceMapper, memberMapper, null));
     }
 
     @Test

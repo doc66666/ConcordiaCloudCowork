@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.workspace.service.impl;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.workspace.exception.InvalidMemberListRequestException;
 import com.concordia.cloudcowork.core.workspace.exception.InvalidMemberRoleException;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceForbiddenException;
@@ -15,6 +17,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
+import com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper;
+import com.concordia.cloudcowork.core.shared.model.entity.PermissionOutboxEvent;
+import com.concordia.cloudcowork.core.shared.model.enums.PermissionEventType;
+import static org.mockito.Mockito.lenient;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Clock;
@@ -40,13 +47,16 @@ class WorkspaceMemberServiceImplTest {
     private WorkspaceMemberMapper memberMapper;
     @Mock
     private WorkspaceMapper workspaceMapper;
+    @Mock private PermissionOutboxMapper outbox;
 
     private WorkspaceMemberServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new WorkspaceMemberServiceImpl(
-                memberMapper, workspaceMapper, Clock.fixed(NOW, ZoneOffset.UTC));
+                memberMapper, workspaceMapper, Clock.fixed(NOW, ZoneOffset.UTC), references(null, workspaceMapper, memberMapper, null), outbox);
+        lenient().when(workspaceMapper.findPermissionVersion(42L)).thenReturn(8L);
+        lenient().when(outbox.insert(any())).thenReturn(1);
     }
 
     @Test
@@ -98,6 +108,7 @@ class WorkspaceMemberServiceImplTest {
         assertThat(updated.getRole()).isEqualTo("ADMIN");
         assertThat(updated.getPermissionVersion()).isEqualTo(4L);
         assertThat(updated.getUpdatedAt()).isEqualTo(NOW);
+        assertEvent(PermissionEventType.WORKSPACE_MEMBER_ROLE_CHANGED);
         verify(memberMapper).updateRole(42L, 7L, 8L, "EDITOR", "ADMIN", NOW);
         verify(workspaceMapper).bumpPermissionVersion(42L, NOW);
     }
@@ -110,6 +121,7 @@ class WorkspaceMemberServiceImplTest {
 
         assertThat(service.updateRole(7L, 42L, 8L, "EDITOR")).isSameAs(target);
         assertThat(target.getPermissionVersion()).isEqualTo(3L);
+        verifyNoInteractions(outbox);
         verify(memberMapper, never()).updateRole(anyLong(), anyLong(), anyLong(), any(), any(), any());
         verify(workspaceMapper, never()).bumpPermissionVersion(anyLong(), any());
     }
@@ -184,6 +196,7 @@ class WorkspaceMemberServiceImplTest {
 
         assertThat(service.removeMember(7L, 42L, 8L)).isTrue();
         verify(memberMapper).markLeft(42L, 7L, 8L, "EDITOR", NOW);
+        assertEvent(PermissionEventType.WORKSPACE_MEMBER_REMOVED);
         verify(workspaceMapper).bumpPermissionVersion(42L, NOW);
     }
 
@@ -195,6 +208,7 @@ class WorkspaceMemberServiceImplTest {
 
         assertThat(service.removeMember(7L, 42L, 8L)).isTrue();
         verify(memberMapper, never()).markLeft(anyLong(), anyLong(), anyLong(), any(), any());
+        verifyNoInteractions(outbox);
         verify(workspaceMapper, never()).bumpPermissionVersion(anyLong(), any());
     }
 
@@ -218,6 +232,18 @@ class WorkspaceMemberServiceImplTest {
         assertThatThrownBy(() -> service.updateRole(7L, 42L, 8L, "VIEWER"))
                 .isInstanceOf(WorkspaceMemberConflictException.class);
         verify(workspaceMapper, never()).bumpPermissionVersion(anyLong(), any());
+    }
+
+    private void assertEvent(PermissionEventType type) {
+        var captor = ArgumentCaptor.forClass(PermissionOutboxEvent.class);
+        verify(outbox).insert(captor.capture());
+        var event = captor.getValue();
+        assertThat(event.getEventId()).isNotNull();
+        assertThat(event.getEventType()).isEqualTo(type);
+        assertThat(event.getWorkspaceId()).isEqualTo(42L);
+        assertThat(event.getUserId()).isEqualTo(8L);
+        assertThat(event.getWorkspacePermissionVersion()).isEqualTo(8L);
+        assertThat(event.getCreatedAt()).isEqualTo(NOW);
     }
 
     private void allowVisible(String role) {

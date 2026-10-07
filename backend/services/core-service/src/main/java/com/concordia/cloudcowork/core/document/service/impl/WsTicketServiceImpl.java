@@ -3,7 +3,7 @@ package com.concordia.cloudcowork.core.document.service.impl;
 import com.concordia.cloudcowork.core.document.exception.DocumentNotFoundException;
 import com.concordia.cloudcowork.core.document.exception.InvalidDocumentRequestException;
 import com.concordia.cloudcowork.core.document.exception.WsTicketUnavailableException;
-import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 import com.concordia.cloudcowork.core.document.model.dto.CreateWsTicketDto;
 import com.concordia.cloudcowork.core.document.model.dto.WsTicketDataDto;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
@@ -30,7 +30,7 @@ import java.util.Locale;
 @Service
 public class WsTicketServiceImpl implements WsTicketService {
     public static final String REDIS_KEY_PREFIX = "ccw:ws:ticket:";
-    private final DocumentMapper documentMapper;
+    private final ReferenceDataService references;
     private final StringRedisTemplate redis;
     private final ObjectMapper objectMapper;
     private final Clock clock;
@@ -38,7 +38,7 @@ public class WsTicketServiceImpl implements WsTicketService {
     private final String publicUrl;
     private final SecureRandom random = new SecureRandom();
 
-    public WsTicketServiceImpl(DocumentMapper documentMapper, StringRedisTemplate redis,
+    public WsTicketServiceImpl(ReferenceDataService references, StringRedisTemplate redis,
             ObjectMapper objectMapper, Clock clock,
             @Value("${app.realtime.ticket-ttl-seconds:30}") long ttlSeconds,
             @Value("${app.realtime.public-url:ws://127.0.0.1:8082/realtime}") String publicUrl) {
@@ -53,7 +53,7 @@ public class WsTicketServiceImpl implements WsTicketService {
                 || !("wss".equals(uri.getScheme()) || ("ws".equals(uri.getScheme()) && local))) {
             throw new IllegalArgumentException("realtime public-url must be wss (or local ws), with a path and no query, fragment or user info");
         }
-        this.documentMapper = documentMapper;
+        this.references = references;
         this.redis = redis;
         this.objectMapper = objectMapper;
         this.clock = clock;
@@ -68,9 +68,8 @@ public class WsTicketServiceImpl implements WsTicketService {
             throw new InvalidDocumentRequestException("Positive document ID and canonical UUID client identifiers are required");
         }
 
-        // 一个查询同时核对用户、空间和成员均 ACTIVE；无权限与不存在统一 404。
-        // DTO 从查询结果直接补齐后写 Redis，没有实体/快照之间的重复转换。
-        WsTicketDataDto ticketData = documentMapper.findReadableTicketData(userId, documentId)
+        // 用户、空间、成员和节点走共享查询缓存；票据本身仍是单独的一次性凭据。
+        WsTicketDataDto ticketData = references.findTicketData(userId, documentId)
                 .orElseThrow(DocumentNotFoundException::new);
         if (ticketData.getNodeType() != DocumentNodeType.DOCUMENT) {
             throw new InvalidDocumentRequestException("WebSocket tickets require a DOCUMENT node, not a folder");

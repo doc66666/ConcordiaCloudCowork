@@ -827,3 +827,117 @@ erDiagram
 5. Phase 8 真实服务边界；在出现独立扩缩容/发布/所有权需求前不提前拆表。
 
 这些未决项不影响 Phase 1 起步，但一旦选定，必须通过 ADR 和迁移记录，而不是只改 Java 实体类。
+
+## 14. 查询缓存（已实现，2026-10-05）
+
+本节描述当前代码，不是未来实时协作权限失效方案。本次不加表、不修改接口响应、不引入 MQ/CDC，不把 Channel 放到 Redis。
+
+### 14.1 读写规则和代码入口
+
+业务 Service → `ReferenceDataService`（接口 + 实现）→ `LookupCache`（接口 + Redis 实现）→ 原有 Mapper。
+
+1. 普通基础数据读取先查 Redis，命中直接返回；未命中查询 PostgreSQL，存在才序列化回填。目前不缓存“不存在”，避免新建数据被负缓存挡住。
+2. 缓存值直接使用现有 `User/Workspace/WorkspaceMember/DocumentNode`，没有新增 snapshot DTO。权限由这些实体组合，不重复缓存“用户 × 文档”的权限快照。Workspace 缓存本身不携带当前用户角色。
+3. 已有写入口明确调用 `userChanged/workspaceChanged/memberChanged/documentChanged/documentsChanged/documentsDeleted`，注册事务提交回调。回滚不改缓存；提交后只重新加载并更新**仍然存在**的缓存（Redis `SET XX`），未缓存项不查库、不预热。删除直接删除对应缓存。
+4. 查询回填使用 `SET NX`；事务内加载只在提交后回填。每次序列化发生在调用方修改实体之前，避免把响应中补充的角色/票据字段写入共享缓存。
+5. `RedisLookupCache` 用短期 revision 和 Lua 比较，防止“旧查询晚到又填回旧值”和“较早的刷新覆盖较新的刷新”。即使数据 key 不存在，写操作仍更新 revision——这是并发控制元数据，不是预热业务缓存。revision 不是 `permissionVersion`，也不发给前端。
+6. afterCommit 时旧事务资源可能仍绑定在线程上，缓存刷新用 `REQUIRES_NEW`、READ_COMMITTED 的只读事务重新加载已提交数据。数据库连接池需要给提交后的刷新留出连接；当前本机池为 10，尚无大并发压测结论。
+
+### 14.2 全部现有查询的处理边界
+
+| 查询/业务入口 | 当前处理 | 对应写入同步 |
+|---|---|---|
+| 邀请时按规范邮箱找用户 | 缓存 User（现有查询字段） | 注册提交后同步已有 user/email key；当前无账号资料/邮箱修改接口 |
+| 空间详情、目录列表/成员列表前的可见性判断 | 缓存 User + Workspace + WorkspaceMember，检查三者状态 | 空间创建/修改/归档、成员角色/移除、邀请加入/重新激活 |
+| 成员详情 | 缓存 WorkspaceMember，LEFT 仍不可作为可见成员返回 | 同上 |
+| 只读目录列表的父节点存在性和 FOLDER 检查 | 缓存 DocumentNode，再检查 workspaceId | 创建、重命名、移动、删除 |
+| WS ticket 签发 / JOIN 内部 access 接口 | 共享上述四类缓存，组合权限，输出原 DTO | 不缓存第二份角色快照，依赖基础实体同步 |
+| 空间/成员/目录分页 | 结果仍查库；接口前的权限/父节点检查按上面处理 | 不新增分页缓存及失效组合 |
+| 写事务内的空间授权、成员操作、文件树路径/版本检查 | **保留数据库查询**；ReferenceDataService 在写事务绕过授权缓存，文件树写操作直接查 Mapper | 更新已缓存的读侧数据，但不拿读缓存替代写入正确性 |
+| workspace FOR UPDATE、树大小/受影响 ID、序列取号、SQL 条件更新/唯一约束 | 不缓存；属于锁、版本、限额和写入机制 | 由数据库保证 |
+| 登录 credential、密码 hash、锁定状态/失败计数 | 不缓存；登录限流已经在 Redis | 避免缓存旧 locked_until 绕过锁定，不把密码和登录 DTO 放入查询缓存 |
+| refresh_session FOR UPDATE、轮换、重放检测、注销 | 不缓存；Access Token 黑名单仍使用原 Redis 机制 | 保留一次性消费和 family 撤销语义 |
+| 邀请 findById/findByInvitationId、有效成员/阻塞成员判断 | 保留数据库查询，全部用于接受/撤销/创建的写事务和幂等复核，没有独立邀请详情读接口 | 邀请状态更新不缓存；成功加入时同步成员和空间缓存 |
+| collaboration 握手票据消费、JWT 黑名单、登录限流 | 原本已使用 Redis，保留现有原子消费/限流/校验 | 不叠加普通查询缓存、不缓存“允许”结论 |
+
+“覆盖检查”不等于把所有 SELECT 都替换掉：写入决定和一次性凭据必须保留数据库/Redis 原子机制；本轮缓存的是重复的普通基础数据读取。
+
+文件夹移动/删除：在现有空间树锁保护下、写事务中收集全部受影响节点 ID，提交后处理所有子节点缓存。移动只批量重查已有缓存的节点，每批最多 500 个；删除不逐节点 SELECT。时间/内存开销仍与子树规模相关，当前不是超大树异步任务方案；删除原有 1000 节点保护仍保留。
+
+### 14.3 key、TTL 和故障边界
+
+所有查询缓存 key 由 `core.shared.cache.LookupCacheKeys` 生成：
+
+| 数据 | 示例 |
+|---|---|
+| 用户 | `ccw:lookup:v1:{user:8}:data` |
+| 邮箱查询 | `ccw:lookup:v1:{user-email:<规范邮箱的Base64URL>}:data` |
+| 空间 | `ccw:lookup:v1:{workspace:7}:data` |
+| 成员 | `ccw:lookup:v1:{member:7:8}:data` |
+| 文档/文件夹 | `ccw:lookup:v1:{document:10}:data` |
+| 回填保护 revision | 对应数据 key 追加 `:revision` |
+
+Base64URL 只是避免邮箱特殊字符干扰 key/hash tag，不是加密。数据和 revision 的花括号相同，单次 Lua 的两把 key 在同一 Redis Cluster slot；本机部署和 Redisson 配置仍是单节点，不能据此宣称整个应用已经支持 Redis Cluster。
+
+默认 TTL 30 秒，`LOOKUP_CACHE_TTL_SECONDS` 可配置 1～300 秒，revision 存活 2 TTL；耗时达到 TTL 的旧加载不再回填。查询命中不续期。TTL 是基础数据缓存寿命，与 JWT 24h、WS ticket 30s 都是不同概念。
+
+- Redis 读失败/JSON 损坏：查询数据库，数据库结果仍须经过正常权限检查；数据库也失败时抛错，不默认放行。
+- 提交后刷新失败：尽力清除旧缓存并记录 ERROR；DB 已提交，不能假装回滚。Redis 也不可用时只能等旧值过期，恢复后短时间可能仍读到旧值。
+- 数据库提交与 Redis 更新之间不是原子事务；多份基础实体也不是跨 Redis key 的一致快照。当前方案是最终一致，不保证零窗口撤权。
+- 服务进程在 commit 后崩溃、直接运行 SQL 修改数据、未来新增写入口漏掉同步，当前没有可靠事件补偿，依靠短 TTL 收敛。后续必须设计 CDC 或事务 outbox、重放/去重/版本控制，再讨论更强保证。
+- 普通查询缓存不替代业务限流，也未实现热点 miss 合并；尚未做容量、击穿和故障转移压测。
+- 已 JOIN 的 Channel 保存的是本地权限状态，**不会因为这些 key 到期就自动失效**。持续撤权和集群通知是下一项工作，本轮未实现。
+
+### 14.4 验证
+
+`LookupCacheRedisTest` 使用真实 Redis 验证命中、TTL、XX 更新、不预热、回滚、旧加载和乱序刷新；`ReferenceDataCacheIntegrationTest` 使用真实 PostgreSQL + Redis 和原有业务 Service，验证共享缓存命中不查 SQL、角色修改/移除、邀请重新入群、空间归档、子树移动/删除及回滚。`LookupCacheFailureTest` 验证 Redis 故障降级、数据库异常不吞掉及 key 规范。测试只清理自己生成的数据和 key，不清空数据库/Redis。
+
+PostgreSQL 有对应 CDC 能力：WAL logical decoding 可向外部消费者输出持久数据变更，Debezium PostgreSQL connector 支持消费。后续再选择投递到现有 RocketMQ 规划中的具体路径，不因 CDC 直接更换为 Kafka，也不能把异步 CDC 当成零延迟强一致。参考：[PostgreSQL logical decoding](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)、[Debezium PostgreSQL connector](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)。
+
+## 15. 权限 Outbox：事务内落库与批量领取（2026-10-06）
+
+当前选择应用层事务 Outbox，而不是立即接入 CDC。此步只接入**成员移除、成员角色变更**，发送器已接入轮询、批量领取、并发发送及结果回写，collaboration 消费端留到下一步共同实现。现阶段不会自动关闭已建立的连接。
+
+### 15.1 已落地的调用链
+
+`WorkspaceMemberServiceImpl.updateRole/removeMember` 在原有 `@Transactional` 中完成：锁定空间行并复核权限 → 更新成员与空间权限版本 → 读取更新后的空间版本 → `PermissionOutboxMapper.insert` 插入事件 → 提交事务。
+
+- 业务修改和事件插入使用同一个 PostgreSQL 数据源、同一个事务；事件插入异常或影响行数不是 1，整个业务回滚。不能把事件插入放进 afterCommit。
+- 相同角色不重复修改，已经 LEFT 的成员不重复移除，这两类幂等返回不产生新事件。
+- `workspacePermissionVersion` 是空间表真实更新后的版本，不是成员表版本，也不是发送时间。现有空间行锁保证这次读取与本次权限变更对应。
+- 原有 Redis 提交后更新机制保留；Outbox 尚未负责缓存失败补偿，也未消除缓存与数据库之间的一致性窗口。
+
+### 15.2 表、实体和字段
+
+迁移：`V005__create_permission_event_outbox.sql`；表：`core.permission_event_outbox`。Java 使用普通 getter/setter 实体 `PermissionOutboxEvent`，不增加额外 DTO 转换层。
+
+| 字段 | 含义及当前行为 |
+|---|---|
+| `event_id` | UUID 事件标识；将来重试仍使用同一个 ID，供消费端去重 |
+| `event_type` | 枚举：`WORKSPACE_MEMBER_REMOVED` / `WORKSPACE_MEMBER_ROLE_CHANGED` |
+| `workspace_id`、`user_id` | 哪个空间的哪个成员发生变化 |
+| `workspace_permission_version` | 此次变更后的空间权限版本；不代表某个用户已经收到通知 |
+| `created_at` | 事件生成时间 |
+| `status` | 新事件为 `PENDING`，领取后为 `PROCESSING`，发送并确认后为 `PUBLISHED`；发送失败可条件回写为 PENDING |
+| `published_at` | 成功确认时写数据库时间；PUBLISHED 仅表示消息系统接受，不表示所有 Channel 已处理 |
+| `attempts` | 初始 0，每次成功领取加 1；是领取轮次，不等于已执行的网络发送次数 |
+| `next_attempt_at` | 下一次可领取时间，初始等于 created_at；发送失败安排重试时更新为数据库时间加重试延迟 |
+| `claim_token`、`locked_until` | 初始 NULL，领取时为每条事件生成新 UUID 和数据库时间计算的截止时间；过期可重新领取。结果按 eventId + claimToken + PROCESSING 条件确认，成功/重试均清空领取信息；续期尚未实现 |
+
+数据库约束限制合法事件/状态、正整数版本、非负尝试次数；同一空间版本、用户和事件类型不能重复插入。部分索引分别支持待领取事件与过期租约查询，但**建好索引不意味着发送器已经运行**。
+
+不设业务外键：将来删除用户或空间，不能连带删掉尚未发出的事件。表也不是权限事实表，不能拿某条事件直接代替当前权限查询。
+
+### 15.3 验证和下一步边界
+
+`PermissionOutboxTransactionTest` 使用真实 PostgreSQL、MyBatis 和 Spring 事务代理，检查提交落库、幂等、不混淆空间/成员版本、真实数据库拒绝事件时回滚、插入事件后再失败时回滚、两个并发移除只产生一个事件，以及 insert 返回 0 时拒绝提交。测试只清理自己创建的 fixture。
+
+批量领取已实现：`PermissionOutboxService.claimBatch(batchSize)` 校验 1～100 的批量大小，在短事务中调用一次 Mapper，直接返回 `List<PermissionOutboxEvent>`。租约配置 `outbox.lease-seconds` 默认 30 秒，必须为正数。Mapper 使用 `WITH candidates ... FOR UPDATE SKIP LOCKED` + `UPDATE ... RETURNING`，一条 SQL 完成筛选、领取和返回更新后的实体；已移除独立的选行方法与单条 markProcessing 方法，不逐条更新/回查，也不复制 List。MyBatis 使用 `@Select(affectData=true)`、清理缓存及禁用结果缓存；返回行的顺序不作保证。
+
+`PermissionOutboxClaimIntegrationTest` 只允许 `OUTBOX_CLAIM_TEST_JDBC_URL` 指定的独立 `ccw_outbox_test_<32位hex>` 测试库，避免全表领取误操作本机业务事件；验证批量限制、新值返回、到期筛选、过期换凭证、两个真实数据库连接跳过锁定行、事务回滚、SQL 失败时整批不落地和 MyBatis 缓存行为。`PermissionOutboxServiceTest` 验证一次 Mapper 调用、直接返回同一 List 和参数/异常处理。
+
+当前已有 Publisher、定时投递器、成功确认与安排重试。调度器批量领取后由有上限的工作线程池并发处理单条事件，领取数量受空闲处理名额限制；发送与数据库确认分别捕获异常。成功确认或安排重试返回 false 表示状态/凭证不再匹配，不等于数据库故障；数据库异常会记录日志，等待后续租约恢复。领取事务在提交任务前结束，调度器及网络发送不使用外围数据库事务。最新成功确认、重试及并发调度改动按用户要求未运行测试，仅做静态/编译检查；以前测试结果不代表这些新改动已通过集成验证。
+
+可配置参数和 Nacos 刷新边界见 `deploy/compose/local/README.md` 的“Outbox 批量投递参数”。当前配置启动时读取，尚未接入 Nacos Config 热更新。没有新增 Redis key；下一步是 MQ 消费、集群分发、版本/重复消息处理和 Channel 撤权。
+
+成员邀请加入、空间归档、文档删除、未来账号禁用等其他权限影响入口尚未接入本表；直接 SQL 改库也不会自动生成应用层 Outbox。完整的权限失效闭环还须补齐事件覆盖、集群投递、缓存刷新及正在 JOIN 的连接竞态，不能把当前落库基础称为已完成的持续撤权。

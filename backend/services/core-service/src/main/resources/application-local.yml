@@ -39,5 +39,8 @@ management:
       enabled: true
 
 app:
+  realtime:
+    # 仅 local 开发默认值；两个 Java 进程可用同一个环境变量覆盖，不能用于公网部署。
+    internal-service-token: ${INTERNAL_SERVICE_TOKEN:ccw-local-only-change-before-deploy}
   auth:
     refresh-cookie-secure: false

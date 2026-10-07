@@ -1,6 +1,5 @@
 package com.concordia.cloudcowork.core.workspace.service.impl;
 
-import com.concordia.cloudcowork.core.identity.mapper.UserMapper;
 import com.concordia.cloudcowork.core.identity.model.entity.User;
 import com.concordia.cloudcowork.core.identity.model.enums.UserStatus;
 import com.concordia.cloudcowork.core.workspace.exception.*;
@@ -16,6 +15,7 @@ import com.concordia.cloudcowork.core.workspace.mapper.WorkspaceMapper;
 import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -28,20 +28,19 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
     private final WorkspaceInvitationMapper invitationMapper;
     private final WorkspaceMapper workspaceMapper;
     private final Clock clock;
-    private final UserMapper userMapper;
     private final WorkspaceMemberMapper memberMapper;
+    private final ReferenceDataService references;
 
     public WorkspaceInvitationServiceImpl(
             WorkspaceInvitationMapper invitationMapper,
             WorkspaceMapper workspaceMapper,
             Clock clock,
-            UserMapper userMapper,
-            WorkspaceMemberMapper memberMapper) {
+            WorkspaceMemberMapper memberMapper, ReferenceDataService references) {
         this.invitationMapper = invitationMapper;
         this.workspaceMapper = workspaceMapper;
         this.clock = clock;
-        this.userMapper = userMapper;
         this.memberMapper = memberMapper;
+        this.references = references;
     }
 
     @Override
@@ -56,7 +55,7 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
 
         Instant now = clock.instant();
         String email = request.getEmail().strip().toLowerCase(Locale.ROOT);
-        User invitee = userMapper.findByEmailNormalized(email)
+        User invitee = references.findUserByEmail(email)
                 .filter(user -> user.getStatus() == UserStatus.ACTIVE)
                 .orElseThrow(InviteeUnavailableException::new);
         Long inviteeUserId = invitee.getId();
@@ -157,7 +156,7 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
             throw new InvitationUnavailableException();
         }
 
-        WorkspaceMember existing = memberMapper.findByWorkspaceAndUser(workspaceId, userId)
+        WorkspaceMember existing = references.findMember(workspaceId, userId)
                 .orElse(null);
         if (existing == null) {
             WorkspaceMember member = new WorkspaceMember();
@@ -183,12 +182,14 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
         if (workspaceMapper.bumpPermissionVersion(workspaceId, now) != 1) {
             throw new InvitationUnavailableException();
         }
+        references.memberChanged(workspaceId, userId);
+        references.workspaceChanged(workspaceId);
         // TODO(chat-service): after commit, join this member to the workspace group chat.
         return true;
     }
 
     private Workspace requireManager(Long userId, Long workspaceId) {
-        Workspace workspace = workspaceMapper.findVisibleById(workspaceId, userId)
+        Workspace workspace = references.findVisibleWorkspace(workspaceId, userId)
                 .orElseThrow(WorkspaceNotFoundException::new);
         if (!"OWNER".equals(workspace.getCurrentUserRole())
                 && !"ADMIN".equals(workspace.getCurrentUserRole())) {

@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-it("requests a ticket before opening WebSocket, sends echo, and closes on unmount", async () => {
+it("uses the ticket client identity for JOIN, waits for acceptance, sends PING and closes on unmount", async () => {
   const user = userEvent.setup();
   const view = render(<RealtimeConnection documentId={10} />);
   expect(FakeSocket.instances).toHaveLength(0);
@@ -41,12 +41,33 @@ it("requests a ticket before opening WebSocket, sends echo, and closes on unmoun
   const ws = FakeSocket.instances[0];
   expect(ws.url).toBe(ticket.webSocketUrl);
   act(() => { ws.readyState = 1; ws.onopen?.(); });
+  const join = JSON.parse(ws.send.mock.calls[0][0]);
+  expect(join).toMatchObject({ v: "0.1", type: "JOIN", data: {
+    documentId: "10", clientInstanceId: body.clientInstanceId, lastSeenServerSeq: "0", schemaVersion: 1,
+  } });
+  expect(screen.queryByRole("button", { name: "发送测试消息" })).toBeNull();
+  act(() => ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "JOIN_ACCEPTED", requestId: join.requestId,
+    data: { documentId: "10", accessMode: "VIEW", permissionVersion: "9", contentSyncReady: false } }) }));
   await user.click(screen.getByRole("button", { name: "发送测试消息" }));
-  expect(ws.send).toHaveBeenCalledWith("连接测试");
-  act(() => ws.onmessage?.({ data: "服务器收到：连接测试" }));
-  expect(screen.getByLabelText("服务器回显").textContent).toBe("服务器收到：连接测试");
+  expect(JSON.parse(ws.send.mock.calls[1][0])).toMatchObject({ v: "0.1", type: "PING", data: {} });
+  const pong = JSON.stringify({ v: "0.1", type: "PONG", requestId: "test", data: {} });
+  act(() => ws.onmessage?.({ data: pong }));
+  expect(screen.getByLabelText("服务器响应").textContent).toBe(pong);
   expect(document.body.textContent).not.toContain("ticket=secret");
   view.unmount(); expect(ws.close).toHaveBeenCalled();
+});
+
+it("does not enable document actions when JOIN is rejected after the handshake", async () => {
+  render(<RealtimeConnection documentId={10} />);
+  await userEvent.click(screen.getByRole("button", { name: "建立实时连接" }));
+  await waitFor(() => expect(FakeSocket.instances).toHaveLength(1));
+  const ws = FakeSocket.instances[0];
+  act(() => { ws.readyState = 1; ws.onopen?.(); });
+  act(() => ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "ERROR", requestId: "test",
+    data: { code: "DOCUMENT_NOT_ACCESSIBLE", message: "Document is not accessible" } }) }));
+  expect(screen.getByRole("alert").textContent).toContain("Document is not accessible");
+  expect(screen.queryByRole("button", { name: "发送测试消息" })).toBeNull();
+  expect(ws.close).toHaveBeenCalled();
 });
 
 it("does not create a socket after permission rejection", async () => {

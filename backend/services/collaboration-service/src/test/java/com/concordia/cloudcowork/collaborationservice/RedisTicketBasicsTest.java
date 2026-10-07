@@ -15,7 +15,8 @@ import java.util.concurrent.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** 只操作独立的随机测试 key，不读取或消费用户的真实票据。 */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE,
+        properties = "spring.cloud.nacos.discovery.enabled=false")
 @ActiveProfiles("local")
 @EnabledIfEnvironmentVariable(named = "COLLAB_REDIS_TEST", matches = "true")
 class RedisTicketBasicsTest {

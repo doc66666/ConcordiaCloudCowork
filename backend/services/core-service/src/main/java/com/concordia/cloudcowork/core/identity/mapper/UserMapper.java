@@ -14,6 +14,13 @@ import java.util.Optional;
 public interface UserMapper {
 
     @Select("""
+            SELECT id, email, email_normalized, display_name, avatar_url, status,
+                   created_at, updated_at, row_version
+            FROM core.app_user WHERE id = #{userId}
+            """)
+    Optional<User> findById(@Param("userId") long userId);
+
+    @Select("""
             SELECT id, email, email_normalized, status
             FROM core.app_user
             WHERE email_normalized = #{emailNormalized}

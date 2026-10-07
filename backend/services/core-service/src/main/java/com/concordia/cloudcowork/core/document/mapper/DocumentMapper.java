@@ -2,6 +2,7 @@ package com.concordia.cloudcowork.core.document.mapper;
 
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.dto.WsTicketDataDto;
+import com.concordia.cloudcowork.core.document.model.dto.DocumentAccessDto;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -15,6 +16,43 @@ import java.util.List;
 
 @Mapper
 public interface DocumentMapper {
+    @Select("""
+            SELECT id, workspace_id, parent_id, name, type, path::text AS path,
+                   created_by, created_at, updated_at, row_version
+            FROM core.document_node WHERE id = #{nodeId}
+            """)
+    Optional<DocumentNode> findByNodeId(@Param("nodeId") Long nodeId);
+
+    @Select("""
+            <script>
+            SELECT id, workspace_id, parent_id, name, type, path::text AS path,
+                   created_by, created_at, updated_at, row_version
+            FROM core.document_node WHERE id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </script>
+            """)
+    List<DocumentNode> findByNodeIds(@Param("ids") List<Long> ids);
+
+    // 树锁内收集全部受影响 ID，提交后同步子节点缓存（含当时尚未缓存的并发加载）。
+    @Select("""
+            SELECT id FROM core.document_node
+            WHERE workspace_id = #{workspaceId} AND path <@ CAST(#{path} AS public.ltree)
+            """)
+    List<Long> findSubtreeIds(@Param("workspaceId") Long workspaceId, @Param("path") String path);
+    @Select("""
+            SELECT d.id AS document_id, d.workspace_id, m.role, w.permission_version
+            FROM core.document_node d
+            JOIN core.workspace w ON w.id = d.workspace_id
+            JOIN core.workspace_member m ON m.workspace_id = w.id
+            JOIN core.app_user u ON u.id = m.user_id
+            WHERE d.id = #{documentId} AND d.workspace_id = #{workspaceId}
+              AND m.user_id = #{userId} AND d.type = 'DOCUMENT'
+              AND w.status = 'ACTIVE' AND m.status = 'ACTIVE' AND u.status = 'ACTIVE'
+              AND m.role IN ('OWNER', 'ADMIN', 'EDITOR', 'VIEWER')
+            """)
+    Optional<DocumentAccessDto> findReadableDocumentAccess(@Param("userId") Long userId,
+            @Param("workspaceId") Long workspaceId, @Param("documentId") Long documentId);
+
     @Select("""
             SELECT d.id AS document_id, d.workspace_id, d.type AS node_type,
                    m.user_id, m.role, w.permission_version

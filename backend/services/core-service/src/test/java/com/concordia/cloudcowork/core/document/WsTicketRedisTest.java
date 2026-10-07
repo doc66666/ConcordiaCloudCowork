@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.document;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.service.impl.WsTicketServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -34,7 +36,7 @@ class WsTicketRedisTest {
             redis = new StringRedisTemplate(factory);
             var mapper = mock(DocumentMapper.class);
             when(mapper.findReadableTicketData(8L, 10L)).thenReturn(Optional.of(WsTicketServiceTest.data()));
-            var service = new WsTicketServiceImpl(mapper, redis, JsonMapper.builder().build(),
+            var service = new WsTicketServiceImpl(references(null, null, null, mapper), redis, JsonMapper.builder().build(),
                     Clock.systemUTC(), 2, "ws://127.0.0.1:8082/realtime");
             var result = service.issueTicket(8L, 10L, WsTicketServiceTest.request());
             key = WsTicketServiceImpl.redisKey(result.getWebSocketUrl().split("ticket=")[1]);

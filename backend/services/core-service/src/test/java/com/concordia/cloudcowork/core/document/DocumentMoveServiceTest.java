@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.document;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.document.exception.*;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentMoveDto;
@@ -29,7 +31,7 @@ class DocumentMoveServiceTest {
     private final WorkSpaceService workspace = mock(WorkSpaceService.class);
     private final Instant now = Instant.parse("2026-10-02T08:00:00Z");
     private final DocumentServiceImpl service = new DocumentServiceImpl(
-            mapper, workspace, Clock.fixed(now, ZoneOffset.UTC), 1000);
+            mapper, workspace, Clock.fixed(now, ZoneOffset.UTC), 1000, references(null, null, null, mapper));
 
     @ParameterizedTest
     @CsvSource({"80,w7.n80,w7.n80.n20", "10,w7.n10,w7.n10.n20",

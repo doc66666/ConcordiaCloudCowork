@@ -16,6 +16,8 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 当前也已实现 Workspace 的创建、成员可见列表与详情、元数据修改和归档。创建者自动成为 `OWNER`；非成员无法读取空间，只有 `OWNER/ADMIN` 能修改，只有 `OWNER` 能归档。
 
+2026-10-05：普通用户/空间/成员/文档查询已接入 Redis cache-aside，ticket 签发与 JOIN 内部验权共享这些实体缓存；事务提交后更新已有缓存，不预热未缓存的数据。写事务授权复核、登录凭据/锁定计数、Refresh Session 和邀请状态流转仍由数据库决定；分页结果不缓存。默认缓存 TTL 30 秒，可配置 `LOOKUP_CACHE_TTL_SECONDS`。这不是持续撤权或强一致方案，完整覆盖表、key 与故障边界见 [数据模型 §14](docs/04-data-model.md#14-查询缓存已实现2026-10-05)。
+
 Workspace 接口均需 `Authorization: Bearer <access-token>`：
 
 | 方法 | 路径 | 用途 |
@@ -63,7 +65,7 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 
 ```text
 backend/services/core-service/   当前 Java 21 Spring Boot 服务
-backend/services/collaboration-service/ 独立实时服务（健康检查；本机开发 WebSocket echo）
+backend/services/collaboration-service/ 独立实时服务（票据鉴权、JOIN 文档会话）
 frontend/web/                   React + TypeScript 基础工作台
 deploy/compose/local/            PostgreSQL、Redis、Nacos 本地环境
 docs/                            架构、实施计划和 API 文档
@@ -71,7 +73,7 @@ docs/                            架构、实施计划和 API 文档
 
 ## 本地基础设施
 
-实时接入已贯通：`POST /api/v1/documents/{documentId}/ws-tickets` 使用 Bearer JWT + 两个客户端 UUID，签发默认 30 秒的 Redis 票据；前端主动连接返回的 URL，Netty 在升级前用 GETDEL 消费票据并校验，将身份绑定到 Channel。文档弹窗可“建立实时连接”并发送测试消息。**当前只有本机鉴权 echo；JOIN、持续权限复核和 Yjs 编辑仍未实现。** 请求/响应及 Redis 契约见 [实时协议 §4.2](docs/06-realtime-protocol.md#42-ws-ticket)。
+实时接入已贯通：`POST /api/v1/documents/{documentId}/ws-tickets` 使用 Bearer JWT + 两个客户端 UUID，签发默认 30 秒的 Redis 票据；Netty 升级前消费票据并绑定身份，握手后发送 HELLO。前端发送 JOIN，collaboration 调用 core 内部接口复核当前权限后加入单 JVM 文档会话；支持 PING/PONG、LEAVE 和断线清理。**目前只是会话接入，contentSyncReady=false；持续权限撤销、Yjs 编辑和正文持久化仍未实现。** 两个服务以 local profile 启动即可使用本机开发服务凭据；非本机部署必须配置同一 `INTERNAL_SERVICE_TOKEN` 并隔离内部接口。流程及限制见 [实时服务说明](backend/services/collaboration-service/README.md)。
 
 最小前端已接入真实后端：登录/会话恢复、空间列表与创建、目录浏览、创建、重命名、移动和永久删除。正文编辑、上传和实时协作尚未接入。
 

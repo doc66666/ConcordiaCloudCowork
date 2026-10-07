@@ -1,0 +1,7 @@
+# IDEA 启用 local,mq-dev。仅在本机 MQ 已启动且 Topic 已创建后启用。
+app:
+  rocketmq:
+    enabled: true
+    endpoints: ${ROCKETMQ_ENDPOINTS:127.0.0.1:18081}
+    topic: ${ROCKETMQ_TOPIC:permission-events}
+    tls-enabled: false

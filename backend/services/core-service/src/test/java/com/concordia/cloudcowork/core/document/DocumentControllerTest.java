@@ -13,7 +13,7 @@ import com.concordia.cloudcowork.core.document.handler.DocumentExceptionHandler;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.service.DocumentService;
-import com.concordia.cloudcowork.core.shared.exception.GlobalExceptionHandler;
+import com.concordia.cloudcowork.core.shared.handler.GlobalExceptionHandler;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceForbiddenException;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceNotFoundException;
 import com.concordia.cloudcowork.core.workspace.handler.WorkspaceExceptionHandler;

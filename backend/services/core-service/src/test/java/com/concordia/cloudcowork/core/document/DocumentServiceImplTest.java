@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.document;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.document.exception.*;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentCreateDto;
@@ -35,7 +37,7 @@ class DocumentServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new DocumentServiceImpl(mapper, workspaceService, Clock.fixed(now, ZoneOffset.UTC), 1000);
+        service = new DocumentServiceImpl(mapper, workspaceService, Clock.fixed(now, ZoneOffset.UTC), 1000, references(null, null, null, mapper));
     }
 
     @Test

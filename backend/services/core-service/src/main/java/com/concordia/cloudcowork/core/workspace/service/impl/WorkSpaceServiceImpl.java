@@ -13,6 +13,7 @@ import com.concordia.cloudcowork.core.workspace.model.enums.WorkspaceMemberStatu
 import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -24,10 +25,12 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
 
     private final WorkspaceMapper workspaceMapper;
     private final Clock clock;
+    private final ReferenceDataService references;
 
-    public WorkSpaceServiceImpl(WorkspaceMapper workspaceMapper, Clock clock) {
+    public WorkSpaceServiceImpl(WorkspaceMapper workspaceMapper, Clock clock, ReferenceDataService references) {
         this.workspaceMapper = workspaceMapper;
         this.clock = clock;
+        this.references = references;
     }
 
     @Override
@@ -60,6 +63,8 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
         owner.setCreatedAt(now);
         owner.setUpdatedAt(now);
         requireOneRow(workspaceMapper.insertMember(owner), "workspace owner");
+        references.workspaceChanged(workspace.getId());
+        references.memberChanged(workspace.getId(), userId);
 
         workspace.setCurrentUserRole("OWNER");
         return workspace;
@@ -77,7 +82,7 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
     @Override
     @Transactional(readOnly = true)
     public Workspace getWorkspace(Long userId, Long workspaceId) {
-        return workspaceMapper.findVisibleById(workspaceId, userId)
+        return references.findVisibleWorkspace(workspaceId, userId)
                 .orElseThrow(WorkspaceNotFoundException::new);
     }
 
@@ -107,6 +112,7 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
         workspace.setDescription(description);
         workspace.setUpdatedAt(now);
         workspace.setRowVersion(workspace.getRowVersion() + 1);
+        references.workspaceChanged(workspaceId);
         return workspace;
     }
 
@@ -134,6 +140,7 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
         if (archived != 1) {
             throw new WorkspaceNotFoundException();
         }
+        references.workspaceChanged(workspaceId);
         return true;
     }
 

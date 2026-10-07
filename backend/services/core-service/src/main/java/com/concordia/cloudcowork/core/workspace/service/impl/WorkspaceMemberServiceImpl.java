@@ -14,6 +14,11 @@ import com.concordia.cloudcowork.core.workspace.model.enums.WorkspaceMemberStatu
 import com.concordia.cloudcowork.core.workspace.service.WorkspaceMemberService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
+import com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper;
+import com.concordia.cloudcowork.core.shared.model.entity.PermissionOutboxEvent;
+import com.concordia.cloudcowork.core.shared.model.enums.PermissionEventType;
+import java.util.UUID;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -25,14 +30,18 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
     private final WorkspaceMemberMapper memberMapper;
     private final WorkspaceMapper workspaceMapper;
     private final Clock clock;
+    private final ReferenceDataService references;
+    private final PermissionOutboxMapper outbox;
 
     public WorkspaceMemberServiceImpl(
             WorkspaceMemberMapper memberMapper,
             WorkspaceMapper workspaceMapper,
-            Clock clock) {
+            Clock clock, ReferenceDataService references, PermissionOutboxMapper outbox) {
         this.memberMapper = memberMapper;
         this.workspaceMapper = workspaceMapper;
         this.clock = clock;
+        this.references = references;
+        this.outbox = outbox;
     }
 
     @Override
@@ -49,7 +58,7 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
     @Transactional(readOnly = true)
     public WorkspaceMember getMember(Long actorUserId, Long workspaceId, Long targetUserId) {
         requireVisibleWorkspace(actorUserId, workspaceId);
-        WorkspaceMember member = memberMapper.findByWorkspaceAndUser(workspaceId, targetUserId)
+        WorkspaceMember member = references.findMember(workspaceId, targetUserId)
                 .orElseThrow(WorkspaceMemberNotFoundException::new);
         if (member.getStatus() == WorkspaceMemberStatus.LEFT) {
             throw new WorkspaceMemberNotFoundException();
@@ -78,6 +87,8 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
             throw new WorkspaceMemberConflictException();
         }
         bumpWorkspacePermissionVersion(workspaceId, now);
+        recordPermissionEvent(workspaceId, targetUserId, PermissionEventType.WORKSPACE_MEMBER_ROLE_CHANGED, now);
+        references.memberChanged(workspaceId, targetUserId);
         target.setRole(newRole);
         target.setPermissionVersion(target.getPermissionVersion() + 1);
         target.setUpdatedAt(now);
@@ -100,12 +111,31 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
             throw new WorkspaceMemberConflictException();
         }
         bumpWorkspacePermissionVersion(workspaceId, now);
+        recordPermissionEvent(workspaceId, targetUserId, PermissionEventType.WORKSPACE_MEMBER_REMOVED, now);
+        references.memberChanged(workspaceId, targetUserId);
         // TODO(chat-service): after commit, remove the user from the workspace group chat.
         return true;
     }
 
+    private void recordPermissionEvent(Long workspaceId, Long userId, PermissionEventType type, Instant now) {
+        // The caller holds the workspace row lock. Read the updated database version,
+        // not the member version or an independently guessed counter.
+        Long version = workspaceMapper.findPermissionVersion(workspaceId);
+        if (version == null || version <= 0) throw new WorkspaceMemberConflictException();
+        PermissionOutboxEvent event = new PermissionOutboxEvent();
+        event.setEventId(UUID.randomUUID());
+        event.setEventType(type);
+        event.setWorkspaceId(workspaceId);
+        event.setUserId(userId);
+        event.setWorkspacePermissionVersion(version);
+        event.setCreatedAt(now);
+        if (outbox.insert(event) != 1) {
+            throw new IllegalStateException("Permission event could not be recorded");
+        }
+    }
+
     private Workspace requireVisibleWorkspace(Long actorUserId, Long workspaceId) {
-        return workspaceMapper.findVisibleById(workspaceId, actorUserId)
+        return references.findVisibleWorkspace(workspaceId, actorUserId)
                 .orElseThrow(WorkspaceNotFoundException::new);
     }
 
@@ -127,7 +157,7 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
     }
 
     private WorkspaceMember findTarget(Long workspaceId, Long targetUserId) {
-        return memberMapper.findByWorkspaceAndUser(workspaceId, targetUserId)
+        return references.findMember(workspaceId, targetUserId)
                 .orElseThrow(WorkspaceMemberNotFoundException::new);
     }
 
@@ -154,5 +184,6 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
         if (workspaceMapper.bumpPermissionVersion(workspaceId, now) != 1) {
             throw new WorkspaceMemberConflictException();
         }
+        references.workspaceChanged(workspaceId);
     }
 }

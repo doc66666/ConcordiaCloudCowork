@@ -20,6 +20,9 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 import io.netty.util.concurrent.*;
 import com.concordia.cloudcowork.collaborationservice.service.WsTicketService;
+import com.concordia.cloudcowork.collaborationservice.service.DocumentSessionService;
+import com.concordia.cloudcowork.collaborationservice.service.ConnectionRegistryService;
+import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeMessageCodec;
 
 @Component
 @Profile("realtime-dev")
@@ -27,15 +30,24 @@ public class RealtimeServer {
     private final int port;
     private final WsTicketService tickets;
     private final Set<String> origins;
+    private final DocumentSessionService sessions;
+    private final RealtimeMessageCodec codec;
+    private final ConnectionRegistryService connections;
+    @Value("${app.realtime.permission-check-interval-seconds:30}")
+    private int permissionCheckIntervalSeconds = 30;
     private EventExecutorGroup authWorkers;
 
     public RealtimeServer(@Value("${app.realtime.port:8082}") int port, WsTicketService tickets,
-            @Value("${app.realtime.allowed-origins:http://127.0.0.1:5173,http://localhost:5173}") String origins) {
+            @Value("${app.realtime.allowed-origins:http://127.0.0.1:5173,http://localhost:5173}") String origins,
+            DocumentSessionService sessions, RealtimeMessageCodec codec, ConnectionRegistryService connections) {
         if (port < 0 || port > 65535) {
             throw new IllegalArgumentException("Realtime port must be between 0 and 65535");
         }
         this.port = port;
         this.tickets = tickets;
+        this.sessions = sessions;
+        this.codec = codec;
+        this.connections = connections;
         this.origins = Arrays.stream(origins.split(",")).map(String::trim)
                 .filter(s -> !s.isBlank()).collect(Collectors.toUnmodifiableSet());
     }
@@ -49,6 +61,7 @@ public class RealtimeServer {
     @PostConstruct
     public void start() throws Exception {
         try {
+            if (permissionCheckIntervalSeconds <= 0) throw new IllegalArgumentException("Permission check interval must be positive");
             acceptGroup = new MultiThreadIoEventLoopGroup(
                     1, NioIoHandler.newFactory());
 
@@ -61,7 +74,8 @@ public class RealtimeServer {
 
             bootstrap.group(acceptGroup, ioGroup);
             bootstrap.channel(NioServerSocketChannel.class);
-            bootstrap.childHandler(new RealtimeChannelInitializer(tickets, authWorkers, origins));
+            bootstrap.childHandler(new RealtimeChannelInitializer(tickets, authWorkers, origins, sessions, codec,
+                    connections, permissionCheckIntervalSeconds));
 
             ChannelFuture bindFuture =
                     bootstrap.bind("127.0.0.1", port);
@@ -71,8 +85,8 @@ public class RealtimeServer {
             bindFuture.sync();
 
             System.out.println(
-                    "Local echo listener started at " + serverChannel.localAddress()
-                            + "/realtime (ticket-authenticated diagnostic echo; no document writes)");
+                    "Local realtime listener started at " + serverChannel.localAddress()
+                            + "/realtime (ticket auth + document sessions; no document content writes)");
 
         } catch (Exception e) {
             // sync() 可能原样抛出 BindException 等 checked exception，不能只捕获 RuntimeException。

@@ -3,6 +3,9 @@ package com.concordia.cloudcowork.collaborationservice.config;
 import com.concordia.cloudcowork.collaborationservice.handler.RealtimeTextHandler;
 import com.concordia.cloudcowork.collaborationservice.handler.WsTicketHandshakeHandler;
 import com.concordia.cloudcowork.collaborationservice.service.WsTicketService;
+import com.concordia.cloudcowork.collaborationservice.service.DocumentSessionService;
+import com.concordia.cloudcowork.collaborationservice.service.ConnectionRegistryService;
+import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeMessageCodec;
 import io.netty.util.concurrent.EventExecutorGroup;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import java.util.Set;
@@ -20,11 +23,21 @@ public class RealtimeChannelInitializer
     private final WsTicketService tickets;
     private final EventExecutorGroup authWorkers;
     private final Set<String> origins;
+    private final DocumentSessionService sessions;
+    private final RealtimeMessageCodec codec;
+    private final ConnectionRegistryService connections;
+    private final int permissionCheckIntervalSeconds;
 
-    public RealtimeChannelInitializer(WsTicketService tickets, EventExecutorGroup authWorkers, Set<String> origins) {
+    public RealtimeChannelInitializer(WsTicketService tickets, EventExecutorGroup authWorkers, Set<String> origins,
+            DocumentSessionService sessions, RealtimeMessageCodec codec, ConnectionRegistryService connections,
+            int permissionCheckIntervalSeconds) {
         this.tickets = tickets;
         this.authWorkers = authWorkers;
         this.origins = origins;
+        this.sessions = sessions;
+        this.codec = codec;
+        this.connections = connections;
+        this.permissionCheckIntervalSeconds = permissionCheckIntervalSeconds;
     }
 
     @Override
@@ -49,6 +62,6 @@ public class RealtimeChannelInitializer
 
         pipeline.addLast(new WebSocketFrameAggregator(64 * 1024));
 
-        pipeline.addLast(new RealtimeTextHandler());
+        pipeline.addLast(new RealtimeTextHandler(sessions, codec, authWorkers, connections, permissionCheckIntervalSeconds));
     }
 }

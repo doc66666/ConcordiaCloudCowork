@@ -13,12 +13,16 @@
 5. 每阶段必须通过验收门才能开始下一阶段。
 6. 学习、实现、测试、故障演练和文档都计入工期。
 
-### 当前检查点：2026-10-04
+### 当前检查点：2026-10-06
 
 - 已具备：注册/登录与 JWT/Refresh Session、空间/成员/邀请管理、文件树创建/查询/重命名/移动/受限批量物理删除，以及最小前端工作台。
-- 今日补齐：文件树删除闭环、React 文件工作台、独立 Java collaboration-service、Netty 生命周期、短期票据签发与 Redis GETDEL 消费、升级前鉴权、Channel 身份绑定、前端申请票据后主动建立 WebSocket 和诊断回显。
-- 验证：最近完整 Maven verify 通过，core 192 项、collaboration 15 项测试通过，包含真实 PostgreSQL/Redis 和 WebSocket；前端 19 项测试与生产构建通过。
-- 尚未完成：JOIN/LEAVE、文档会话与参与者管理、Yjs 多人编辑、操作日志/快照/断线恢复、多节点路由与故障转移、MQ 可靠事件和系统性压测。当前 echo 不是实时文档编辑，也不是生产就绪的协作服务。
+- 10-04 已补齐：文件树删除闭环、React 工作台、独立 Java collaboration-service、Netty 生命周期、短期票据与 Redis GETDEL、升级前鉴权、Channel 身份绑定及诊断连接。
+- 10-05 已补齐：JSON 控制帧、HELLO/JOIN、独立服务凭据保护的 core 内部权限接口、有界 worker HTTP 验权、单 JVM 文档会话、PING/PONG、LEAVE/断线清理、重复 JOIN、JOIN 超时及晚到 RPC 防僵尸连接。前端握手后自动 JOIN，确认后才启用诊断操作。此步由用户明确交给助手实现。
+- 后续已补齐：共享 Redis 基础数据查询缓存、Nacos 注册发现及 OpenFeign 内部权限调用；identity 暂不独立部署。
+- 10-06 已补齐：权限 Outbox 表（V005）、普通实体/枚举/Mapper，成员移除与角色变更在原业务事务内记录事件。Service 已支持一条 SQL 批量领取并直接返回更新后的 List，包含到期筛选、过期接管和 SKIP LOCKED；定时投递器已接入有上限的工作线程池、空闲名额控制、成功确认和失败后延迟重领。参数集中在 YAML，当前启动时读取，Nacos Config 热更新尚未接入。最新调度/确认/重试改动按用户要求未运行测试。
+- MQ 入门环境已补齐：WSL Docker RocketMQ 5.5.0（NameServer + Broker/Proxy）、官方 Java SDK 5.2.2、可选 `mq-dev` Producer 配置。用户编写的 PermissionOutboxPublisher 已完成六字段业务 JSON、Tag/Key 与回执返回；独立学习 Topic 已验证实际 Publisher 发送、接收及 ACK，定向 7 项测试通过（含禁用时不要求 MQ Bean、配置注入和异常原因保留）。collaboration 已补 mq-learning profile、PushConsumer Bean、用户编写的解析 Listener 和两个稳定实例学习消费组；本步编译检查通过，未运行消费测试。实际撤权、版本处理、JOIN 竞态和 Channel 失效尚未实现，不能视为业务闭环。
+- 验证：10-06 core Maven test 237 项全部通过，无跳过，包含真实 PostgreSQL/Redis/RocketMQ、Outbox 事务回滚与并发幂等、隔离测试库中的批量领取/并发跳锁/新值返回测试；本机数据库仍为 V005。此前 collaboration 35 项通过，含真实 Redis/Nacos 与 Feign 双实例验证；前端此前 20 项测试与生产构建通过。本次未重跑未修改的 collaboration/前端，也未做页面联调或重新打包。
+- 尚未完成：正文/Yjs 多人编辑、持续权限撤销、操作日志/快照/断线恢复、多节点路由与故障转移、MQ 可靠事件和系统性压测。JOIN_ACCEPTED 的 contentSyncReady=false；会话接入不等于正文进入 LIVE，也不是生产就绪的协作服务。
 - 所处位置：控制面基础和实时接入已有可运行闭环，正在进入 R0.1；不是 R0.1 已完成，更不能据此认定整个分布式协作项目已过半。上述历史工期仅为规划基线，不是剩余工期承诺。
 - 后续协作：先讲清需求、输入输出、字段、异常与验收；助手补依赖/配置/DTO/VO/骨架，用户实现事先约定的核心方法，完成后再评审测试。不得因用户说“继续”便代写全部核心逻辑；用户明确交给助手实现的除外。页面联调按用户明确要求再安排。
 

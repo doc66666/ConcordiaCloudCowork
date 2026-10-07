@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.document;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.document.exception.*;
 import com.concordia.cloudcowork.core.document.mapper.DocumentMapper;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
@@ -16,7 +18,7 @@ import static org.mockito.Mockito.*;
 class DocumentDeleteServiceTest {
     private final DocumentMapper mapper = mock(DocumentMapper.class);
     private final WorkSpaceService workspace = mock(WorkSpaceService.class);
-    private final DocumentServiceImpl service = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), 3);
+    private final DocumentServiceImpl service = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), 3, references(null, null, null, mapper));
 
     @Test
     void deletesExactlyAtLimitAndChecksPermissionFirst() {
@@ -86,7 +88,7 @@ class DocumentDeleteServiceTest {
         }
         for (int limit : new int[]{0, -1, Integer.MAX_VALUE}) {
             assertThrows(IllegalArgumentException.class,
-                    () -> new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), limit));
+                    () -> new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), limit, references(null, null, null, mapper)));
         }
         verifyNoInteractions(mapper, workspace);
     }

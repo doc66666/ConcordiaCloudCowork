@@ -1,5 +1,7 @@
 package com.concordia.cloudcowork.core.document;
 
+import static com.concordia.cloudcowork.core.shared.cache.ReferenceDataTestSupport.references;
+
 import com.concordia.cloudcowork.core.document.exception.DocumentAlreadyExistedException;
 import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFoundException;
 import com.concordia.cloudcowork.core.document.exception.DocumentParentNotFolderException;
@@ -146,6 +148,26 @@ class DocumentNodeSchemaTest {
             execute("UPDATE core.workspace SET status = 'ARCHIVED' WHERE id = ?", workspaceId);
             session.clearCache();
             assertEquals(true, mapper.findReadableTicketData(userId, documentId).isEmpty());
+        }
+    }
+
+    @Test
+    void joinAccessQueryUsesCurrentMembershipAndExplicitWorkspace() throws SQLException {
+        addEditorMembership();
+        execute("UPDATE core.workspace SET permission_version = 21 WHERE id = ?", workspaceId);
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            var access = mapper.findReadableDocumentAccess(userId, workspaceId, documentId).orElseThrow();
+            assertEquals("EDITOR", access.getRole()); assertEquals(21L, access.getPermissionVersion());
+            assertEquals(documentId, access.getDocumentId()); assertEquals(workspaceId, access.getWorkspaceId());
+            assertEquals(true, mapper.findReadableDocumentAccess(userId, otherWorkspaceId, documentId).isEmpty());
+            assertEquals(true, mapper.findReadableDocumentAccess(userId, workspaceId, folderId).isEmpty());
+            execute("UPDATE core.workspace_member SET role = 'VIEWER' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertEquals("VIEWER", mapper.findReadableDocumentAccess(userId, workspaceId, documentId).orElseThrow().getRole());
+            execute("UPDATE core.workspace_member SET status = 'LEFT' WHERE workspace_id = ?", workspaceId);
+            session.clearCache();
+            assertEquals(true, mapper.findReadableDocumentAccess(userId, workspaceId, documentId).isEmpty());
         }
     }
 
@@ -345,7 +367,7 @@ class DocumentNodeSchemaTest {
             config.addMapper(WorkspaceMapper.class);
             var template = new org.mybatis.spring.SqlSessionTemplate(new SqlSessionFactoryBuilder().build(config));
             var realMapper = template.getMapper(DocumentMapper.class);
-            var workspace = new WorkSpaceServiceImpl(template.getMapper(WorkspaceMapper.class), Clock.systemUTC());
+            var workspace = new WorkSpaceServiceImpl(template.getMapper(WorkspaceMapper.class), Clock.systemUTC(), references(null, template.getMapper(WorkspaceMapper.class), null, null));
             var txManager = new org.springframework.jdbc.datasource.DataSourceTransactionManager(dataSource);
             DocumentService normal = transactionalService(realMapper, workspace, txManager);
             var request = new DocumentMoveDto(secondRootId, 0L);
@@ -410,7 +432,7 @@ class DocumentNodeSchemaTest {
 
     private DocumentService transactionalService(DocumentMapper mapper, WorkSpaceServiceImpl workspace,
             org.springframework.transaction.PlatformTransactionManager manager) {
-        var target = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), 1000);
+        var target = new DocumentServiceImpl(mapper, workspace, Clock.systemUTC(), 1000, references(null, null, null, mapper));
         var interceptor = new org.springframework.transaction.interceptor.TransactionInterceptor();
         interceptor.setTransactionManager(manager);
         interceptor.setTransactionAttributeSource(new org.springframework.transaction.annotation.AnnotationTransactionAttributeSource());
@@ -675,8 +697,8 @@ class DocumentNodeSchemaTest {
     }
 
     private DocumentServiceImpl documentService(SqlSession session) {
-        var workspaceService = new WorkSpaceServiceImpl(session.getMapper(WorkspaceMapper.class), Clock.systemUTC());
-        return new DocumentServiceImpl(session.getMapper(DocumentMapper.class), workspaceService, Clock.systemUTC(), 1000);
+        var workspaceService = new WorkSpaceServiceImpl(session.getMapper(WorkspaceMapper.class), Clock.systemUTC(), references(null, session.getMapper(WorkspaceMapper.class), null, null));
+        return new DocumentServiceImpl(session.getMapper(DocumentMapper.class), workspaceService, Clock.systemUTC(), 1000, references(null, null, null, session.getMapper(DocumentMapper.class)));
     }
 
     @Test
