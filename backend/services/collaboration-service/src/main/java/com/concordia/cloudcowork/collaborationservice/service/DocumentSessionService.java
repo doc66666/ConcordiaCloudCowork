@@ -4,6 +4,7 @@ import com.concordia.cloudcowork.collaborationservice.model.dto.JoinDocumentDto;
 import com.concordia.cloudcowork.collaborationservice.model.dto.WsTicketDataDto;
 import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentAccessDto;
 import io.netty.channel.Channel;
+import java.util.List;
 
 public interface DocumentSessionService {
     /** 检查参数和票据绑定；不把票据 role 当作当前权限。 */
@@ -19,4 +20,7 @@ public interface DocumentSessionService {
     void join(long documentId, Channel channel);
     void leave(long documentId, Channel channel);
     int participantCount(long documentId);
+
+    /** 只查本机内存，返回该文档当前连接的集合快照，不暴露内部可变 Map。 */
+    List<Channel> findParticipants(long documentId);
 }

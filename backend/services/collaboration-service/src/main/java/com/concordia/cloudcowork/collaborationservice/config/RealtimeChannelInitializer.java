@@ -6,6 +6,7 @@ import com.concordia.cloudcowork.collaborationservice.service.WsTicketService;
 import com.concordia.cloudcowork.collaborationservice.service.DocumentSessionService;
 import com.concordia.cloudcowork.collaborationservice.service.ConnectionRegistryService;
 import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeMessageCodec;
+import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeBinaryCodec;
 import io.netty.util.concurrent.EventExecutorGroup;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import java.util.Set;
@@ -27,6 +28,10 @@ public class RealtimeChannelInitializer
     private final RealtimeMessageCodec codec;
     private final ConnectionRegistryService connections;
     private final int permissionCheckIntervalSeconds;
+    private com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content;
+    public RealtimeChannelInitializer withContentService(com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content) {
+        this.content=content; return this;
+    }
 
     public RealtimeChannelInitializer(WsTicketService tickets, EventExecutorGroup authWorkers, Set<String> origins,
             DocumentSessionService sessions, RealtimeMessageCodec codec, ConnectionRegistryService connections,
@@ -55,13 +60,14 @@ public class RealtimeChannelInitializer
         WebSocketServerProtocolConfig config =
                 WebSocketServerProtocolConfig.newBuilder()
                         .websocketPath("/realtime")
-                        .maxFramePayloadLength(64 * 1024)
+                        .maxFramePayloadLength(RealtimeBinaryCodec.MAX_FRAME_BYTES)
                         .build();
 
         pipeline.addLast(new WebSocketServerProtocolHandler(config));
 
-        pipeline.addLast(new WebSocketFrameAggregator(64 * 1024));
+        // 碎片聚合后的消息也使用同一上限；文本控制帧仍由 Handler 限制为 32 KiB。
+        pipeline.addLast(new WebSocketFrameAggregator(RealtimeBinaryCodec.MAX_FRAME_BYTES));
 
-        pipeline.addLast(new RealtimeTextHandler(sessions, codec, authWorkers, connections, permissionCheckIntervalSeconds));
+        pipeline.addLast(new RealtimeTextHandler(sessions, codec, authWorkers, connections, permissionCheckIntervalSeconds).withContentService(content));
     }
 }

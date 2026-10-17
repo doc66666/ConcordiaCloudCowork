@@ -6,6 +6,29 @@
 > 客户端：React/Tiptap/Yjs custom provider  
 > CRDT codec：TypeScript/Yjs 异步服务，不进入实时写入热路径
 
+## 当前可运行实现覆盖说明（2026-10-17）
+
+下文保留早期设计基线，其中 owner/gRPC、独立 ACK、Presence 等不是当前已实现能力。当前权威运行说明见 [collaboration-service README](../backend/services/collaboration-service/README.md)。本阶段使用 Redis Streams 分发，ownerEpoch 固定 0；TS 进入更新格式校验路径，快照合并在后台执行。数据库写入始终在后台批量归档路径。
+
+当前正文控制消息沿用 `v/type/requestId/data` 信封，ID/序号是十进制字符串：
+
+| 消息 | data 关键字段 | 含义 |
+|---|---|---|
+| JOIN_ACCEPTED | documentId, accessMode, permissionVersion, contentSyncReady | 鉴权成功，首次仍未完成正文同步 |
+| SNAPSHOT_BEGIN | serverSeq, bytes | PG 已提交的完整 Yjs 快照，客户端准备独立缓冲 |
+| SNAPSHOT_CHUNK | offset, payload | 连续偏移的 Base64 分片，每片原始数据最多 12 KiB |
+| SNAPSHOT_END | serverSeq | 客户端校验完整长度，应用快照及本地待发送更新 |
+| APPLIED（客户端） | serverSeq | 已连续应用到的位置，不能超过服务端已发送位置 |
+| SYNC_READY | serverSeq | 已追上 JOIN 时捕获的日志水位，可以提交更新 |
+| UPDATE_RECEIVED | clientSeq, serverSeq, status | APPENDED/DUPLICATE；仅收到，不是最终保存确认 |
+| PROGRESS | head, archivedSeq | 定期头部与 PG 耐久水位；客户端清理被 archivedSeq 覆盖的已映射待发送记录 |
+
+二进制 CLIENT_UPDATE/SERVER_UPDATE 使用本文的 64 字节头；flags=0、ownerEpoch=0。来源连接也接收自己的 SERVER_UPDATE，保持序号连续。客户端应用远端更新时标记 origin，避免再次发送。重复编号忽略，出现缺口或恢复代次变化时关闭连接并重新 JOIN，不能直接跳到最新编号。
+
+新连接暂不使用 lastSeenServerSeq 跳过完整快照。IndexedDB 保存未归档的原始 Yjs 更新，收到 UPDATE_RECEIVED 不删除；断线时清除内存中的 serverSeq 映射，重连后以返回的新映射等待 PG 水位。Yjs 幂等性允许原始更新安全重放。
+
+实现依据：[Yjs update/mergeUpdates 语义](https://docs.yjs.dev/api/document-updates)、[Redis AOF 持久化策略](https://redis.io/docs/latest/management/persistence/)。合并 CRDT 状态不等于导出普通文本文件。
+
 本文定义 Browser 与 Java 实时服务之间的外部 WebSocket 协议。gateway 与 collaboration node 之间的 gRPC 协议在 R0.3 单独定义，不把内部路由细节泄露成浏览器契约。
 
 ---

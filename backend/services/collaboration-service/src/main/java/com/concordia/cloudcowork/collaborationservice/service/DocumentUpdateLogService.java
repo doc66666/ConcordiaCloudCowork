@@ -1,0 +1,27 @@
+package com.concordia.cloudcowork.collaborationservice.service;
+
+import com.concordia.cloudcowork.collaborationservice.model.dto.ClientUpdateDto;
+import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentUpdateAppendResultDto;
+import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
+import java.util.List;
+
+public interface DocumentUpdateLogService {
+    /** 阻塞 Redis I/O；由独立业务线程池调用，不允许在 Netty EventLoop 调用。 */
+    DocumentUpdateAppendResultDto append(ClientUpdateDto update);
+
+    /**
+     * 阻塞 Redis I/O。读取 afterServerSeq 之后的连续日志，一批最多 8 条，不修改读取游标。
+     * 只读取已登记到 head 的记录；缺口/历史裁剪抛 RESYNC_REQUIRED，不能跳过缺失编号。
+     * 当前为非长轮询读取，由后台有界循环调用，不能在 EventLoop 调用。
+     */
+    List<ServerUpdateDto> readAfter(long documentId, long afterServerSeq, int batchSize);
+
+    Long head(long documentId);
+    String generation(long documentId);
+    long archived(long documentId);
+    /** 以下恢复方法只允许在 PostgreSQL 对应文档行锁内、且 head 缺失时调用。 */
+    void beginRecovery(long documentId);
+    void restore(ServerUpdateDto update, boolean includePayload);
+    void finishRecovery(long documentId, long archivedSeq);
+    void markArchived(long documentId, long sequence);
+}

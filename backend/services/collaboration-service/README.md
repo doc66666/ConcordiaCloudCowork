@@ -10,11 +10,73 @@
 - Netty transport、codec-http、handler：为后续自定义 WebSocket 服务准备，版本由继承的 Spring Boot BOM 管理。
 - Spring Boot Test：启动真实随机端口 HTTP 服务，验证无数据源也能启动、健康检查返回 UP。
 
-**8081 是 HTTP 管理端口；启用 `realtime-dev` profile 后，Netty 另行监听 `127.0.0.1:8082/realtime`。** 当前实现 ticket 鉴权、HELLO/JOIN、最新权限复核、单 JVM 文档会话、PING/PONG 和 LEAVE/断线清理。不再接受普通字符串 echo；不支持 Yjs/正文写入。默认不启用该 profile，禁止把开发服务暴露公网。
+**8081 是 HTTP 管理端口；启用 `realtime-dev` profile 后，Netty 另行监听 `127.0.0.1:8082/realtime`。** ticket 鉴权、HELLO/JOIN、权限复核、PING/PONG 和 LEAVE 可独立使用；再加 `content` profile 启用 Yjs 正文同步及后台归档。开发监听只绑定本机，不直接暴露公网。
 
 `RealtimeServer` 管理监听 Channel、acceptGroup 和 ioGroup。正常退出和绑定端口失败都会释放资源。每个浏览器连接创建自己的 pipeline/handler；DocumentSessionService 是 Spring 单例，所有连接共享它管理的文档会话集合。
 
-已引入 Spring Data Redis、Nacos Discovery、OpenFeign、LoadBalancer 和 RocketMQ 官方 Java SDK 5.2.2。`local` profile 连接与 core-service 相同的 Redis（默认 localhost:16379、DB 0），并启用 Nacos（localhost:18848；控制台为 localhost:18080）。未引入关系数据库、MyBatis、Flyway 或 core-service 的 JAR。JOIN 通过 Feign 按 `core-service` 服务名选择实例，独立 HTTP 调用 core 内部接口，不直接查询其数据库。默认 profile 不启用 Nacos、不检查 Redis、不连接 MQ；local profile 的健康检查会检查 Redis。
+## 正文协作闭环（2026-10-17）
+
+正文实时链路采用独立 Redis Streams，后台定期批量归档至独立 PostgreSQL 实例。
+当前已完成二进制消息接收/校验、key 工具、`redis/append-document-update.lua` 和 Java 日志 Service 的脚本调用。
+Java 调用保持 payload 原始二进制，文本参数使用 UTF-8；脚本结果转换为单个追加结果 DTO，冲突/存储异常抛业务错误。
+`app.document-log.enabled` 默认关闭，正文日志连接使用独立配置，不替换票据 Redis。
+Netty 写入、跨节点读取/投递、快照补同步、浏览器应用确认和后台归档已接通。`UPDATE_RECEIVED` 仅表示进入 Redis；`PROGRESS.archivedSeq` 是 PostgreSQL 已提交的连续水位，客户端收到后才能删除对应 IndexedDB 待发送记录。
+
+分发准备层已提供 `readAfter(documentId, afterServerSeq, batchSize)`、`ServerUpdateDto`、服务端二进制编码及 EventLoop 单连接派送。
+`readAfter` 使用独立游标的 XREAD（当前非阻塞、单批最多 8 条），只读取已登记到 head 的连续更新；历史缺口返回 RESYNC_REQUIRED，不能直接跳到最新编号。
+`DocumentRealtimeServiceImpl` 每个节点独立轮询自己有人在线的文档，默认 100ms；同一文档同时只有一轮。首次 JOIN 的 `contentSyncReady=false`，收到快照及后续增量并回报 APPLIED 后才发送 `SYNC_READY`，此时允许编辑。
+单批按 serverSeq 顺序逐条广播，每条内部向本机连接并行派送；上一条完成后才启动下一条，编码在独立工作线程执行。空批返回原游标，任一条失败则后续条目不再发送，整轮异常结束。
+`DocumentUpdateSyncService.syncOnce` 使用独立工作线程读取，并限制本实例同文档一轮在途及总在途批次数；它不保存节点游标，只在本轮全成功时返回可推进到的编号。
+读取循环保存成功游标后才开始下一轮，失败保留旧游标并退避。新加入者从 PG 快照水位加入，必要时回退本机读取游标；已有连接按 lastSent 跳过重复更新。Redis 已裁剪的历史从独立 PG 原始更新表补读；实时正常读取不访问 SQL。
+客户端 APPLIED 与节点发送游标分开。即使最后一条更新没有应用成功，定期 PROGRESS/APPLIED 和服务端 15 秒进度停滞检查也会要求重连。首次补同步 30 秒超时；慢连接关闭后重新补齐，不无限堆积内存。
+浏览器来源连接也接收自身更新，以便统一维护连续 serverSeq；Yjs provider 必须标记远端应用 origin，避免收到后再次发送。
+
+追加脚本使用同 slot 的 `updates` Stream、`head` String、`dedup` Hash 和 `generation` String；另有后台归档提交水位 `archived`。
+`head` 必须先初始化：新文档为 `0`；历史文档须由恢复流程根据已归档水位初始化 `head` 和 Stream 的最后生成 ID。
+缺失初始化或非零 head 对应的 Stream 消失时返回 `RECOVERY_REQUIRED`，不从 1 重新分配编号。
+Stream ID 使用 `serverSeq-0`，编号保持 signed-long 范围内的十进制字符串，避免 Lua 浮点精度损失。
+
+正常追加先 `XADD`，再 `HSET` 登记去重信息，最后 `SET` 推进 head。
+Lua 不提供失败回滚；发生末尾更新已写入、元数据未完成的情况时，下一次调用先读取并修复该末记录，未修复成功前不追加新更新。
+不在追加时设置 TTL 或 MAXLEN；旧日志只能在归档提交后由独立流程清理。
+调用参数/类型异常、日志元数据损坏或存储写入失败均不能返回成功。
+`APPENDED`、`DUPLICATE` 返回 UPDATE_RECEIVED。归档每批最多 8 条，后台事务把原始增量、完整 Yjs 快照、归档水位一起提交，然后公布 Redis archived 水位。多实例通过 PG 文档行锁和 SKIP LOCKED 避免重复归档。
+
+Redis 仅保留最近至少 128 条已归档更新，未归档内容不裁剪；幂等身份继续保留。PG 原始更新当前不自动删除。head 缺失时，在 PG 文档行锁下重建最近日志和完整去重记录，最后发布新的 generation/head；旧连接代次失效。只丢一部分 Redis key、或恢复了比 PG 更旧的 Redis 备份时采取失败关闭，不擅自覆盖在线数据。
+
+### 启动
+
+WSL 终端保持打开（本机 WSL 无前台进程时可能自动停止）。Windows PowerShell 输入 `wsl -d FedoraLinux-43 -u root`，然后在 WSL 中运行：
+
+```bash
+systemctl start docker
+cd /mnt/d/ConcordiaCloudCowork/deploy/compose/local
+docker compose --profile content up -d --build --wait document-redis document-postgres yjs-codec
+```
+
+新增独立服务：Redis `localhost:16380`；PG `localhost:15433/collaboration`，用户 `collab_app`，密码 `123456`；TS codec `localhost:18090`。PG 启动应用时建立 `collaboration.document_state` 和 `collaboration.document_update`，不访问 Core 的 PG 实例。
+
+IDEA 中 collaboration 的 Active profiles 使用 `local,realtime-dev,content`。A 使用 HTTP/WS `8081/8082`，B 使用 `COLLAB_HTTP_PORT=8083;REALTIME_PORT=8084`。两者使用相同 DOCUMENT_LOG_SCOPE（默认 local）。现有 Core ticket 签发地址决定浏览器连接哪个节点；部署负载均衡入口另行配置，不通过前端修改票据身份。
+
+前端 `frontend/web` 执行 `npm ci`、`npm run dev`。最小文本编辑器使用 Y.Text("content")，逐步同步。连接失败后点击重新连接，重新申请票据；未归档更新在 IndexedDB 中按用户和文档隔离，重连或刷新时重发，其他用户不会读入这些更新。不存储 ticket/access token。
+
+### 当前边界
+
+- TS codec 有固定隔离工作线程和有界队列，每次更新在进入 Redis 前校验 Yjs 格式；后台用 mergeUpdates 生成完整 CRDT 快照，保留尚未满足的依赖。这增加一次内部 HTTP 调用，后续应实测吞吐再优化，不能声称已达到高并发性能目标。
+- 单条更新最多 1 MiB，快照/客户端待发送总量各 8 MiB。达到限制时失败并保留待发送记录，可导出当前文本；尚未做超大文档分片、快照 GC 和生产级容量管理。
+- Redis 配置 AOF always、noeviction；最终保存确认以 PG 提交为准。Redis/PG 仍是单实例开发部署，不等于多副本高可用，也不能承诺所有副本和浏览器同时丢失时零数据损失。
+- 每次重连重新加载完整快照并追赶；暂未使用 Yjs state-vector 差量快照。未做富文本编辑器、协作者光标/Presence、美化、文件附件和对象存储。
+- 归档轮询参数来自配置文件，当前没有 Nacos Config 动态刷新。
+
+### 测试
+
+单元和原有回归：在服务目录执行 `mvn test`。真实存储集成需先启动上述三个容器，再设置 `COLLAB_CONTENT_IT=true`、`COLLAB_LOG_TEST_REDIS_ADDRESS=redis://localhost:16380`、`COLLAB_LOG_TEST_REDIS_PASSWORD=123456` 执行 `mvn test`。集成测试使用随机 scope，清理仅作用于该 scope；不运行 FLUSHDB，不删除 Docker volume。
+
+`DocumentContentClusterTest` 启动两个真实 Netty 实例，连接真实 Redis、PG 和 TS codec，Core 权限使用受控替身；另检查 Spring 正文配置和定时归档。前端 `npm test` 覆盖待发送日志、重连、重复与缺口处理；codec 目录 `npm test` 验证合并并保留乱序依赖。这些不等于生产压力测试。
+
+2026-10-17 验证记录：后端完整回归 86 项中 77 通过、9 项旧环境集成测试按开关跳过；随后补充的水位竞态回归和 7 项正文集成测试均通过。前端 24 项通过，codec 合并/校验测试通过，Java/前端/TS 编译通过。没有进行页面手工联调或容量压测。
+
+已引入 Spring Data Redis、Nacos Discovery、OpenFeign、LoadBalancer、RocketMQ 官方 Java SDK 5.2.2，以及独立归档使用的 JDBC/Hikari/PostgreSQL。`local` profile 的票据 Redis 仍为 localhost:16379，Nacos 为 localhost:18848；正文存储不替换它。JOIN 通过 Feign 查询 Core 的权限接口，不依赖 Core JAR、不直接读其数据库。默认不启用正文数据源；`content` profile 才创建独立 PG/Redis 连接。
 
 ## MQ 消费端第一步：接收和解析（2026-10-06）
 

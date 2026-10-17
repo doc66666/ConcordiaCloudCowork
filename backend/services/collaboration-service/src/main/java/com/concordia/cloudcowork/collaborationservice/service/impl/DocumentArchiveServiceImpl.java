@@ -1,0 +1,99 @@
+package com.concordia.cloudcowork.collaborationservice.service.impl;
+
+import com.concordia.cloudcowork.collaborationservice.client.YjsCodecClient;
+import com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapper;
+import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
+import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
+import com.concordia.cloudcowork.collaborationservice.service.*;
+import jakarta.annotation.*;
+import org.slf4j.*;
+import org.springframework.beans.factory.annotation.*;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+import java.util.*;
+import java.util.concurrent.*;
+
+@Service
+@ConditionalOnProperty(prefix = "app.document-log", name = "enabled", havingValue = "true")
+public class DocumentArchiveServiceImpl implements DocumentArchiveService {
+    private static final Logger log = LoggerFactory.getLogger(DocumentArchiveServiceImpl.class);
+    private final DocumentArchiveMapper mapper;
+    private final DocumentUpdateLogService logs;
+    private final YjsCodecClient codec;
+    private final TransactionTemplate tx;
+    private final long intervalMs;
+    @Value("${app.document-log.archive-max-batches-per-document:8}")
+    private int maxBatchesPerDocument=8;
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
+            r -> new Thread(r, "document-archive"));
+    public DocumentArchiveServiceImpl(DocumentArchiveMapper mapper, DocumentUpdateLogService logs, YjsCodecClient codec,
+            @Qualifier("documentArchiveTransactions") TransactionTemplate tx,
+            @Value("${app.document-log.archive-interval-ms:1000}") long intervalMs) {
+        if (intervalMs < 100) throw new IllegalArgumentException("Archive interval must be >= 100ms");
+        this.mapper=mapper; this.logs=logs; this.codec=codec; this.tx=tx; this.intervalMs=intervalMs;
+    }
+    @PostConstruct void start() {
+        if(maxBatchesPerDocument<1 || maxBatchesPerDocument>64) throw new IllegalArgumentException("Archive batches must be 1..64");
+        scheduler.scheduleWithFixedDelay(() -> {
+            try { for (long id : mapper.due()) {
+                try {
+                    // 有积压时一轮追赶多批，但限定每文档预算，避免大文档饿死其他文档。
+                    long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(250);
+                    for(int batch=0;batch<maxBatchesPerDocument;batch++) {
+                        archiveOnce(id);
+                        Long head=logs.head(id);
+                        if(head==null || logs.archived(id)>=head || System.nanoTime()>=deadline) break;
+                    }
+                }
+                catch(Exception e) { log.warn("Document {} archive failed; will retry",id,e); }
+            } }
+            catch (Exception e) { log.warn("Document archive round failed; will retry", e); }
+        }, intervalMs, intervalMs, TimeUnit.MILLISECONDS);
+    }
+    @PreDestroy void stop() { scheduler.shutdownNow(); }
+    @Override public DocumentSnapshot initialize(long id) {
+        return tx.execute(status -> {
+            mapper.create(id);
+            var snapshot=mapper.snapshot(id,true,false);
+            if (logs.head(id)==null) {
+                logs.beginRecovery(id);
+                long cursor=0;
+                while (cursor < snapshot.getServerSeq()) {
+                    var batch=mapper.readAfter(id,cursor,8);
+                    if (batch.isEmpty()) throw new IllegalStateException("Archive has a gap");
+                    for (var update:batch) {
+                        if (update.getServerSeq()!=cursor+1) throw new IllegalStateException("Archive has a gap");
+                        logs.restore(update,update.getServerSeq()>snapshot.getServerSeq()-128);
+                        cursor=update.getServerSeq();
+                    }
+                }
+                logs.finishRecovery(id,snapshot.getServerSeq());
+            }
+            if (logs.head(id)<snapshot.getServerSeq()) throw new IllegalStateException("Redis is behind archive; offline recovery required");
+            snapshot.setGeneration(logs.generation(id));
+            return snapshot;
+        });
+    }
+    @Override public List<ServerUpdateDto> readAfter(long id,long after,int count) { return mapper.readAfter(id,after,count); }
+    @Override public void archiveOnce(long id) {
+        // 行锁只串行同一文档的归档/恢复，多个服务实例 SKIP LOCKED 分工，不参与在线追加。
+        tx.executeWithoutResult(status -> {
+            var snapshot=mapper.snapshot(id,true,true);
+            if(snapshot==null) return;
+            mapper.defer(id);
+            Long head=logs.head(id);
+            if(head==null) return; // JOIN 负责带恢复的初始化；缺失日志绝不被当成空历史。
+            var updates=logs.readAfter(id,snapshot.getServerSeq(),8);
+            if(!updates.isEmpty()) {
+                byte[] merged=codec.merge(snapshot.getPayload(),updates.stream().map(ServerUpdateDto::getPayload).toList());
+                mapper.save(id,updates,merged);
+            }
+        });
+        // 必须在事务提交后公布耐久水位。再次取行锁，避免旧归档者晚到覆盖较新水位。
+        tx.executeWithoutResult(status -> {
+            var current=mapper.snapshot(id,true,true);
+            if(current!=null && logs.head(id)!=null) logs.markArchived(id,current.getServerSeq());
+        });
+    }
+}

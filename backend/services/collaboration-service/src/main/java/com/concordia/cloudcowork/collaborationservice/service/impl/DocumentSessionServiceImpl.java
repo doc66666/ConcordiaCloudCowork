@@ -11,6 +11,7 @@ import com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorC
 import io.netty.channel.Channel;
 import org.springframework.stereotype.Service;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.List;
 
 @Service
 public class DocumentSessionServiceImpl implements DocumentSessionService {
@@ -76,6 +77,12 @@ public class DocumentSessionServiceImpl implements DocumentSessionService {
     public int participantCount(long documentId) {
         var session = sessions.get(documentId);
         return session == null ? 0 : session.participantCount();
+    }
+
+    @Override
+    public List<Channel> findParticipants(long documentId) {
+        var session = sessions.get(documentId);
+        return session == null ? List.of() : session.participantsSnapshot();
     }
 
     private static void requireEventLoop(Channel channel) {

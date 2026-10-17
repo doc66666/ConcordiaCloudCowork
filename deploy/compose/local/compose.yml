@@ -1,6 +1,48 @@
 name: concordia-cloud-cowork-local
 
 services:
+  document-redis:
+    image: redis:8.10.1-alpine
+    profiles: ["content"]
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always", "--maxmemory", "512mb", "--maxmemory-policy", "noeviction", "--requirepass", "123456"]
+    ports: ["127.0.0.1:16380:6379"]
+    volumes: ["document_redis_data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=123456 redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  document-postgres:
+    image: postgres:18.6
+    profiles: ["content"]
+    environment:
+      POSTGRES_DB: collaboration
+      POSTGRES_USER: collab_app
+      POSTGRES_PASSWORD: "123456"
+    ports: ["127.0.0.1:15433:5432"]
+    volumes: ["document_postgres_data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U collab_app -d collaboration"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  yjs-codec:
+    build: ../../../backend/services/yjs-codec
+    profiles: ["content"]
+    environment:
+      CODEC_TOKEN: ${YJS_CODEC_TOKEN:-local-codec-development-token}
+    ports: ["127.0.0.1:18090:8090"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
   postgres:
     image: postgres:18.6
     environment:
@@ -126,6 +168,8 @@ services:
     restart: "no"
 
 volumes:
+  document_redis_data:
+  document_postgres_data:
   postgres_data:
   nacos_data:
   nacos_logs:

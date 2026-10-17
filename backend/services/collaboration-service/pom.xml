@@ -12,6 +12,19 @@
     <name>collaboration-service</name>
     <description>Java realtime collaboration service</description>
     <dependencies>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
         <!-- 与 core 使用相同的官方 SDK；消费者配置在后续学习步骤接入。 -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>

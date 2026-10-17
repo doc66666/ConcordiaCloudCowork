@@ -36,6 +36,9 @@ public class RealtimeServer {
     @Value("${app.realtime.permission-check-interval-seconds:30}")
     private int permissionCheckIntervalSeconds = 30;
     private EventExecutorGroup authWorkers;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content;
+    public void setContentService(com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content) { this.content=content; }
 
     public RealtimeServer(@Value("${app.realtime.port:8082}") int port, WsTicketService tickets,
             @Value("${app.realtime.allowed-origins:http://127.0.0.1:5173,http://localhost:5173}") String origins,
@@ -75,7 +78,7 @@ public class RealtimeServer {
             bootstrap.group(acceptGroup, ioGroup);
             bootstrap.channel(NioServerSocketChannel.class);
             bootstrap.childHandler(new RealtimeChannelInitializer(tickets, authWorkers, origins, sessions, codec,
-                    connections, permissionCheckIntervalSeconds));
+                    connections, permissionCheckIntervalSeconds).withContentService(content));
 
             ChannelFuture bindFuture =
                     bootstrap.bind("127.0.0.1", port);
@@ -86,7 +89,7 @@ public class RealtimeServer {
 
             System.out.println(
                     "Local realtime listener started at " + serverChannel.localAddress()
-                            + "/realtime (ticket auth + document sessions; no document content writes)");
+                            + "/realtime (document content enabled=" + (content != null) + ")");
 
         } catch (Exception e) {
             // sync() 可能原样抛出 BindException 等 checked exception，不能只捕获 RuntimeException。
