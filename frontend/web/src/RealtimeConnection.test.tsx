@@ -46,12 +46,12 @@ it("uses the ticket client identity for JOIN, waits for acceptance, sends PING a
     documentId: "10", clientInstanceId: body.clientInstanceId, lastSeenServerSeq: "0", schemaVersion: 1,
   } });
   expect(screen.queryByRole("button", { name: "发送测试消息" })).toBeNull();
-  act(() => ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "JOIN_ACCEPTED", requestId: join.requestId,
-    data: { documentId: "10", accessMode: "VIEW", permissionVersion: "9", contentSyncReady: false } }) }));
+  await act(async () => { ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "JOIN_ACCEPTED", requestId: join.requestId,
+    data: { documentId: "10", accessMode: "VIEW", permissionVersion: "9", contentSyncReady: false } }) }); });
   await user.click(screen.getByRole("button", { name: "发送测试消息" }));
   expect(JSON.parse(ws.send.mock.calls[1][0])).toMatchObject({ v: "0.1", type: "PING", data: {} });
   const pong = JSON.stringify({ v: "0.1", type: "PONG", requestId: "test", data: {} });
-  act(() => ws.onmessage?.({ data: pong }));
+  await act(async () => { ws.onmessage?.({ data: pong }); });
   expect(screen.getByLabelText("服务器响应").textContent).toBe(pong);
   expect(document.body.textContent).not.toContain("ticket=secret");
   view.unmount(); expect(ws.close).toHaveBeenCalled();
@@ -63,8 +63,8 @@ it("does not enable document actions when JOIN is rejected after the handshake",
   await waitFor(() => expect(FakeSocket.instances).toHaveLength(1));
   const ws = FakeSocket.instances[0];
   act(() => { ws.readyState = 1; ws.onopen?.(); });
-  act(() => ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "ERROR", requestId: "test",
-    data: { code: "DOCUMENT_NOT_ACCESSIBLE", message: "Document is not accessible" } }) }));
+  await act(async () => { ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "ERROR", requestId: "test",
+    data: { code: "DOCUMENT_NOT_ACCESSIBLE", message: "Document is not accessible" } }) }); });
   expect(screen.getByRole("alert").textContent).toContain("Document is not accessible");
   expect(screen.queryByRole("button", { name: "发送测试消息" })).toBeNull();
   expect(ws.close).toHaveBeenCalled();

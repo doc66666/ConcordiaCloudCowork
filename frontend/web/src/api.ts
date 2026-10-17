@@ -43,6 +43,7 @@ export class ApiClient {
   private refreshing: Promise<Session> | null = null;
   private generation = 0;
   onSession: (session: Session | null) => void = () => {};
+  currentUserId(): string | null { return this.session ? String(this.session.id) : null; }
   constructor(private transport: typeof fetch = (...args) => fetch(...args)) {}
 
   private publish(session: Session | null) {
