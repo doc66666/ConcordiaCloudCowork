@@ -1,0 +1,27 @@
+import { parentPort } from "node:worker_threads";
+import * as Y from "yjs";
+parentPort.on("message", job => { try {
+  const decode = (value, max) => {
+    if (typeof value !== "string" || value.length > Math.ceil(max / 3) * 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) throw new Error("Invalid base64");
+    const bytes = Buffer.from(value, "base64");
+    if (!bytes.length || bytes.length > max) throw new Error("Invalid size");
+    Y.decodeUpdate(bytes); // 验证 Yjs V1 格式；不能把任意二进制当成合法正文。
+    return bytes;
+  };
+  const { path, body } = job;
+  if (path === "/validate") {
+    decode(body.update, 1024 * 1024);
+    parentPort.postMessage({ ok: true });
+  } else {
+    const snapshot = decode(body.snapshot, 8 * 1024 * 1024);
+    if (!Array.isArray(body.updates) || body.updates.length > 8) throw new Error("Invalid batch");
+    const merged = Y.mergeUpdates([snapshot, ...body.updates.map(u => decode(u, 1024 * 1024))]);
+    if (merged.length > 8 * 1024 * 1024) throw new Error("Snapshot exceeds 8 MiB limit");
+    // mergeUpdates 保留尚缺依赖的结构；不能只导出可见文本，否则会丢掉 CRDT 信息。
+    if (path === "/materialize") {
+      const doc = new Y.Doc();
+      try { Y.applyUpdate(doc, merged); parentPort.postMessage({ text: doc.getText("content").toString() }); }
+      finally { doc.destroy(); }
+    } else parentPort.postMessage({ snapshot: Buffer.from(merged).toString("base64") });
+  }
+} catch { parentPort.postMessage({ error: "Invalid or oversized Yjs content" }); } });
