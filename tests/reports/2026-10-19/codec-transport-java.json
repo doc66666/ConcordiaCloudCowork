@@ -1,0 +1,48 @@
+[
+  {
+    "p95Ms": 52.1846,
+    "url": "http://localhost:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 47.045658,
+    "requested": "HTTP_1_1"
+  },
+  {
+    "p95Ms": 52.6229,
+    "url": "http://localhost:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 48.07111,
+    "requested": "HTTP_2"
+  },
+  {
+    "meanMs": 46.14166,
+    "requested": "HttpURLConnection",
+    "samples": 50,
+    "url": "http://localhost:18090",
+    "p95Ms": 49.0822
+  },
+  {
+    "p95Ms": 50.8521,
+    "url": "http://127.0.0.1:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 47.498672,
+    "requested": "HTTP_1_1"
+  },
+  {
+    "p95Ms": 50.8568,
+    "url": "http://127.0.0.1:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 47.882148,
+    "requested": "HTTP_2"
+  },
+  {
+    "meanMs": 46.174006,
+    "requested": "HttpURLConnection",
+    "samples": 50,
+    "url": "http://127.0.0.1:18090",
+    "p95Ms": 49.0886
+  }
+]
