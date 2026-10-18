@@ -114,7 +114,7 @@ export default function FileBrowser({ workspace }: { workspace: Workspace }) {
         />
       </div>
       <p className="footnote">
-        路径与版本由服务端管理 · 文档正文及实时协作尚未接入
+        路径与版本由服务端管理 · 正文支持协作同步与本地草稿保护
       </p>
     </main>
   );
@@ -313,9 +313,9 @@ function Directory({
         <Modal title={selected.name} close={() => setSelected(null)}>
           <div className="document-placeholder">
             <Icon name="file" size={38} />
-            <h3>文档目录条目已就绪</h3>
+            <h3>协作正文</h3>
             <p>
-              这里还没有正文编辑器。下方可验证 Java 实时服务的鉴权连接。
+              连接后开始编辑。同步暂时中断时，可继续编写本地草稿；请留意云端保存状态。
             </p>
           </div>
           <dl className="metadata">

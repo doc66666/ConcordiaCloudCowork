@@ -56,6 +56,15 @@ export class ApiClient {
     options: RequestInit = {},
     token?: string,
   ): Promise<T> {
+    const controller = new AbortController();
+    let timedOut = false;
+    const abort = () => controller.abort();
+    if (options.signal?.aborted) abort();
+    options.signal?.addEventListener("abort", abort, { once: true });
+    const deadline = setTimeout(() => { timedOut = true; controller.abort(); }, 12000);
+    const timeoutError = () => new ApiError("REQUEST_TIMEOUT", 0,
+      "请求超时。输入内容仍保留；如果刚才执行了修改，请先刷新确认结果，再决定是否重试。");
+    try {
     const headers = new Headers(options.headers);
     if (options.body) headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -63,11 +72,13 @@ export class ApiClient {
     try {
       response = await this.transport("/api/v1" + path, {
         ...options,
+        signal: controller.signal,
         headers,
         credentials: "same-origin",
         cache: "no-store",
       });
     } catch (error) {
+      if (timedOut) throw timeoutError();
       if (error instanceof DOMException && error.name === "AbortError")
         throw error;
       throw new Error(
@@ -78,6 +89,8 @@ export class ApiClient {
     try {
       result = await response.json();
     } catch {
+      if (timedOut) throw timeoutError();
+      if (options.signal?.aborted) throw new DOMException("Aborted", "AbortError");
       throw new ApiError(
         "SERVICE_UNAVAILABLE",
         response.status,
@@ -91,6 +104,10 @@ export class ApiClient {
         result.message ?? "请求失败",
       );
     return result.data;
+    } finally {
+      clearTimeout(deadline);
+      options.signal?.removeEventListener("abort", abort);
+    }
   }
 
   // Serialize cookie rotations across tabs when Web Locks is available; same-tab callers share a promise.
