@@ -85,7 +85,9 @@ if #KEYS ~= 4 or #ARGV ~= 5 or KEYS[1] == KEYS[2] or KEYS[1] == KEYS[3] or KEYS[
     return {'INVALID_ARGUMENT'}
 end
 
-if redis.call('GET', KEYS[4]) ~= ARGV[5] then return {'GENERATION_CHANGED'} end
+local generation = redis.call('GET', KEYS[4])
+if generation == 'DELETED' then return {'DOCUMENT_DELETED'} end
+if generation ~= ARGV[5] then return {'GENERATION_CHANGED'} end
 
 -- 任何写入前检查三种 key 的类型，避免 XADD 后才发现 HSET/SET 使用了错误类型。
 local stream_type = redis.call('TYPE', KEYS[1]).ok

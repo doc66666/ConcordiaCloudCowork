@@ -1,6 +1,7 @@
 package com.concordia.cloudcowork.collaborationservice.service.impl;
 
 import com.concordia.cloudcowork.collaborationservice.service.*;
+import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
 
 import com.concordia.cloudcowork.collaborationservice.handler.RealtimeTextHandler;
 import com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException;
@@ -24,11 +25,43 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private final DocumentUpdateSyncService sync;
     private final Executor workers;
     private final long pollMs;
+    @Value("${app.document-log.sync-max-batches-per-round:8}")
+    private int maxBatchesPerRound=8;
+    @Value("${app.document-log.sync-round-budget-ms:50}")
+    private long roundBudgetMs=50;
     private final ConcurrentHashMap<Long,Room> rooms=new ConcurrentHashMap<>();
+    @Autowired
+    public void bindMetrics(DocumentMetrics metrics) {
+        metrics.gauge("ccw.document.local.rooms", "Documents with content connections on this node", rooms::size);
+        metrics.gauge("ccw.document.local.connections", "Content connections, not distinct users",
+                () -> roomSum(r -> r.channels.size()));
+        metrics.gauge("ccw.document.delivery.lag", "Sum of sampled head minus node delivery cursor; not browser APPLIED",
+                () -> roomSum(r -> r.observedAt == 0 ? Double.NaN : Math.max(0, r.observedHead - r.cursor)));
+        metrics.gauge("ccw.document.archive.lag", "Unarchived updates for locally active documents; duplicated across nodes",
+                () -> roomSum(r -> r.observedAt == 0 ? Double.NaN : Math.max(0, r.observedHead - r.observedArchived)));
+        metrics.gauge("ccw.document.watermark.age.seconds", "Oldest local room sample age; zero with no rooms",
+                this::oldestSampleAge);
+    }
+
+    private double roomSum(java.util.function.ToDoubleFunction<Room> value) {
+        double total = 0;
+        for (Room room : rooms.values()) synchronized (room) { total += value.applyAsDouble(room); }
+        return total;
+    }
+    private double oldestSampleAge() {
+        double oldest = 0;
+        long now = System.nanoTime();
+        for (Room room : rooms.values()) synchronized (room) {
+            oldest = Math.max(oldest, (now - (room.observedAt == 0 ? room.createdAt : room.observedAt)) / 1e9);
+        }
+        return oldest;
+    }
     private final ScheduledExecutorService timer=Executors.newSingleThreadScheduledExecutor(r->new Thread(r,"document-pump"));
     private static class Room {
         final Map<ChannelId,Channel> channels=new HashMap<>();
         long cursor,rewind=Long.MAX_VALUE,nextAttempt;
+        long observedHead, observedArchived, observedAt;
+        final long createdAt = System.nanoTime();
         int failures;
         boolean busy;
         final String generation;
@@ -45,7 +78,11 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         try { return CompletableFuture.supplyAsync(action,workers); }
         catch(RuntimeException e) { return CompletableFuture.failedFuture(e); }
     }
-    @PostConstruct void start() { timer.scheduleWithFixedDelay(this::tick,pollMs,pollMs,TimeUnit.MILLISECONDS); }
+    @PostConstruct void start() {
+        if(maxBatchesPerRound<1 || maxBatchesPerRound>64 || roundBudgetMs<1 || roundBudgetMs>1000)
+            throw new IllegalArgumentException("Sync batches must be 1..64 and round budget 1..1000ms");
+        timer.scheduleWithFixedDelay(this::tick,pollMs,pollMs,TimeUnit.MILLISECONDS);
+    }
     @PreDestroy void stop() { timer.shutdownNow(); rooms.values().forEach(r->{synchronized(r){r.channels.values().forEach(Channel::close);}}); }
     public void register(long id,long snapshotSeq,String generation,Channel channel) {
         rooms.compute(id,(key,room)->{
@@ -83,9 +120,14 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
             return marks;
         })
             .thenCompose(watermarks->{
+                synchronized (room) {
+                    room.observedHead = watermarks[0]; room.observedArchived = watermarks[1];
+                    room.observedAt = System.nanoTime();
+                }
                 if(watermarks[0]<cursor) return CompletableFuture.<Long>failedFuture(
                     new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed; reconnect"));
-                return sync.syncOnce(id,cursor,8).thenApply(next->{
+                long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(roundBudgetMs);
+                return drain(id,cursor,watermarks[0],maxBatchesPerRound,deadline).thenApply(next->{
                     for(Channel channel:channels(room)) dispatch(channel,h->h.contentProgress(channel.pipeline().context(h),watermarks[0],watermarks[1],room.generation));
                     return next;
                 });
@@ -102,13 +144,23 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                 }
                 if(failure!=null) {
                     Throwable cause=DocumentRealtimeService.unwrap(failure);
-                    boolean resync=cause instanceof RealtimeRequestException e && e.getCode()==RealtimeErrorCode.RESYNC_REQUIRED;
+                    boolean resync=cause instanceof RealtimeRequestException e &&
+                            (e.getCode()==RealtimeErrorCode.RESYNC_REQUIRED || e.getCode()==RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE);
                     if(resync || room.failures>=5) {
                         log.warn("Document {} delivery failed; reconnect required: {}",id,cause.toString());
                         for(Channel ch:channels(room)) dispatch(ch,h->h.contentFailure(ch.pipeline().context(h),cause));
                     }
                 }
             });
+    }
+    private CompletableFuture<Long> drain(long id,long cursor,long target,int batchesLeft,long deadline) {
+        return sync.syncOnce(id,cursor,8).thenComposeAsync(next->{
+            // 不在 EventLoop 中追赶。只追赶本轮采样的 head，避免持续写入独占执行器。
+            // 时间预算仅在批次间检查，不会取消已经开始的 socket 写入。
+            if(next<=cursor || next>=target || batchesLeft<=1 || System.nanoTime()>=deadline)
+                return CompletableFuture.completedFuture(next);
+            return drain(id,next,target,batchesLeft-1,deadline);
+        },workers);
     }
     private List<Channel> channels(Room room) { synchronized(room){return List.copyOf(room.channels.values());} }
     private void dispatch(Channel channel,java.util.function.Consumer<RealtimeTextHandler> action) {

@@ -53,9 +53,9 @@ public class RocketMqConsumerConfig {
         if (threadCount <= 0) {
             throw new IllegalArgumentException("consumer-thread-count must be greater than 0");
         }
-        // 学习 Topic 还有普通文本实验，只订阅 Publisher 发出的两类业务 JSON 标签。
+        // 订阅成员权限变化和文档删除；其他学习消息不进入本消费者。
         var filter = new FilterExpression(
-                "WORKSPACE_MEMBER_REMOVED || WORKSPACE_MEMBER_ROLE_CHANGED", FilterExpressionType.TAG);
+                "WORKSPACE_MEMBER_REMOVED || WORKSPACE_MEMBER_ROLE_CHANGED || DOCUMENT_DELETED", FilterExpressionType.TAG);
         return provider.newPushConsumerBuilder()
                 .setClientConfiguration(configuration)
                 .setConsumerGroup(group)

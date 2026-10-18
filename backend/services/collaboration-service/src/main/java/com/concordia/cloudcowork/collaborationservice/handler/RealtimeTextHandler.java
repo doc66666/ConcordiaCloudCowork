@@ -26,6 +26,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.ThreadLocalRandom;
 import com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService;
+import com.concordia.cloudcowork.collaborationservice.service.DocumentPresenceService;
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
 import java.util.Base64;
 import java.util.Arrays;
@@ -40,6 +41,7 @@ public class RealtimeTextHandler
     private final int permissionCheckIntervalSeconds;
     // 以下状态每条连接各一份，且只由该连接的 EventLoop 修改；Handler 不能 @Sharable。
     private boolean joining;
+    private boolean recoveryAware;
     private boolean upgraded;
     private boolean closing;
     private int malformedMessages;
@@ -53,7 +55,16 @@ public class RealtimeTextHandler
     private String contentGeneration;
     private long lastSent, lastApplied, syncTarget, progressDeadlineNanos;
     private int pendingUpdates;
+    private final String connectionId = UUID.randomUUID().toString();
+    private DocumentPresenceService presence;
+    private boolean presenceRegistered;
+    private long heartbeatTimeoutMs = 30000;
+    private long lastInboundNanos = System.nanoTime();
+    private long lastPresenceNanos;
+    private ScheduledFuture<?> heartbeat;
     public RealtimeTextHandler withContentService(DocumentRealtimeService content) { this.content=content; return this; }
+    public RealtimeTextHandler withPresenceService(DocumentPresenceService presence) { this.presence=presence; return this; }
+    public RealtimeTextHandler withHeartbeatTimeout(long timeoutMs) { this.heartbeatTimeoutMs=timeoutMs; return this; }
 
     public RealtimeTextHandler(DocumentSessionService sessions, RealtimeMessageCodec codec,
                                EventExecutorGroup authWorkers, ConnectionRegistryService connections, int permissionCheckIntervalSeconds) {
@@ -82,14 +93,24 @@ public class RealtimeTextHandler
             // 从升级成功开始计时，不因错误消息/PING/正在验权而重置。
             joinDeadline = ctx.executor().schedule(() -> error(ctx, null, RealtimeErrorCode.JOIN_TIMEOUT,
                     "JOIN must complete within five seconds"), 5, TimeUnit.SECONDS);
-            send(ctx, "HELLO", null, Map.of("connectionId", UUID.randomUUID().toString(),
+            lastInboundNanos = System.nanoTime();
+            long checkMs = Math.max(100, heartbeatTimeoutMs / 3);
+            heartbeat = ctx.executor().scheduleWithFixedDelay(() -> {
+                if (!closing && System.nanoTime() - lastInboundNanos > TimeUnit.MILLISECONDS.toNanos(heartbeatTimeoutMs)) {
+                    close(ctx, 4408, "HEARTBEAT_TIMEOUT");
+                }
+            }, checkMs, checkMs, TimeUnit.MILLISECONDS);
+            send(ctx, "HELLO", null, Map.of("connectionId", connectionId,
                     "userId", identity.getUserId().toString(),
                     "ticketDocumentId", identity.getDocumentId().toString(),
                     "serverTime", Instant.now().toString(), "joinTimeoutMs", 5000,
                     "maxControlFrameBytes", RealtimeMessageCodec.MAX_CONTROL_BYTES,
                     "maxUpdateBytes", RealtimeBinaryCodec.MAX_UPDATE_BYTES,
+                    "heartbeatIntervalMs", Math.max(100, heartbeatTimeoutMs / 3),
+                    "heartbeatTimeoutMs", heartbeatTimeoutMs,
                     "features", content==null ? java.util.List.of("document-session")
-                            : java.util.List.of("document-session","document-content")));
+                            : presence==null ? java.util.List.of("document-session","document-content")
+                            : java.util.List.of("document-session","document-content","document-presence")));
         }
         super.userEventTriggered(ctx, event);
     }
@@ -107,6 +128,7 @@ public class RealtimeTextHandler
         try {
             if (message instanceof BinaryWebSocketFrame binary) {
                 handleClientUpdate(ctx, binary);
+                lastInboundNanos = System.nanoTime();
                 return;
             }
             if (!(message instanceof TextWebSocketFrame text)) {
@@ -127,6 +149,7 @@ public class RealtimeTextHandler
                     send(ctx, "PONG", requestId, Map.of());
                 }
                 case "APPLIED" -> applied(ctx,root.get("data"));
+                case "PRESENCE_UPDATE" -> updatePresence(ctx, root.get("data"));
                 case "LEAVE" -> {
                     if (joinedAccess == null)
                         throw new RealtimeRequestException(RealtimeErrorCode.JOIN_REQUIRED, "JOIN is required");
@@ -140,6 +163,7 @@ public class RealtimeTextHandler
                 default ->
                         error(ctx, requestId, RealtimeErrorCode.UNSUPPORTED_MESSAGE_TYPE, "Unsupported message type");
             }
+            lastInboundNanos = System.nanoTime();
         } catch (RealtimeRequestException e) {
             error(ctx, requestId, e.getCode(), e.getMessage());
         } catch (RuntimeException e) {
@@ -224,6 +248,7 @@ public class RealtimeTextHandler
         if (joining)
             throw new RealtimeRequestException(RealtimeErrorCode.JOIN_IN_PROGRESS, "JOIN is already in progress");
         joining = true;
+        recoveryAware = data.path("recoveryAware").asBoolean(false);
         try {
             // worker 只查询权限，不注册连接。注册和断线清理必须回到同一个 EventLoop。
             var task = authWorkers.submit(() -> sessions.authorizeJoin(identity, request));
@@ -290,14 +315,15 @@ public class RealtimeTextHandler
         if (closing) return;
         boolean retryable = code == RealtimeErrorCode.AUTHORIZATION_UNAVAILABLE
                 || code == RealtimeErrorCode.SERVER_OVERLOADED || code == RealtimeErrorCode.INTERNAL_ERROR
-                || code == RealtimeErrorCode.PERSISTENCE_UNAVAILABLE || code == RealtimeErrorCode.RESYNC_REQUIRED;
+                || code == RealtimeErrorCode.PERSISTENCE_UNAVAILABLE || code == RealtimeErrorCode.RESYNC_REQUIRED
+                || code == RealtimeErrorCode.RECOVERY_IN_PROGRESS;
         send(ctx, "ERROR", requestId, Map.of("code", code.name(), "message", message, "retryable", retryable));
         int closeCode = switch (code) {
             case AUTH_REQUIRED -> 4401;
             case DOCUMENT_NOT_ACCESSIBLE -> 4403;
             case PROTOCOL_VERSION_UNSUPPORTED -> 4406;
             case JOIN_TIMEOUT -> 4408;
-            case AUTHORIZATION_UNAVAILABLE, SERVER_OVERLOADED, PERSISTENCE_UNAVAILABLE, RESYNC_REQUIRED -> 4503;
+            case AUTHORIZATION_UNAVAILABLE, SERVER_OVERLOADED, PERSISTENCE_UNAVAILABLE, RESYNC_REQUIRED, RECOVERY_IN_PROGRESS -> 4503;
             case IDEMPOTENCY_KEY_REUSED -> 4409;
             case INTERNAL_ERROR -> 4500;
             case CONTROL_FRAME_TOO_LARGE, INVALID_BINARY_HEADER, INVALID_BINARY_KIND -> 4400;
@@ -323,6 +349,10 @@ public class RealtimeTextHandler
 
     private void removeParticipant(ChannelHandlerContext ctx) {
         if (joinedAccess != null) {
+            if (presence != null && presenceRegistered) {
+                presence.unregister(joinedAccess.getDocumentId(), connectionId);
+                presenceRegistered = false;
+            }
             if(content!=null) content.unregister(joinedAccess.getDocumentId(),ctx.channel());
             sessions.leave(joinedAccess.getDocumentId(), ctx.channel());
             joinedAccess = null;
@@ -333,6 +363,7 @@ public class RealtimeTextHandler
     private void cancelDeadline() {
         if (joinDeadline != null) joinDeadline.cancel(false);
         if (closing && contentDeadline != null) contentDeadline.cancel(false);
+        if (closing && heartbeat != null) heartbeat.cancel(false);
     }
 
     @Override
@@ -434,9 +465,14 @@ public class RealtimeTextHandler
             if(failure!=null) { contentFailure(ctx,failure); return; }
             syncTarget=result.getValue();
             var snapshot=result.getKey();
+            if (!"0".equals(snapshot.getRecoveryId()) && !recoveryAware) {
+                error(ctx,null,RealtimeErrorCode.PROTOCOL_VERSION_UNSUPPORTED,
+                        "This document was recovered; refresh the application before editing");
+                return;
+            }
             contentGeneration=snapshot.getGeneration();
             send(ctx,"SNAPSHOT_BEGIN",null,Map.of("serverSeq",Long.toString(snapshot.getServerSeq()),
-                    "bytes",snapshot.getPayload().length));
+                    "bytes",snapshot.getPayload().length,"recoveryId",snapshot.getRecoveryId()));
             sendSnapshotChunk(ctx,snapshot,0);
         }));
     }
@@ -470,7 +506,53 @@ public class RealtimeTextHandler
             contentReady=true;
             if(contentDeadline!=null) contentDeadline.cancel(false);
             send(ctx,"SYNC_READY",null,Map.of("serverSeq",Long.toString(lastApplied)));
+            if (presence != null && !closing) {
+                presence.register(joinedAccess.getDocumentId(), contentGeneration, connectionId,
+                        ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get(), ctx.channel());
+                presenceRegistered = true;
+            }
         }
+    }
+
+    private void updatePresence(ChannelHandlerContext ctx, JsonNode data) {
+        if (presence == null) throw new RealtimeRequestException(RealtimeErrorCode.UNSUPPORTED_MESSAGE_TYPE, "Presence is disabled");
+        if (!contentReady || joinedAccess == null || !presenceRegistered)
+            throw new RealtimeRequestException(RealtimeErrorCode.JOIN_REQUIRED, "Wait for SYNC_READY");
+        var identity = ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get();
+        if (joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
+            revokeAccess(ctx); return;
+        }
+        // 只接收两段位置数据；客户端不能声明 userId、颜色、权限或替别人设置状态。
+        if (data.size() != 2 || !data.has("anchor") || !data.has("head")) throw invalidPresence();
+        String anchor = relativePosition(data.get("anchor")), head = relativePosition(data.get("head"));
+        if ((anchor == null) != (head == null)) throw invalidPresence();
+        long now = System.nanoTime();
+        if (lastPresenceNanos != 0 && now - lastPresenceNanos < TimeUnit.MILLISECONDS.toNanos(100)) return;
+        lastPresenceNanos = now;
+        presence.update(joinedAccess.getDocumentId(), connectionId, anchor, head);
+    }
+    private static String relativePosition(JsonNode value) {
+        if (value.isNull()) return null;
+        if (!value.isString() || value.asText().isEmpty() || value.asText().length() > 256) throw invalidPresence();
+        String encoded = value.asText();
+        try {
+            byte[] decoded = Base64.getDecoder().decode(encoded);
+            if (decoded.length == 0 || !Base64.getEncoder().encodeToString(decoded).equals(encoded)) throw invalidPresence();
+        } catch (IllegalArgumentException error) { throw invalidPresence(); }
+        return encoded;
+    }
+    private static RealtimeRequestException invalidPresence() {
+        return new RealtimeRequestException(RealtimeErrorCode.MALFORMED_CONTROL_FRAME, "Invalid presence selection");
+    }
+    public void presenceSnapshot(ChannelHandlerContext ctx, long id, String generation, Map<String, Object> snapshot) {
+        if (!ctx.executor().inEventLoop()) throw new IllegalStateException("Presence delivery requires EventLoop");
+        if (closing || !contentReady || joinedAccess == null || !joinedAccess.getDocumentId().equals(id)
+                || !java.util.Objects.equals(contentGeneration, generation) || !ctx.channel().isWritable()) return;
+        var identity = ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get();
+        if (joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
+            revokeAccess(ctx); return;
+        }
+        send(ctx, "PRESENCE_SNAPSHOT", null, snapshot);
     }
     public void contentProgress(ChannelHandlerContext ctx,long head,long archived,String generation) {
         if(closing || !contentInitialized) return;

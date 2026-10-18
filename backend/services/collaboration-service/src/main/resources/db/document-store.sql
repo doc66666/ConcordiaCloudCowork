@@ -21,3 +21,33 @@ CREATE TABLE IF NOT EXISTS collaboration.document_update (
     UNIQUE(scope, document_id, client_instance_id, client_seq),
     FOREIGN KEY(scope, document_id) REFERENCES collaboration.document_state(scope, document_id)
 );
+
+-- 幂等升级现有归档库；启动时持有 DocumentArchiveConfig 的 advisory lock。
+ALTER TABLE collaboration.document_state ADD COLUMN IF NOT EXISTS deleted boolean NOT NULL DEFAULT false;
+ALTER TABLE collaboration.document_state ADD COLUMN IF NOT EXISTS cleanup_completed boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS document_cleanup_pending_idx
+    ON collaboration.document_state(scope,next_archive_at) WHERE deleted AND NOT cleanup_completed;
+
+ALTER TABLE collaboration.document_state ADD COLUMN IF NOT EXISTS recovery_id varchar(36) NOT NULL DEFAULT '0';
+-- A durable, bounded recovery job; terminal rows also form the future ChatService notification outbox.
+CREATE TABLE IF NOT EXISTS collaboration.document_recovery (
+    scope varchar(32) NOT NULL,
+    document_id bigint NOT NULL,
+    base_recovery_id varchar(36) NOT NULL,
+    recovery_id uuid NOT NULL,
+    status varchar(16) NOT NULL DEFAULT 'PENDING',
+    attempts integer NOT NULL DEFAULT 0,
+    reason varchar(256) NOT NULL,
+    next_attempt_at timestamptz NOT NULL DEFAULT now(),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    completed_at timestamptz,
+    notification_pending boolean NOT NULL DEFAULT false,
+    PRIMARY KEY(scope, document_id, base_recovery_id),
+    UNIQUE(scope, recovery_id),
+    CHECK(status IN ('PENDING','REBUILDING','RESOLVED','DEGRADED','FAILED','CANCELLED')),
+    FOREIGN KEY(scope,document_id) REFERENCES collaboration.document_state(scope,document_id)
+);
+CREATE INDEX IF NOT EXISTS document_recovery_due_idx ON collaboration.document_recovery(scope,next_attempt_at)
+    WHERE status IN ('PENDING','REBUILDING');
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS baseline_seq bigint;
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS baseline_snapshot bytea;

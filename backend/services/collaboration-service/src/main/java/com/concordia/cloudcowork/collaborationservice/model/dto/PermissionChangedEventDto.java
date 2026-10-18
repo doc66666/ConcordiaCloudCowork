@@ -5,14 +5,18 @@ import com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEven
 import java.time.Instant;
 import java.util.UUID;
 
-/** core 发出的六字段消息；不携带数据库投递状态，也不是当前权限的授权凭据。 */
+/** Core 访问失效消息：成员变更带 user/version，文档删除带 documentId；不携带投递状态或授权凭据。 */
 public class PermissionChangedEventDto {
     private UUID eventId;
     private PermissionEventType eventType;
     private Long workspaceId;
+    private Long documentId;
     private Long userId;
     private Long workspacePermissionVersion;
     private Instant createdAt;
+
+    public Long getDocumentId() { return documentId; }
+    public void setDocumentId(Long documentId) { this.documentId = documentId; }
 
     public UUID getEventId() { return eventId; }
     public void setEventId(UUID eventId) { this.eventId = eventId; }

@@ -24,6 +24,12 @@ import java.util.List;
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "app.document-log", name = "enabled", havingValue = "true")
 public class DocumentUpdateLogConfig {
+    private com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics metrics =
+            com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.NOOP;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setMetrics(com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics metrics) {
+        this.metrics = metrics;
+    }
     @Bean(defaultCandidate = false, destroyMethod = "destroy")
     public LettuceConnectionFactory documentLogRedisConnectionFactory(
             @Value("${app.document-log.redis.host}") String host,
@@ -67,6 +73,17 @@ public class DocumentUpdateLogConfig {
     }
 
     @Bean(defaultCandidate = false, destroyMethod = "shutdown")
+    public ThreadPoolTaskExecutor documentPresenceWorkers() {
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2); executor.setMaxPoolSize(2); executor.setQueueCapacity(32);
+        executor.setThreadNamePrefix("presence-worker-");
+        executor.setWaitForTasksToCompleteOnShutdown(true); executor.setAwaitTerminationSeconds(5);
+        metrics.workers(com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Worker.PRESENCE,
+                executor, 32);
+        return executor;
+    }
+
+    @Bean(defaultCandidate = false, destroyMethod = "shutdown")
     public ThreadPoolTaskExecutor documentUpdateSyncWorkers(
             @Value("${app.document-log.sync-worker-count:4}") int workerCount,
             @Value("${app.document-log.sync-queue-capacity:16}") int queueCapacity) {
@@ -80,6 +97,8 @@ public class DocumentUpdateLogConfig {
         executor.setThreadNamePrefix("document-sync-");
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(10);
+        metrics.workers(com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Worker.SYNC,
+                executor, queueCapacity);
         // 默认拒绝策略抛错；不能使用 CallerRunsPolicy 将 Redis/编码工作转移到 EventLoop。
         return executor;
     }

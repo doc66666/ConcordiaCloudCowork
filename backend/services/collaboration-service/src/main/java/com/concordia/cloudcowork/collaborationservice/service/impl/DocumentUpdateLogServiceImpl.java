@@ -133,6 +133,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
     @Override public String generation(long documentId) {
         byte[] value=redis.opsForValue().get(keys.generation(documentId));
         if(value==null) throw resyncRequired();
+        if("DELETED".equals(new String(value,StandardCharsets.UTF_8))) throw documentDeleted();
         return new String(value,StandardCharsets.UTF_8);
     }
     @Override public long archived(long documentId) {
@@ -141,6 +142,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
     }
     @Override public void beginRecovery(long documentId) {
         var script = new DefaultRedisScript<Long>("""
+                if redis.call('GET', KEYS[4]) == 'DELETED' then return -2 end
                 if redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
                 if redis.call('GET', KEYS[4]) ~= 'RECOVERING'
                    and redis.call('EXISTS', KEYS[2], KEYS[3]) > 0 then return -1 end
@@ -150,6 +152,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
                 """, Long.class);
         Long result=redis.execute(script,List.of(keys.head(documentId),keys.updates(documentId),
                 keys.dedup(documentId),keys.generation(documentId),keys.archived(documentId)));
+        if(Long.valueOf(-2).equals(result)) throw documentDeleted();
         if(!Long.valueOf(1).equals(result)) throw storageUnavailable();
     }
     @Override public void restore(ServerUpdateDto update, boolean includePayload) {
@@ -174,6 +177,44 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
         long firstRetained = Math.max(1, sequence - 127);
         redis.execute((RedisCallback<Object>) connection -> connection.execute("XTRIM",
                 bytes(keys.updates(documentId)), bytes("MINID"), bytes(firstRetained + "-0")));
+    }
+    @Override public void deleteDocument(long id) {
+        var script=new DefaultRedisScript<Long>("""
+                redis.call('SET',KEYS[1],'DELETED')
+                redis.call('UNLINK',KEYS[2],KEYS[3],KEYS[4],KEYS[5],KEYS[6],KEYS[7])
+                return 1
+                """,Long.class);
+        if(!Long.valueOf(1).equals(redis.execute(script,List.of(keys.generation(id),keys.updates(id),
+                keys.head(id),keys.dedup(id),keys.archived(id),keys.presenceMembers(id),keys.presenceExpires(id))))) throw storageUnavailable();
+    }
+    @Override public void quarantine(long id, String recoveryId) {
+        var script = new DefaultRedisScript<Long>("""
+                local generation = redis.call('GET', KEYS[5])
+                if generation == 'DELETED' then return -2 end
+                -- A retry after a crash must not overwrite the original evidence.
+                if redis.call('EXISTS', KEYS[10]) == 1 then
+                    if generation ~= 'RECOVERING' then return -1 end
+                else
+                    redis.call('SET', KEYS[10], generation or 'MISSING')
+                end
+                redis.call('SET', KEYS[5], 'RECOVERING')
+                for i=1,4 do
+                    if redis.call('EXISTS', KEYS[i]) == 1 then
+                        if redis.call('EXISTS', KEYS[i+5]) == 1 then return -1 end
+                        redis.call('RENAME', KEYS[i], KEYS[i+5])
+                    end
+                end
+                return 1
+                """, Long.class);
+        var names = List.of("updates", "head", "dedup", "archived", "generation");
+        var scriptKeys = new ArrayList<>(List.of(keys.updates(id), keys.head(id), keys.dedup(id), keys.archived(id), keys.generation(id)));
+        names.forEach(name -> scriptKeys.add(keys.recoveryEvidence(id, recoveryId, name)));
+        Long result = redis.execute(script, scriptKeys);
+        if (Long.valueOf(-2).equals(result)) throw documentDeleted();
+        if (!Long.valueOf(1).equals(result)) throw storageUnavailable();
+    }
+    public static RealtimeRequestException documentDeleted() {
+        return new RealtimeRequestException(RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE,"Document has been deleted");
     }
     private static byte[] bytes(Object value) { return value.toString().getBytes(StandardCharsets.UTF_8); }
 
@@ -220,6 +261,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
             throw new RealtimeRequestException(RealtimeErrorCode.INTERNAL_ERROR, "Document log request was rejected");
         }
         if ("GENERATION_CHANGED".equals(status)) throw resyncRequired();
+        if ("DOCUMENT_DELETED".equals(status)) throw documentDeleted();
         // CORRUPT / RECOVERY_REQUIRED / SEQUENCE_EXHAUSTED / WRITE_FAILED / 未知结果均禁止确认成功。
         throw storageUnavailable();
     }

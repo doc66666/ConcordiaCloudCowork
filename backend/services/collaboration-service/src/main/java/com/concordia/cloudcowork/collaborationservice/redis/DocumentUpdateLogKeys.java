@@ -16,6 +16,14 @@ public final class DocumentUpdateLogKeys {
     public String dedup(long documentId) { return prefix(documentId) + ":dedup"; }
     public String archived(long documentId) { return prefix(documentId) + ":archived"; }
     public String generation(long documentId) { return prefix(documentId) + ":generation"; }
+    public String presenceMembers(long documentId) { return prefix(documentId) + ":presence:members"; }
+    public String presenceExpires(long documentId) { return prefix(documentId) + ":presence:expires"; }
+    public String recoveryEvidence(long documentId, String recoveryId, String suffix) {
+        java.util.UUID.fromString(recoveryId);
+        if (!java.util.Set.of("updates", "head", "dedup", "archived", "generation").contains(suffix))
+            throw new IllegalArgumentException("Unknown recovery evidence key");
+        return prefix(documentId) + ":recovery:" + recoveryId + ":" + suffix;
+    }
 
     private String prefix(long documentId) {
         if (documentId <= 0) throw new IllegalArgumentException("Document ID must be positive");

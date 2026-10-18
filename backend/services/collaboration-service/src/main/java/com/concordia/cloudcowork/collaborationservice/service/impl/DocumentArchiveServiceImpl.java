@@ -5,6 +5,9 @@ import com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapp
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
 import com.concordia.cloudcowork.collaborationservice.service.*;
+import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Operation.ARCHIVE;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Outcome.*;
 import jakarta.annotation.*;
 import org.slf4j.*;
 import org.springframework.beans.factory.annotation.*;
@@ -23,8 +26,14 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
     private final YjsCodecClient codec;
     private final TransactionTemplate tx;
     private final long intervalMs;
+    private DocumentRecoveryService recovery;
+    private DocumentMetrics metrics = DocumentMetrics.NOOP;
+    @Autowired public void setMetrics(DocumentMetrics metrics) { this.metrics = metrics; }
+    @Autowired(required=false) public void setRecovery(DocumentRecoveryService recovery) { this.recovery=recovery; }
     @Value("${app.document-log.archive-max-batches-per-document:8}")
     private int maxBatchesPerDocument=8;
+    @Value("${app.document-log.archive-catchup-interval-ms:100}")
+    private long catchupIntervalMs=100;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
             r -> new Thread(r, "document-archive"));
     public DocumentArchiveServiceImpl(DocumentArchiveMapper mapper, DocumentUpdateLogService logs, YjsCodecClient codec,
@@ -35,6 +44,8 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
     }
     @PostConstruct void start() {
         if(maxBatchesPerDocument<1 || maxBatchesPerDocument>64) throw new IllegalArgumentException("Archive batches must be 1..64");
+        if(catchupIntervalMs<100 || catchupIntervalMs>intervalMs)
+            throw new IllegalArgumentException("Archive catchup interval must be 100ms..archive interval");
         scheduler.scheduleWithFixedDelay(() -> {
             try { for (long id : mapper.due()) {
                 try {
@@ -46,16 +57,25 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
                         if(head==null || logs.archived(id)>=head || System.nanoTime()>=deadline) break;
                     }
                 }
-                catch(Exception e) { log.warn("Document {} archive failed; will retry",id,e); }
+                catch(Exception e) {
+                    if(e instanceof com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException request) {
+                        if(request.getCode()==com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode.RECOVERY_IN_PROGRESS) continue;
+                        if(recovery!=null && request.getCode()==com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode.RESYNC_REQUIRED)
+                            recovery.request(id,"Archive log gap");
+                    }
+                    log.warn("Document {} archive failed; will retry",id,e);
+                }
             } }
             catch (Exception e) { log.warn("Document archive round failed; will retry", e); }
-        }, intervalMs, intervalMs, TimeUnit.MILLISECONDS);
+        }, intervalMs, catchupIntervalMs, TimeUnit.MILLISECONDS);
     }
     @PreDestroy void stop() { scheduler.shutdownNow(); }
     @Override public DocumentSnapshot initialize(long id) {
         return tx.execute(status -> {
             mapper.create(id);
             var snapshot=mapper.snapshot(id,true,false);
+            if(snapshot.isDeleted()) throw DocumentUpdateLogServiceImpl.documentDeleted();
+            if(recovery!=null) recovery.assertReadable(id);
             if (logs.head(id)==null) {
                 logs.beginRecovery(id);
                 long cursor=0;
@@ -77,23 +97,46 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
     }
     @Override public List<ServerUpdateDto> readAfter(long id,long after,int count) { return mapper.readAfter(id,after,count); }
     @Override public void archiveOnce(long id) {
+        long started = System.nanoTime();
+        try {
+            archiveAndPublish(id);
+            metrics.finish(ARCHIVE, SUCCESS, started);
+        } catch (RuntimeException error) {
+            metrics.finish(ARCHIVE, FAILURE, started);
+            throw error;
+        }
+    }
+    private void archiveAndPublish(long id) {
+        int[] committedUpdates = {0};
         // 行锁只串行同一文档的归档/恢复，多个服务实例 SKIP LOCKED 分工，不参与在线追加。
         tx.executeWithoutResult(status -> {
             var snapshot=mapper.snapshot(id,true,true);
-            if(snapshot==null) return;
-            mapper.defer(id);
+            if(snapshot==null || snapshot.isDeleted()) return;
+            if(recovery!=null) recovery.assertReadable(id);
             Long head=logs.head(id);
-            if(head==null) return; // JOIN 负责带恢复的初始化；缺失日志绝不被当成空历史。
+            if(head==null) {
+                if(recovery!=null) recovery.request(id,"Missing log head");
+                mapper.defer(id,intervalMs); return; // 缺失日志不当作空历史。
+            }
             var updates=logs.readAfter(id,snapshot.getServerSeq(),8);
             if(!updates.isEmpty()) {
                 byte[] merged=codec.merge(snapshot.getPayload(),updates.stream().map(ServerUpdateDto::getPayload).toList());
                 mapper.save(id,updates,merged);
+                committedUpdates[0] = updates.size();
             }
+            long archived=updates.isEmpty()?snapshot.getServerSeq():updates.getLast().getServerSeq();
+            // 空闲文档仍按正常周期检查；有积压则较快重访，不让每一小批都多等一秒。
+            mapper.defer(id,archived<head?catchupIntervalMs:intervalMs);
         });
+        // execute 返回才代表提交成功；Redis 水位发布失败也不能抹去已提交的事实。
+        metrics.archivedUpdates(committedUpdates[0]);
         // 必须在事务提交后公布耐久水位。再次取行锁，避免旧归档者晚到覆盖较新水位。
         tx.executeWithoutResult(status -> {
             var current=mapper.snapshot(id,true,true);
-            if(current!=null && logs.head(id)!=null) logs.markArchived(id,current.getServerSeq());
+            if(current!=null && !current.isDeleted()) {
+                if(recovery!=null) recovery.assertReadable(id);
+                if(logs.head(id)!=null) logs.markArchived(id,current.getServerSeq());
+            }
         });
     }
 }

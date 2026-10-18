@@ -2,11 +2,14 @@ package com.concordia.cloudcowork.collaborationservice.service.impl;
 
 import com.concordia.cloudcowork.collaborationservice.handler.RealtimeTextHandler;
 import com.concordia.cloudcowork.collaborationservice.model.dto.PermissionChangedEventDto;
+import com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType;
 import com.concordia.cloudcowork.collaborationservice.service.ConnectionRegistryService;
+import com.concordia.cloudcowork.collaborationservice.service.DocumentDeletionService;
 import com.concordia.cloudcowork.collaborationservice.service.PermissionInvalidationService;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +22,8 @@ import java.util.concurrent.RejectedExecutionException;
 @Service
 public class PermissionInvalidationServiceImpl implements PermissionInvalidationService {
     private final ConnectionRegistryService connections;
+    @Autowired(required = false)
+    private DocumentDeletionService documentDeletions;
 
     public PermissionInvalidationServiceImpl(ConnectionRegistryService connections) {
         this.connections = connections;
@@ -26,6 +31,12 @@ public class PermissionInvalidationServiceImpl implements PermissionInvalidation
 
     @Override
     public CompletableFuture<Void> invalidate(PermissionChangedEventDto event) {
+        if (event.getEventType() == PermissionEventType.DOCUMENT_DELETED) {
+            if (documentDeletions == null) {
+                return CompletableFuture.failedFuture(new IllegalStateException("Document deletion requires the content profile"));
+            }
+            return documentDeletions.delete(event.getDocumentId());
+        }
         connections.recordChangeVersion(event.getWorkspaceId(), event.getUserId(), event.getWorkspacePermissionVersion());
         List<Channel> channelList = connections.findConnections(event.getWorkspaceId(), event.getUserId());
         // 没有连接返回已完成 Future；此方法不等待任务完成，也不返回消费 ACK。

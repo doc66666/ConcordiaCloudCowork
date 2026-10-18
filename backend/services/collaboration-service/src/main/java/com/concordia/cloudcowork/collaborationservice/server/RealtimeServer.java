@@ -35,10 +35,15 @@ public class RealtimeServer {
     private final ConnectionRegistryService connections;
     @Value("${app.realtime.permission-check-interval-seconds:30}")
     private int permissionCheckIntervalSeconds = 30;
+    @Value("${app.realtime.heartbeat-timeout-ms:30000}")
+    private long heartbeatTimeoutMs = 30000;
     private EventExecutorGroup authWorkers;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     private com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content;
     public void setContentService(com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content) { this.content=content; }
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private com.concordia.cloudcowork.collaborationservice.service.DocumentPresenceService presence;
+    public void setPresenceService(com.concordia.cloudcowork.collaborationservice.service.DocumentPresenceService presence) { this.presence=presence; }
 
     public RealtimeServer(@Value("${app.realtime.port:8082}") int port, WsTicketService tickets,
             @Value("${app.realtime.allowed-origins:http://127.0.0.1:5173,http://localhost:5173}") String origins,
@@ -59,12 +64,18 @@ public class RealtimeServer {
     private EventLoopGroup ioGroup;
 
     // 这是监听端口的 Channel，不是某一个浏览器的连接。
-    private Channel serverChannel;
+    private volatile Channel serverChannel;
+
+    public boolean isListening() {
+        Channel channel = serverChannel;
+        return channel != null && channel.isActive();
+    }
 
     @PostConstruct
     public void start() throws Exception {
         try {
             if (permissionCheckIntervalSeconds <= 0) throw new IllegalArgumentException("Permission check interval must be positive");
+            if (heartbeatTimeoutMs < 1000 || heartbeatTimeoutMs > 120000) throw new IllegalArgumentException("Heartbeat timeout must be 1000..120000ms");
             acceptGroup = new MultiThreadIoEventLoopGroup(
                     1, NioIoHandler.newFactory());
 
@@ -78,7 +89,8 @@ public class RealtimeServer {
             bootstrap.group(acceptGroup, ioGroup);
             bootstrap.channel(NioServerSocketChannel.class);
             bootstrap.childHandler(new RealtimeChannelInitializer(tickets, authWorkers, origins, sessions, codec,
-                    connections, permissionCheckIntervalSeconds).withContentService(content));
+                    connections, permissionCheckIntervalSeconds).withContentService(content)
+                    .withPresenceService(presence).withHeartbeatTimeout(heartbeatTimeoutMs));
 
             ChannelFuture bindFuture =
                     bootstrap.bind("127.0.0.1", port);

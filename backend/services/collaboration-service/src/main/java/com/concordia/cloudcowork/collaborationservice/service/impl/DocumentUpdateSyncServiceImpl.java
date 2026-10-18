@@ -6,6 +6,9 @@ import com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorC
 import com.concordia.cloudcowork.collaborationservice.service.DocumentUpdateBroadcastService;
 import com.concordia.cloudcowork.collaborationservice.service.DocumentContentService;
 import com.concordia.cloudcowork.collaborationservice.service.DocumentUpdateSyncService;
+import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Operation.SYNC;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Outcome.*;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -25,6 +28,12 @@ public class DocumentUpdateSyncServiceImpl implements DocumentUpdateSyncService 
     private final Executor workers;
     private final Semaphore batchSlots;
     private final ConcurrentHashMap<Long, Boolean> inFlightDocuments = new ConcurrentHashMap<>();
+    private DocumentMetrics metrics = DocumentMetrics.NOOP;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setMetrics(DocumentMetrics metrics) {
+        this.metrics = metrics;
+        metrics.gauge("ccw.document.sync.inflight", "Local in-flight document batches", inFlightDocuments::size);
+    }
 
     public DocumentUpdateSyncServiceImpl(DocumentContentService logs,
             DocumentUpdateBroadcastService broadcasts,
@@ -39,16 +48,19 @@ public class DocumentUpdateSyncServiceImpl implements DocumentUpdateSyncService 
 
     @Override
     public CompletableFuture<Long> syncOnce(long documentId, long afterServerSeq, int batchSize) {
+        long started = System.nanoTime();
         if (documentId <= 0 || afterServerSeq < 0 || batchSize < 1 || batchSize > 8) {
             return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid document synchronization request"));
         }
         // 一个节点内，同一文档只允许一轮在途，避免两个读取任务交错广播。
         if (inFlightDocuments.putIfAbsent(documentId, Boolean.TRUE) != null) {
+            metrics.finish(SYNC, REJECTED, started);
             return CompletableFuture.failedFuture(new RealtimeRequestException(RealtimeErrorCode.SERVER_OVERLOADED,
                     "Document synchronization is already in progress"));
         }
         if (!batchSlots.tryAcquire()) {
             inFlightDocuments.remove(documentId);
+            metrics.finish(SYNC, REJECTED, started);
             return CompletableFuture.failedFuture(new RealtimeRequestException(RealtimeErrorCode.SERVER_OVERLOADED,
                     "Document synchronization workers are busy"));
         }
@@ -58,15 +70,18 @@ public class DocumentUpdateSyncServiceImpl implements DocumentUpdateSyncService 
                     () -> logs.readAfter(documentId, afterServerSeq, batchSize), workers)
                     .thenCompose(updates -> broadcastBatch(updates, afterServerSeq));
             // 名额覆盖完整在途批次，而不仅是读取阶段，避免大量批次读出后积压在发送队列里。
-            round.whenComplete((cursor, failure) -> {
+            var released = round.whenComplete((cursor, failure) -> {
                 inFlightDocuments.remove(documentId);
                 batchSlots.release();
+                metrics.finish(SYNC, failure == null ? SUCCESS : FAILURE, started);
             });
             // 调用者取消/提前完成返回 Future，不能使真实批次提前释放名额或跳过清理。
-            return round.copy();
+            // 下一批可能在完成回调中立即启动，因此对外完成必须晚于名额清理。
+            return released.copy();
         } catch (RuntimeException e) {
             inFlightDocuments.remove(documentId);
             batchSlots.release();
+            metrics.finish(SYNC, FAILURE, started);
             return CompletableFuture.failedFuture(e);
         }
     }

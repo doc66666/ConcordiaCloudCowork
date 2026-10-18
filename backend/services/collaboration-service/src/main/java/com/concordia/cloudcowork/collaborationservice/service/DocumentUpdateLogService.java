@@ -24,4 +24,8 @@ public interface DocumentUpdateLogService {
     void restore(ServerUpdateDto update, boolean includePayload);
     void finishRecovery(long documentId, long archivedSeq);
     void markArchived(long documentId, long sequence);
+    /** 在文档 PG 行锁内隔离旧日志并阻止旧连接追加；证据 key 不自动过期。 */
+    void quarantine(long documentId, String recoveryId);
+    /** 原子设置永久禁写代次并清理正文 key；保留 generation 墓碑，不设置 TTL。 */
+    void deleteDocument(long documentId);
 }

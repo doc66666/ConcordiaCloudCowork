@@ -29,6 +29,12 @@ public class RealtimeChannelInitializer
     private final ConnectionRegistryService connections;
     private final int permissionCheckIntervalSeconds;
     private com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content;
+    private com.concordia.cloudcowork.collaborationservice.service.DocumentPresenceService presence;
+    private long heartbeatTimeoutMs = 30000;
+    public RealtimeChannelInitializer withPresenceService(com.concordia.cloudcowork.collaborationservice.service.DocumentPresenceService presence) {
+        this.presence = presence; return this;
+    }
+    public RealtimeChannelInitializer withHeartbeatTimeout(long timeoutMs) { this.heartbeatTimeoutMs=timeoutMs; return this; }
     public RealtimeChannelInitializer withContentService(com.concordia.cloudcowork.collaborationservice.service.DocumentRealtimeService content) {
         this.content=content; return this;
     }
@@ -68,6 +74,7 @@ public class RealtimeChannelInitializer
         // 碎片聚合后的消息也使用同一上限；文本控制帧仍由 Handler 限制为 32 KiB。
         pipeline.addLast(new WebSocketFrameAggregator(RealtimeBinaryCodec.MAX_FRAME_BYTES));
 
-        pipeline.addLast(new RealtimeTextHandler(sessions, codec, authWorkers, connections, permissionCheckIntervalSeconds).withContentService(content));
+        pipeline.addLast(new RealtimeTextHandler(sessions, codec, authWorkers, connections, permissionCheckIntervalSeconds)
+                .withContentService(content).withPresenceService(presence).withHeartbeatTimeout(heartbeatTimeoutMs));
     }
 }

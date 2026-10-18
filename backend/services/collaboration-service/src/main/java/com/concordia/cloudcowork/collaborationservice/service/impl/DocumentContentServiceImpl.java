@@ -5,6 +5,10 @@ import com.concordia.cloudcowork.collaborationservice.model.dto.*;
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
 import com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode;
 import com.concordia.cloudcowork.collaborationservice.service.*;
+import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Operation.APPEND;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Outcome.*;
+import com.concordia.cloudcowork.collaborationservice.model.enums.DocumentUpdateAppendStatus;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -15,13 +19,29 @@ public class DocumentContentServiceImpl implements DocumentContentService {
     private final DocumentUpdateLogService logs;
     private final DocumentArchiveService archive;
     private final YjsCodecClient codec;
+    private DocumentRecoveryService recovery;
+    private DocumentMetrics metrics = DocumentMetrics.NOOP;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setMetrics(DocumentMetrics metrics) { this.metrics = metrics; }
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    public void setRecovery(DocumentRecoveryService recovery) { this.recovery=recovery; }
     public DocumentContentServiceImpl(DocumentUpdateLogService logs,DocumentArchiveService archive,YjsCodecClient codec) {
         this.logs=logs; this.archive=archive; this.codec=codec;
     }
     public DocumentSnapshot initialize(long id) { return archive.initialize(id); }
     public DocumentUpdateAppendResultDto append(ClientUpdateDto update) {
-        codec.validate(update.getPayload());
-        return logs.append(update);
+        long started = System.nanoTime();
+        try {
+            codec.validate(update.getPayload());
+            var result = logs.append(update);
+            boolean duplicate = result.getStatus() == DocumentUpdateAppendStatus.DUPLICATE;
+            metrics.finish(APPEND, duplicate ? DUPLICATE : SUCCESS, started);
+            if (!duplicate) metrics.appendedBytes(update.getPayload().length);
+            return result;
+        } catch (RuntimeException error) {
+            metrics.finish(APPEND, FAILURE, started);
+            throw error;
+        }
     }
     public List<ServerUpdateDto> readAfter(long id,long after,int count) {
         String generation=logs.generation(id);
@@ -29,10 +49,13 @@ public class DocumentContentServiceImpl implements DocumentContentService {
         try { batch=logs.readAfter(id,after,count); }
         catch(RealtimeRequestException e) {
             if(e.getCode()!=RealtimeErrorCode.RESYNC_REQUIRED) throw e;
+            metrics.archiveFallback();
             batch=archive.readAfter(id,after,count);
             long cursor=after;
-            for(var u:batch) { if(u.getServerSeq()!=++cursor) throw e; }
-            if(batch.isEmpty()) throw e;
+            for(var u:batch) { if(u.getServerSeq()!=++cursor) {
+                if(recovery!=null) recovery.request(id,"Delivery log gap");throw e;
+            } }
+            if(batch.isEmpty()) { if(recovery!=null) recovery.request(id,"Delivery log gap");throw e; }
         }
         if(!generation.equals(logs.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
         for(var update:batch) update.setGeneration(generation);

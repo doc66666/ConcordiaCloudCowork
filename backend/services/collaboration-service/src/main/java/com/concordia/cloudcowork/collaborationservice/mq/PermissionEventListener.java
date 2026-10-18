@@ -50,26 +50,22 @@ public class PermissionEventListener implements MessageListener {
                     || event.getEventType() == null
                     || event.getCreatedAt() == null
                     || event.getWorkspaceId() == null
-                    || event.getWorkspaceId() <= 0
-                    || event.getUserId() == null
-                    || event.getUserId() <= 0
-                    || event.getWorkspacePermissionVersion() == null
-                    || event.getWorkspacePermissionVersion() <= 0) {
+                    || event.getWorkspaceId() <= 0 || !validSubject(event)) {
                 log.error("Invalid permission event: " +
-                                "eventId={}, type={}, workspaceId={}, userId={}, version={}",
+                                "eventId={}, type={}, workspaceId={}, userId={}, version={}, documentId={}",
                         event.getEventId(), event.getEventType(),
                         event.getWorkspaceId(), event.getUserId(),
-                        event.getWorkspacePermissionVersion());
+                        event.getWorkspacePermissionVersion(), event.getDocumentId());
                 return ConsumeResult.FAILURE;
             }
             if (!message.getTag().filter(event.getEventType().name()::equals).isPresent()
                     || !message.getKeys().contains(event.getEventId().toString())) {
                 throw new IllegalArgumentException("Permission event Tag/Key does not match body");
             }
-            log.info("Received permission event, eventId={}, type={}, workspaceId={}, userId={}, version={}",
+            log.info("Received permission event, eventId={}, type={}, workspaceId={}, userId={}, version={}, documentId={}",
                     event.getEventId(), event.getEventType(),
                     event.getWorkspaceId(), event.getUserId(),
-                    event.getWorkspacePermissionVersion());
+                    event.getWorkspacePermissionVersion(), event.getDocumentId());
 
             CompletableFuture<Void> completion = invalidations.invalidate(event);
 
@@ -88,5 +84,12 @@ public class PermissionEventListener implements MessageListener {
                     message.getMessageId(), e);
             return ConsumeResult.FAILURE;
         }
+    }
+    private static boolean validSubject(PermissionChangedEventDto event) {
+        if(event.getEventType()==com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.DOCUMENT_DELETED)
+            return event.getDocumentId()!=null && event.getDocumentId()>0
+                    && event.getUserId()==null && event.getWorkspacePermissionVersion()==null;
+        return event.getDocumentId()==null && event.getUserId()!=null && event.getUserId()>0
+                && event.getWorkspacePermissionVersion()!=null && event.getWorkspacePermissionVersion()>0;
     }
 }
