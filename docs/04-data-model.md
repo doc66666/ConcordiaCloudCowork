@@ -321,7 +321,7 @@ Controller、Service、Mapper 已接通；复用 `DocumentNode` 返回，不新�
 
 #### 已实现的同步物理删除（2026-10-04）
 
-`DELETE /api/v1/workspaces/{workspaceId}/nodes/{nodeId}?rowVersion=0`，无请求体，成功 HTTP 200 返回 `ApiResponse<Boolean>`、`data: true`。删除当前节点及所有后代，不删除空间本身；无归档、回收站、恢复接口，名称被释放。同名重建得到新 ID，旧 ID 重试返回 404，不影响新节点。无需更改 V004 或新增迁移。
+`DELETE /api/v1/workspaces/{workspaceId}/nodes/{nodeId}?rowVersion=0`，无请求体，成功 HTTP 200 返回 `ApiResponse<Boolean>`、`data: true`。删除当前节点及所有后代，不删除空间本身；无归档、回收站、恢复接口，名称被释放。同名重建得到新 ID，旧 ID 重试返回 404，不影响新节点。文件树物理删除不修改 V004；2026-10-18 新增 V006 扩展 Outbox，接通独立正文异步清理，成功响应不代表所有正文已清完。
 
 - OWNER/ADMIN/EDITOR 可操作，VIEWER 返回 403；先验权再读节点，跨空间或缺失节点返回 404。参数错误 400，源版本过期 409 `DOCUMENT_VERSION_CONFLICT`。
 - 共用空间树锁；Service 事务内读取源节点、校验版本、有限探测子树规模，再执行单条 DELETE。最多探测上限 + 1 条，超限返回 409 `DOCUMENT_DELETE_LIMIT_EXCEEDED`，没有部分提交。
@@ -940,4 +940,14 @@ PostgreSQL 有对应 CDC 能力：WAL logical decoding 可向外部消费者输�
 
 可配置参数和 Nacos 刷新边界见 `deploy/compose/local/README.md` 的“Outbox 批量投递参数”。当前配置启动时读取，尚未接入 Nacos Config 热更新。没有新增 Redis key；下一步是 MQ 消费、集群分发、版本/重复消息处理和 Channel 撤权。
 
-成员邀请加入、空间归档、文档删除、未来账号禁用等其他权限影响入口尚未接入本表；直接 SQL 改库也不会自动生成应用层 Outbox。完整的权限失效闭环还须补齐事件覆盖、集群投递、缓存刷新及正在 JOIN 的连接竞态，不能把当前落库基础称为已完成的持续撤权。
+本节上述内容是初期实现记录。成员变更的 MQ 集群投递、Channel 撤权和 JOIN 竞态目前已实现；2026-10-18 文档删除也已接入（见下一节）。成员邀请加入、空间归档、未来账号禁用等其他入口尚未覆盖；直接 SQL 改库不会自动生成应用层 Outbox。
+
+### 15.4 文档删除与正文清理（2026-10-18）
+
+V006 扩展现有 `core.permission_event_outbox`：增加 `document_id`、`DOCUMENT_DELETED`，该类型必须有 document_id 且 user_id/workspace_permission_version 必须为空；成员类型反之。部分唯一索引保证每个被删除的文档 ID 只产生一条删除事件。原租约/重试/领取字段与接口不变。
+
+`DocumentMapper.deleteSubtree` 在同一条 SQL 内用 DELETE RETURNING 获取真实删除的 DOCUMENT 节点，再批量写入 Outbox。同步文件树删除和事件共同提交；文件夹没有正文，不单独生成事件。
+
+独立正文库 `collaboration.document_state` 新增 `deleted`、`cleanup_completed`，启动时幂等升级。消费删除事件先在文档行锁下提交 deleted=true，再设置 Redis generation=DELETED、清理正文 key 并关闭本机连接。后台扫描 deleted && !cleanup_completed，每文档每轮最多清理配置数量的 document_update，最终清空 snapshot 并标记完成。该状态是持久化任务，重启继续；多节点用同一行锁和 SKIP LOCKED 分工。
+
+正文、去重与快照会被清理，但保留最小的 PG 删除行和 Redis generation 墓碑，防止旧连接、旧归档或 Redis 恢复将文档复活。归档与初始化必须在同一行锁下检查 deleted。删除不是跨服务原子事务：Core 提交到 Redis 禁写之间有异步窗口，不增加逐更新 SQL 查询。参数、消费组配置与测试见 `backend/services/collaboration-service/README.md` 的“文件删除、连接失效与正文清理”。

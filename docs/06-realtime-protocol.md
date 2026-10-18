@@ -6,22 +6,32 @@
 > 客户端：React/Tiptap/Yjs custom provider  
 > CRDT codec：TypeScript/Yjs 异步服务，不进入实时写入热路径
 
-## 当前可运行实现覆盖说明（2026-10-17）
+## 当前可运行实现覆盖说明（2026-10-18）
 
-下文保留早期设计基线，其中 owner/gRPC、独立 ACK、Presence 等不是当前已实现能力。当前权威运行说明见 [collaboration-service README](../backend/services/collaboration-service/README.md)。本阶段使用 Redis Streams 分发，ownerEpoch 固定 0；TS 进入更新格式校验路径，快照合并在后台执行。数据库写入始终在后台批量归档路径。
+JOIN 新增可选 `recoveryAware:true`；恢复过的文档拒绝不支持草稿隔离的旧客户端（4406）。`RECOVERY_IN_PROGRESS` 为可重试 ERROR/4503，前端自动重连只尝试 3 次，之后保留本地草稿及手动入口。仍有编辑权限且曾完成同步时，断线不禁用本地编辑；本地修改不代表云端已保存。部署需协调更新全部协作节点和前端，恢复边界见 README。
+
+下文保留早期设计基线，其中 owner/gRPC、独立 ACK 等不是当前已实现能力。Presence 已以本节列出的轻量协议落地，不能直接按下方早期示例调用。当前权威运行说明见 [collaboration-service README](../backend/services/collaboration-service/README.md)。本阶段使用 Redis Streams 分发，ownerEpoch 固定 0；TS 进入更新格式校验路径，快照合并在后台执行。数据库写入始终在后台批量归档路径。
 
 当前正文控制消息沿用 `v/type/requestId/data` 信封，ID/序号是十进制字符串：
 
 | 消息 | data 关键字段 | 含义 |
 |---|---|---|
 | JOIN_ACCEPTED | documentId, accessMode, permissionVersion, contentSyncReady | 鉴权成功，首次仍未完成正文同步 |
-| SNAPSHOT_BEGIN | serverSeq, bytes | PG 已提交的完整 Yjs 快照，客户端准备独立缓冲 |
+| SNAPSHOT_BEGIN | serverSeq, bytes, recoveryId | PG 已提交的完整 Yjs 快照；recoveryId 初始为 "0"，有损回退后为 UUID |
 | SNAPSHOT_CHUNK | offset, payload | 连续偏移的 Base64 分片，每片原始数据最多 12 KiB |
-| SNAPSHOT_END | serverSeq | 客户端校验完整长度，应用快照及本地待发送更新 |
+| SNAPSHOT_END | serverSeq | 同恢复标识下应用快照及本地待发更新；标识变化先备份隔离旧草稿，不重放旧增量 |
 | APPLIED（客户端） | serverSeq | 已连续应用到的位置，不能超过服务端已发送位置 |
 | SYNC_READY | serverSeq | 已追上 JOIN 时捕获的日志水位，可以提交更新 |
 | UPDATE_RECEIVED | clientSeq, serverSeq, status | APPENDED/DUPLICATE；仅收到，不是最终保存确认 |
 | PROGRESS | head, archivedSeq | 定期头部与 PG 耐久水位；客户端清理被 archivedSeq 覆盖的已映射待发送记录 |
+| HELLO | connectionId, features, heartbeatIntervalMs, heartbeatTimeoutMs | 连接 ID 由服务端产生；document-presence 标志表示可发送在线位置 |
+| PING / PONG | {} | JOIN 后自动心跳；默认 10 秒发送，服务端 30 秒无合法入站消息则关闭 4408 |
+| PRESENCE_UPDATE（客户端） | anchor, head | 两个 Yjs 相对位置的 Base64，失焦 null/null；不带 userId/documentId；只在 SYNC_READY 后允许，VIEWER 也可发送 |
+| PRESENCE_SNAPSHOT | documentId, participants, available, capacityReached, limit, leaseMs | 集群最新在线状态，非业务历史；失败时 available=false，不代表无人在线 |
+
+每个 participant 为 `{connectionId,userId,clientInstanceId,generation,anchor,head}`；身份和 generation 由服务端绑定，位置为客户端数据。每文档最多 32 个连接，按 connectionId 区分同用户多个标签页；颜色由前端按 userId 稳定计算，暂不携带昵称/头像。单段位置最长 256 个 Base64 字符，客户端无权填写其他字段。服务端验证编码和长度，不解析 CRDT 位置语义；前端解析失败只隐藏该光标，不能中断正文。
+
+Presence 是可覆盖的最新状态：前端 100ms 合并、服务端最多 10Hz 接纳，worker 默认 500ms 按文档同步。Redis TIME 租约默认 15 秒，节点丢失时过期清除；正常断线主动删除。未知依赖对应的位置暂不显示，正文到达后重新解析。整个 Redis 不可用时正文也会受影响；Presence 单独失败不关闭正文。恢复/删除 generation 变化不允许旧状态污染新代次。以下早期 Presence/心跳示例保留为设计记录，以本节为当前实际契约。
 
 二进制 CLIENT_UPDATE/SERVER_UPDATE 使用本文的 64 字节头；flags=0、ownerEpoch=0。来源连接也接收自己的 SERVER_UPDATE，保持序号连续。客户端应用远端更新时标记 origin，避免再次发送。重复编号忽略，出现缺口或恢复代次变化时关闭连接并重新 JOIN，不能直接跳到最新编号。
 

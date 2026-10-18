@@ -5,7 +5,7 @@
 ## 当前骨架
 
 - Spring MVC：HTTP 管理入口，默认 `127.0.0.1:8081`，避免与 core 的 8080 冲突。
-- Actuator：仅公开 `/actuator/health`，不显示内部详情。
+- Actuator：默认仅公开 `/actuator/health`，不显示内部详情；可选 `observability` profile 在独立本机端口提供指标。
 - Validation：供后续消息/配置校验使用。
 - Netty transport、codec-http、handler：为后续自定义 WebSocket 服务准备，版本由继承的 Spring Boot BOM 管理。
 - Spring Boot Test：启动真实随机端口 HTTP 服务，验证无数据源也能启动、健康检查返回 UP。
@@ -13,6 +13,162 @@
 **8081 是 HTTP 管理端口；启用 `realtime-dev` profile 后，Netty 另行监听 `127.0.0.1:8082/realtime`。** ticket 鉴权、HELLO/JOIN、权限复核、PING/PONG 和 LEAVE 可独立使用；再加 `content` profile 启用 Yjs 正文同步及后台归档。开发监听只绑定本机，不直接暴露公网。
 
 `RealtimeServer` 管理监听 Channel、acceptGroup 和 ioGroup。正常退出和绑定端口失败都会释放资源。每个浏览器连接创建自己的 pipeline/handler；DocumentSessionService 是 Spring 单例，所有连接共享它管理的文档会话集合。
+
+## 多进程负载基线（2026-10-19）
+
+分支管理：`backend/development` 保存工程实现；`backend/testing` 基于本次工程版本，另外包含本轮新增/更新的回归测试、多进程演练、压测与诊断脚本。已有历史测试不从开发分支删除；**本轮完整测试与下面的复跑命令请在 `backend/testing` 执行**。该测试分支继承工程提交，不是脱离工程的脚本集合。后续工程演进后，需先同步到测试分支再回归，不能直接把旧基线当成新版本结果。
+
+这是一份**当前开发环境的短时基线，不是生产容量承诺**。Windows i7-14650HX / 16GiB，两个独立 JVM（各 `-Xmx384m`、4 个正文工作线程、队列 16），共享 WSL 中的 document Redis、document PostgreSQL 和 codec；发压器也在这台电脑。真实 WebSocket、Redis、SQL、codec；票据和 Core 权限由仅存在于测试 classpath 的实现替代。未经过网关/Nacos 选路/MQ，不含真实浏览器渲染、IndexedDB、重连风暴或大文档压测。
+
+### 方法与口径
+
+- 固定到达速率，不等上一条 ACK 才发下一条；客户端错过发送计划会单独记录。每次修改追加 32 个字符，经真实 Yjs 生成二进制增量，不是 32 字节包。
+- 先逐个 JOIN，再预热 5 秒、正式发压 20 秒，停止发送后最多等待 60 秒排空。默认每 3 秒发送心跳和真实 Yjs RelativePosition 光标信息。
+- “接收确认”是 `UPDATE_RECEIVED`，只表示进入 Redis；“跨节点应用”从实际发送到另一节点客户端完成 `Y.applyUpdate`；“保存确认”直到原客户端看到覆盖该更新的 `PROGRESS.archivedSeq`，包含后台调度和水位通知延迟，不是单条 SQL 耗时。
+- 成功档位逐条检查载荷、CRC、连续序号，核对所有客户端的最终 Yjs 正文，再查询 PostgreSQL 快照及原始更新数量，并通过 codec materialize 复核正文。失败档位立即停止负载，不能据此声称已经验证所有在途数据无丢失。
+- 延迟剔除预热；每秒抓取各 JVM 指标，后台低频采样容器资源。发压器同时记录 CPU、事件循环与计划延迟。JVM 内的 codec/mapper 分项计时包装只在测试 classpath 中，仍执行真实请求和 SQL。
+
+### 双节点实测
+
+速率为**整个集群的更新总数/秒**，连接数是 WebSocket 数，不等于独立用户数。p95 表示 95% 的样本不超过该值。
+
+| 连接 / 文档 | 更新/秒 | 接收确认 p95 | 跨节点 Yjs 应用 p95 | 保存确认 p95 | 结论 |
+|---|---:|---:|---:|---:|---|
+| 16 / 1 | 50 | 56.5ms | 154.0ms | 1.29s | 本轮无错误，发送停止后约 0.7s 排空 |
+| 32 / 1 | 75 | 58.2ms | 161.0ms | 8.44s | 同步正常，归档明显积压 |
+| 32 / 1 | 100（两轮） | 58.7–59.6ms | 153.7–156.2ms | 13.67–15.66s | 停止发送后仍需约 14–16s 排空 |
+| 32 / 1 | 125 | 60.1ms | 151.5ms | 22.36s | 实时接收不等于可持续可靠保存 |
+| 32 / 8 | 100 | 89.7ms | 204.5ms | 1.57s | 分散文档归档明显更好，本轮无错误 |
+| 32 / 1 | 200（两轮） | — | — | — | 预热不足 1s 已拒绝并关闭连接，未形成稳态样本 |
+
+另外首轮的 32 连接 / 8 文档 / 200 更新每秒、64 连接 / 8 文档 / 400 更新每秒也在预热期拒绝；它们跟在上一失败档位之后，不能当作独立的精确容量边界。过载测试的 JUnit `BUILD SUCCESS` 只表示压测流程及成功档位一致性检查完成，**不是所有速率通过**。
+
+单节点对照：16 连接 / 1 文档 / 50 更新每秒时接收 p95 56.8ms、保存 p95 1.22s；32 连接 / 1 文档 / 100 更新每秒在约 0.78 秒时队列满并拒绝（发送 79 条、观察到 62 条接收确认后停止）。双节点 100/s 能完成实时收发，说明分流有收益，但不能据此宣称归档能力线性扩展。
+
+原始结果目录（本地 `target`，不进入 Git）：
+
+- `target/cluster-load/it-1a9335fb-8de2-4d`：首轮双节点矩阵。
+- `target/cluster-load/it-f9e0dec1-e18e-43`：补测 75/100/125/200 与分散文档；含 SQL 分项计时。
+- `target/cluster-load/it-928462da-4542-4e`：单节点对照。
+- `target/codec-transport-wsl.json`：无负载时 Node 同客户端对照，头/正文一起发送平均 0.88ms，分开发送平均 45.53ms；每组剔除 10 次预热后采样 50 次。
+- `target/codec-transport-probe-1792339913586.json`：Java HTTP 版本、地址和 HttpURLConnection 对照，均约 46–48ms。
+
+每个目录保存 `report.json`、`summary.json`、各档位原始 Prometheus 样本、独立 JVM 日志、`durable-checks.json` 和 `cleanup.json`。`report.json` 含合成测试正文；`summary.json` 是便于阅读的数值摘要。
+
+本次归档到 Git 的精简结果位于测试分支 `tests/reports/2026-10-19/`；不包含合成正文、JVM classpath、运行日志或本机配置。完整原始输出仍保留在本地 `target`，不上传。
+
+### 已确认的限制与优化顺序
+
+1. **先定位传输等待。** 追加操作平均约 50ms，其中真实 codec 校验 RPC 平均约 45ms。独立微测中，同一 Node HTTP 客户端将请求头和正文一起发送约 1ms，分开发送约 45ms；改 Java HTTP/1.1、HTTP/2 偏好或 localhost/127.0.0.1 均未消除等待。这证明当前路径对写包方式敏感，不能将 45ms 归因于 Yjs 运算。具体 TCP/WSL 转发环节仍需抓包或同网络命名空间对照；尚未修改机器网络设置。
+2. **隔离有界工作池与明确背压。** 追加校验、轮询读取和广播准备共用每节点 4 条线程；200/s 时指标确实记录了队列满和 rejected。`RealtimeTextHandler.contentFailure` 将非业务异常统一包装成 `PERSISTENCE_UNAVAILABLE`，线程池拒绝也因此显示为“存储不可用”并关闭连接。应区分繁忙与依赖故障，结合客户端有界退避；不能靠无限队列、无限线程或提前 ACK 隐藏压力。
+3. **优先优化热点归档。** 同一文档依靠行锁串行，最多读取 8 条即合并整份快照并写库。热点负载下 codec merge RPC 约 47ms，mapper `save`（增量批写 + 快照更新）约 46ms；snapshot 查询 / defer 更新平均不足约 1ms。单篇文档增加节点并不能并行提交同一连续水位。建议为归档单独配置 32/64 条候选批量，并限制字节数/时间预算，再测 JDBC 批写及 SQL 分项；不要直接把实时同步的批量上限一起放大。若以后拆分增量落库与快照压缩频率，必须同时设计独立耐久水位和重放规则，不能简单减少快照写入却仍沿用原来的保存确认语义。
+4. **随后优化同步延迟。** 当前 100ms 轮询加追加等待解释了约 150ms 的跨节点 p95。可以评估通知唤醒 + Stream 补读 + 定时兜底，但不能把不可靠通知变成唯一数据来源；先解决前两项，再考虑减少轮询间隔。
+
+补测稳态阶段发压器只占约 0.09–0.29 个 CPU 核，计划延迟 p95 约 8–11ms；容器低频样本的 CPU 峰值 Redis 13%、PG 9%、codec 21%（Docker 口径约 100% 为一个逻辑核）。未见 CPU 算力耗尽的证据，当前更像串行等待和有限并发；采样不能排除未捕获的短暂峰值。也没有测到“可支持多少万在线用户”，不要把此基线写成这样的简历数字。
+
+### 复跑
+
+先按下方正文依赖章节启动 WSL `content` 容器。Windows PowerShell 在本模块目录运行，工具路径按本机实际位置调整：
+
+```powershell
+$env:JAVA_HOME='D:/Corretto/jdk21.0.12_9'
+$env:COLLAB_LOAD_TEST='true'
+& 'D:/apache-maven-3.9.12/bin/mvn.cmd' -o '-Dmaven.repo.local=D:/apache-maven-3.9.12/mvn_repo' '-Dtest=DocumentClusterLoadTest' '-Dbenchmark.node=D:/nodejs/node.exe' '-Dload.nodes=2' '-Dload.cases=hot16-50,hot32-100,hot32-200' test
+# 将下行的 <scope> 替换成测试结束输出的实际目录名。
+& D:/nodejs/node.exe ../yjs-codec/scripts/summarize-load.mjs target/cluster-load/<scope>
+```
+
+可用 `-Dload.seconds=60`、`-Dload.warmup-seconds=10` 延长；单节点对照设置 `-Dload.nodes=1`（跨节点延迟自然没有样本）。建议独立运行过载档位以避免上一失败档位的后台残留工作影响比较。参数有范围限制，默认不运行负载测试。scope 随机隔离，仅清理本轮测试数据和自己启动的进程，绝不 FLUSHDB 或删除共享容器卷。`CodecTransportProbeTest` 和 `../yjs-codec/scripts/probe-codec-transport.mjs` 可独立复现传输对照；不要在正式容量测量中同时运行诊断请求。
+
+本轮只新增压测、诊断工具和文档，**没有实施上述生产逻辑优化**。下一轮先定位/消除传输固定等待，再以相同负载比较实时延迟、归档积压斜率和过载恢复；之后进行至少 10 分钟稳定性、大文档及独立发压机验证。
+
+本轮额外回归：`DocumentProcessClusterTest`（独立 JVM、多文档隔离、进程崩溃恢复）通过，报告在 `target/process-cluster/it-ea733853-f737-4c/report.json`；codec TypeScript 构建、现有并发合并测试及新增脚本语法检查通过。未重复运行整个 Core/前端测试集。本轮压测进程已经退出，隔离测试数据已清理，WSL 业务依赖容器保持运行。
+
+## 运行监控与就绪检查（2026-10-18）
+
+本阶段接入 Actuator + Micrometer/Prometheus 指标。目的不是让监控参与业务判断，而是区分“连接多”“发送慢”“尚未归档”“恢复失败”。不改正文协议、权限规则或重试策略，也不在每次编辑时额外访问数据库。
+
+### 启动和查看
+
+IDEA 的 Run Configuration → Active profiles：在原有配置后加 `observability`。完整本地示例为 `local,realtime-dev,content,mq-dev,observability`；未启用 MQ 的诊断配置不必为了查看指标添加 `mq-dev`。
+
+两台实例的 Environment variables 分别设置（不要把同一个端口给两台进程）：
+
+| 实例 | HTTP | WebSocket | 独立监控端口 |
+|---|---|---|---|
+| A | `COLLAB_HTTP_PORT=8081` | `REALTIME_PORT=8082` | `COLLAB_MANAGEMENT_PORT=9081` |
+| B | `COLLAB_HTTP_PORT=8181` | `REALTIME_PORT=8182` | `COLLAB_MANAGEMENT_PORT=9181` |
+
+重启后在 **Windows PowerShell** 查看 A；B 将 9081 改为 9181：
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:9081/actuator/health/readiness
+Invoke-RestMethod http://127.0.0.1:9081/actuator/health/liveness
+Invoke-RestMethod http://127.0.0.1:9081/actuator/metrics/ccw.document.local.connections
+(Invoke-WebRequest http://127.0.0.1:9081/actuator/prometheus).Content
+```
+
+`metrics` 是便于人阅读的 JSON；`prometheus` 是供采集程序读取的文本，不是图形面板。启用独立管理端口后，请用管理端口检查 health，而不是旧的 8081。未启用 `observability` 时仍只有原来的 health 端点；不会开放 metrics、env、配置写入等入口。
+
+监控端口固定绑定 `127.0.0.1`，当前未增加认证。**不能直接改成公网监听**；未来接入远端采集，应采用私网/认证代理或安全隧道。WSL Docker 与 Windows 不是同一网络命名空间，不能直接把容器里的 `127.0.0.1:9081` 当成 Windows 的地址。本阶段没有安装或常驻启动 Prometheus/Grafana，也没有修改防火墙。
+
+### 看什么、不能误解成什么
+
+下面使用 Prometheus 导出名；JSON 入口使用点分名，例如 `ccw.document.delivery.lag`。
+
+| 指标 | 含义与边界 |
+|---|---|
+| `ccw_document_local_connections` / `ccw_document_local_rooms` | 本机已登记的正文连接/文档数，不是独立用户数，也不包含仅握手未加入的连接 |
+| `ccw_document_operation_seconds_*` | `operation=append/sync/archive`、`outcome=success/duplicate/failure/rejected` 的次数和耗时；追加含 codec 校验和 Redis，分发按批计数，归档含空轮次；不是浏览器端到端延迟 |
+| `ccw_document_appended_bytes_total` / `ccw_document_archived_updates_total` | 本节点 Redis 新接收字节（排除重复）/ SQL 已提交增量条数；前者不代表已持久化。后者不因水位发布失败而撤销，重试不重复累加 |
+| `ccw_document_delivery_lag` / `ccw_document_archive_lag` | 本机在线文档最近采样的“head−发送游标”和“head−归档水位”；发送游标不是浏览器 APPLIED。无在线文档是 0，不代表全库没有未归档正文 |
+| `ccw_document_watermark_age_seconds` | 本机最旧水位样本的年龄；读不到 Redis 时会增长，要与积压一起看，不能把旧积压值当成实时值 |
+| `ccw_document_worker_active/queued/queue_capacity/rejected_total`、`ccw_document_sync_inflight` | 正文/Presence 独立线程池的占用、排队、拒绝与在途批次；拒绝仍抛异常，不在 Netty 线程里执行重活 |
+| `ccw_document_archive_fallbacks_total` | Redis 历史补读转向 PG 的次数；次数增加可能只是 Redis 已裁剪，不必直接认定数据丢失 |
+| `ccw_document_store_recovery_tasks{status=...}` | 当前 scope 的共享恢复任务记录，包含保留的终态历史。`degraded` 是历史降级记录，不等于此刻文档不能编辑；`failed` 表示仍需人工处理的终态 |
+| `ccw_document_store_recovery_oldest_seconds`、`ccw_document_store_cleanup_pending`、`ccw_document_store_notifications_pending` | 最老待恢复任务年龄、待正文清理数、待通知数；聊天通知还没有投递实现，不能把 pending 当成已提醒用户 |
+| `ccw_document_store_sample_success/age_seconds/failures_total` | SQL 采样是否成功、上次成功样本年龄、失败次数；第一次成功前任务值是 NaN，不是假 0 |
+
+计数器随进程重启归零，用 `rate()` 看速率；共享任务从 PG 重新读取，不依赖 JVM 计数。所有业务标签限定为固定枚举，公共标签只有服务名和配置的 scope；不把 documentId、userId、邮箱、票据、正文和异常文本作为标签。
+
+实时计量只更新内存；水位指标复用原有轮询结果。只有 `observability + content` 才启动任务采样：默认每实例 30 秒一条只读聚合 SQL、查询超时 2 秒、最多一个采样在途。`DOCUMENT_METRICS_SAMPLE_INTERVAL_MS` 可在启动时设为 5000–300000；不是 Nacos 热更新。查询使用现有连接池，需把这点低频开销计入容量评估。失败保留旧数据并置 `sample_success=0`；抓取端点不查 Redis/SQL。
+
+### 集群聚合示例
+
+以下 PromQL 供后续采集平台使用；本次只验收指标导出，没有部署告警通知平台。Prometheus 抓取目标应分别指向两个实例的管理地址，并保持 `scope` 相同。不同部署需要额外用采集端标签隔离。
+
+```promql
+# 集群正文连接可以相加；不是独立用户数。
+sum by (application, scope) (ccw_document_local_connections)
+
+# 新接收追加请求速率，不含幂等重放；不是每秒新增字符数。
+sum by (application, scope) (rate(ccw_document_operation_seconds_count{operation="append",outcome="success"}[5m]))
+
+# 服务端追加耗时 p95；保留 scope 和直方图桶边界 le。
+histogram_quantile(0.95, sum by (application, scope, le) (rate(ccw_document_operation_seconds_bucket{operation="append",outcome="success"}[5m])))
+
+# 同一批恢复任务会被每台机器采到，必须去重聚合，不能 sum。
+# 先筛掉失败/陈旧样本；没有新鲜样本时不应将空结果填成 0。
+max by (application, scope, status) (
+  ccw_document_store_recovery_tasks
+  and on (job, instance, application, scope) (ccw_document_store_sample_success == 1)
+  and on (job, instance, application, scope) (ccw_document_store_sample_age_seconds < 90)
+)
+```
+
+`archive_lag` 只覆盖本机在线文档，同一文档可能在多台机器重复出现；也不能相加宣称是集群“未落库总条数”。本阶段没有做每个文档一条监控时序，避免文档增长撑爆监控系统。
+
+### 就绪不等于所有依赖都正常
+
+- `health/liveness`：进程自身是否存活，不因共享 PG/Redis 故障要求所有实例重启。
+- `health/readiness`：Spring 接受流量且本机 Netty 监听仍活跃。关闭 Netty 后为 HTTP 503；这不是完整的“可以成功编辑”探针，也不会自动修改 Nacos 的健康状态。
+- 共享依赖异常由操作失败、积压、样本新鲜度体现；保留之前的断线草稿和有限恢复行为。正常写入不会为了监控查询权限或任务表。
+
+实现位置集中在 `monitoring/DocumentMetrics`（内存计量）、`DocumentStoreMetrics`（后台样本）和 `RealtimeListenerHealthIndicator`（监听检查）。未增加业务 DTO、缓存服务或数据库表。
+
+本阶段验收：2026-10-18 collaboration Maven test 共 130 项，125 通过、5 项可选演练按开关跳过，零失败。新增 11 项全部通过，包含真实 PG/Redis/codec 的归档提交/水位发布失败、重复请求不重复计数、采样故障保留旧值，以及真实 Spring HTTP 独立监控端口、Netty 停止后的 readiness/liveness 区分。既有协作/Presence/删除/恢复集成测试一并回归；本次未改前端与 core，未重跑它们，也未进行生产容量压测。
+
+参考：[Spring Boot 监控端口与地址](https://docs.spring.io/spring-boot/reference/actuator/monitoring.html)、[Actuator 端点与探针](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html)、[Micrometer Gauge](https://docs.micrometer.io/micrometer/reference/concepts/gauges.html)。
 
 ## 正文协作闭环（2026-10-17）
 
@@ -27,7 +183,7 @@ Netty 写入、跨节点读取/投递、快照补同步、浏览器应用确认�
 `DocumentRealtimeServiceImpl` 每个节点独立轮询自己有人在线的文档，默认 100ms；同一文档同时只有一轮。首次 JOIN 的 `contentSyncReady=false`，收到快照及后续增量并回报 APPLIED 后才发送 `SYNC_READY`，此时允许编辑。
 单批按 serverSeq 顺序逐条广播，每条内部向本机连接并行派送；上一条完成后才启动下一条，编码在独立工作线程执行。空批返回原游标，任一条失败则后续条目不再发送，整轮异常结束。
 `DocumentUpdateSyncService.syncOnce` 使用独立工作线程读取，并限制本实例同文档一轮在途及总在途批次数；它不保存节点游标，只在本轮全成功时返回可推进到的编号。
-读取循环保存成功游标后才开始下一轮，失败保留旧游标并退避。新加入者从 PG 快照水位加入，必要时回退本机读取游标；已有连接按 lastSent 跳过重复更新。Redis 已裁剪的历史从独立 PG 原始更新表补读；实时正常读取不访问 SQL。
+读取循环保存成功游标后才开始下一轮，失败保留旧游标并退避。有积压时，一轮按序连续读取最多 8 批，在批次之间检查 50ms 预算，只追赶本轮采样的 head，避免热点文档无限占用工作线程。批次名额先释放再完成对外 Future，允许安全地连续启动下一批。新加入者从 PG 快照水位加入，必要时回退本机读取游标；已有连接按 lastSent 跳过重复更新。Redis 已裁剪的历史从独立 PG 原始更新表补读；实时正常读取不访问 SQL。
 客户端 APPLIED 与节点发送游标分开。即使最后一条更新没有应用成功，定期 PROGRESS/APPLIED 和服务端 15 秒进度停滞检查也会要求重连。首次补同步 30 秒超时；慢连接关闭后重新补齐，不无限堆积内存。
 浏览器来源连接也接收自身更新，以便统一维护连续 serverSeq；Yjs provider 必须标记远端应用 origin，避免收到后再次发送。
 
@@ -42,7 +198,67 @@ Lua 不提供失败回滚；发生末尾更新已写入、元数据未完成的�
 调用参数/类型异常、日志元数据损坏或存储写入失败均不能返回成功。
 `APPENDED`、`DUPLICATE` 返回 UPDATE_RECEIVED。归档每批最多 8 条，后台事务把原始增量、完整 Yjs 快照、归档水位一起提交，然后公布 Redis archived 水位。多实例通过 PG 文档行锁和 SKIP LOCKED 避免重复归档。
 
-Redis 仅保留最近至少 128 条已归档更新，未归档内容不裁剪；幂等身份继续保留。PG 原始更新当前不自动删除。head 缺失时，在 PG 文档行锁下重建最近日志和完整去重记录，最后发布新的 generation/head；旧连接代次失效。只丢一部分 Redis key、或恢复了比 PG 更旧的 Redis 备份时采取失败关闭，不擅自覆盖在线数据。
+Redis 仅保留最近至少 128 条已归档更新，未归档内容不裁剪；幂等身份继续保留。未删除文档的 PG 原始更新当前不自动过期。head 缺失时，在 PG 文档行锁下重建最近日志和完整去重记录，最后发布新的 generation/head；旧连接代次失效。只丢一部分 Redis key、或恢复了比 PG 更旧的 Redis 备份时采取失败关闭，不擅自覆盖在线数据。
+
+### 文件删除、连接失效与正文清理（2026-10-18）
+
+1. Core 的删除接口与返回结构不变。`DocumentMapper.deleteSubtree` 用一条数据修改 CTE 删除子树，并从 DELETE RETURNING 的真实结果批量插入 DOCUMENT_DELETED Outbox；只为 DOCUMENT 节点发事件，文件夹本身没有正文。删除和事件同事务，任一步失败均回滚。V006 为现有 Outbox 增加 document_id，并约束文档事件与成员事件的字段不能混用。
+2. 复用原 Outbox 领取、重试、Publisher 和 permission-events Topic。文档事件正文为 `{eventId,eventType:"DOCUMENT_DELETED",workspaceId,documentId,createdAt}`，不带 userId/version。各固定节点继续使用独立、稳定的消费组。
+3. 消费端在工作线程中锁定独立 PG 的 document_state 行，提交 deleted=true。随后 Lua 原子设置 generation=DELETED，并 UNLINK updates/head/dedup/archived。追加 Lua 检查同一个 generation key，禁写生效后的旧更新会被拒绝，无需逐次查询 Core 或 PG。
+4. 在 Channel 的 EventLoop 发送 DOCUMENT_NOT_ACCESSIBLE、以 4403 关闭本机目标文档连接。消费成功确认等待这些关闭动作完成，但不等待大批历史正文清理。其他节点也会收到 MQ；现有正文轮询还会识别共享 DELETED 标记关闭本机连接。未打开目标文档的连接不受影响。
+5. 后台每轮最多扫描 32 个待清理文档，每个文档默认删除 256 条 PG 原始增量。使用同一文档行锁和 SKIP LOCKED，避免多个实例重复抢清理。删完后将快照置为 Yjs 空更新、cleanup_completed=true。重启从 PG 的 deleted && !cleanup_completed 继续；失败保留任务，重复消息不会重置已完成状态。
+6. 保留 PG deleted 行与 Redis generation=DELETED 的最小墓碑，文档 ID 不复用。初始化与归档在同一 PG 行锁下检查 deleted，防止晚到恢复/归档把正文写回来。常规清理不得删除墓碑。Redis 丢失后，PG 墓碑仍会阻止旧 JOIN 初始化。
+
+一致性边界：这是最终一致性，不是跨服务原子删除。Core 提交到 Redis 禁写之间存在异步窗口；禁写生效前已经在途的数据可能完成发送。Redis 禁写完成后不再接受新追加。Broker 确认并不代表每个节点消费完毕；若消息进入死信须人工排查重放，不能承诺永久故障下自动完成。正文清理包括当前 Redis 日志、PG 增量和 Yjs 快照，不涉及尚未实现的 OSS 附件、备份介质或用户浏览器的本地副本。浏览器待发送记录不因删除通知被自动丢弃，仍可导出未保存文本。
+
+启用这条链路：Core profiles=`local,mq-dev`；collaboration profiles=`local,realtime-dev,content,mq-dev`，并为 A/B 分别配置不同且重启复用的 `COLLAB_INSTANCE_ID`（例如 a/b；消费组由此生成，见 application-mq-dev.properties）。两端 Topic 必须同为 permission-events。只启用 content 不启动 MQ 无法收到 Core 删除通知；只启用 MQ 不启用 content 会拒绝确认删除事件。
+
+配置：`DOCUMENT_CLEANUP_INTERVAL_MS=1000`、`DOCUMENT_CLEANUP_BATCH_SIZE=256`，对应 `app.document-log.cleanup-interval-ms/cleanup-batch-size`。当前为启动配置，不支持 Nacos 热更新。每批完成后推迟同一文档下次扫描，避免一个大文档独占清理线程。
+
+测试：`DocumentDeletionIntegrationTest` 真实双 Netty 节点 + Redis/PG/codec，覆盖跨节点关闭、不影响其他文档、在途更新被拒绝、恢复与删除竞态、Redis 失败后持久化重试、分批/重复清理和 Redis 丢失后不复活。启用 COLLAB_CONTENT_IT=true；真实 MQ 测试还需设置 PERMISSION_MQ_TEST_ENDPOINTS/TOPIC/GROUP_A/GROUP_B，Topic 和两个组均必须使用 ccw_permission_test_ 前缀的独立测试资源，不能用开发业务 Topic。
+
+本次验证：Core 回归 254 项，230 通过、24 项未启用的环境测试跳过；collaboration 回归 99 项，94 通过、5 项跳过。另行启用真实 MQ 的删除/消费校验定向测试 11 项全部通过（其中删除集成 5 项），包括两个独立消费组收到同一个删除事件及重复消息，后台清理完成且其他文档继续编辑。本机 Core 数据库已迁移到 V006；正文库新增字段已同步。未做页面联调、生产压测或历史备份擦除。
+
+### 在线协作者、光标与心跳（2026-10-18）
+
+`content` profile 现在同时启用 Presence。无需新增数据库、MQ Topic 或 TS 依赖；复用正文 Redis，但用独立 key 和 2 线程/32 队列的 worker，不在 Netty EventLoop 做 Redis I/O，也不占正文同步 worker。
+
+- 完成 SYNC_READY 后注册在线状态。按服务端生成的 connectionId 区分连接，而非 userId 或 clientInstanceId，避免同账号多标签页/重连互相覆盖。用户 ID 只取握手票据；前端不能自填身份或替别人发状态。
+- 客户端发送 `PRESENCE_UPDATE {anchor,head}`，两者为 Yjs RelativePosition 的 Base64，失焦为 null/null。单段最多 256 字符、只接受这两个字段，三次格式错误关闭 4400。服务端最多每连接每 100ms 接纳一次位置更新，其余丢弃；客户端每 3 秒重发最新值，瞬时光标包不保证逐条送达。
+- 服务只保留每连接最新 DTO，默认每 500ms 按文档合并本机状态，通过 Lua 原子续租/删离线记录/读共享快照，再向本机连接发送 PRESENCE_SNAPSHOT。中间光标无需可靠日志、SQL 或 RocketMQ；正文仍走原来的可靠链路。
+- Redis key 统一由 DocumentUpdateLogKeys 拼接：`:presence:members` Hash 保存最新状态，`:presence:expires` Sorted Set 保存 Redis TIME 计算的租约截止时间。两者和 generation 处于同一 hash slot。租约默认 15 秒，整体 key TTL 为租约的两倍；有接收节点时过期成员在下轮扫描被移除，所有节点消失后 key 自行过期。
+- 每文档最多展示 32 个连接，达到上限返回 capacityReached；不会为此禁止更多用户编辑，但超额连接可能不出现在列表。快照大小受人数和位置长度双重限制。本机每文档最多一个 Redis 请求在途，每连接最多一个待派送任务；EventLoop 慢时只派送最新快照。
+- LEAVE、断线、权限撤销会移除在线记录；在途续租晚于注销时，下一轮仍会执行保留的删除请求。节点崩溃不依赖离线通知，以租约过期清理。文档删除同时 UNLINK Presence key，Lua 检查 generation，旧代次请求不能复活状态，也不能删除新代次在线列表。
+- HELLO 提供 heartbeatIntervalMs（默认 10000）和 heartbeatTimeoutMs（默认 30000）。浏览器 JOIN 后自动 PING；合法控制/正文消息刷新服务端活跃时间。服务端周期检查超时并关闭 4408/HEARTBEAT_TIMEOUT，实际关闭可能晚一个检查周期；浏览器发现服务端沉默也断开并保留未归档日志，仍由用户点击重连。
+- 在线状态单独调用失败时发送 available=false，前端明确显示“状态暂不可用”，不伪装成“没有其他人”，恢复后自动刷新。它与正文共用 Redis 实例，整个 Redis 故障仍会影响正文，独立线程池不等于存储高可用。
+
+前端已显示在线连接、当前连接标记、按用户稳定分配的颜色、光标位置/选区范围；位置使用 [Yjs RelativePosition](https://docs.yjs.dev/api/relative-positions)，在别人插入字符后重新解析，未知依赖到达后再解析，畸形位置不影响正文。**当前是成员列表中的位置展示，尚未做编辑器内的彩色插入光标/选区覆盖层，也未做昵称头像。** 使用自定义 Presence JSON 协议，并非 y-protocols awareness 二进制互通实现；[Yjs 文档允许自定义 provider 采用这种方式](https://docs.yjs.dev/api/about-awareness)。
+
+配置：DOCUMENT_PRESENCE_INTERVAL_MS=500、DOCUMENT_PRESENCE_LEASE_MS=15000、REALTIME_HEARTBEAT_TIMEOUT_MS=30000。启动时读取，暂不支持热更新。位置不进入 IndexedDB，断开会清空远端列表；没有收到新快照超过租约时，前端显示状态未知。后台标签页/设备休眠导致心跳延迟时可能被安全断开，不能据此丢弃未保存正文。
+
+测试在 DocumentPresenceIntegrationTest，使用随机 scope 的真实 Redis/PG/codec、两个 Netty 节点，Core 鉴权为替身；覆盖跨节点/跨文档、多标签页、只读成员、恶意状态、心跳、停止续租、在途注销、Presence 单独故障恢复、删除及代次变化。前端覆盖相对位置随插入移动、依赖晚到、畸形数据、节流、不落本地日志与心跳。未进行页面手工联调或生产容量压测。
+
+本批验证：collaboration 完整回归 109 项中 104 通过、5 项未启用的可选测试跳过，新增 10 项 Presence 集成均通过；前端 32 项测试和 TypeScript/Vite 生产构建通过。未修改 Core 业务与数据库表，本批未重跑 Core；此前删除阶段的测试记录见上节。不将停止续租的租约演练称为完整基础设施高可用测试。
+
+### 有限恢复与用户草稿保护（2026-10-18）
+
+本节补充此前“缺口要求重连”的边界：新增共享 PostgreSQL 恢复任务、有限尝试和显式有损回退，不是假装缺失序号成功。参考 [Yjs 离线持久化](https://docs.yjs.dev/getting-started/allowing-offline-editing) 的本地保留原则及 [Figma 的日志/检查点恢复实践](https://www.figma.com/blog/making-multiplayer-more-reliable/)，不代表复制其架构或已达到其可靠性。
+
+1. 分发发现 Redis/PG 都补不到的缺口，或归档发现缺口/head 缺失时，创建 `collaboration.document_recovery`。所有实例共享任务，不逐台查询同一存储。普通归档候选查询排除 PENDING/REBUILDING/FAILED 文档，避免坏文档占满前 32 个名额。
+2. 每阶段默认最多 3 次，间隔默认 2000ms；配置 `DOCUMENT_RECOVERY_MAX_ATTEMPTS`、`DOCUMENT_RECOVERY_RETRY_MS` 启动读取。PENDING 有限检查，恢复源正常则 RESOLVED。确认缺口仍存在则验证 PG 快照准备回退；网络不可达等不能证明日志损坏的错误，达到上限置 FAILED，不自动回退。
+3. 持有 PG 文档行锁，保存基线编号/二进制快照到任务。Redis Lua 将原 updates/head/dedup/archived 重命名到同 hash slot 的 `:recovery:<UUID>:<suffix>`，保存原 generation，再禁止旧代次追加。隔离 key 不自动过期，不是删除旧数据；证据仍在同一 Redis，并不构成不同故障域的备份。
+4. PG 提交 recovery_id 和 REBUILDING 后，重建基线日志/去重信息，发布新 Redis generation，任务最终 DEGRADED。发布回执丢失时，重启识别已发布基线，不重复隔离。归档、恢复和删除通过同一 PG 文档行锁协调；已删除文档取消任务，不复活。重建也独立限次，最终失败为 FAILED。基础设施完全不可用时不能保证立即恢复共享写入；依赖/事务有超时，失败文档不阻塞其他文档的正常归档队列。
+5. 当前回退到**最后已提交快照**，不自动挽救缺口后全部尾记录。未归档尾记录可能不再出现在新正文，Redis 证据及本地草稿保留。PG 快照/历史本身损坏时 FAILED 交人工处理，不从任意浏览器选择权威全文。尚未实现向浏览器征集完整 CRDT 状态的恢复协议。
+6. `SNAPSHOT_BEGIN.recoveryId` 初始为 `"0"`，每次有损回退变为 UUID。新前端 JOIN 声明 `recoveryAware:true`；回退过的文档拒绝不支持的旧客户端，关闭 4406 并要求刷新。**部署须协调更新全部 collaboration 节点和前端，不混用不认识 recovery_id 的旧节点。** 正文格式/线协议版本未变。
+7. 已同步且获编辑权限的文档网络中断后可继续写本地 Yjs/IndexedDB，界面明确“本地草稿，暂未确认云端保存”。自动重连 3 次，退避 1.5/4/10 秒，每次申请新 ticket，之后保留手动入口。明确撤权/删除/只读/认证失效不自动恢复写权限。首次打开仍需成功授权同步，未做离线冷启动/PWA。
+8. IndexedDB v2 保留 updates，增加按用户/文档隔离的 checkpoints/drafts。恢复标识变化时，先持久化旧可见正文、完整 CRDT 和原始待发增量，再移出活跃发送队列，才应用新快照。备份失败停止切换、不清空原 outbox。草稿可查看/复制/导出；不自动重放旧代次增量，不用整篇草稿覆盖别人新编辑。本地保存失败暂停编辑、提示先导出；未归档内容有离页提醒。
+9. DEGRADED/FAILED 任务保留 `notification_pending=true`，ChatService 投递 TODO 使用 recovery_id 幂等。聊天服务未实现，**尚未发送聊天通知**；当前前端直接展示恢复标识变化/恢复中提示。终态不无限重试，人工重开前需检查证据。恢复证据和草稿的容量/保留管理尚未产品化，需要监控存储。
+
+旧业务体验检查：Core 查询缓存已支持 Redis 故障回源（不把故障当成有权限）；登录刷新合并、401 只重试一次，临时 5xx 不清除已有会话；文件操作失败保留弹窗输入，不盲目重放创建/移动/删除。本次统一 HTTP 请求增加 12 秒超时（含响应读取），解除无限 busy，并提示修改结果不确定时先刷新核对；修正文件页面“正文未接入”的过时说明。未改 Core 业务，不把代码审查当成所有业务的故障演练。
+
+验证：`DocumentRecoveryIntegrationTest` 使用随机 scope 的真实 Redis/PG/codec 和双 Netty 节点；覆盖限次回退、证据保留、共享领取、后台自动恢复、正常文档继续运行、发布前/后故障重启、删除、旧客户端拒绝及 FAILED 退出归档队列。前端覆盖断线编辑、恢复不重放、备份失败保留、账户隔离、撤权、限次重连和 HTTP 超时。无业务数据回退、无页面手工联调或生产压测。
+
+本批最终验证：collaboration 共 119 项，114 通过、5 项可选环境测试跳过，0 失败；其中新恢复集成 10 项全部通过。前端 42 项全部通过，TypeScript/Vite 构建通过。测试启动已幂等增加正文库恢复任务表/字段，未变更 Core 表。本批没有重新运行 Core 回归，也没有提交或推送 Git。
 
 ### 启动
 
@@ -65,7 +281,7 @@ IDEA 中 collaboration 的 Active profiles 使用 `local,realtime-dev,content`�
 - TS codec 有固定隔离工作线程和有界队列，每次更新在进入 Redis 前校验 Yjs 格式；后台用 mergeUpdates 生成完整 CRDT 快照，保留尚未满足的依赖。这增加一次内部 HTTP 调用，后续应实测吞吐再优化，不能声称已达到高并发性能目标。
 - 单条更新最多 1 MiB，快照/客户端待发送总量各 8 MiB。达到限制时失败并保留待发送记录，可导出当前文本；尚未做超大文档分片、快照 GC 和生产级容量管理。
 - Redis 配置 AOF always、noeviction；最终保存确认以 PG 提交为准。Redis/PG 仍是单实例开发部署，不等于多副本高可用，也不能承诺所有副本和浏览器同时丢失时零数据损失。
-- 每次重连重新加载完整快照并追赶；暂未使用 Yjs state-vector 差量快照。未做富文本编辑器、协作者光标/Presence、美化、文件附件和对象存储。
+- 每次重连重新加载完整快照并追赶；暂未使用 Yjs state-vector 差量快照。已实现 Presence 和相对位置同步；未做富文本编辑器、编辑器内彩色光标覆盖层、美化、文件附件和对象存储。
 - 归档轮询参数来自配置文件，当前没有 Nacos Config 动态刷新。
 
 ### 测试
@@ -78,7 +294,73 @@ IDEA 中 collaboration 的 Active profiles 使用 `local,realtime-dev,content`�
 
 已引入 Spring Data Redis、Nacos Discovery、OpenFeign、LoadBalancer、RocketMQ 官方 Java SDK 5.2.2，以及独立归档使用的 JDBC/Hikari/PostgreSQL。`local` profile 的票据 Redis 仍为 localhost:16379，Nacos 为 localhost:18848；正文存储不替换它。JOIN 通过 Feign 查询 Core 的权限接口，不依赖 Core JAR、不直接读其数据库。默认不启用正文数据源；`content` profile 才创建独立 PG/Redis 连接。
 
-## MQ 消费端第一步：接收和解析（2026-10-06）
+### 可重复的双节点性能基线
+
+`DocumentContentClusterTest#repeatableTwoNodePerformanceBaseline` 是显式开启的诊断工具，默认不执行。它复用两个真实 Netty 节点及真实 Redis/PG/codec，以随机 scope 隔离数据，结束只清理该 scope。需先按上文启动 content 容器，并在 `backend/services/yjs-codec` 执行一次 `npm ci`，本机 Node 须在 PATH 中。
+
+在 `backend/services/collaboration-service` 的 PowerShell 中运行（JDK 21）：
+
+```powershell
+$env:COLLAB_CONTENT_IT='true'
+$env:COLLAB_CONTENT_BENCHMARK='true'
+.\mvnw.cmd '-Dtest=DocumentContentClusterTest#repeatableTwoNodePerformanceBaseline' test
+# 可选：8 个连接、每人 40 次编辑；不要将该工具当成无限制压测器。
+.\mvnw.cmd '-Dtest=DocumentContentClusterTest#repeatableTwoNodePerformanceBaseline' '-Dbenchmark.clients=8' '-Dbenchmark.edits=40' test
+# 跑完关闭此开关，避免之后的常规回归意外带上基线负载。
+Remove-Item Env:COLLAB_CONTENT_BENCHMARK
+```
+
+可调参数：`benchmark.clients` 默认 4（2..8），`benchmark.edits` 默认 20（1..200），`benchmark.chars` 默认 32（16..1024），`benchmark.pause-ms` 默认 20（0..1000）。每个连接收到上一条 UPDATE_RECEIVED 后，停顿指定毫秒，再发送下一条；这是**闭环负载**，不是固定到达速率。Node 路径可由 `-Dbenchmark.node=绝对路径` 覆盖。节点按默认 100ms 轮询并有界追赶；归档使用真实后台调度，空闲文档 1000ms、有积压文档 100ms 后可再次领取，每文档每轮最多 8 批/250ms（预算在批次间检查）。
+
+生产代码的对应参数也集中在 application.properties：`DOCUMENT_LOG_SYNC_MAX_BATCHES`（默认 8）、`DOCUMENT_LOG_SYNC_ROUND_BUDGET_MS`（默认 50）、`DOCUMENT_ARCHIVE_CATCHUP_INTERVAL_MS`（默认 100，必须不大于正常归档周期）。有积压时加快重访意味着 due 查询频率提高到默认每 100ms 一次；空闲文档仍由数据库 next_archive_at 限制访问频率。当前是启动时配置，不宣称 Nacos 动态刷新。
+
+报告写入 `target/performance-baseline.json`（自动忽略，不提交到 Git），包含配置、环境、状态和 p50/p95/p99/max：
+
+- `receiptLatencyMs`：准备发送到收到 UPDATE_RECEIVED，表示 Redis 接收，不表示最终保存。
+- `crossNodeDeliveryLatencyMs`：准备发送到另一节点上的 Java WebSocket 客户端收到完整消息，**不包含浏览器 Yjs 应用/页面渲染**。
+- `durableNotificationLatencyMs`：准备发送到发送者收到覆盖该更新的 PROGRESS.archivedSeq，包含后台调度与通知延迟，不是纯 SQL 耗时。
+- `acceptedUpdatesPerSecond`：本次闭环负载实际获得的接收吞吐，不是系统最大 QPS。
+
+负载在计时前由真正的 Yjs 生成非空、连续的文本编辑，每个连接有自己的 CRDT 身份，不循环发送同一份空更新。验收检查所有接收者完整连续的 serverSeq、每个载荷及 CRC、PG 增量条数、最终快照还原后的完整文本。失败时测试报错，报告标为 FAILED；只有 PASSED 可作为成功记录，RUNNING 表示未完成。
+
+测量边界：两个节点和客户端处于同一 JVM、共用测试存储客户端；Core 权限/票据使用受控替身，未覆盖网关、注册发现、MQ 压力；单文档且不剔除 JIT/首次请求开销。不能据此宣称生产多机容量或 SLA。下一阶段才是独立 JVM/多文档/开放到达速率及故障负载。
+
+2026-10-17 本机实测（Windows 11、Java 21.0.12.1、24 个逻辑处理器；同一组 8 个连接 × 40 次编辑，每次 32 字符，收到回执后停顿 20ms）：
+
+| 指标 | 优化前单次运行 | 有界追赶优化后单次运行 |
+|---|---:|---:|
+| 接收回执 p95 | 58.6ms | 60.0ms |
+| 跨节点送达 p95 | 1228.5ms | 153.1ms |
+| 最终保存通知 p95 | 11397.6ms | 2400.6ms |
+| 本轮实际接收速率 | 101.4 更新/秒 | 101.5 更新/秒 |
+
+两次均校验 320 条归档、2560 次完整有序投递、10240 字符最终正文。该对照用于定位每轮 8 条/100ms 分发与归档重访等待造成的积压，**不是多次统计实验，更不是容量上限或生产性能承诺**。优化没有将归档移入逐条编辑热路径，也没有取消同步/归档批数及时间预算。
+
+优化后验证：协作服务完整回归 92 项，82 通过、10 按开关跳过（9 项已有外部环境测试 + 本节独立运行的基线），0 失败；另行运行的 8 连接基线及 6 项追赶/批次定向测试全部通过。未重跑未修改的 Core/前端测试，未做页面联调。
+
+### 独立 JVM、多文档与节点崩溃演练
+
+`DocumentProcessClusterTest` 进一步启动两个独立 Spring Boot/Netty JVM，两个节点分别创建连接池、Redis 客户端、分发线程池和归档调度器；测试进程只扮演客户端与结果检查器。服务仍部署在同一台 Windows 机器，Redis/PG/codec 是 WSL 中已有的 content 容器。
+
+在服务目录执行（先按前文启动 content 容器，并在 yjs-codec 执行 `npm ci`）：
+
+```powershell
+$env:COLLAB_PROCESS_IT='true'
+.\mvnw.cmd '-Dtest=DocumentProcessClusterTest' test
+Remove-Item Env:COLLAB_PROCESS_IT
+```
+
+演练固定为 4 篇文档、每篇 2 个写入者，初始共 8 个连接。第一阶段一个较活跃文档每人写 20 次、另外三篇每人写 5 次；文档内容带不同标识，检查载荷、文档 ID 和连续序号。随后只强制结束测试自身创建的节点 A 子进程，B 继续写入；原 A 客户端保持幂等身份换连 B，检查快照补同步并重发最后一条已收到回执的更新，必须返回 DUPLICATE 且不增加日志序号。最终每篇各 80 条更新，再启动新的 A JVM，验证它能从存储加载完整快照。
+
+验收同时检查 PG 归档正文，以及客户端实际收到的快照 + 增量合并后的正文；不是只检查“收到过某个最新序号”。初始阶段按文档记录跨节点送达分布，低频文档样本少，不用于作出 p95 SLA 承诺。
+
+报告、每个子进程日志和 Java 参数文件保存在 `target/process-cluster/<随机 scope>/`；`report.json` 包含 PID、阶段、结果和 `cleanupCompleted`。仅当 status=PASSED 且 cleanupCompleted=true 时视为完整通过。测试结束先停止自己创建的子进程，再清理自身 scope 的 Redis/PG 数据；不调用 FLUSHDB、不删除 volume、不结束其他 Java 服务。子进程仍存活时保留测试数据并报清理失败。
+
+边界：子进程 JVM 使用 384MiB 最大堆、4 个可用逻辑处理器；Core 权限和票据为测试专用替身，入口只存在于 `src/test`，不会打进应用 JAR。未覆盖真实登录/网关/注册发现/MQ 的负载，也没有模拟存储宕机、跨主机网络分区，或任意未收到回执的请求在断线瞬间是否已入库。客户端重连由测试主动触发，不代表已实现生产网关自动切换。本轮没有做页面测试。
+
+2026-10-17 验证：独立演练及完整回归中的再次演练均通过，320 条编辑归档、10240 字符最终正文一致，四个原 A 客户端重连 B 后重放均去重，重启节点读取快照成功，子进程与隔离测试数据清理成功。完整协作服务回归 93 项中 83 通过、10 按开关跳过、0 失败；codec 测试与 TypeScript 编译通过。第二次演练初始阶段的跨节点送达 p95：活跃文档约 154ms，三个低频文档约 144–147ms；低频每篇只有 10 个样本，这只是小负载下未观察到明显积压，不能证明高负载公平性或最大吞吐。
+
+## MQ 消费端第一步：接收和解析（2026-10-06，历史学习记录）
 
 `RocketMqConsumerConfig` 在 `app.rocketmq.enabled=true` 时创建 SDK 工厂、连接配置、用户编写的 PermissionEventListener，以及 PushConsumer。消费者订阅后，SDK 消费线程调用 Listener.consume；返回 SUCCESS/FAILURE 交由 SDK 确认消费结果，应用退出时调用 close。当前只解析并记录日志，没有使 Channel 失效，所以配置限定 `ccw-mq-learning`，不允许订阅真实 `permission-events` 并提前确认业务消息。接入真实撤权后再移除此阶段限制。
 
@@ -131,7 +413,7 @@ SDK 过滤 Tag `WORKSPACE_MEMBER_REMOVED || WORKSPACE_MEMBER_ROLE_CHANGED`，不
 
 Origin 必须与白名单完全一致，默认允许 `http://127.0.0.1:5173` 和 `http://localhost:5173`；可用 `REALTIME_ALLOWED_ORIGINS` 逗号分隔覆盖，不支持通配符。非浏览器测试也要提供 Origin。该检查不能代替票据认证。路径精确为 `/realtime`，query 只允许一个 ticket。非法/过期/重复票据返回 401，非法来源 403，错误路径 404，Redis 故障 503，均关闭连接。
 
-同步 Redis 查询与 JOIN 内部 HTTP 验权在独立 authWorkers 执行（4 线程，每个执行器队列上限 64），不阻塞 I/O 线程；队列满拒绝，不匿名降级。握手成功后移除验票处理器与握手读超时，消息解析/注册/断线清理在该连接的 EventLoop 执行。应用级定时心跳、连接数/帧频率限制、持续撤权和生产级背压尚未实现。`StringRedisTemplate` 由 Spring Boot 自动配置，不需要 Redisson 锁。
+同步 Redis 查询与 JOIN 内部 HTTP 验权在独立 authWorkers 执行（4 线程，每个执行器队列上限 64），不阻塞 I/O 线程；队列满拒绝，不匿名降级。握手成功后移除验票处理器与握手读超时，消息解析/注册/断线清理在该连接的 EventLoop 执行。持续撤权、应用级心跳和 Presence 合并现已实现；全局连接数/总字节速率限制与生产级背压尚未完成。`StringRedisTemplate` 由 Spring Boot 自动配置，不需要 Redisson 锁。
 
 ## JOIN 实现与边界（2026-10-05）
 
