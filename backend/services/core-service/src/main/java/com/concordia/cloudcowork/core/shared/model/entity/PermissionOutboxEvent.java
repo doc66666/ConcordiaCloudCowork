@@ -10,6 +10,9 @@ public class PermissionOutboxEvent {
     private UUID eventId;
     private PermissionEventType eventType;
     private Long workspaceId;
+    private Long documentId;
+    public Long getDocumentId() { return documentId; }
+    public void setDocumentId(Long documentId) { this.documentId = documentId; }
     private Long userId;
     private Long workspacePermissionVersion;
     private Instant createdAt;

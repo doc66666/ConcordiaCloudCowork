@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
-import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Options;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -77,7 +77,8 @@ public interface DocumentMapper {
     int countSubtreeUpTo(@Param("workspaceId") Long workspaceId, @Param("path") String path,
                          @Param("scanLimit") int scanLimit);
 
-    @Delete("""
+    // DELETE RETURNING 的实际删除结果直接形成 Outbox，避免先查 ID 后逐条插入。
+    @Select(value = """
             WITH source AS MATERIALIZED (
                 SELECT id FROM core.document_node
                 WHERE workspace_id = #{workspaceId} AND id = #{nodeId}
@@ -87,13 +88,23 @@ public interface DocumentMapper {
                 SELECT id FROM core.document_node
                 WHERE workspace_id = #{workspaceId} AND path <@ CAST(#{path} AS public.ltree)
                 LIMIT (#{maxNodes} + 1)
-            )
+            ), deleted AS (
             DELETE FROM core.document_node AS node USING targets
             WHERE node.workspace_id = #{workspaceId} AND node.id = targets.id
               AND node.path <@ CAST(#{path} AS public.ltree)
               AND EXISTS (SELECT 1 FROM source)
               AND (SELECT count(*) FROM targets) <= #{maxNodes}
-            """)
+            RETURNING node.id, node.workspace_id, node.type
+            ), events AS (
+                INSERT INTO core.permission_event_outbox
+                    (event_id,event_type,workspace_id,document_id,created_at,next_attempt_at)
+                SELECT gen_random_uuid(),'DOCUMENT_DELETED',workspace_id,id,now(),now()
+                FROM deleted WHERE type='DOCUMENT'
+                RETURNING event_id
+            )
+            SELECT count(*)::integer FROM deleted
+            """, affectData = true)
+    @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)
     int deleteSubtree(@Param("workspaceId") Long workspaceId, @Param("nodeId") Long nodeId,
                       @Param("path") String path, @Param("rowVersion") Long rowVersion,
                       @Param("maxNodes") int maxNodes);

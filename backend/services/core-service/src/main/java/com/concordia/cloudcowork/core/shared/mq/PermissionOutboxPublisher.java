@@ -1,6 +1,7 @@
 package com.concordia.cloudcowork.core.shared.mq;
 
 import com.concordia.cloudcowork.core.shared.model.entity.PermissionOutboxEvent;
+import com.concordia.cloudcowork.core.shared.model.enums.PermissionEventType;
 import org.apache.rocketmq.client.apis.ClientException;
 import org.apache.rocketmq.client.apis.ClientServiceProvider;
 import org.apache.rocketmq.client.apis.message.Message;
@@ -37,7 +38,10 @@ public class PermissionOutboxPublisher {
     }
 
     public String publishPermissionOutbox(PermissionOutboxEvent event) {
-        Map<String, Serializable> payload = Map.of(
+        Map<String, Serializable> payload = event.getEventType() == PermissionEventType.DOCUMENT_DELETED
+                ? Map.of("eventId",event.getEventId(),"eventType",event.getEventType(),
+                    "workspaceId",event.getWorkspaceId(),"documentId",event.getDocumentId(),"createdAt",event.getCreatedAt())
+                : Map.of(
                 "eventId", event.getEventId(),
                 "eventType", event.getEventType(),
                 "workspaceId", event.getWorkspaceId(),

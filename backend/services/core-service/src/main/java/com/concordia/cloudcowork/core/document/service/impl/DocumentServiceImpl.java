@@ -73,7 +73,8 @@ public class DocumentServiceImpl implements DocumentService {
             // 包括 0 行或查询后树发生变化的情况；异常让已执行的删除也回滚。
             throw new DocumentVersionConflictException();
         }
-        // TODO(async-files): 接入正文/对象存储后，用可靠任务处理关联数据清理，禁止直接 DB + MQ 双写。
+        // deleteSubtree 在同一 SQL 中为实际删除的 DOCUMENT 插入 Outbox，失败整体回滚。
+        // 正文禁写/连接失效/分批清理由协作服务消费 DOCUMENT_DELETED 后执行。
         references.documentsDeleted(affectedIds);
         return true;
     }
