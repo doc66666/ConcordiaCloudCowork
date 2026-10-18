@@ -23,6 +23,20 @@ class PermissionEventListenerTest {
     final JsonMapper json = JsonMapper.builder().build();
     final PermissionInvalidationService service = mock(PermissionInvalidationService.class);
 
+    @Test void deletionRequiresDocumentIdAndRejectsMixedMemberDimensions() {
+        var listener = new PermissionEventListener(json, service, 100);
+        var event = event(); event.setEventType(PermissionEventType.DOCUMENT_DELETED);
+        event.setDocumentId(10L);
+        assertEquals(ConsumeResult.FAILURE, listener.consume(message(event)));
+        event.setUserId(null); event.setWorkspacePermissionVersion(null); event.setDocumentId(null);
+        assertEquals(ConsumeResult.FAILURE, listener.consume(message(event)));
+        verifyNoInteractions(service);
+        event.setDocumentId(10L);
+        when(service.invalidate(any())).thenReturn(CompletableFuture.completedFuture(null));
+        assertEquals(ConsumeResult.SUCCESS, listener.consume(message(event)));
+        verify(service).invalidate(any());
+    }
+
     @Test void waitsForAllActionsBeforeAcknowledging() throws Exception {
         var completion = new CompletableFuture<Void>();
         var entered = new CountDownLatch(1);

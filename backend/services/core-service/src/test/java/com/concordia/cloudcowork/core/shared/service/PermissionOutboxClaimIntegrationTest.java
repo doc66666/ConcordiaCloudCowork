@@ -66,6 +66,21 @@ class PermissionOutboxClaimIntegrationTest {
         for (UUID id : fixtureIds) jdbc.update("DELETE FROM core.permission_event_outbox WHERE event_id=?", id);
     }
 
+    @Test void deletionSubjectSurvivesInsertClaimAndReload() {
+        var event = new PermissionOutboxEvent();
+        event.setEventId(UUID.randomUUID()); fixtureIds.add(event.getEventId());
+        event.setEventType(com.concordia.cloudcowork.core.shared.model.enums.PermissionEventType.DOCUMENT_DELETED);
+        event.setWorkspaceId(1L); event.setDocumentId(998877L);
+        event.setCreatedAt(java.time.Instant.now()); event.setNextAttemptAt(event.getCreatedAt());
+        assertEquals(1, mapper.insert(event));
+        var claimed = service.claimBatch(2);
+        assertEquals(1, claimed.size());
+        assertEquals(998877L, claimed.getFirst().getDocumentId());
+        assertNull(claimed.getFirst().getUserId()); assertNull(claimed.getFirst().getWorkspacePermissionVersion());
+        assertEquals(event.getEventId(), claimed.getFirst().getEventId());
+        assertEquals(998877L, mapper.findById(event.getEventId()).getDocumentId());
+    }
+
     @Test void batchReturnsNewValuesAndCommitsWithoutPerRowReloads() {
         UUID first = insert(1), second = insert(2), third = insert(3);
         var before = jdbc.queryForObject("SELECT CURRENT_TIMESTAMP", OffsetDateTime.class).toInstant();

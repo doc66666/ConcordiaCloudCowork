@@ -42,10 +42,12 @@ class DocumentContentClusterTest {
     final String scope="it-"+UUID.randomUUID().toString().substring(0,16);
     final List<Node> nodes=new ArrayList<>();
     final List<Peer> peers=new ArrayList<>();
+    final Set<Long> documentIds=new HashSet<>(Set.of(10L));
     HikariDataSource ds; JdbcTemplate jdbc; LettuceConnectionFactory factory; RedisTemplate<String,byte[]> redis;
     DocumentUpdateLogKeys keys; DocumentUpdateLogServiceImpl logs; DocumentArchiveMapper mapper;
     DocumentArchiveServiceImpl archive; DocumentContentServiceImpl content;
     YjsCodecClient codec;
+    final HttpClient http = HttpClient.newHttpClient();
 
     @BeforeEach void setup() {
         var ac=new DocumentArchiveConfig();
@@ -64,8 +66,18 @@ class DocumentContentClusterTest {
     @AfterEach void cleanup() {
         for(var peer:peers) if(peer.ws!=null) peer.ws.abort();
         for(var node:nodes) node.stop();
-        if(redis!=null) redis.delete(List.of(keys.head(10),keys.updates(10),keys.dedup(10),keys.archived(10),keys.generation(10)));
+        if(archive!=null) ReflectionTestUtils.invokeMethod(archive,"stop");
+        http.close();
+        if(redis!=null) for(long id:documentIds)
+            redis.delete(List.of(keys.head(id),keys.updates(id),keys.dedup(id),keys.archived(id),keys.generation(id),
+                    keys.presenceMembers(id),keys.presenceExpires(id)));
         if(jdbc!=null) {
+            if(redis!=null) for(var row:jdbc.queryForList("SELECT document_id,recovery_id FROM collaboration.document_recovery WHERE scope=?",scope)) {
+                long id=((Number)row.get("document_id")).longValue();
+                redis.delete(List.of("updates","head","dedup","archived","generation").stream()
+                        .map(s->keys.recoveryEvidence(id,row.get("recovery_id").toString(),s)).toList());
+            }
+            jdbc.update("DELETE FROM collaboration.document_recovery WHERE scope=?",scope);
             jdbc.update("DELETE FROM collaboration.document_update WHERE scope=?",scope);
             jdbc.update("DELETE FROM collaboration.document_state WHERE scope=?",scope);
         }
@@ -172,57 +184,99 @@ class DocumentContentClusterTest {
         assertThrows(com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException.class,()->content.initialize(10));
         assertEquals(1,redis.opsForStream().size(keys.updates(10)));
     }
+    @Test
+    @EnabledIfEnvironmentVariable(named="COLLAB_CONTENT_BENCHMARK",matches="true")
+    void repeatableTwoNodePerformanceBaseline() throws Exception {
+        new DocumentPerformanceBaseline(this).run();
+    }
     private ClientUpdateDto update(String client,long seq,byte[] payload,String generation) {
         var update=new ClientUpdateDto(); update.setDocumentId(10); update.setClientInstanceId(client);
         update.setClientSeq(seq); update.setPayload(payload); update.setGeneration(generation); return update;
     }
-    private Node node() throws Exception { var node=new Node(); nodes.add(node); return node; }
-    private Peer connect(Node node) throws Exception {
-        var peer=new Peer(); peers.add(peer);
-        peer.ws=HttpClient.newHttpClient().newWebSocketBuilder().header("Origin","http://localhost:5173")
-                .buildAsync(URI.create("ws://127.0.0.1:"+node.port+"/realtime?ticket="+peer.clientId),peer).get(5,TimeUnit.SECONDS);
-        peer.send("JOIN",Map.of("documentId","10","clientInstanceId",peer.clientId,"lastSeenServerSeq","0","schemaVersion",1));
+    Node node() throws Exception { return node(30); }
+    Node node(long pollMs) throws Exception { var node=new Node(pollMs); nodes.add(node); return node; }
+    Peer connect(Node node) throws Exception {
+        String clientId=UUID.randomUUID().toString();
+        return connect(node.port,10,clientId,clientId);
+    }
+    Peer connect(int port,long documentId,String clientId,String ticket) throws Exception {
+        documentIds.add(documentId);
+        var peer=new Peer(documentId,clientId); peers.add(peer);
+        peer.ws=http.newWebSocketBuilder().header("Origin","http://localhost:5173")
+                .buildAsync(URI.create("ws://127.0.0.1:"+port+"/realtime?ticket="+ticket),peer).get(5,TimeUnit.SECONDS);
+        peer.send("JOIN",Map.of("documentId",Long.toString(documentId),"clientInstanceId",peer.clientId,"lastSeenServerSeq","0","schemaVersion",1,"recoveryAware",true));
         await(()->peer.messages.stream().anyMatch(m->"SYNC_READY".equals(m.path("type").asText())));
         return peer;
     }
-    private class Node {
+    class Node {
         CoreDocumentAccessClient access=mock(CoreDocumentAccessClient.class);
         ConnectionRegistryServiceImpl registry=new ConnectionRegistryServiceImpl();
         ThreadPoolTaskExecutor workers=new DocumentUpdateLogConfig().documentUpdateSyncWorkers(4,16);
         DocumentRealtimeService pump;
+        DocumentSessionServiceImpl sessions;
         RealtimeServer server;
+        DocumentPresenceServiceImpl presence;
+        ThreadPoolTaskExecutor presenceWorkers;
         int port;
         boolean stopped;
-        Node() throws Exception {
-            var allowed=new DocumentAccessDto(); allowed.setDocumentId(10L); allowed.setWorkspaceId(7L); allowed.setRole("EDITOR"); allowed.setPermissionVersion(20L);
-            when(access.check(anyLong(),anyLong(),anyLong())).thenReturn(allowed);
-            var sessions=new DocumentSessionServiceImpl(access); workers.initialize();
+        Node(long pollMs) throws Exception {
+            this(pollMs, false, 15000, 30000);
+        }
+        Node(long pollMs, boolean withPresence, long leaseMs, long heartbeatMs) throws Exception {
+            when(access.check(anyLong(),anyLong(),anyLong())).thenAnswer(call->{
+                var current=new DocumentAccessDto();current.setDocumentId(call.getArgument(2));
+                current.setWorkspaceId(7L);current.setRole("EDITOR");current.setPermissionVersion(20L);return current;
+            });
+            sessions=new DocumentSessionServiceImpl(access); workers.initialize();
             var broadcast=new DocumentUpdateBroadcastServiceImpl(sessions,3000);
             var sync=new DocumentUpdateSyncServiceImpl(content,broadcast,workers,8);
-            pump=new DocumentRealtimeServiceImpl(content,sync,workers,30);
+            pump=new DocumentRealtimeServiceImpl(content,sync,workers,pollMs);
             ReflectionTestUtils.invokeMethod(pump,"start");
             server=new RealtimeServer(0,ticket->{
-                var identity=WsTicketServiceTest.data(); identity.setClientInstanceId(ticket); return identity;
+                var identity=WsTicketServiceTest.data();
+                String[] parts=ticket.split("\\.",2);
+                identity.setClientInstanceId(parts.length==2?parts[1]:ticket);
+                if(parts.length==2) identity.setDocumentId(Long.parseLong(parts[0]));
+                return identity;
             },"http://localhost:5173",sessions,new RealtimeMessageCodec(),registry);
-            server.setContentService(pump); server.start();
+            server.setContentService(pump);
+            ReflectionTestUtils.setField(server,"heartbeatTimeoutMs",heartbeatMs);
+            if(withPresence) {
+                presenceWorkers=new DocumentUpdateLogConfig().documentPresenceWorkers();presenceWorkers.initialize();
+                presence=new DocumentPresenceServiceImpl(redis,keys,presenceWorkers,100,leaseMs);
+                ReflectionTestUtils.invokeMethod(presence,"start");server.setPresenceService(presence);
+            }
+            server.start();
             port=((InetSocketAddress)((Channel)ReflectionTestUtils.getField(server,"serverChannel")).localAddress()).getPort();
         }
-        void stop() { if(stopped)return; stopped=true; ReflectionTestUtils.invokeMethod(pump,"stop"); server.stop(); workers.shutdown(); }
+        void stop() {
+            if(stopped)return; stopped=true;
+            if(presence!=null) ReflectionTestUtils.invokeMethod(presence,"stop");
+            ReflectionTestUtils.invokeMethod(pump,"stop"); server.stop(); workers.shutdown();
+            if(presenceWorkers!=null) presenceWorkers.shutdown();
+        }
     }
-    private static class Peer implements WebSocket.Listener {
-        final String clientId=UUID.randomUUID().toString();
+    static class Peer implements WebSocket.Listener {
+        final String clientId;
+        final long documentId;
+        Peer(long documentId,String clientId) { this.documentId=documentId; this.clientId=clientId; }
         final List<JsonNode> messages=new CopyOnWriteArrayList<>();
         final List<Long> received=new CopyOnWriteArrayList<>();
+        final List<byte[]> packets=new CopyOnWriteArrayList<>();
         final CompletableFuture<Integer> closed=new CompletableFuture<>();
         final ByteArrayOutputStream snapshot=new ByteArrayOutputStream(),binary=new ByteArrayOutputStream();
         final StringBuilder text=new StringBuilder();
         volatile long snapshotSeq;
+        volatile java.util.function.BiConsumer<JsonNode,Long> textObserver=(message,time)->{};
+        volatile java.util.function.BiConsumer<byte[],Long> binaryObserver=(message,time)->{};
+        private CompletableFuture<?> writes=CompletableFuture.completedFuture(null);
         WebSocket ws;
         @Override public void onOpen(WebSocket ws) { this.ws=ws; ws.request(1); }
         @Override public CompletionStage<?> onText(WebSocket ws,CharSequence chunk,boolean last) {
             text.append(chunk);
             if(last) {
                 JsonNode m=JSON.readTree(text.toString()); text.setLength(0); messages.add(m);
+                textObserver.accept(m,System.nanoTime());
                 if("SNAPSHOT_BEGIN".equals(m.path("type").asText())) snapshotSeq=Long.parseLong(m.path("data").path("serverSeq").asText());
                 if("SNAPSHOT_CHUNK".equals(m.path("type").asText())) snapshot.writeBytes(Base64.getDecoder().decode(m.path("data").path("payload").asText()));
                 if("SNAPSHOT_END".equals(m.path("type").asText())) send("APPLIED",Map.of("serverSeq",Long.toString(snapshotSeq)));
@@ -232,21 +286,31 @@ class DocumentContentClusterTest {
         @Override public CompletionStage<?> onBinary(WebSocket ws,ByteBuffer bytes,boolean last) {
             byte[] part=new byte[bytes.remaining()]; bytes.get(part); binary.writeBytes(part);
             if(last) {
-                long seq=ByteBuffer.wrap(binary.toByteArray()).getLong(24); binary.reset(); received.add(seq);
+                byte[] packet=binary.toByteArray();
+                packets.add(packet);
+                long seq=ByteBuffer.wrap(packet).getLong(24); binary.reset(); received.add(seq);
+                binaryObserver.accept(packet,System.nanoTime());
                 send("APPLIED",Map.of("serverSeq",Long.toString(seq)));
             }
             ws.request(1); return CompletableFuture.completedFuture(null);
         }
         @Override public CompletionStage<?> onClose(WebSocket ws,int code,String reason) {closed.complete(code);return CompletableFuture.completedFuture(null);}
         @Override public void onError(WebSocket ws,Throwable error) {closed.completeExceptionally(error);}
-        void send(String type,Object data) {ws.sendText(JSON.writeValueAsString(Map.of("v","0.1","type",type,"requestId",UUID.randomUUID().toString(),"data",data)),true);}
+        synchronized void send(String type,Object data) {
+            String message=JSON.writeValueAsString(Map.of("v","0.1","type",type,"requestId",UUID.randomUUID().toString(),"data",data));
+            writes=writes.thenCompose(ignored->ws.sendText(message,true));
+        }
+        synchronized CompletableFuture<?> sendBinary(ByteBuffer frame) {
+            writes=writes.thenCompose(ignored->ws.sendBinary(frame,true));
+            return writes;
+        }
         void update(long seq,byte[] payload) throws Exception {
             var id=UUID.fromString(clientId); var crc=new CRC32C();crc.update(payload);
             ByteBuffer frame=ByteBuffer.allocate(64+payload.length).putShort((short)0x4358).put((byte)0).put((byte)1)
-                    .put((byte)1).put((byte)0).putShort((short)64).putLong(10).putLong(0).putLong(0)
+                    .put((byte)1).put((byte)0).putShort((short)64).putLong(documentId).putLong(0).putLong(0)
                     .putLong(id.getMostSignificantBits()).putLong(id.getLeastSignificantBits()).putLong(seq)
                     .putInt(payload.length).putInt((int)crc.getValue()).put(payload);
-            frame.flip();ws.sendBinary(frame,true).get(5,TimeUnit.SECONDS);
+            frame.flip();sendBinary(frame).get(5,TimeUnit.SECONDS);
         }
         void awaitSequence(long seq) throws Exception {await(()->received.contains(seq)||snapshotSeq>=seq);}
     }

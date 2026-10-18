@@ -172,6 +172,36 @@ class DocumentNodeSchemaTest {
     }
 
     @Test
+    void deletionEventsUseActualDocumentsAndRollBackWithTree() throws SQLException {
+        Savepoint beforeDelete = connection.setSavepoint();
+        try (SqlSession session = openMapperSession()) {
+            var mapper = session.getMapper(DocumentMapper.class);
+            assertEquals(3, mapper.deleteSubtree(workspaceId, rootId, rootPath, 0L, 1000));
+            assertEquals(List.of(documentId), ids("SELECT document_id FROM core.permission_event_outbox WHERE workspace_id = ? AND event_type = 'DOCUMENT_DELETED'", workspaceId));
+            assertEquals(1, scalar("SELECT count(*) FROM core.permission_event_outbox WHERE workspace_id = ? AND user_id IS NULL AND workspace_permission_version IS NULL AND status = 'PENDING'", workspaceId));
+            connection.rollback(beforeDelete);
+            session.clearCache();
+            assertEquals(4, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ?", workspaceId));
+            assertEquals(0, scalar("SELECT count(*) FROM core.permission_event_outbox WHERE workspace_id = ?", workspaceId));
+            assertEquals(1, mapper.deleteSubtree(workspaceId, secondRootId, "w" + workspaceId + ".n" + secondRootId, 0L, 1000));
+            assertEquals(0, scalar("SELECT count(*) FROM core.permission_event_outbox WHERE workspace_id = ?", workspaceId));
+        }
+    }
+
+    @Test
+    void failedOutboxInsertCannotLeaveTreeDeleted() throws SQLException {
+        execute("INSERT INTO core.permission_event_outbox(event_id,event_type,workspace_id,document_id,created_at,next_attempt_at) VALUES (gen_random_uuid(),'DOCUMENT_DELETED',?,?,now(),now())", workspaceId, documentId);
+        Savepoint beforeDelete = connection.setSavepoint();
+        try (SqlSession session = openMapperSession()) {
+            assertThrows(org.apache.ibatis.exceptions.PersistenceException.class,
+                    () -> session.getMapper(DocumentMapper.class).deleteSubtree(workspaceId, rootId, rootPath, 0L, 1000));
+            connection.rollback(beforeDelete);
+            assertEquals(4, scalar("SELECT count(*) FROM core.document_node WHERE workspace_id = ?", workspaceId));
+            assertEquals(1, scalar("SELECT count(*) FROM core.permission_event_outbox WHERE workspace_id = ?", workspaceId));
+        }
+    }
+
+    @Test
     void actualDeleteRemovesNestedTreeButNotOtherRootsOrWorkspacesAndFreesName() throws SQLException {
         addEditorMembership();
         long foreign = nextId();
@@ -422,6 +452,7 @@ class DocumentNodeSchemaTest {
         } finally {
             connection.rollback();
             // Exact fixture IDs only; never delete shared seed data or other workspaces.
+            execute("DELETE FROM core.permission_event_outbox WHERE workspace_id IN (?, ?)", workspaceId, otherWorkspaceId);
             execute("DELETE FROM core.document_node WHERE workspace_id IN (?, ?)", workspaceId, otherWorkspaceId);
             execute("DELETE FROM core.workspace_member WHERE workspace_id IN (?, ?)", workspaceId, otherWorkspaceId);
             execute("DELETE FROM core.workspace WHERE id IN (?, ?)", workspaceId, otherWorkspaceId);
