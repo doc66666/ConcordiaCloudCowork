@@ -1,0 +1,64 @@
+{
+  "status": "PASSED",
+  "startedAt": "2026-10-19T00:35:37.341486700Z",
+  "scope": "it-2793764f-4375-4d",
+  "parentPid": 29000,
+  "environment": {
+    "os": "Windows 11",
+    "java": "21.0.12.1"
+  },
+  "scenario": {
+    "coldDocumentInitialEditsPerWriter": 5,
+    "initialConnections": 8,
+    "documents": 4,
+    "editsPerWriter": 40,
+    "hotDocumentInitialEditsPerWriter": 20,
+    "childActiveProcessorCount": 4,
+    "childHeapMiB": 384
+  },
+  "limitations": [
+    "Separate application JVMs on one Windows host; real shared Redis/PG/codec",
+    "Controlled ticket/Core authorization; no gateway/Nacos/MQ or browser rendering load",
+    "Closed-loop traffic; per-document delivery timings are diagnostic, not a capacity/SLA result",
+    "Only the owned application child is killed; no Redis/PG/codec crash or storage HA claim",
+    "Retry covers an accepted update replay, not an arbitrary network write with unknown acceptance"
+  ],
+  "initialNodePids": [
+    20064,
+    32976
+  ],
+  "phase": "restarted-node-snapshots-verified",
+  "initialCrossNodeDeliveryMsByDocument": {
+    "10": {
+      "samples": 40,
+      "p50": 72.0133,
+      "p95": 117.141,
+      "max": 156.6341
+    },
+    "11": {
+      "samples": 10,
+      "p50": 60.7799,
+      "p95": 153.8673,
+      "max": 153.8673
+    },
+    "12": {
+      "samples": 10,
+      "p50": 61.0675,
+      "p95": 155.824,
+      "max": 155.824
+    },
+    "13": {
+      "samples": 10,
+      "p50": 44.2279,
+      "p95": 155.8742,
+      "max": 155.8742
+    }
+  },
+  "crashedPid": 20064,
+  "reconnectAndReplayAllDocumentsMs": 377.7448,
+  "restartedPid": 27568,
+  "verifiedArchivedUpdates": 320,
+  "verifiedTextCharacters": 10240,
+  "cleanupCompleted": true,
+  "finishedAt": "2026-10-19T00:35:57.562789300Z"
+}

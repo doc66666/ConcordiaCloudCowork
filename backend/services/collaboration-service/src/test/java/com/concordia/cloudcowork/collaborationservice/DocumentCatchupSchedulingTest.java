@@ -23,7 +23,7 @@ class DocumentCatchupSchedulingTest {
         when(content.archived(10)).thenReturn(0L);
         when(sync.syncOnce(eq(10L),anyLong(),eq(8)))
                 .thenAnswer(call->CompletableFuture.completedFuture((long)call.getArgument(1)+8));
-        var service=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,100);
+        var service=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,Runnable::run,100);
         ReflectionTestUtils.setField(service,"maxBatchesPerRound",2);
         ReflectionTestUtils.setField(service,"roundBudgetMs",1000L);
         var channel=new EmbeddedChannel();
@@ -52,7 +52,7 @@ class DocumentCatchupSchedulingTest {
         when(content.generation(10)).thenReturn("generation");
         when(content.head(10)).thenReturn(40L);
         when(sync.syncOnce(10,0,8)).thenReturn(CompletableFuture.completedFuture(0L));
-        var service=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,100);
+        var service=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,Runnable::run,100);
         var channel=new EmbeddedChannel();
         try {
             service.register(10,0,"generation",channel);
@@ -76,7 +76,7 @@ class DocumentCatchupSchedulingTest {
         when(mapper.snapshot(10,true,true)).thenReturn(new DocumentSnapshot(0,new byte[]{0,0}));
         when(logs.head(10)).thenReturn(16L);
         var update=new ServerUpdateDto();update.setServerSeq(8);update.setPayload(new byte[]{0,0});
-        when(logs.readAfter(10,0,8)).thenReturn(List.of(update));
+        when(logs.readForArchive(10,0,32,1048576)).thenReturn(List.of(update));
         when(codec.merge(any(),anyList())).thenReturn(new byte[]{0,0});
         var service=new DocumentArchiveServiceImpl(mapper,logs,codec,tx,1000);
         try {

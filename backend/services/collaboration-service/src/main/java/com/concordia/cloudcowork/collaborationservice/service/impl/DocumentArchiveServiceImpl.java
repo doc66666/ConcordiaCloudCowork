@@ -34,6 +34,10 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
     private int maxBatchesPerDocument=8;
     @Value("${app.document-log.archive-catchup-interval-ms:100}")
     private long catchupIntervalMs=100;
+    @Value("${app.document-log.archive-batch-size:32}")
+    private int batchSize=32;
+    @Value("${app.document-log.archive-max-batch-bytes:1048576}")
+    private int maxBatchBytes=1024*1024;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
             r -> new Thread(r, "document-archive"));
     public DocumentArchiveServiceImpl(DocumentArchiveMapper mapper, DocumentUpdateLogService logs, YjsCodecClient codec,
@@ -43,6 +47,8 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
         this.mapper=mapper; this.logs=logs; this.codec=codec; this.tx=tx; this.intervalMs=intervalMs;
     }
     @PostConstruct void start() {
+        if(batchSize<1 || batchSize>64 || maxBatchBytes<1024*1024 || maxBatchBytes>8*1024*1024)
+            throw new IllegalArgumentException("Archive batch must be 1..64 records and 1..8 MiB");
         if(maxBatchesPerDocument<1 || maxBatchesPerDocument>64) throw new IllegalArgumentException("Archive batches must be 1..64");
         if(catchupIntervalMs<100 || catchupIntervalMs>intervalMs)
             throw new IllegalArgumentException("Archive catchup interval must be 100ms..archive interval");
@@ -118,7 +124,7 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
                 if(recovery!=null) recovery.request(id,"Missing log head");
                 mapper.defer(id,intervalMs); return; // 缺失日志不当作空历史。
             }
-            var updates=logs.readAfter(id,snapshot.getServerSeq(),8);
+            var updates=logs.readForArchive(id,snapshot.getServerSeq(),batchSize,maxBatchBytes);
             if(!updates.isEmpty()) {
                 byte[] merged=codec.merge(snapshot.getPayload(),updates.stream().map(ServerUpdateDto::getPayload).toList());
                 mapper.save(id,updates,merged);

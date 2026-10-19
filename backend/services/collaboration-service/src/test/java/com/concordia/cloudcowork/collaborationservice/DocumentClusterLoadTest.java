@@ -30,7 +30,9 @@ class DocumentClusterLoadTest {
                 plan("spread32-100", 32, 8, 100), plan("hot32-100", 32, 1, 100),
                 plan("hot32-125", 32, 1, 125),
                 plan("hot32-200", 32, 1, 200), plan("spread32-200", 32, 8, 200),
-                plan("spread64-400", 64, 8, 400));
+                plan("spread64-400", 64, 8, 400),
+                // Fresh low-rate sessions on the same JVMs after overload; not an automatic reconnect test.
+                plan("recovery16-50", 16, 1, 50));
         String selection = System.getProperty("load.cases", "");
         if (!selection.isBlank()) {
             var names = Set.of(selection.split(","));
@@ -104,7 +106,8 @@ class DocumentClusterLoadTest {
     private JsonNode startNode(int index) throws Exception {
         Path ready = directory.resolve("node-" + index + "-ready.json"), args = directory.resolve("node-" + index + ".args");
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-        Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m", "-XX:ActiveProcessorCount=4", "-cp", quote(classpath),
+        Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m", "-XX:ActiveProcessorCount=4",
+                "-Dload.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32), "-cp", quote(classpath),
                 ProcessCollaborationNode.class.getName(), fixture.scope, quote(ready.toString()), "load"));
         Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(), "@" + args)
                 .redirectErrorStream(true).redirectOutput(directory.resolve("node-" + index + ".log").toFile()).start();

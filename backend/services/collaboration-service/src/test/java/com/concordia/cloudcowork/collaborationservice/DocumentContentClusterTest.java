@@ -68,6 +68,7 @@ class DocumentContentClusterTest {
         for(var node:nodes) node.stop();
         if(archive!=null) ReflectionTestUtils.invokeMethod(archive,"stop");
         http.close();
+        if(codec!=null) try { codec.close(); } catch(java.io.IOException e) { throw new IllegalStateException(e); }
         if(redis!=null) for(long id:documentIds)
             redis.delete(List.of(keys.head(id),keys.updates(id),keys.dedup(id),keys.archived(id),keys.generation(id),
                     keys.presenceMembers(id),keys.presenceExpires(id)));
@@ -212,6 +213,7 @@ class DocumentContentClusterTest {
         CoreDocumentAccessClient access=mock(CoreDocumentAccessClient.class);
         ConnectionRegistryServiceImpl registry=new ConnectionRegistryServiceImpl();
         ThreadPoolTaskExecutor workers=new DocumentUpdateLogConfig().documentUpdateSyncWorkers(4,16);
+        ThreadPoolTaskExecutor writes=new DocumentUpdateLogConfig().documentUpdateWriteWorkers(4,16);
         DocumentRealtimeService pump;
         DocumentSessionServiceImpl sessions;
         RealtimeServer server;
@@ -227,10 +229,10 @@ class DocumentContentClusterTest {
                 var current=new DocumentAccessDto();current.setDocumentId(call.getArgument(2));
                 current.setWorkspaceId(7L);current.setRole("EDITOR");current.setPermissionVersion(20L);return current;
             });
-            sessions=new DocumentSessionServiceImpl(access); workers.initialize();
+            sessions=new DocumentSessionServiceImpl(access); workers.initialize(); writes.initialize();
             var broadcast=new DocumentUpdateBroadcastServiceImpl(sessions,3000);
             var sync=new DocumentUpdateSyncServiceImpl(content,broadcast,workers,8);
-            pump=new DocumentRealtimeServiceImpl(content,sync,workers,pollMs);
+            pump=new DocumentRealtimeServiceImpl(content,sync,workers,writes,pollMs);
             ReflectionTestUtils.invokeMethod(pump,"start");
             server=new RealtimeServer(0,ticket->{
                 var identity=WsTicketServiceTest.data();
@@ -252,7 +254,7 @@ class DocumentContentClusterTest {
         void stop() {
             if(stopped)return; stopped=true;
             if(presence!=null) ReflectionTestUtils.invokeMethod(presence,"stop");
-            ReflectionTestUtils.invokeMethod(pump,"stop"); server.stop(); workers.shutdown();
+            ReflectionTestUtils.invokeMethod(pump,"stop"); server.stop(); workers.shutdown(); writes.shutdown();
             if(presenceWorkers!=null) presenceWorkers.shutdown();
         }
     }

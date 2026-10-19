@@ -14,6 +14,27 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class CodecTransportProbeTest {
     @Test void compareJavaHttpVersions() throws Exception {
         var rows = new ArrayList<Map<String, Object>>();
+        try (var http = org.apache.hc.client5.http.impl.classic.HttpClients.custom()
+                .disableAutomaticRetries().disableRedirectHandling().build()) {
+            var times = new ArrayList<Double>();
+            for (int i = 0; i < 60; i++) {
+                var request = new org.apache.hc.client5.http.classic.methods.HttpPost("http://localhost:18090/validate");
+                request.setHeader("X-Codec-Token", "local-codec-development-token");
+                request.setEntity(new org.apache.hc.core5.http.io.entity.StringEntity("{\"update\":\"AAA=\"}",
+                        org.apache.hc.core5.http.ContentType.APPLICATION_JSON));
+                long start = System.nanoTime();
+                http.execute(request, response -> {
+                    assertEquals(200, response.getCode());
+                    org.apache.hc.core5.http.io.entity.EntityUtils.consume(response.getEntity());
+                    return null;
+                });
+                if (i >= 10) times.add((System.nanoTime() - start) / 1_000_000.0);
+            }
+            times.sort(Double::compareTo);
+            rows.add(Map.of("requested", "ApacheHttpClient5", "samples", times.size(),
+                    "meanMs", times.stream().mapToDouble(Double::doubleValue).average().orElseThrow(),
+                    "p95Ms", times.get((int)Math.ceil(times.size() * .95) - 1)));
+        }
         for (String url : System.getProperty("probe.urls", "http://localhost:18090,http://127.0.0.1:18090").split(",")) {
         for (var version : HttpClient.Version.values()) {
             try (var http = HttpClient.newBuilder().version(version).connectTimeout(Duration.ofSeconds(2)).build()) {

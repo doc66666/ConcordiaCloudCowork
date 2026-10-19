@@ -132,7 +132,7 @@ class DocumentMetricsTest {
         try {
             var content = mock(DocumentContentService.class);
             var sync = mock(DocumentUpdateSyncService.class);
-            var service = new DocumentRealtimeServiceImpl(content, sync, Runnable::run, 100);
+            var service = new DocumentRealtimeServiceImpl(content, sync, Runnable::run, Runnable::run, 100);
             service.bindMetrics(new DocumentMetrics(registry));
             var channel = new EmbeddedChannel();
             try {

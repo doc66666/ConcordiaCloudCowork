@@ -566,6 +566,8 @@ public class RealtimeTextHandler
     public void contentFailure(ChannelHandlerContext ctx,Throwable failure) {
         Throwable cause=DocumentRealtimeService.unwrap(failure);
         if(cause instanceof RealtimeRequestException e) error(ctx,null,e.getCode(),e.getMessage());
+        else if(cause instanceof RejectedExecutionException)
+            error(ctx,null,RealtimeErrorCode.SERVER_OVERLOADED,"Document workers are temporarily busy");
         else error(ctx,null,RealtimeErrorCode.PERSISTENCE_UNAVAILABLE,"Document storage temporarily unavailable");
     }
     private void onLoop(ChannelHandlerContext ctx,Runnable action) {

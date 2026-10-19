@@ -66,7 +66,7 @@ public class DocumentArchiveMapper {
     }
     public void save(long id, List<ServerUpdateDto> updates, byte[] snapshot) {
         jdbc.batchUpdate("INSERT INTO collaboration.document_update(scope,document_id,server_seq,client_instance_id,client_seq,payload) VALUES (?,?,?,?::uuid,?,?)",
-                updates, 8, (ps,u) -> {
+                updates, updates.size(), (ps,u) -> {
                     ps.setString(1,scope); ps.setLong(2,id); ps.setLong(3,u.getServerSeq());
                     ps.setString(4,u.getClientInstanceId()); ps.setLong(5,u.getClientSeq()); ps.setBytes(6,u.getPayload());
                 });

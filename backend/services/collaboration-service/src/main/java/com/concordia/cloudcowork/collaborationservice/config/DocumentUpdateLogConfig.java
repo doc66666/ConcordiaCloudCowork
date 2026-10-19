@@ -84,6 +84,21 @@ public class DocumentUpdateLogConfig {
     }
 
     @Bean(defaultCandidate = false, destroyMethod = "shutdown")
+    public ThreadPoolTaskExecutor documentUpdateWriteWorkers(
+            @Value("${app.document-log.write-worker-count:4}") int workerCount,
+            @Value("${app.document-log.write-queue-capacity:16}") int queueCapacity) {
+        if (workerCount < 1 || workerCount > 32 || queueCapacity < 1 || queueCapacity > 128)
+            throw new IllegalArgumentException("Expected write worker count 1..32 and queue capacity 1..128");
+        var executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(workerCount); executor.setMaxPoolSize(workerCount);
+        executor.setQueueCapacity(queueCapacity); executor.setThreadNamePrefix("document-write-");
+        executor.setWaitForTasksToCompleteOnShutdown(true); executor.setAwaitTerminationSeconds(10);
+        metrics.workers(com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Worker.WRITE,
+                executor, queueCapacity);
+        return executor;
+    }
+
+    @Bean(defaultCandidate = false, destroyMethod = "shutdown")
     public ThreadPoolTaskExecutor documentUpdateSyncWorkers(
             @Value("${app.document-log.sync-worker-count:4}") int workerCount,
             @Value("${app.document-log.sync-queue-capacity:16}") int queueCapacity) {

@@ -31,10 +31,12 @@ public final class ProcessCollaborationNode {
                         "--spring.cloud.nacos.discovery.enabled=false", "--app.rocketmq.enabled=false",
                         "--app.document-log.enabled=true", "--app.document-log.scope="+args[0],
                         "--app.document-log.poll-interval-ms=100", "--app.document-log.sync-worker-count=4",
+                        "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity=16",
                         "--app.document-log.sync-queue-capacity=16", "--app.document-log.sync-max-in-flight=8",
                         "--app.document-log.sync-max-batches-per-round=8", "--app.document-log.sync-round-budget-ms=50",
                         "--app.document-log.archive-interval-ms=1000", "--app.document-log.archive-catchup-interval-ms=100",
                         "--app.document-log.archive-max-batches-per-document=8",
+                        "--app.document-log.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32),
                         "--app.document-log.redis.host=localhost", "--app.document-log.redis.port=16380",
                         "--app.document-log.redis.password=123456",
                         "--app.document-log.postgres.url=jdbc:postgresql://localhost:15433/collaboration?socketTimeout=15",
@@ -47,6 +49,12 @@ public final class ProcessCollaborationNode {
             Path temporary=ready.resolveSibling(ready.getFileName()+".tmp");
             var info = new java.util.LinkedHashMap<String,Object>();
             info.put("pid",ProcessHandle.current().pid()); info.put("port",port); info.put("scope",args[0]);
+            var environment = context.getEnvironment();
+            info.put("configuration", Map.of(
+                    "codecTransport", "apache-httpclient5", "syncWorkers", 4, "writeWorkers", 4,
+                    "pollIntervalMs", 100,
+                    "archiveBatchSize", environment.getProperty("app.document-log.archive-batch-size", Integer.class),
+                    "archiveMaxBatchBytes", environment.getProperty("app.document-log.archive-max-batch-bytes", Integer.class)));
             if (load) info.put("managementPort",context.getEnvironment().getProperty("local.management.port",Integer.class));
             Files.writeString(temporary,DocumentContentClusterTest.JSON.writeValueAsString(info));
             Files.move(temporary,ready,StandardCopyOption.ATOMIC_MOVE);

@@ -9,7 +9,7 @@ const sum = (snapshot, name, labels = []) => snapshot.nodes.reduce((n, node) => 
 const maxValue = (snapshots, name, labels = []) => Math.max(0, ...snapshots.flatMap(s => s.nodes.flatMap(node =>
   Object.entries(node).filter(([k]) => (k.startsWith(`${name}{`) || k === name) && labels.every(l => k.includes(l))).map(([, v]) => v))));
 const summary = { scope: report.scope, startedAt: report.startedAt, finishedAt: report.finishedAt,
-  nodes: report.nodes.length, limitations: report.limitations, cases: [] };
+  nodes: report.nodes.length, nodeConfiguration: report.nodes.map(n => n.configuration ?? null), limitations: report.limitations, cases: [] };
 for (const [i, result] of report.cases.entries()) {
   const all = JSON.parse(await readFile(path.join(directory, `${i}-${result.name}-metrics.json`), 'utf8'));
   const steady = all.filter(s => s.elapsedMs >= result.warmupSeconds * 1000 && s.elapsedMs <= (result.warmupSeconds + result.seconds) * 1000);
@@ -41,9 +41,13 @@ for (const [i, result] of report.cases.entries()) {
     archiveRoundMeanMs: meanMs('ccw_document_operation_seconds', ['operation="archive"', 'outcome="success"']),
     workerQueuedMax: maxValue(samples, 'ccw_document_worker_queued', ['worker="sync"']),
     workerActiveMax: maxValue(samples, 'ccw_document_worker_active', ['worker="sync"']),
+    writeWorkerQueuedMax: maxValue(samples, 'ccw_document_worker_queued', ['worker="write"']),
+    writeWorkerActiveMax: maxValue(samples, 'ccw_document_worker_active', ['worker="write"']),
     workerRejections: delta('ccw_document_worker_rejected_total'),
     maxNodeDeliveryLag: maxValue(samples, 'ccw_document_delivery_lag'),
     maxNodeArchiveLag: maxValue(samples, 'ccw_document_archive_lag'),
+    nodeArchiveLagAtWindowStart: first ? maxValue([first], 'ccw_document_archive_lag') : null,
+    nodeArchiveLagAtWindowEnd: last ? maxValue([last], 'ccw_document_archive_lag') : null,
     maxNodeWatermarkAgeSeconds: maxValue(samples, 'ccw_document_watermark_age_seconds'),
     applicationCpuUsageMax: maxValue(samples, 'process_cpu_usage'),
     gcPauseSeconds: delta('jvm_gc_pause_seconds_sum'),

@@ -3,6 +3,20 @@ import assert from "node:assert/strict";
 import * as Y from "yjs";
 import { CodecPool } from "../src/pool.js";
 
+test("archive merge accepts 64 updates but rejects a 65th", async () => {
+  const pool = new CodecPool(), doc = new Y.Doc(), updates: string[] = [];
+  doc.on("update", u => updates.push(Buffer.from(u).toString("base64")));
+  try {
+    for (let i=0;i<64;i++) doc.getText("content").insert(i,"x");
+    const merged = await pool.run({path:"/merge",body:{snapshot:"AAA=",updates}});
+    assert.equal(merged.error, undefined);
+    const view = await pool.run({path:"/materialize",body:{snapshot:merged.snapshot,updates:[]}});
+    assert.equal(view.text, "x".repeat(64));
+    const rejected = await pool.run({path:"/merge",body:{snapshot:"AAA=",updates:[...updates,updates[0]]}});
+    assert.ok(rejected.error);
+  } finally { doc.destroy(); pool.close(); }
+});
+
 test("codec merges concurrent edits and preserves unresolved dependencies", async () => {
   const pool = new CodecPool();
   const encode = (value: Uint8Array) => Buffer.from(value).toString("base64");

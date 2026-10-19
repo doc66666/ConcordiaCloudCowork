@@ -16,6 +16,9 @@ public interface DocumentUpdateLogService {
      */
     List<ServerUpdateDto> readAfter(long documentId, long afterServerSeq, int batchSize);
 
+    /** 归档专用：最多 64 条，并截取 payload 字节预算内的连续前缀；实时同步仍最多 8 条。 */
+    List<ServerUpdateDto> readForArchive(long documentId, long afterServerSeq, int batchSize, int maxBytes);
+
     Long head(long documentId);
     String generation(long documentId);
     long archived(long documentId);

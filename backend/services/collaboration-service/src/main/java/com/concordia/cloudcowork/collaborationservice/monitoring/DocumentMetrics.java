@@ -16,7 +16,7 @@ import java.util.function.DoubleSupplier;
 public class DocumentMetrics {
     public enum Operation { APPEND, SYNC, ARCHIVE }
     public enum Outcome { SUCCESS, DUPLICATE, FAILURE, REJECTED }
-    public enum Worker { SYNC, PRESENCE }
+    public enum Worker { SYNC, WRITE, PRESENCE }
     public static final DocumentMetrics NOOP = new DocumentMetrics(null);
 
     private final MeterRegistry registry;

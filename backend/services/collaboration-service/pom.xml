@@ -12,6 +12,11 @@
     <name>collaboration-service</name>
     <description>Java realtime collaboration service</description>
     <dependencies>
+        <!-- Codec 专用的有界连接池；版本沿用 Spring Boot BOM。 -->
+        <dependency>
+            <groupId>org.apache.httpcomponents.client5</groupId>
+            <artifactId>httpclient5</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-jdbc</artifactId>

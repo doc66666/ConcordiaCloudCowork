@@ -24,6 +24,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private final DocumentContentService content;
     private final DocumentUpdateSyncService sync;
     private final Executor workers;
+    private final Executor writeWorkers;
     private final long pollMs;
     @Value("${app.document-log.sync-max-batches-per-round:8}")
     private int maxBatchesPerRound=8;
@@ -69,13 +70,24 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     }
     public DocumentRealtimeServiceImpl(DocumentContentService content,DocumentUpdateSyncService sync,
             @Qualifier("documentUpdateSyncWorkers") Executor workers,
+            @Qualifier("documentUpdateWriteWorkers") Executor writeWorkers,
             @Value("${app.document-log.poll-interval-ms:100}") long pollMs) {
         if(pollMs<20) throw new IllegalArgumentException("Poll interval must be >=20ms");
-        this.content=content; this.sync=sync; this.workers=workers; this.pollMs=pollMs;
+        this.content=content; this.sync=sync; this.workers=workers; this.writeWorkers=writeWorkers; this.pollMs=pollMs;
     }
     public DocumentContentService content() { return content; }
     public <T> CompletableFuture<T> work(Supplier<T> action) {
-        try { return CompletableFuture.supplyAsync(action,workers); }
+        return submit(action, writeWorkers);
+    }
+    private <T> CompletableFuture<T> readWork(Supplier<T> action) {
+        return submit(action, workers);
+    }
+    private <T> CompletableFuture<T> submit(Supplier<T> action, Executor executor) {
+        try { return CompletableFuture.supplyAsync(action,executor); }
+        catch(RejectedExecutionException e) {
+            return CompletableFuture.failedFuture(new RealtimeRequestException(
+                    RealtimeErrorCode.SERVER_OVERLOADED,"Document workers are temporarily busy"));
+        }
         catch(RuntimeException e) { return CompletableFuture.failedFuture(e); }
     }
     @PostConstruct void start() {
@@ -113,7 +125,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
             if(room.busy || room.channels.isEmpty() || room.nextAttempt>System.nanoTime()) return;
             room.busy=true; cursor=room.cursor;
         }
-        work(()->{
+        readWork(()->{
             if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
             long[] marks={content.head(id),content.archived(id)};
             if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
