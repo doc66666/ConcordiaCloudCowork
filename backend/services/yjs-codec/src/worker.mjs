@@ -2,7 +2,12 @@ import { parentPort } from "node:worker_threads";
 import * as Y from "yjs";
 parentPort.on("message", job => { try {
   const decode = (value, max) => {
-    if (typeof value !== "string" || value.length > Math.ceil(max / 3) * 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) throw new Error("Invalid base64");
+    if (typeof value !== "string" || !value.length || value.length % 4 !== 0 || value.length > Math.ceil(max / 3) * 4)
+      throw new Error("Invalid base64");
+    // A repeated four-character regex group can exhaust V8's regexp stack on legal multi-MiB
+    // snapshots. Check padding/length separately, then scan with a single character class.
+    const unpadded = value.endsWith("==") ? value.slice(0, -2) : value.endsWith("=") ? value.slice(0, -1) : value;
+    if (/[^A-Za-z0-9+/]/.test(unpadded)) throw new Error("Invalid base64");
     const bytes = Buffer.from(value, "base64");
     if (!bytes.length || bytes.length > max) throw new Error("Invalid size");
     Y.decodeUpdate(bytes); // 验证 Yjs V1 格式；不能把任意二进制当成合法正文。
