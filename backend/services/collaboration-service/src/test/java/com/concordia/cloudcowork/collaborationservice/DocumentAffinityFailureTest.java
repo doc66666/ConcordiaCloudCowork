@@ -36,6 +36,7 @@ class DocumentAffinityFailureTest {
             assertEquals(List.of(0,0),JSON.convertValue(routerState().path("routes").path("10"),List.class));
             alice.update(1,ALPHA);bob.awaitSequence(1);alice.awaitSequence(1);
             bob.update(1,BETA);alice.awaitSequence(2);bob.awaitSequence(2);
+            assertEquals(0,fixture.logs.archived(10),"This fault must exercise Redis-only accepted updates, not just PG replay");
             report.put("headBeforeCrash",fixture.logs.head(10));report.put("archivedBeforeCrash",fixture.logs.archived(10));
             long started=System.nanoTime();
             a.process.destroyForcibly();assertTrue(a.process.waitFor(10,TimeUnit.SECONDS));
@@ -65,6 +66,8 @@ class DocumentAffinityFailureTest {
             silent.setClientSeq(1);silent.setPayload(new byte[]{0,0});silent.setGeneration(fixture.logs.generation(10));
             fixture.content.append(silent);
             newcomer.awaitSequence(5);recoveredAlice.awaitSequence(5);recoveredBob.awaitSequence(5);
+            assertEquals(0,fixture.logs.archived(10));
+            fixture.archive.archiveOnce(10); // Explicit checkpoint after the fault; background durability is tested by the load matrix.
             waitUntil(()->fixture.logs.archived(10)==5,30);
             byte[] expected=fixture.codec.merge(new byte[]{0,0},List.of(ALPHA,BETA,BANG));
             String expectedText=materialize(expected);
@@ -81,6 +84,7 @@ class DocumentAffinityFailureTest {
                     "write on survivor","old/new owner coexistence","cross-node updates after rejoin","missed-hint polling recovery",
                     "all receiver text","PG snapshot and raw rows"));
             report.put("routing",routerState());report.put("verifiedUpdates",5);report.put("status","PASSED");
+            report.put("archiveMode","Initial background archive delayed 60s; explicit checkpoint after failover and split placement");
         } catch(Exception|AssertionError error) {report.put("status","FAILED");report.put("failure",error.toString());throw error;}
         finally {
             for(var p:processes) if(p.isAlive()) {p.getOutputStream().close();if(!p.waitFor(10,TimeUnit.SECONDS)) {p.destroyForcibly();p.waitFor(10,TimeUnit.SECONDS);}}
@@ -94,7 +98,7 @@ class DocumentAffinityFailureTest {
     Node startNode(String name,int port) throws Exception {
         Path args=directory.resolve(name+".args"),ready=directory.resolve(name+"-ready.json");
         Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=4",
-                "-Dload.wakeup=true","-Dload.port="+port,"-cp",quote(System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"))),
+                "-Dload.wakeup=true","-Dload.archive-interval-ms=60000","-Dload.port="+port,"-cp",quote(System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"))),
                 ProcessCollaborationNode.class.getName(),fixture.scope,quote(ready.toString())));
         Process p=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java.exe").toString(),"@"+args)
                 .redirectErrorStream(true).redirectOutput(directory.resolve(name+".log").toFile()).start();processes.add(p);

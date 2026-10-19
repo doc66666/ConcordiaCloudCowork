@@ -35,7 +35,7 @@ public final class ProcessCollaborationNode {
                         "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity=16",
                         "--app.document-log.sync-queue-capacity=16", "--app.document-log.sync-max-in-flight=8",
                         "--app.document-log.sync-max-batches-per-round=8", "--app.document-log.sync-round-budget-ms=50",
-                        "--app.document-log.archive-interval-ms=1000", "--app.document-log.archive-catchup-interval-ms=100",
+                        "--app.document-log.archive-interval-ms="+Long.getLong("load.archive-interval-ms",1000), "--app.document-log.archive-catchup-interval-ms=100",
                         "--app.document-log.archive-max-batches-per-document=8",
                         "--app.document-log.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32),
                         "--app.document-log.redis.host=localhost", "--app.document-log.redis.port=16380",
