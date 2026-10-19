@@ -55,6 +55,7 @@ class DocumentClusterLoadTest {
             settings.put("scope",fixture.scope); settings.put("output",directory.toString());
             settings.put("nodes",addresses); settings.put("cases",cases);settings.put("routing",routing);
             settings.put("wakeup",Boolean.getBoolean("load.wakeup"));
+            settings.put("trace",Boolean.getBoolean("load.trace"));
             if(router!=null) settings.put("router",router);
             Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(settings));
             var generatorArgs=new ArrayList<String>();generatorArgs.add(System.getProperty("benchmark.node","node"));
@@ -123,6 +124,9 @@ class DocumentClusterLoadTest {
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
         Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m", "-XX:ActiveProcessorCount=4",
                 "-Dload.wakeup="+Boolean.getBoolean("load.wakeup"),
+                "-Dload.trace="+Boolean.getBoolean("load.trace"),
+                "-Dload.write-queue="+Integer.getInteger("load.write-queue",16),
+                "-Dload.codec-first-delay-ms="+Long.getLong("load.codec-first-delay-ms",0),
                 "-Dload.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32), "-cp", quote(classpath),
                 ProcessCollaborationNode.class.getName(), fixture.scope, quote(ready.toString()), "load"));
         Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(), "@" + args)

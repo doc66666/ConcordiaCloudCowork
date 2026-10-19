@@ -267,6 +267,9 @@ async function runCase(plan, index) {
     result.remoteApplyLatencyMs = distribution(sent.flatMap(s=>s.remoteLatency??[]));
     result.crossNodeFromScheduleMs = distribution(sent.flatMap(s => s.crossFromSchedule ?? []));
     result.scheduleDelayMs = distribution(sent.map(s => s.scheduleDelayMs));
+    if(config.trace) result.initialArrivals=samples.filter(s=>s.sentAt).slice(0,500).map(s=>({
+      slot:s.slot,sentMs:s.sentAt-caseStart,scheduledMs:s.slot*1000/rate,
+      receiptMs:s.receiptAt?s.receiptAt-caseStart:null}));
     const durable = [];
     for (const peer of peers) for (const s of peer.samples.filter(s => s.measured && s.receiptAt)) {
       const watermark = peer.progress.find(w => w.seq >= s.serverSeq); if (watermark) durable.push(watermark.at - s.sentAt);

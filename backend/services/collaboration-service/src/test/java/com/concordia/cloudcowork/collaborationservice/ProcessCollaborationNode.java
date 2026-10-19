@@ -32,7 +32,7 @@ public final class ProcessCollaborationNode {
                         "--app.document-log.enabled=true", "--app.document-log.scope="+args[0],
                         "--app.document-log.wakeup-enabled="+Boolean.getBoolean("load.wakeup"),
                         "--app.document-log.poll-interval-ms=100", "--app.document-log.sync-worker-count=4",
-                        "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity=16",
+                        "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity="+Integer.getInteger("load.write-queue",16),
                         "--app.document-log.sync-queue-capacity=16", "--app.document-log.sync-max-in-flight=8",
                         "--app.document-log.sync-max-batches-per-round=8", "--app.document-log.sync-round-budget-ms=50",
                         "--app.document-log.archive-interval-ms="+Long.getLong("load.archive-interval-ms",1000), "--app.document-log.archive-catchup-interval-ms=100",
@@ -54,7 +54,7 @@ public final class ProcessCollaborationNode {
             info.put("configuration", Map.of(
                     "wakeupEnabled", Boolean.getBoolean("load.wakeup"),
                     "codecTransport", "apache-httpclient5", "syncWorkers", 4, "writeWorkers", 4,
-                    "pollIntervalMs", 100,
+                    "pollIntervalMs", 100,"writeQueueCapacity",Integer.getInteger("load.write-queue",16),
                     "archiveBatchSize", environment.getProperty("app.document-log.archive-batch-size", Integer.class),
                     "archiveMaxBatchBytes", environment.getProperty("app.document-log.archive-max-batch-bytes", Integer.class)));
             if (load) info.put("managementPort",context.getEnvironment().getProperty("local.management.port",Integer.class));
@@ -62,11 +62,41 @@ public final class ProcessCollaborationNode {
             Files.move(temporary,ready,StandardCopyOption.ATOMIC_MOVE);
             // Parent closes stdin on normal cleanup; the crash scenario destroys only its own child Process.
             while(System.in.read()!=-1) { }
+            LoadTimeline.save(ready);
         }
     }
 
     @TestConfiguration(proxyBeanMethods=false)
     static class ControlledIdentity {
+        @Bean @Primary com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics measuredWorkers(
+                io.micrometer.core.instrument.MeterRegistry registry) {
+            return new com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics(registry) {
+                @Override public void workers(Worker kind, org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor executor, int capacity) {
+                    super.workers(kind,executor,capacity);
+                    if(!Boolean.getBoolean("load.trace")) return;
+                    executor.setTaskDecorator(task -> {
+                        long submitted=System.nanoTime();
+                        LoadTimeline.event(kind+"_submit",submitted,executor.getQueueSize(),executor.getActiveCount());
+                        return () -> {
+                            LoadTimeline.event(kind+"_wait",submitted,executor.getQueueSize(),executor.getActiveCount());
+                            long started=System.nanoTime();
+                            try { task.run(); } finally { LoadTimeline.event(kind+"_run",started,executor.getQueueSize(),executor.getActiveCount()); }
+                        };
+                    });
+                }
+            };
+        }
+        @Bean @Primary com.concordia.cloudcowork.collaborationservice.service.DocumentUpdateLogService measuredLog(
+                @org.springframework.beans.factory.annotation.Qualifier("documentLogRedisTemplate") org.springframework.data.redis.core.RedisTemplate<String,byte[]> redis,
+                @org.springframework.beans.factory.annotation.Qualifier("appendDocumentUpdateScript") org.springframework.data.redis.core.script.DefaultRedisScript<java.util.List> script,
+                com.concordia.cloudcowork.collaborationservice.redis.DocumentUpdateLogKeys keys) {
+            return new com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl(redis,script,keys) {
+                @Override public com.concordia.cloudcowork.collaborationservice.model.dto.DocumentUpdateAppendResultDto append(
+                        com.concordia.cloudcowork.collaborationservice.model.dto.ClientUpdateDto update) {
+                    return LoadTimeline.measure("redis_append",()->super.append(update));
+                }
+            };
+        }
         /** Real SQL, same datasource/transaction manager; diagnostic timings only. */
         @Bean @Primary com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapper measuredStore(
                 @org.springframework.beans.factory.annotation.Qualifier("documentArchiveJdbc") org.springframework.jdbc.core.JdbcTemplate jdbc,
@@ -92,7 +122,15 @@ public final class ProcessCollaborationNode {
             var merge = registry.timer("ccw.load.codec", "operation", "merge");
             return new com.concordia.cloudcowork.collaborationservice.client.YjsCodecClient(
                     "http://localhost:18090", "local-codec-development-token") {
-                @Override public void validate(byte[] update) { validate.record(() -> super.validate(update)); }
+                final java.util.concurrent.atomic.AtomicInteger validations=new java.util.concurrent.atomic.AtomicInteger();
+                @Override public void validate(byte[] update) { validate.record(() -> LoadTimeline.measure("codec_validate",()->{
+                    // Deterministic, test-only dependency-tail injection; normal RPC still executes.
+                    if(validations.incrementAndGet()<=4 && Long.getLong("load.codec-first-delay-ms",0)>0) {
+                        try { Thread.sleep(Long.getLong("load.codec-first-delay-ms",0)); }
+                        catch(InterruptedException e) { Thread.currentThread().interrupt();throw new IllegalStateException(e); }
+                    }
+                    super.validate(update);return null;
+                })); }
                 @Override public byte[] merge(byte[] snapshot, java.util.List<byte[]> updates) {
                     return merge.record(() -> super.merge(snapshot, updates));
                 }
