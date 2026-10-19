@@ -1,0 +1,56 @@
+{
+  "branch": "backend/experiment-document-affinity",
+  "productionBaseline": "7dcede1",
+  "diagnosticRevision": "7f89953",
+  "fixedSourceRevision": "e3bae9f",
+  "codecFixRevision": "9b2b874",
+  "testOrchestrationRevision": "c51c1bc",
+  "regressionConfiguration": {
+    "startedAfterUtc": "2026-10-19T04:54:57Z",
+    "enabled": ["COLLAB_CONTENT_IT", "COLLAB_REDIS_TEST", "COLLAB_PROCESS_IT", "COLLAB_AFFINITY_IT", "COLLAB_LOG_TEST_REDIS_ADDRESS"],
+    "disabled": ["COLLAB_LOAD_TEST", "COLLAB_CONTENT_BENCHMARK", "PERMISSION_MQ_TEST_ENDPOINTS", "PERMISSION_E2E_CORE_URL"],
+    "scope": "Full collaboration-service test suite with stated integration gates; Core and frontend suites not rerun",
+    "codec": {"node":"24.12.0","tests":4,"passed":4,"failed":0,"typescriptCheckPassed":true,"containerHttpProbeNode":"22.23.3"}
+  },
+  "host": {
+    "cpu": "Intel Core i7-14650HX",
+    "physicalCores": 16,
+    "logicalProcessors": 24,
+    "memoryGiB": 15.71,
+    "java": "Amazon Corretto 21.0.12_9",
+    "loadDriverNode": "24.12.0",
+    "execution": "Windows applications and driver, FedoraLinux-43 WSL Docker dependencies; no dedicated CPU isolation"
+  },
+  "codecRuntime": {
+    "node": "22.23.3",
+    "beforeImage": "sha256:cee2c5fa1c3bd34aa88ee3bee09f8e2bc6b8e831d1a91bb112aa5d708c1e33ed",
+    "afterImage": "sha256:89f9ff9836a7947f0bd913fbe236f3c1c3ce93c20a0a5d970b03b32aa44be432",
+    "build": "Docker Hub unavailable; immutable local patch image built FROM the inspected previous image, replacing only src/worker.mjs; no runtime or dependency upgrades",
+    "rollbackTag": "concordia-cloud-cowork-local-yjs-codec:overload-before-9b2b874"
+  },
+  "scope": "Same-host controlled experiments, not production capacity certification",
+  "limitations": [
+    "Two independent Java JVMs, each 384 MiB heap, four write and four sync workers; shared WSL Redis/PG/codec and Windows load driver",
+    "Real Yjs, WebSocket, Redis AOF always and PG; controlled identity and Core access, no real browser rendering or production gateway",
+    "The initial rejected production calls were not traced; the 200ms codec delay is deliberate causal fault injection, not a measured historical network stall",
+    "Injected before/after runs include identical drain-check fixes; the additional minute summaries were added later and do not change sending or protocol",
+    "Queue count changes from 16 to 64; this is a finite burst-capacity increase, not an equal-buffer throughput improvement",
+    "Long runs use the corrected driver and unchanged ACK, sequence, payload and persistence checks",
+    "Final long comparisons are one sequential 600-second run per workload and placement, not randomized repeats or statistical confidence intervals",
+    "An additional equal-version spread 200/s control was added after affinity 200/s showed archive backlog; no application or runtime change between them",
+    "Successful workload means all client documents and PG verified; failed workload partial latency must not be mistaken for sustainable durable throughput",
+    "Raw diagnostics remain locally under target; the committed results contain normalized numbers and hashes"
+  ],
+  "runs": [
+    {"scope":"it-744fba61-3610-46","category":"natural-diagnostic-short","note":"Original production behavior with bounded test-only timeline; two 20-second scenarios passed"},
+    {"scope":"it-b2aec292-9ee3-42","category":"invalid-driver-drain","invalidDriver":true,"note":"Planned 120 seconds. Generator stopped manually after discovering quadratic drain verification; Maven failed as expected, no complete workload result claimed. Harness stopped only owned processes and cleaned scoped data."},
+    {"scope":"it-f3c141e4-b9cf-4a","category":"injected-before","injectedFirstCodecDelayMs":200,"writeQueueCapacity":16,"note":"Baseline production behavior; first four validation calls delayed, then real RPC executes"},
+    {"scope":"it-c209cd8f-6278-48","category":"injected-after","injectedFirstCodecDelayMs":200,"writeQueueCapacity":64,"note":"Same injection, new byte budget and wait deadline, same worker count"},
+    {"scope":"it-087f5b51-326f-4e","category":"soak-affinity-32-200-old-codec","plannedSeconds":600,"note":"No injected faults; archive batch remains 32. Both growing archive cost and later legacy codec Base64 rejection are present; do not attribute final failure to throughput alone."},
+    {"scope":"it-51d5f728-a2a5-48","category":"soak-affinity-100-100-old-codec","plannedSeconds":600,"note":"Additional original-codec baseline. Not compared as an equal-version experiment against the fixed-codec runs."},
+    {"scope":"it-ef348282-ed6b-4b","category":"soak-final-affinity-100-100","plannedSeconds":600,"note":"Final Java admission and codec fixes; fresh JVMs, queue 64, archive batch 32, no fault injection."},
+    {"scope":"it-0f87ddd7-4faf-48","category":"soak-final-spread-100-100","plannedSeconds":600,"note":"Equal source, configuration and workload to final affinity 100/s; only placement changes, 50 connections per node."},
+    {"scope":"it-8e515e24-690b-4c","category":"soak-final-affinity-32-200","plannedSeconds":600,"note":"Final Java admission and codec fixes; higher sustained input with 32 clients, same batch size and worker resources."},
+    {"scope":"it-2985093f-292d-49","category":"soak-final-spread-32-200-control","plannedSeconds":600,"note":"Added to distinguish shared archive bottleneck from document affinity; exactly the same final source and settings, only placement changes to 16 connections per node."}
+  ]
+}
