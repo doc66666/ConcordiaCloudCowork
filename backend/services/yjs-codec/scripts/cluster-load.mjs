@@ -13,12 +13,13 @@ if (!/^it-[a-z0-9-]{1,29}$/.test(config.scope) || !config.nodes?.length || confi
 const output = path.resolve(config.output);
 await mkdir(output, { recursive: true });
 const report = { startedAt: new Date().toISOString(), scope: config.scope, node: process.version,
+  routing:config.routing??'direct',wakeup:config.wakeup??false,router:config.router,
   nodes: config.nodes, cases: [], limitations: [
     'Separate application JVMs and Node load generator on one Windows host; shared WSL storage/codec',
-    'Controlled ticket/Core permissions; no gateway, real auth/RPC or MQ load',
+    'Controlled ticket/Core permissions; test-only loopback router, no production gateway/auth/RPC/MQ load',
     'Receiver timing includes Yjs apply, but no DOM/rendering or IndexedDB',
     'Fixed arrival slots; late slots and aborted workload are reported, never hidden as lower offered rate',
-    'Synthetic concurrent append-only text, not mixed typing/deletion/large-file workloads'
+    'Synthetic independent writers; mixed mode also deletes own tail every fourth edit, not rich-text or large-file workloads'
   ] };
 const table = Uint32Array.from({ length: 256 }, (_, i) => {
   let c = i; for (let j = 0; j < 8; j++) c = (c >>> 1) ^ (c & 1 ? 0x82f63b78 : 0); return c >>> 0;
@@ -66,6 +67,7 @@ async function runCase(plan, index) {
   const totalSlots = (seconds + warmupSeconds) * rate;
   let stop = false, closing = false, heartbeat, sampling, samplingBusy = false, sampleErrors = 0, drainEnded = 0;
   let caseStart = 0, unexpectedCloses = 0, measuredEnded = 0;
+  let applyMs=0,applyCount=0,caseCpuStart;
   const loop = monitorEventLoopDelay({ resolution: 10 });
   const error = (code, detail) => { errors[code] = (errors[code] ?? 0) + 1; if (examples.length < 10) examples.push(String(detail)); stop = true; };
   const scrape = async () => {
@@ -93,7 +95,11 @@ async function runCase(plan, index) {
       for (let s = 1; s <= count; s++) {
         let payload; const observe = update => { payload = update; };
         writer.once('update', observe);
-        writer.getText('content').insert(writer.getText('content').length, `${i}:${s}:`.padEnd(chars, String.fromCharCode(97 + i % 26)));
+        writer.transact(()=>{
+          const text=writer.getText('content');
+          if(plan.mixed && s%4===0 && text.length>=8) text.delete(text.length-8,8);
+          text.insert(text.length, `${i}:${s}:`.padEnd(chars, String.fromCharCode(97 + i % 26)));
+        });
         const slot = (s - 1) * clients + i;
         const sample = { client: peer.client, document, nodeIndex, clientSeq: s, payload, slot,
           measured: slot >= warmupSeconds * rate, receivers: new Set() };
@@ -105,7 +111,7 @@ async function runCase(plan, index) {
     // Stagger JOIN so this test measures established editing, not a connection storm.
     for (const peer of peers) {
       const node = config.nodes[peer.nodeIndex];
-      peer.ws = new WebSocket(`ws://127.0.0.1:${node.port}/realtime?ticket=${peer.document}.${peer.client}`,
+      peer.ws = new WebSocket(`ws://127.0.0.1:${config.router?.port??node.port}/realtime?ticket=${peer.document}.${peer.client}`,
         { origin: 'http://localhost:5173', perMessageDeflate: false });
       peer.ws.on('error', e => { if (!closing) error('SOCKET_ERROR', e.message); });
       peer.ws.on('close', (code, reason) => { peer.closed = true; if (!closing) { unexpectedCloses++; error(`CLOSE_${code}`, reason); } });
@@ -120,9 +126,11 @@ async function runCase(plan, index) {
                 sequence !== peer.lastSeq + 1 || !sample || !sample.sentAt ||
                 packet.readUInt32BE(56) !== packet.length - 64 || packet.readUInt32BE(60) !== crc(packet.subarray(64)) ||
                 !Buffer.from(sample.payload).equals(packet.subarray(64))) throw new Error('Invalid, missing, duplicate or wrong-document delivery');
-            Y.applyUpdate(peer.doc, packet.subarray(64));
+            const applying=performance.now();Y.applyUpdate(peer.doc, packet.subarray(64));
+            applyMs+=performance.now()-applying;applyCount++;
             const now = performance.now();
             peer.lastSeq = sequence; peer.received++; sample.receivers.add(peer.client);
+            if(sample.measured && peer.client!==sample.client) (sample.remoteLatency??=[]).push(now-sample.sentAt);
             if (sample.measured && peer.nodeIndex !== sample.nodeIndex) {
               (sample.crossLatency ??= []).push(now - sample.sentAt);
               (sample.crossFromSchedule ??= []).push(now - (caseStart + sample.slot * 1000 / rate));
@@ -152,6 +160,20 @@ async function runCase(plan, index) {
       await waitUntil(() => peer.ready || stop, 15000, 'JOIN/SYNC_READY');
       if (stop) throw new Error('Connection setup failed');
     }
+    if(config.router) {
+      const routes=await (await fetch(`http://127.0.0.1:${config.router.port}/`)).json();
+      const perDocument=new Map();
+      for(const peer of peers) {
+        const ordinal=perDocument.get(peer.document)??0;
+        peer.nodeIndex=routes.routes[peer.document][ordinal];perDocument.set(peer.document,ordinal+1);
+        for(const sample of peer.samples) sample.nodeIndex=peer.nodeIndex;
+      }
+      result.placement=Object.fromEntries([...perDocument.keys()].map(id=>[id,routes.routes[id]]));
+      for(const indices of Object.values(result.placement)) {
+        if(config.routing==='affinity' && new Set(indices).size!==1 || config.routing==='spread' && new Set(indices).size!==config.nodes.length)
+          throw new Error('Routing did not produce the intended placement');
+      }
+    }
     heartbeat = setInterval(() => {
       for (const p of peers) {
         control(p, 'PING', {});
@@ -161,7 +183,7 @@ async function runCase(plan, index) {
     }, 3000);
     await scrape();
     sampling = setInterval(() => { void scrape(); }, 1000);
-    caseStart = performance.now(); let cpuStart, eluStart, measureStart;
+    caseStart = performance.now();caseCpuStart=process.cpuUsage(); let cpuStart, eluStart, measureStart;
     loop.enable();
     for (const sample of samples) {
       if (stop) break;
@@ -228,6 +250,7 @@ async function runCase(plan, index) {
     result.unexpectedCloses = unexpectedCloses; result.errors = errors; result.errorExamples = examples;
     result.receiptLatencyMs = distribution(accepted.map(s => s.receiptAt - s.sentAt));
     result.crossNodeApplyLatencyMs = distribution(sent.flatMap(s => s.crossLatency ?? []));
+    result.remoteApplyLatencyMs = distribution(sent.flatMap(s=>s.remoteLatency??[]));
     result.crossNodeFromScheduleMs = distribution(sent.flatMap(s => s.crossFromSchedule ?? []));
     result.scheduleDelayMs = distribution(sent.map(s => s.scheduleDelayMs));
     const durable = [];
@@ -237,6 +260,12 @@ async function runCase(plan, index) {
     result.durableNotificationLatencyMs = distribution(durable);
     result.verifiedDeliveries = peers.reduce((n, p) => n + p.received, 0);
     result.metricSampleErrors = sampleErrors;
+    result.clientApply={calls:applyCount,totalMs:applyMs,meanMs:applyCount?applyMs/applyCount:null};
+    if(caseCpuStart) {
+      const cpu=process.cpuUsage(caseCpuStart);
+      result.generatorWholeCaseCpuCores=(cpu.user+cpu.system)/((performance.now()-caseStart)*1000);
+    }
+    if(config.router) result.router=await (await fetch(`http://127.0.0.1:${config.router.port}/`)).json();
     await writeFile(path.join(output, `${index}-${plan.name}-metrics.json`), JSON.stringify(metrics));
     peers.forEach(p => { p.ws?.terminate(); p.doc.destroy(); });
     result.finishedAt = new Date().toISOString();

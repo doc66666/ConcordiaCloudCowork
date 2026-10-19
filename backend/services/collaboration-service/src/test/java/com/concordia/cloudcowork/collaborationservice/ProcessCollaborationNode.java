@@ -27,9 +27,10 @@ public final class ProcessCollaborationNode {
         try(var context=new SpringApplicationBuilder(CollaborationServiceApplication.class, ControlledIdentity.class)
                 .web(load ? WebApplicationType.SERVLET : WebApplicationType.NONE).run(
                         "--spring.profiles.active=" + (load ? "realtime-dev,observability" : "realtime-dev"),
-                        "--server.port=0", "--management.server.port=0", "--app.realtime.port=0",
+                        "--server.port=0", "--management.server.port=0", "--app.realtime.port="+Integer.getInteger("load.port",0),
                         "--spring.cloud.nacos.discovery.enabled=false", "--app.rocketmq.enabled=false",
                         "--app.document-log.enabled=true", "--app.document-log.scope="+args[0],
+                        "--app.document-log.wakeup-enabled="+Boolean.getBoolean("load.wakeup"),
                         "--app.document-log.poll-interval-ms=100", "--app.document-log.sync-worker-count=4",
                         "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity=16",
                         "--app.document-log.sync-queue-capacity=16", "--app.document-log.sync-max-in-flight=8",
@@ -51,6 +52,7 @@ public final class ProcessCollaborationNode {
             info.put("pid",ProcessHandle.current().pid()); info.put("port",port); info.put("scope",args[0]);
             var environment = context.getEnvironment();
             info.put("configuration", Map.of(
+                    "wakeupEnabled", Boolean.getBoolean("load.wakeup"),
                     "codecTransport", "apache-httpclient5", "syncWorkers", 4, "writeWorkers", 4,
                     "pollIntervalMs", 100,
                     "archiveBatchSize", environment.getProperty("app.document-log.archive-batch-size", Integer.class),

@@ -9,6 +9,7 @@ const sum = (snapshot, name, labels = []) => snapshot.nodes.reduce((n, node) => 
 const maxValue = (snapshots, name, labels = []) => Math.max(0, ...snapshots.flatMap(s => s.nodes.flatMap(node =>
   Object.entries(node).filter(([k]) => (k.startsWith(`${name}{`) || k === name) && labels.every(l => k.includes(l))).map(([, v]) => v))));
 const summary = { scope: report.scope, startedAt: report.startedAt, finishedAt: report.finishedAt,
+  routing:report.routing??'direct',wakeup:report.wakeup??false,
   nodes: report.nodes.length, nodeConfiguration: report.nodes.map(n => n.configuration ?? null), limitations: report.limitations, cases: [] };
 for (const [i, result] of report.cases.entries()) {
   const all = JSON.parse(await readFile(path.join(directory, `${i}-${result.name}-metrics.json`), 'utf8'));
@@ -28,6 +29,7 @@ for (const [i, result] of report.cases.entries()) {
     elapsedUntilSendingStoppedSeconds: result.elapsedUntilSendingStoppedSeconds,
     acceptedWithinWindow: result.acceptedWithinWindow, errors: result.errors, unexpectedCloses: result.unexpectedCloses,
     receiptMs: result.receiptLatencyMs, crossNodeYjsApplyMs: result.crossNodeApplyLatencyMs,
+    remoteApplyMs:result.remoteApplyLatencyMs, placement:result.placement,router:result.router,mixed:result.mixed,
     durableNotificationMs: result.durableNotificationLatencyMs, scheduleDelayMs: result.scheduleDelayMs,
     drainSeconds: result.drainSeconds, generator: result.generator, metricSampleErrors: result.metricSampleErrors,
     metricWindow: steady.length >= 2 ? 'steady' : 'all-including-warmup-and-drain',
@@ -50,6 +52,8 @@ for (const [i, result] of report.cases.entries()) {
     nodeArchiveLagAtWindowEnd: last ? maxValue([last], 'ccw_document_archive_lag') : null,
     maxNodeWatermarkAgeSeconds: maxValue(samples, 'ccw_document_watermark_age_seconds'),
     applicationCpuUsageMax: maxValue(samples, 'process_cpu_usage'),
+    applicationCpuCoresMean: samples.length ? samples.reduce((n,s)=>n+sum(s,'process_cpu_usage')*4,0)/samples.length:null,
+    syncRounds:delta('ccw_document_operation_seconds_count',['operation="sync"']),
     gcPauseSeconds: delta('jvm_gc_pause_seconds_sum'),
     verifiedClientDocuments: result.verifiedClientDocuments ?? 0, verifiedDeliveries: result.verifiedDeliveries });
 }

@@ -22,6 +22,7 @@ class DocumentClusterLoadTest {
     private final Path directory = Path.of("target", "cluster-load", fixture.scope).toAbsolutePath();
 
     @Test void measureFixedArrivalAcrossIndependentNodes() throws Exception {
+        assertFalse(Files.exists(Path.of("target","affinity-pause")), "Experiment paused between runs for driver calibration");
         Files.createDirectories(directory);
         int nodes = Integer.getInteger("load.nodes", 2);
         if (nodes < 1 || nodes > 4) throw new IllegalArgumentException("load.nodes must be 1..4");
@@ -30,6 +31,8 @@ class DocumentClusterLoadTest {
                 plan("spread32-100", 32, 8, 100), plan("hot32-100", 32, 1, 100),
                 plan("hot32-125", 32, 1, 125),
                 plan("hot32-200", 32, 1, 200), plan("spread32-200", 32, 8, 200),
+                plan("hot100-200", 100, 1, 200), plan("hot100-400", 100, 1, 400),
+                plan("hot50-100", 50, 1, 100),plan("hot100-100",100,1,100),
                 plan("spread64-400", 64, 8, 400),
                 // Fresh low-rate sessions on the same JVMs after overload; not an automatic reconnect test.
                 plan("recovery16-50", 16, 1, 50));
@@ -45,9 +48,15 @@ class DocumentClusterLoadTest {
                 for (int d = 0; d < (int) cases.get(index).get("documents"); d++) fixture.documentIds.add(10L + index * 32L + d);
             var addresses = new ArrayList<JsonNode>();
             for (int i = 0; i < nodes; i++) addresses.add(startNode(i));
+            String routing=System.getProperty("load.routing", "direct");
+            JsonNode router="direct".equals(routing)?null:startRouter(addresses,routing);
             Path config = directory.resolve("config.json");
-            Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(Map.of(
-                    "scope", fixture.scope, "output", directory.toString(), "nodes", addresses, "cases", cases)));
+            var settings=new LinkedHashMap<String,Object>();
+            settings.put("scope",fixture.scope); settings.put("output",directory.toString());
+            settings.put("nodes",addresses); settings.put("cases",cases);settings.put("routing",routing);
+            settings.put("wakeup",Boolean.getBoolean("load.wakeup"));
+            if(router!=null) settings.put("router",router);
+            Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(settings));
             Process generator = new ProcessBuilder(System.getProperty("benchmark.node", "node"),
                     "../yjs-codec/scripts/cluster-load.mjs", config.toString())
                     .redirectErrorStream(true).redirectOutput(directory.resolve("generator.log").toFile()).start();
@@ -86,6 +95,9 @@ class DocumentClusterLoadTest {
                 }
             }
             Files.writeString(directory.resolve("durable-checks.json"), JSON.writerWithDefaultPrettyPrinter().writeValueAsString(durableChecks));
+            // A saturated load driver cannot establish backend capacity. Stop the matrix for diagnosis.
+            for(var run:report.path("cases")) assertFalse(run.path("errors").has("GENERATOR_LATE"),
+                    "Load generator saturated; preserve this run, recalibrate the driver before comparing backends");
         } finally {
             for (var child : children) if (child.isAlive()) {
                 child.getOutputStream().close();
@@ -101,12 +113,14 @@ class DocumentClusterLoadTest {
 
     private Map<String, Object> plan(String name, int clients, int documents, int rate) {
         return Map.of("name", name, "clients", clients, "documents", documents, "rate", rate,
+                "mixed", Boolean.getBoolean("load.mixed"),
                 "seconds", Integer.getInteger("load.seconds", 20), "warmupSeconds", Integer.getInteger("load.warmup-seconds", 5));
     }
     private JsonNode startNode(int index) throws Exception {
         Path ready = directory.resolve("node-" + index + "-ready.json"), args = directory.resolve("node-" + index + ".args");
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
         Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m", "-XX:ActiveProcessorCount=4",
+                "-Dload.wakeup="+Boolean.getBoolean("load.wakeup"),
                 "-Dload.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32), "-cp", quote(classpath),
                 ProcessCollaborationNode.class.getName(), fixture.scope, quote(ready.toString()), "load"));
         Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(), "@" + args)
@@ -118,4 +132,17 @@ class DocumentClusterLoadTest {
         return JSON.readTree(Files.readString(ready));
     }
     private static String quote(String value) { return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""; }
+    private JsonNode startRouter(List<JsonNode> nodes, String routing) throws Exception {
+        Path config=directory.resolve("router-config.json"),ready=directory.resolve("router-ready.json");
+        Files.writeString(config,JSON.writeValueAsString(Map.of("scope",fixture.scope,"nodes",nodes,
+                "routing",routing,"ready",ready.toString())));
+        Process router=new ProcessBuilder(System.getProperty("benchmark.node","node"),
+                "../yjs-codec/scripts/experiment-router.mjs",config.toString())
+                .redirectErrorStream(true).redirectOutput(directory.resolve("router.log").toFile()).start();
+        children.add(router);
+        long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
+        while(!Files.exists(ready) && router.isAlive() && System.nanoTime()<deadline) Thread.sleep(50);
+        assertTrue(router.isAlive() && Files.exists(ready),"Router startup failed");
+        return JSON.readTree(Files.readString(ready));
+    }
 }
