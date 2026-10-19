@@ -64,7 +64,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         long observedHead, observedArchived, observedAt;
         final long createdAt = System.nanoTime();
         int failures;
-        boolean busy;
+        boolean busy, wakePending;
         final String generation;
         Room(long cursor,String generation) { this.cursor=cursor; this.generation=generation; }
     }
@@ -119,11 +119,21 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         try { rooms.forEach(this::round); }
         catch(Exception e) { log.warn("Document scheduling failed",e); }
     }
+    @org.springframework.context.event.EventListener
+    public void onUpdateAvailable(DocumentUpdateAvailable hint) {
+        Room room=rooms.get(hint.documentId());
+        if(room==null) return;
+        synchronized(room) {
+            if(room.busy) { room.wakePending=true; return; }
+        }
+        round(hint.documentId(),room);
+    }
     private void round(long id,Room room) {
         final long cursor;
         synchronized(room) {
             if(room.busy || room.channels.isEmpty() || room.nextAttempt>System.nanoTime()) return;
             room.busy=true; cursor=room.cursor;
+            room.wakePending=false;
         }
         readWork(()->{
             if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
@@ -144,6 +154,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                     return next;
                 });
             }).whenComplete((next,failure)->{
+                boolean wakeAgain;
                 synchronized(room) {
                     if(failure==null) { room.cursor=Math.min(next,room.rewind); room.failures=0; }
                     else {
@@ -153,6 +164,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                     }
                     room.rewind=Long.MAX_VALUE;
                     room.busy=false;
+                    wakeAgain=failure==null && room.wakePending;
                 }
                 if(failure!=null) {
                     Throwable cause=DocumentRealtimeService.unwrap(failure);
@@ -162,6 +174,10 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                         log.warn("Document {} delivery failed; reconnect required: {}",id,cause.toString());
                         for(Channel ch:channels(room)) dispatch(ch,h->h.contentFailure(ch.pipeline().context(h),cause));
                     }
+                }
+                // Queue, not recurse through completed futures. Keep periodic polling and backoff.
+                if(wakeAgain && !timer.isShutdown()) {
+                    try { timer.execute(()->round(id,room)); } catch(RejectedExecutionException ignored) { }
                 }
             });
     }

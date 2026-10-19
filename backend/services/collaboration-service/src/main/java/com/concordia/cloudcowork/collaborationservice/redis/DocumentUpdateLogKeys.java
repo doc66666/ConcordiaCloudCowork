@@ -16,6 +16,7 @@ public final class DocumentUpdateLogKeys {
     public String dedup(long documentId) { return prefix(documentId) + ":dedup"; }
     public String archived(long documentId) { return prefix(documentId) + ":archived"; }
     public String generation(long documentId) { return prefix(documentId) + ":generation"; }
+    public String wakeupTopic() { return "ccw:collab-log:v1:" + scope + ":wakeup"; }
     public String presenceMembers(long documentId) { return prefix(documentId) + ":presence:members"; }
     public String presenceExpires(long documentId) { return prefix(documentId) + ":presence:expires"; }
     public String recoveryEvidence(long documentId, String recoveryId, String suffix) {
