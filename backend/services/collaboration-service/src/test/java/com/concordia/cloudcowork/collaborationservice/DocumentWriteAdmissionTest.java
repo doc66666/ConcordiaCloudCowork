@@ -59,7 +59,7 @@ class DocumentWriteAdmissionTest {
             var next=failed.write(8,()->7);queue.remove().run();assertEquals(7,next.join());
         } finally { ReflectionTestUtils.invokeMethod(failed,"stop"); }
     }
-    @Test void finiteQueueAbsorbsFortySmallWritesButStillRejectsSustainedOverload() throws Exception {
+    @Test void finiteQueueAbsorbsSixtyEightSmallWritesButStillRejectsSustainedOverload() throws Exception {
         var pool=new ThreadPoolExecutor(4,4,0,TimeUnit.MILLISECONDS,new ArrayBlockingQueue<>(64));
         var service=service(pool);ReflectionTestUtils.setField(service,"maxWriteQueueWaitMs",5000L);
         var occupied=new CountDownLatch(4);var release=new CountDownLatch(1);

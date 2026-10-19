@@ -1,0 +1,5 @@
+# Offline experiment only: use the inspected, already-built codec image ID as the base.
+# Does not update Node or dependencies; use the normal Dockerfile for a clean release build.
+ARG CODEC_BASE_IMAGE
+FROM ${CODEC_BASE_IMAGE}
+COPY --chown=node:node src/worker.mjs /app/src/worker.mjs
