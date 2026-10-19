@@ -57,8 +57,10 @@ class DocumentClusterLoadTest {
             settings.put("wakeup",Boolean.getBoolean("load.wakeup"));
             if(router!=null) settings.put("router",router);
             Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(settings));
-            Process generator = new ProcessBuilder(System.getProperty("benchmark.node", "node"),
-                    "../yjs-codec/scripts/cluster-load.mjs", config.toString())
+            var generatorArgs=new ArrayList<String>();generatorArgs.add(System.getProperty("benchmark.node","node"));
+            if(Boolean.getBoolean("load.profile")) {generatorArgs.add("--cpu-prof");generatorArgs.add("--cpu-prof-dir="+directory);}
+            generatorArgs.add("../yjs-codec/scripts/cluster-load.mjs");generatorArgs.add(config.toString());
+            Process generator = new ProcessBuilder(generatorArgs)
                     .redirectErrorStream(true).redirectOutput(directory.resolve("generator.log").toFile()).start();
             children.add(generator);
             long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(12);
@@ -135,7 +137,7 @@ class DocumentClusterLoadTest {
     private JsonNode startRouter(List<JsonNode> nodes, String routing) throws Exception {
         Path config=directory.resolve("router-config.json"),ready=directory.resolve("router-ready.json");
         Files.writeString(config,JSON.writeValueAsString(Map.of("scope",fixture.scope,"nodes",nodes,
-                "routing",routing,"ready",ready.toString())));
+                "routing",routing,"ready",ready.toString(),"tunnel",Boolean.getBoolean("load.tunnel"))));
         Process router=new ProcessBuilder(System.getProperty("benchmark.node","node"),
                 "../yjs-codec/scripts/experiment-router.mjs",config.toString())
                 .redirectErrorStream(true).redirectOutput(directory.resolve("router.log").toFile()).start();

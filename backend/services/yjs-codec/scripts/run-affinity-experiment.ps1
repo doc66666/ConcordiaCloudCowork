@@ -4,7 +4,7 @@ param(
     [string]$Node = 'D:/nodejs/node.exe',
     [int]$Repeats = 3,
     [int]$Seconds = 20,
-    [string]$Cases = 'hot32-100,hot50-100,spread32-100'
+    [string]$Cases = 'hot32-200,hot100-100,spread32-200'
 )
 $ErrorActionPreference='Stop'
 $module=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../collaboration-service'))

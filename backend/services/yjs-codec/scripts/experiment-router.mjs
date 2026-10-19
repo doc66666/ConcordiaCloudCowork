@@ -16,10 +16,27 @@ const ordinals={};
 const alive=config.nodes.map(()=>true), routed=config.nodes.map(()=>0), active=config.nodes.map(()=>0);
 const routes={}, sockets=new Set(), loop=monitorEventLoopDelay({resolution:10}); loop.enable();
 const started=performance.now(), cpuStart=process.cpuUsage();
-const state=()=>({routing:config.routing,transport:'tcp-tunnel-v1',slots:4096,alive,routed,active,routes,
+function select(document) {
+  const preferred=config.routing==='affinity'?documentSlot(document)%config.nodes.length:(ordinals[document]??0)%config.nodes.length;
+  ordinals[document]=(ordinals[document]??0)+1;
+  return Array.from({length:config.nodes.length},(_,i)=>(preferred+i)%config.nodes.length).find(i=>alive[i]);
+}
+const transport=config.tunnel===false?'resolver-direct-v1':'tcp-tunnel-v1';
+const state=()=>({routing:config.routing,transport,slots:4096,alive,routed,active,routes,
   cpuCores:(process.cpuUsage(cpuStart).user+process.cpuUsage(cpuStart).system)/((performance.now()-started)*1000),
   eventLoopDelayP95Ms:loop.percentile(95)/1e6,rssMiB:process.memoryUsage().rss/1048576});
-const server=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(state()));});
+const server=http.createServer((req,res)=>{
+  const url=new URL(req.url,'http://localhost');res.setHeader('Content-Type','application/json');
+  if(url.pathname==='/route' && config.tunnel===false) {
+    const document=url.searchParams.get('document');
+    if(!/^\d+$/.test(document??'') || Number(document)<10 || Number(document)>4096) {res.writeHead(400);res.end('{}');return;}
+    const index=select(document);
+    if(index===undefined) {res.writeHead(503);res.end('{}');return;}
+    routed[index]++;(routes[document]??=[]).push(index);
+    res.end(JSON.stringify({index,port:config.nodes[index].port}));return;
+  }
+  res.end(JSON.stringify(state()));
+});
 server.on('upgrade',(req,socket,head)=>{
   const url=new URL(req.url,'http://localhost');
   const ticket=url.searchParams.get('ticket')??'';
@@ -28,9 +45,7 @@ server.on('upgrade',(req,socket,head)=>{
   if(url.pathname!='/realtime' || !/^\d+$/.test(document) || Number(document)<10 || Number(document)>4096) {
     socket.end('HTTP/1.1 400 Bad Request\r\n\r\n');return;
   }
-  const preferred=config.routing==='affinity'?documentSlot(document)%config.nodes.length:(ordinals[document]??0)%config.nodes.length;
-  ordinals[document]=(ordinals[document]??0)+1;
-  const index=Array.from({length:config.nodes.length},(_,i)=>(preferred+i)%config.nodes.length).find(i=>alive[i]);
+  const index=select(document);
   if(index===undefined) {socket.end('HTTP/1.1 503 Service Unavailable\r\n\r\n');return;}
   // After choosing a backend, tunnel bytes rather than decoding/re-encoding every WebSocket frame.
   // Node streams propagate backpressure. Both control groups use exactly this same proxy path.
@@ -58,6 +73,6 @@ const health=setInterval(()=>config.nodes.forEach((n,index)=>{
   probe.once('error',()=>{alive[index]=false;});probe.once('timeout',()=>{alive[index]=false;probe.destroy();});
 }),250);
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-await writeFile(config.ready,JSON.stringify({port:server.address().port,pid:process.pid,routing:config.routing,transport:'tcp-tunnel-v1'}));
+await writeFile(config.ready,JSON.stringify({port:server.address().port,pid:process.pid,routing:config.routing,transport,tunnel:config.tunnel!==false}));
 process.stdin.resume();
 process.stdin.on('end',()=>{clearInterval(health);loop.disable();for(const socket of sockets) socket.destroy();server.close();});

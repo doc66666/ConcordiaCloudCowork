@@ -32,6 +32,7 @@ for (const [i, result] of report.cases.entries()) {
     remoteApplyMs:result.remoteApplyLatencyMs, placement:result.placement,router:result.router,mixed:result.mixed,
     durableNotificationMs: result.durableNotificationLatencyMs, scheduleDelayMs: result.scheduleDelayMs,
     drainSeconds: result.drainSeconds, generator: result.generator, metricSampleErrors: result.metricSampleErrors,
+    clientApply:result.clientApply,generatorWholeCaseCpuCores:result.generatorWholeCaseCpuCores,
     metricWindow: steady.length >= 2 ? 'steady' : 'all-including-warmup-and-drain',
     serverSamples: samples.length, measuredMetricIntervalSeconds: first && last ? (last.elapsedMs - first.elapsedMs) / 1000 : null,
     appendMeanMs: meanMs('ccw_document_operation_seconds', ['operation="append"', 'outcome="success"']),
@@ -52,7 +53,7 @@ for (const [i, result] of report.cases.entries()) {
     nodeArchiveLagAtWindowEnd: last ? maxValue([last], 'ccw_document_archive_lag') : null,
     maxNodeWatermarkAgeSeconds: maxValue(samples, 'ccw_document_watermark_age_seconds'),
     applicationCpuUsageMax: maxValue(samples, 'process_cpu_usage'),
-    applicationCpuCoresMean: samples.length ? samples.reduce((n,s)=>n+sum(s,'process_cpu_usage')*4,0)/samples.length:null,
+    applicationCpuUsageSumMean: samples.length ? samples.reduce((n,s)=>n+sum(s,'process_cpu_usage'),0)/samples.length:null,
     syncRounds:delta('ccw_document_operation_seconds_count',['operation="sync"']),
     gcPauseSeconds: delta('jvm_gc_pause_seconds_sum'),
     verifiedClientDocuments: result.verifiedClientDocuments ?? 0, verifiedDeliveries: result.verifiedDeliveries });

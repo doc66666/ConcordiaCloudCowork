@@ -35,7 +35,15 @@ async function waitUntil(predicate, ms, label) {
   while (!predicate()) { if (performance.now() > end) throw new Error(`Timed out: ${label}`); await sleep(20); }
 }
 function control(peer, type, data) {
-  if (peer.ws.readyState === WebSocket.OPEN) peer.ws.send(JSON.stringify({ v: '0.1', type, requestId: randomUUID(), data }));
+  if (peer.ws.readyState !== WebSocket.OPEN) return;
+  // Test-driver optimization, not a protocol change: preserve every APPLIED frame, but batch
+  // TCP writes from one receive-loop turn. Profiling found native writev dominating this single
+  // process simulating many independent browsers. ws exposes its net.Socket as _socket here.
+  if(!peer.corked) {
+    const socket=peer.ws._socket;socket.cork();peer.corked=true;
+    setImmediate(()=>{peer.corked=false;socket.uncork();});
+  }
+  peer.ws.send(JSON.stringify({ v: '0.1', type, requestId: randomUUID(), data }));
 }
 function frame(peer, sample) {
   const packet = Buffer.alloc(64 + sample.payload.length);
@@ -111,7 +119,13 @@ async function runCase(plan, index) {
     // Stagger JOIN so this test measures established editing, not a connection storm.
     for (const peer of peers) {
       const node = config.nodes[peer.nodeIndex];
-      peer.ws = new WebSocket(`ws://127.0.0.1:${config.router?.port??node.port}/realtime?ticket=${peer.document}.${peer.client}`,
+      let port=config.router?.port??node.port;
+      if(config.router?.tunnel===false) {
+        const response=await fetch(`http://127.0.0.1:${config.router.port}/route?document=${peer.document}`);
+        if(!response.ok) throw new Error('No healthy route');
+        const destination=await response.json();port=destination.port;
+      }
+      peer.ws = new WebSocket(`ws://127.0.0.1:${port}/realtime?ticket=${peer.document}.${peer.client}`,
         { origin: 'http://localhost:5173', perMessageDeflate: false });
       peer.ws.on('error', e => { if (!closing) error('SOCKET_ERROR', e.message); });
       peer.ws.on('close', (code, reason) => { peer.closed = true; if (!closing) { unexpectedCloses++; error(`CLOSE_${code}`, reason); } });
