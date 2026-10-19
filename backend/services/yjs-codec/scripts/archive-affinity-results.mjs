@@ -15,7 +15,24 @@ for(const run of Array.isArray(runs)?runs:[runs]) {
   const checks=JSON.parse(await readFile(path.join(run.directory,'durable-checks.json'),'utf8'));
   const cleanup=JSON.parse(await readFile(path.join(run.directory,'cleanup.json'),'utf8'));
   if(!cleanup.completed) throw new Error('Incomplete cleanup');
-  const record={repeat:run.repeat,...summary,durableChecks:checks,cleanup};
+  const placementEvidence=[];
+  for(const [index,c] of summary.cases.entries()) {
+    if(c.status!=='PASSED') continue;
+    const filename=`${index}-${c.name}-metrics.json`,raw=await readFile(path.join(run.directory,filename),'utf8');
+    const first=JSON.parse(raw)[0];
+    const observed=(name)=>first.nodes.map(n=>Object.entries(n).filter(([k])=>k.startsWith(name+'{')||k===name).reduce((s,[,v])=>s+v,0));
+    const connections=Array(summary.nodes).fill(0),rooms=Array(summary.nodes).fill(0);
+    for(const indices of Object.values(c.placement)) {
+      for(const node of indices) connections[node]++;
+      for(const node of new Set(indices)) rooms[node]++;
+    }
+    const actualConnections=observed('ccw_document_local_connections'),actualRooms=observed('ccw_document_local_rooms');
+    if(JSON.stringify(connections)!==JSON.stringify(actualConnections)||JSON.stringify(rooms)!==JSON.stringify(actualRooms))
+      throw new Error(`Unexpected server-side placement: ${summary.scope}/${c.name}`);
+    placementEvidence.push({case:c.name,connections,rooms,observedConnections:actualConnections,observedRooms:actualRooms,
+      metricsFile:filename,metricsSha256:createHash('sha256').update(raw).digest('hex')});
+  }
+  const record={repeat:run.repeat,...summary,durableChecks:checks,placementEvidence,cleanup};
   documents.push(record);
   for(const c of summary.cases) {
     const key=`${c.name}/${summary.routing}/${summary.wakeup}`;

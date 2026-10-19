@@ -1,0 +1,340 @@
+{
+  "totals": {
+    "tests": 139,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 6
+  },
+  "suites": [
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.CodecTransportProbeTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.CodecTransportProbeTest.xml",
+      "modifiedAt": "2026-10-19T02:58:57.954Z",
+      "sha256": "4be26d442d9cb1f96e94cb3982a0159f9695cec62560cceb41574df26393e9b0",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.CollaborationServiceApplicationTests",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.CollaborationServiceApplicationTests.xml",
+      "modifiedAt": "2026-10-19T02:59:02.235Z",
+      "sha256": "875ce9ce476a9449856143608a1f4234d06fa4c466a10b9d24609c65ca11d837",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.ConnectionRegistryTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.ConnectionRegistryTest.xml",
+      "modifiedAt": "2026-10-19T02:59:02.784Z",
+      "sha256": "82f902abe3de874ea2d34e57c9a44f8cb6d11254e1ea575377550729fbb5f298",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.CoreDocumentFeignIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.CoreDocumentFeignIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T02:59:06.356Z",
+      "sha256": "55abbcfd1f9b7a56b46f6a679f379b17a18b4ff4c35034494fc239a0dcfe471f",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentAffinityFailureTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentAffinityFailureTest.xml",
+      "modifiedAt": "2026-10-19T02:59:26.478Z",
+      "sha256": "733b1657c6ffd6209be10bb631a0463a827ed67c2159b1f30c393ab4ae9d676d",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentArchiveBatchIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentArchiveBatchIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T02:59:27.377Z",
+      "sha256": "9b608c37ff0d69aebc2c9231d51239c1d3781e495e33dd2b64507dbaa3f67e09",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentCatchupSchedulingTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentCatchupSchedulingTest.xml",
+      "modifiedAt": "2026-10-19T02:59:28.968Z",
+      "sha256": "84599c8b55ff22080e3cea88941ef56054e246f1e714d00ab9181f2544c91434",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest.xml",
+      "modifiedAt": "2026-10-19T02:59:28.987Z",
+      "sha256": "7f8778dac1862b924f12994afa52841467a93b3a401f44bd95ab7940000947db",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentContentClusterTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentContentClusterTest.xml",
+      "modifiedAt": "2026-10-19T02:59:40.764Z",
+      "sha256": "a3825c2d6e903eb5190cf55eab232f47bbcd3809a6393d159e9bc9c953508b2b",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentDeletionIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentDeletionIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T02:59:42.899Z",
+      "sha256": "3449248ceea84bb3994d9888025b8554f4ffd9664026353500da82e1f799e3d4",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentMetricsTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentMetricsTest.xml",
+      "modifiedAt": "2026-10-19T02:59:43.089Z",
+      "sha256": "bd0d2294a26084fdaff2bd362847e29eda454f1ba3144164af5808da44718ed6",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentMonitoringApplicationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentMonitoringApplicationTest.xml",
+      "modifiedAt": "2026-10-19T02:59:47.702Z",
+      "sha256": "e061e50a7bbced6784adfac00cd628a5dc03d49441482750527c45a1f898e839",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentOptimizationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentOptimizationTest.xml",
+      "modifiedAt": "2026-10-19T02:59:47.713Z",
+      "sha256": "2498306f9e87f330fa2e80e36826d0fa4d6740df5a49dfd55965623666851d52",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentPresenceIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentPresenceIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T02:59:59.410Z",
+      "sha256": "ee724f27fd6adf6ed7dd17f71a3ca70e528720589ff0ca133fb12fe89698d7a9",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentProcessClusterTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentProcessClusterTest.xml",
+      "modifiedAt": "2026-10-19T03:00:19.011Z",
+      "sha256": "e6d1bd2f4eead62474d607ae6e60308b15af529d85839dbca854ddd098eb0d67",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentProgressTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentProgressTest.xml",
+      "modifiedAt": "2026-10-19T03:00:19.334Z",
+      "sha256": "f4164905afe72ca8d93ba837769d3d38f9dd2c600927447e78d66b7dfc0a38a4",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T03:00:23.865Z",
+      "sha256": "10cb9960a73a613110bcebab813659451c80e2ae380ae9c55b654d0562b6676b",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentSessionServiceTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentSessionServiceTest.xml",
+      "modifiedAt": "2026-10-19T03:00:23.876Z",
+      "sha256": "ca2019eed26696f10262d65e04db805e9d116fe409fef5a0ba2fafe4ca0904f6",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentStoreMetricsIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentStoreMetricsIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T03:00:24.485Z",
+      "sha256": "203336622be6b081d8a30941efd3aa2c5766b11cca4602fc5d671b4f3f1fc26d",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentSyncBatchTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentSyncBatchTest.xml",
+      "modifiedAt": "2026-10-19T03:00:24.502Z",
+      "sha256": "c10c9a3003a1b32f51edb6ed24e8200aebc42c8e6f3a7836925be16b7bb172fd",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentUpdateDedupRedisTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentUpdateDedupRedisTest.xml",
+      "modifiedAt": "2026-10-19T03:00:24.841Z",
+      "sha256": "bf905cb6a5680e2e12f83922247f3dc6d9e16e9e6c36916b2d42fc94472a7d4d",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.DocumentWakeupTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.DocumentWakeupTest.xml",
+      "modifiedAt": "2026-10-19T03:00:24.973Z",
+      "sha256": "f2ec9c9efd311cfe88226784e9a3036f8a372b2fb9e1c388443101c418c45978",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.PermissionEndToEndTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.PermissionEndToEndTest.xml",
+      "modifiedAt": "2026-10-19T03:00:24.996Z",
+      "sha256": "718e04d9adf5e5288b90370889046c49c88262ecf8a6c1abe049d5179afc5735",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.PermissionEventListenerTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.PermissionEventListenerTest.xml",
+      "modifiedAt": "2026-10-19T03:00:25.592Z",
+      "sha256": "00f271f1cdcf0c98a016b2a1a5bccfde6f98c36f3c46790c40522eb2a060e617",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.PermissionMqIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.PermissionMqIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T03:00:25.603Z",
+      "sha256": "0f9f247c118156345798ef4543d52f4454f45e91b2661e9cf7eb3bb109eadd71",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.RealtimeBinaryCodecTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.RealtimeBinaryCodecTest.xml",
+      "modifiedAt": "2026-10-19T03:00:25.615Z",
+      "sha256": "12ca26a75cbce9554ffa8161ee3765fcef85667a953af803be71259da0861652",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.RealtimeClientUpdateIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.RealtimeClientUpdateIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T03:00:26.537Z",
+      "sha256": "2c72bafdb00172bad4f0e5806876ba4b5275ee450d4cf835db33b6d66d230405",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.RealtimeJoinTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.RealtimeJoinTest.xml",
+      "modifiedAt": "2026-10-19T03:00:34.491Z",
+      "sha256": "1cd09862bf2d242867bda388b6270306e2ae8de75e29a503535fb4f7a6f67c99",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.RealtimeServerTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.RealtimeServerTest.xml",
+      "modifiedAt": "2026-10-19T03:00:34.531Z",
+      "sha256": "d7948292fcc8c134118811c3ab1bf2a3f812a43484c5b796ffa2696f986cd152",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.RedisTicketBasicsTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.RedisTicketBasicsTest.xml",
+      "modifiedAt": "2026-10-19T03:00:35.780Z",
+      "sha256": "f3051404c8d6555750de178d25da6e534e21e2cb36614fd1eedc9d12e88134d2",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.TicketHandshakeIntegrationTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.TicketHandshakeIntegrationTest.xml",
+      "modifiedAt": "2026-10-19T03:00:36.168Z",
+      "sha256": "2899c41aec82058edb49431c92b4d141bf6870ce0600bf16a8b1d506f0a1c7fb",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.WsTicketServiceTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.WsTicketServiceTest.xml",
+      "modifiedAt": "2026-10-19T03:00:36.516Z",
+      "sha256": "e38ddf3b180cc4870d72411b4aaaeb3b131943165b7996e58fdb7cf0c8dabe9c",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "com.concordia.cloudcowork.collaborationservice.YjsCodecClientTest",
+      "file": "TEST-com.concordia.cloudcowork.collaborationservice.YjsCodecClientTest.xml",
+      "modifiedAt": "2026-10-19T03:00:36.543Z",
+      "sha256": "24f34ea1a6278be9a3c606b43386ef81fbdab6350d126e40e5e33cf3bc49b229",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}
