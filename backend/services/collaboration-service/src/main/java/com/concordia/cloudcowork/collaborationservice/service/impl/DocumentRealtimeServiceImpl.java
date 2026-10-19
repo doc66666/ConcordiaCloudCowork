@@ -26,6 +26,12 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private final Executor workers;
     private final Executor writeWorkers;
     private final long pollMs;
+    @Value("${app.document-log.write-max-pending-bytes:16777216}")
+    private long maxPendingWriteBytes=16*1024*1024;
+    @Value("${app.document-log.write-max-queue-wait-ms:500}")
+    private long maxWriteQueueWaitMs=500;
+    private final java.util.concurrent.atomic.AtomicLong pendingWriteBytes=new java.util.concurrent.atomic.AtomicLong();
+    private DocumentMetrics metrics=DocumentMetrics.NOOP;
     @Value("${app.document-log.sync-max-batches-per-round:8}")
     private int maxBatchesPerRound=8;
     @Value("${app.document-log.sync-round-budget-ms:50}")
@@ -33,6 +39,8 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private final ConcurrentHashMap<Long,Room> rooms=new ConcurrentHashMap<>();
     @Autowired
     public void bindMetrics(DocumentMetrics metrics) {
+        this.metrics=metrics;
+        metrics.gauge("ccw.document.write.pending.bytes", "Payload bytes reserved by queued AND executing writes", pendingWriteBytes::get);
         metrics.gauge("ccw.document.local.rooms", "Documents with content connections on this node", rooms::size);
         metrics.gauge("ccw.document.local.connections", "Content connections, not distinct users",
                 () -> roomSum(r -> r.channels.size()));
@@ -77,7 +85,42 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     }
     public DocumentContentService content() { return content; }
     public <T> CompletableFuture<T> work(Supplier<T> action) {
-        return submit(action, writeWorkers);
+        return write(0,action); // JOIN initialization shares the bounded task queue, without a client payload.
+    }
+    public <T> CompletableFuture<T> write(int payloadBytes,Supplier<T> action) {
+        if(payloadBytes<0) return CompletableFuture.failedFuture(new IllegalArgumentException("Negative payload size"));
+        long current;
+        do {
+            current=pendingWriteBytes.get();
+            if(payloadBytes>maxPendingWriteBytes-current) {
+                metrics.writeAdmissionRejected(DocumentMetrics.WriteRejection.BYTE_BUDGET);
+                return CompletableFuture.failedFuture(overloaded("Pending document payload budget exhausted"));
+            }
+        } while(!pendingWriteBytes.compareAndSet(current,current+payloadBytes));
+        long submitted=System.nanoTime();
+        try {
+            var execution=CompletableFuture.supplyAsync(()->{
+                long started=System.nanoTime();
+                metrics.writeQueueWait(started-submitted);
+                try {
+                    // Expired work must not reach Redis; already executing writes are never cancelled/re-ACKed.
+                    if(started-submitted>TimeUnit.MILLISECONDS.toNanos(maxWriteQueueWaitMs)) {
+                        metrics.writeAdmissionRejected(DocumentMetrics.WriteRejection.QUEUE_DEADLINE);
+                        throw overloaded("Document write waited too long; retry with the same update identity");
+                    }
+                    return action.get();
+                } finally { pendingWriteBytes.addAndGet(-payloadBytes); }
+            },writeWorkers);
+            // Caller cancellation must not skip the queued supplier and leak its byte reservation.
+            return execution.copy();
+        } catch(RuntimeException e) {
+            pendingWriteBytes.addAndGet(-payloadBytes);
+            return CompletableFuture.failedFuture(e instanceof RejectedExecutionException
+                    ? overloaded("Document workers are temporarily busy") : e);
+        }
+    }
+    private static RealtimeRequestException overloaded(String message) {
+        return new RealtimeRequestException(RealtimeErrorCode.SERVER_OVERLOADED,message);
     }
     private <T> CompletableFuture<T> readWork(Supplier<T> action) {
         return submit(action, workers);
@@ -91,6 +134,8 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         catch(RuntimeException e) { return CompletableFuture.failedFuture(e); }
     }
     @PostConstruct void start() {
+        if(maxPendingWriteBytes<1024*1024 || maxPendingWriteBytes>64L*1024*1024 || maxWriteQueueWaitMs<25 || maxWriteQueueWaitMs>5000)
+            throw new IllegalArgumentException("Write budget must be 1..64 MiB and queue wait 25..5000ms");
         if(maxBatchesPerRound<1 || maxBatchesPerRound>64 || roundBudgetMs<1 || roundBudgetMs>1000)
             throw new IllegalArgumentException("Sync batches must be 1..64 and round budget 1..1000ms");
         timer.scheduleWithFixedDelay(this::tick,pollMs,pollMs,TimeUnit.MILLISECONDS);

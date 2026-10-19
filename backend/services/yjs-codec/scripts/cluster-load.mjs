@@ -67,7 +67,7 @@ async function runCase(plan, index) {
   const { clients, documents, rate } = plan;
   const seconds = plan.seconds ?? 20, warmupSeconds = plan.warmupSeconds ?? 5, chars = plan.chars ?? 32;
   if (![clients, documents, rate, seconds, warmupSeconds, chars].every(Number.isInteger) || clients < 2 || clients > 128 ||
-      documents < 1 || documents > 32 || clients % documents || rate < 1 || rate > 2000 || seconds < 5 || seconds > 120 ||
+      documents < 1 || documents > 32 || clients % documents || rate < 1 || rate > 2000 || seconds < 5 || seconds > 900 ||
       warmupSeconds < 0 || warmupSeconds > 20 || chars < 16 || chars > 1024) throw new Error('Unsafe load configuration');
   const result = { ...plan, seconds, warmupSeconds, chars, status: 'RUNNING', startedAt: new Date().toISOString() };
   report.cases.push(result);
@@ -110,7 +110,7 @@ async function runCase(plan, index) {
         });
         const slot = (s - 1) * clients + i;
         const sample = { client: peer.client, document, nodeIndex, clientSeq: s, payload, slot,
-          measured: slot >= warmupSeconds * rate, receivers: new Set() };
+          measured: slot >= warmupSeconds * rate, receiverCount: 0 };
         peer.samples.push(sample); samples.push(sample); byKey.set(`${peer.client}:${s}`, sample);
       }
       writer.destroy();
@@ -143,7 +143,8 @@ async function runCase(plan, index) {
             const applying=performance.now();Y.applyUpdate(peer.doc, packet.subarray(64));
             applyMs+=performance.now()-applying;applyCount++;
             const now = performance.now();
-            peer.lastSeq = sequence; peer.received++; sample.receivers.add(peer.client);
+            // Per-peer contiguous sequence validation above already rejects duplicate delivery.
+            peer.lastSeq = sequence; peer.received++; sample.receiverCount++;
             if(sample.measured && peer.client!==sample.client) (sample.remoteLatency??=[]).push(now-sample.sentAt);
             if (sample.measured && peer.nodeIndex !== sample.nodeIndex) {
               (sample.crossLatency ??= []).push(now - sample.sentAt);
@@ -168,7 +169,11 @@ async function runCase(plan, index) {
             if (!sample?.sentAt || sample.receiptAt || d.status !== 'APPENDED') throw new Error('Unexpected receipt');
             sample.receiptAt = now; sample.serverSeq = Number(d.serverSeq);
           }
-          if (message.type === 'PROGRESS') peer.progress.push({ seq: Number(d.archivedSeq), at: now });
+          if (message.type === 'PROGRESS') {
+            const seq=Number(d.archivedSeq),previous=peer.progress.at(-1)?.seq??-1;
+            if(seq<previous) throw new Error('Durable watermark regressed');
+            if(seq>previous) peer.progress.push({seq,at:now});
+          }
         } catch (e) { error('CLIENT_VALIDATION', e.message); }
       });
       await waitUntil(() => peer.ready || stop, 15000, 'JOIN/SYNC_READY');
@@ -225,8 +230,10 @@ async function runCase(plan, index) {
     loop.disable();
     if (!stop) {
       try {
-        await waitUntil(() => stop || samples.every(s => s.receiptAt && s.receivers.size === clients / documents) &&
-          peers.every(p => p.progress.some(w => w.seq >= samples.filter(s => s.document === p.document).length)), 60000, 'delivery and archive drain');
+        const expectedCounts=new Map();
+        for(const s of samples) expectedCounts.set(s.document,(expectedCounts.get(s.document)??0)+1);
+        await waitUntil(() => stop || samples.every(s => s.receiptAt && s.receiverCount === clients / documents) &&
+          peers.every(p => (p.progress.at(-1)?.seq??0) >= expectedCounts.get(p.document)), 60000, 'delivery and archive drain');
       } catch (e) { error('DRAIN_TIMEOUT', e.message); }
     }
     drainEnded = performance.now();
@@ -272,9 +279,19 @@ async function runCase(plan, index) {
       receiptMs:s.receiptAt?s.receiptAt-caseStart:null}));
     const durable = [];
     for (const peer of peers) for (const s of peer.samples.filter(s => s.measured && s.receiptAt)) {
-      const watermark = peer.progress.find(w => w.seq >= s.serverSeq); if (watermark) durable.push(watermark.at - s.sentAt);
+      let lo=0,hi=peer.progress.length;
+      while(lo<hi) {const mid=(lo+hi)>>>1;if(peer.progress[mid].seq<s.serverSeq) lo=mid+1;else hi=mid;}
+      const watermark = peer.progress[lo]; if (watermark) {s.durableDelayMs=watermark.at-s.sentAt;durable.push(s.durableDelayMs);}
     }
     result.durableNotificationLatencyMs = distribution(durable);
+    result.minuteWindows=[];
+    for(let start=0;start<seconds;start+=60) {
+      const end=Math.min(start+60,seconds),window=sent.filter(s=>s.slot/rate-warmupSeconds>=start && s.slot/rate-warmupSeconds<end);
+      result.minuteWindows.push({fromSecond:start,toSecond:end,sent:window.length,accepted:window.filter(s=>s.receiptAt).length,
+        receiptMs:distribution(window.filter(s=>s.receiptAt).map(s=>s.receiptAt-s.sentAt)),
+        remoteApplyMs:distribution(window.flatMap(s=>s.remoteLatency??[])),
+        durableMs:distribution(window.map(s=>s.durableDelayMs)),scheduleDelayMs:distribution(window.map(s=>s.scheduleDelayMs))});
+    }
     result.verifiedDeliveries = peers.reduce((n, p) => n + p.received, 0);
     result.metricSampleErrors = sampleErrors;
     result.clientApply={calls:applyCount,totalMs:applyMs,meanMs:applyCount?applyMs/applyCount:null};

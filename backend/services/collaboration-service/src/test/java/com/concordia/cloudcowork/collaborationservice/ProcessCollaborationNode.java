@@ -32,7 +32,7 @@ public final class ProcessCollaborationNode {
                         "--app.document-log.enabled=true", "--app.document-log.scope="+args[0],
                         "--app.document-log.wakeup-enabled="+Boolean.getBoolean("load.wakeup"),
                         "--app.document-log.poll-interval-ms=100", "--app.document-log.sync-worker-count=4",
-                        "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity="+Integer.getInteger("load.write-queue",16),
+                        "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity="+Integer.getInteger("load.write-queue",64),
                         "--app.document-log.sync-queue-capacity=16", "--app.document-log.sync-max-in-flight=8",
                         "--app.document-log.sync-max-batches-per-round=8", "--app.document-log.sync-round-budget-ms=50",
                         "--app.document-log.archive-interval-ms="+Long.getLong("load.archive-interval-ms",1000), "--app.document-log.archive-catchup-interval-ms=100",
@@ -54,7 +54,8 @@ public final class ProcessCollaborationNode {
             info.put("configuration", Map.of(
                     "wakeupEnabled", Boolean.getBoolean("load.wakeup"),
                     "codecTransport", "apache-httpclient5", "syncWorkers", 4, "writeWorkers", 4,
-                    "pollIntervalMs", 100,"writeQueueCapacity",Integer.getInteger("load.write-queue",16),
+                    "pollIntervalMs", 100,"writeQueueCapacity",Integer.getInteger("load.write-queue",64),
+                    "injectedFirstCodecDelayMs",Long.getLong("load.codec-first-delay-ms",0),
                     "archiveBatchSize", environment.getProperty("app.document-log.archive-batch-size", Integer.class),
                     "archiveMaxBatchBytes", environment.getProperty("app.document-log.archive-max-batch-bytes", Integer.class)));
             if (load) info.put("managementPort",context.getEnvironment().getProperty("local.management.port",Integer.class));

@@ -86,7 +86,7 @@ public class DocumentUpdateLogConfig {
     @Bean(defaultCandidate = false, destroyMethod = "shutdown")
     public ThreadPoolTaskExecutor documentUpdateWriteWorkers(
             @Value("${app.document-log.write-worker-count:4}") int workerCount,
-            @Value("${app.document-log.write-queue-capacity:16}") int queueCapacity) {
+            @Value("${app.document-log.write-queue-capacity:64}") int queueCapacity) {
         if (workerCount < 1 || workerCount > 32 || queueCapacity < 1 || queueCapacity > 128)
             throw new IllegalArgumentException("Expected write worker count 1..32 and queue capacity 1..128");
         var executor = new ThreadPoolTaskExecutor();

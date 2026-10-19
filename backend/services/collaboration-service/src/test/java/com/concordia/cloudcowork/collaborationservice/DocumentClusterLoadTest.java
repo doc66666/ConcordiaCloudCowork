@@ -64,7 +64,8 @@ class DocumentClusterLoadTest {
             Process generator = new ProcessBuilder(generatorArgs)
                     .redirectErrorStream(true).redirectOutput(directory.resolve("generator.log").toFile()).start();
             children.add(generator);
-            long deadline = System.nanoTime() + TimeUnit.MINUTES.toNanos(12);
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(
+                    cases.size()*(Integer.getInteger("load.seconds",20)+Integer.getInteger("load.warmup-seconds",5)+180L)+120L);
             int sample = 0;
             while (!generator.waitFor(5, TimeUnit.SECONDS)) {
                 assertTrue(System.nanoTime() < deadline, "Load generator timeout");
@@ -125,7 +126,7 @@ class DocumentClusterLoadTest {
         Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m", "-XX:ActiveProcessorCount=4",
                 "-Dload.wakeup="+Boolean.getBoolean("load.wakeup"),
                 "-Dload.trace="+Boolean.getBoolean("load.trace"),
-                "-Dload.write-queue="+Integer.getInteger("load.write-queue",16),
+                "-Dload.write-queue="+Integer.getInteger("load.write-queue",64),
                 "-Dload.codec-first-delay-ms="+Long.getLong("load.codec-first-delay-ms",0),
                 "-Dload.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32), "-cp", quote(classpath),
                 ProcessCollaborationNode.class.getName(), fixture.scope, quote(ready.toString()), "load"));

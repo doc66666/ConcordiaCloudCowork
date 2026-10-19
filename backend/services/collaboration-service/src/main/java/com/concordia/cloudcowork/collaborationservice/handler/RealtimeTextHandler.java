@@ -221,7 +221,7 @@ public class RealtimeTextHandler
         if(pendingUpdates>=4) throw new RealtimeRequestException(RealtimeErrorCode.SERVER_OVERLOADED,"Too many pending updates");
         long permissionVersion=joinedAccess.getPermissionVersion();
         pendingUpdates++;
-        content.work(()->{
+        content.write(update.getPayload().length,()->{
             if(permissionVersion<connections.getChangeVersion(identity.getWorkspaceId(),identity.getUserId()))
                 throw new RealtimeRequestException(RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE,"Permission changed");
             return content.content().append(update);

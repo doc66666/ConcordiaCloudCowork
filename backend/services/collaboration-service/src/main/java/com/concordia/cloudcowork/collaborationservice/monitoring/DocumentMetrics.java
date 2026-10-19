@@ -17,6 +17,7 @@ public class DocumentMetrics {
     public enum Operation { APPEND, SYNC, ARCHIVE }
     public enum Outcome { SUCCESS, DUPLICATE, FAILURE, REJECTED }
     public enum Worker { SYNC, WRITE, PRESENCE }
+    public enum WriteRejection { BYTE_BUDGET, QUEUE_DEADLINE }
     public static final DocumentMetrics NOOP = new DocumentMetrics(null);
 
     private final MeterRegistry registry;
@@ -24,13 +25,22 @@ public class DocumentMetrics {
     private final Counter appendedBytes;
     private final Counter archivedUpdates;
     private final Counter archiveFallbacks;
+    private final Timer writeQueueWait;
+    private final EnumMap<WriteRejection,Counter> writeRejections=new EnumMap<>(WriteRejection.class);
 
     public DocumentMetrics(MeterRegistry registry) {
         this.registry = registry;
         if (registry == null) {
             appendedBytes = archivedUpdates = archiveFallbacks = null;
+            writeQueueWait=null;
             return;
         }
+        writeQueueWait=Timer.builder("ccw.document.write.queue.wait")
+                .description("Time from write submission to worker start, including expired tasks")
+                .serviceLevelObjectives(Duration.ofMillis(5),Duration.ofMillis(20),Duration.ofMillis(100),
+                        Duration.ofMillis(250),Duration.ofMillis(500)).register(registry);
+        for(var reason:WriteRejection.values()) writeRejections.put(reason,
+                Counter.builder("ccw.document.write.admission.rejected").tag("reason",label(reason)).register(registry));
         for (Operation operation : Operation.values()) {
             var outcomes = new EnumMap<Outcome, Timer>(Outcome.class);
             for (Outcome outcome : Outcome.values()) {
@@ -59,6 +69,8 @@ public class DocumentMetrics {
     public void appendedBytes(int bytes) { if (registry != null) appendedBytes.increment(bytes); }
     public void archivedUpdates(int count) { if (registry != null) archivedUpdates.increment(count); }
     public void archiveFallback() { if (registry != null) archiveFallbacks.increment(); }
+    public void writeQueueWait(long nanos) { if(registry!=null) writeQueueWait.record(Math.max(0,nanos),TimeUnit.NANOSECONDS); }
+    public void writeAdmissionRejected(WriteRejection reason) { if(registry!=null) writeRejections.get(reason).increment(); }
 
     public void gauge(String name, String description, DoubleSupplier value) {
         if (registry != null) Gauge.builder(name, value, DoubleSupplier::getAsDouble)

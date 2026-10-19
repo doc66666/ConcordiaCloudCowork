@@ -44,7 +44,7 @@ class DocumentMetricsTest {
             verify(logs, times(3)).append(update);
             verifyNoMoreInteractions(logs); verifyNoInteractions(archive);
             assertTrue(registry.getMeters().stream().allMatch(m -> m.getId().getTags().stream()
-                    .allMatch(t -> Set.of("operation", "outcome", "le").contains(t.getKey()))));
+                    .allMatch(t -> Set.of("operation", "outcome", "reason", "le").contains(t.getKey()))));
         } finally { registry.close(); }
     }
 
