@@ -177,8 +177,8 @@ class DocumentProcessClusterTest {
         var child=new Child();child.ready=directory.resolve(name+"-ready.json");child.log=directory.resolve(name+".log");
         Path args=directory.resolve(name+".args");
         String classpath=System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"));
-        Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=2",
-                "-XX:MaxDirectMemorySize=128m","-XX:MaxMetaspaceSize=192m","-XX:ReservedCodeCacheSize=64m","-XX:+ExitOnOutOfMemoryError","-cp",
+        Files.writeString(args,String.join(System.lineSeparator(),(Boolean.getBoolean("cloud.conservative-jvm") ? "-Xmx256m" : "-Xmx384m"),"-XX:ActiveProcessorCount=2",
+                (Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxDirectMemorySize=64m" : "-XX:MaxDirectMemorySize=128m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxMetaspaceSize=160m" : "-XX:MaxMetaspaceSize=192m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:ReservedCodeCacheSize=48m" : "-XX:ReservedCodeCacheSize=64m"),"-XX:+ExitOnOutOfMemoryError","-cp",
                 quote(classpath),ProcessCollaborationNode.class.getName(),fixture.scope,quote(child.ready.toString())));
         String java=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString();
         child.process=new ProcessBuilder(java,"@"+args).redirectErrorStream(true).redirectOutput(child.log.toFile()).start();

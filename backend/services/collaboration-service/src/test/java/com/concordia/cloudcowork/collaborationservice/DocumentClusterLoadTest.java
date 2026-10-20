@@ -61,7 +61,7 @@ class DocumentClusterLoadTest {
             if(router!=null) settings.put("router",router);
             Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(settings));
             var generatorArgs=new ArrayList<String>();generatorArgs.add(System.getProperty("benchmark.node","node"));
-            generatorArgs.add("--max-old-space-size=1024");
+            generatorArgs.add(Boolean.getBoolean("cloud.conservative-jvm") ? "--max-old-space-size=256" : "--max-old-space-size=1024");
             if(Boolean.getBoolean("load.profile")) {generatorArgs.add("--cpu-prof");generatorArgs.add("--cpu-prof-dir="+directory);}
             generatorArgs.add("../yjs-codec/scripts/cluster-load.mjs");generatorArgs.add(config.toString());
             Process generator = new ProcessBuilder(generatorArgs)
@@ -132,8 +132,8 @@ class DocumentClusterLoadTest {
     private JsonNode startNode(int index) throws Exception {
         Path ready = directory.resolve("node-" + index + "-ready.json"), args = directory.resolve("node-" + index + ".args");
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-        Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m",
-                "-XX:MaxDirectMemorySize=128m","-XX:MaxMetaspaceSize=192m","-XX:ReservedCodeCacheSize=64m",
+        Files.writeString(args, String.join(System.lineSeparator(), (Boolean.getBoolean("cloud.conservative-jvm") ? "-Xmx256m" : "-Xmx384m"),
+                (Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxDirectMemorySize=64m" : "-XX:MaxDirectMemorySize=128m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxMetaspaceSize=160m" : "-XX:MaxMetaspaceSize=192m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:ReservedCodeCacheSize=48m" : "-XX:ReservedCodeCacheSize=64m"),
                 "-XX:+ExitOnOutOfMemoryError","-XX:ActiveProcessorCount="+Integer.getInteger("load.processors",4),
                 "-Dload.wakeup="+Boolean.getBoolean("load.wakeup"),
                 "-Dload.wakeup-coalesce-ms="+Long.getLong("load.wakeup-coalesce-ms",10),
