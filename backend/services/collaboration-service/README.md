@@ -2,6 +2,69 @@
 
 独立的 Java 21 Spring Boot 应用，继承仓库根目录父 POM，与 `core-service` 分别启动、分别打包。不依赖 core-service 的 JAR，也不扫描它的包。
 
+## 当前正式设计：软亲和、跨节点兜底、增量耐久与快照分离（2026-10-20）
+
+根据项目所有者决定，实验路线正式纳入 `backend/development`，不再作为独立候选搁置；保留实验分支与逐步提交历史，`backend/testing` 继续用于后续验收。默认采用软亲和和提示唤醒，跨节点同步始终保留，fixed/spread/纯轮询用于诊断与回退。
+
+**采用设计不等于新版本已经验收。** 2026-10-19 的实验结果只支持其对应版本；本轮快照解耦、真实 Nacos 选路与默认配置尚未编译或运行测试。按用户要求，没有启动 Docker/WSL/Java 服务或执行数据库升级。新默认将在下次启动时生效，当前运行环境没有被改动。
+
+### 两个持久化进度
+
+| 字段 | 含义 | 推进者 |
+| --- | --- | --- |
+| `document_state.archived_seq` | 已连续写入 PostgreSQL 增量表的水位（durableSeq） | 增量归档任务 |
+| `document_state.snapshot_seq` | `snapshot` 二进制实际覆盖的水位 | 独立快照任务 |
+
+例如快照到 80、durable 到 100：81～100 已经安全存入增量表，不需要等快照合并才通知客户端。WS `PROGRESS.archivedSeq` 字段名不变，表示**数据库已提交增量**，不是快照进度；普通 UPDATE_ACK 仍只表示 Redis 接收。
+
+数据流：
+
+1. 浏览器更新 → Java 验证 → Redis 原子追加 → UPDATE_ACK → 各节点读取日志并广播。在线追加仍不访问 SQL。
+2. 原归档调度器批量读取 Redis → **同一短事务 INSERT 增量 + 更新 archived_seq** → 提交后发布 Redis 耐久水位。此链路不调用 codec，也不读取/重写快照 bytea。
+3. 独立快照调度器每秒找任务，按文档默认间隔 10 秒重访；短事务领取并延期 60 秒，然后释放行锁，事务外读取已落库增量并调用 codec。进程失败后任务可重新领取，CAS 防止迟到结果覆盖新快照、删除或恢复换代。
+4. 每轮最多 4096 条/4 MiB 原始增量，codec 子批最多 64 条，先合成 delta，再通过 `/merge-snapshots` 与旧快照合并一次。10 秒计算预算在批次之间检查，不强行取消执行中的 RPC。允许快照滞后；单个快照仍有 8 MiB 上限。
+5. 新连接收到旧快照，再从 Redis 追尾；Redis 已裁剪的部分从 PG 增量表补齐。Redis 丢失时重建到 **durable 水位**，不是 snapshot 水位。恢复降级基线同样合并已落库尾部，不能丢掉已确认耐久的数据。
+
+原始 PG 增量**不因快照完成而删除**，仍用于重放、去重与 Redis 重建。文档永久删除继续走既有清理任务。这里优化快照重写及 WAL 压力，并不宣称解决历史增长或所有存储瓶颈。快照长期失败会增加重连追赶成本，应观察新增 `ccw.document.store.snapshot.lag`，不能只看 Redis→PG 积压。
+
+可配置：`DOCUMENT_SNAPSHOT_INTERVAL_MS=10000`、`DOCUMENT_SNAPSHOT_MAX_UPDATES=4096`、`DOCUMENT_SNAPSHOT_MAX_DELTA_BYTES=4194304`。当前为启动配置，不宣称 Nacos 动态刷新。已有 archive 批量、间隔和写入池参数不变。
+
+### 软亲和只选择新连接入口
+
+Core 新增 `REALTIME_ROUTING_MODE`：
+
+- `fixed`：沿用 `REALTIME_PUBLIC_URL`，不查询服务发现；用于不启动 Nacos 的单节点开发或外部 LB。
+- `spread`：从符合条件的发现实例中随机选择，可用于对照/回退。
+- `soft-affinity`（默认）：按 documentId 与候选公网 WS 地址做 rendezvous hashing，同一候选集下相同文档稳定选中同一节点；不是强制 leader。
+
+`DOCUMENT_WAKEUP_ENABLED=true` 默认为启用；Redis Pub/Sub 仅发送“这个文档有更新”的提示，正文仍从日志读取，100ms 轮询始终兜底。关闭此开关只是退回纯轮询，不改变正确性协议。
+
+Nacos 中 collaboration 实例需有 `realtime-enabled=true` 和 `realtime-public-url` 元数据。前者由 `realtime-dev` profile 设置；后者取该实例自己的 `REALTIME_PUBLIC_URL`，本机默认使用其 Netty 端口。**Nacos HTTP 注册端口不是 WS 端口。** 不暴露或拼接管理端口给浏览器。生产入口必须配置可达的 `wss://` 地址及代理；当前 Netty 开发监听仍只在本机，这次没有改为公网监听。
+
+下次启动采用以下配置（本次未执行）：
+
+```text
+collab-A: COLLAB_HTTP_PORT=8081, REALTIME_PORT=8082, REALTIME_PUBLIC_URL=ws://127.0.0.1:8082/realtime
+collab-B: COLLAB_HTTP_PORT=8083, REALTIME_PORT=8084, REALTIME_PUBLIC_URL=ws://127.0.0.1:8084/realtime
+两个 collab: profiles=local,realtime-dev,content；共享相同正文 scope、Redis、PG 和票据 Redis
+所有 Core: REALTIME_ROUTING_MODE=soft-affinity（默认值；不启动 Nacos 时显式设为 fixed）
+```
+
+客户端网络失败后的自动重试会申请新票据，并传 `failedEndpoints`（最多 3 个、不含 ticket 的地址）。Core 只在当前候选中排除它们，不接受前端指定任意目标、不因此全局下线节点、更不绕过权限。全部候选不可用返回 503，保留本地草稿；手动重试清除本次排除记录。固定路由模式保留原重试行为。发现服务的健康状态可能滞后，客户端排除正是补救手段之一，不承诺即时发现所有故障。
+
+节点重启/增减后不会强迁已有 socket。即使一个文档暂时分布在多节点，共享日志、跨节点广播、重放、权限失效仍工作。不引入“每个 Java 实例独占一台 PG”、严格文档所有权租约或强制搬迁。
+
+### 迁移与后续验收
+
+1. 先在新测试环境保存归档库备份，**停止所有旧版 collaboration 实例**。旧版本把 archived_seq 当作完整快照水位，禁止与新版本混跑。
+2. 正常构建、部署新的 codec（新增 `/merge-snapshots`），再启动新版 collaboration 执行幂等 schema 升级。旧 worker-only `Dockerfile.local-patch` 仅适合上次正则修复，**不能用于本次**，因为 HTTP server 也新增了路由。
+3. 升级将历史 snapshot_seq 初始化为 archived_seq，此后仅回填 NULL，重启不把落后的快照误标成最新。不要直接把应用降回旧版；回滚应恢复兼容备份或做专门的数据迁移。
+4. 先验证增量事务回滚、codec 故障不阻塞耐久、快照 CAS、删除竞态、旧快照追尾、Redis 丢失和恢复基线。已调整/补充对应测试源码，**均未执行**。
+5. 再验证真实 Core→Nacos→票据→两个 WS 节点的选路/故障回退；历史负载路由器是受控替身，不能替代这项生产链路验收。
+6. 最后在同一版本比较 spread/soft-affinity 长时间负载：分别观察 durable 延迟/积压、snapshot 积压、首次加入追赶、CPU/内存和 SQL/WAL；再测 500 在线、部分活跃编辑。上一轮成绩不能当作本轮成绩。
+
+负载与故障测试的 PG 全文验收现改为“快照 + durable 尾部”，不强求周期快照恰好追平；计时新增 metadata、save_snapshot、merge_snapshots 分项。测试结果应显式区分增量落库成功与快照追赶成功。
+
 ## 当前骨架
 
 - Spring MVC：HTTP 管理入口，默认 `127.0.0.1:8081`，避免与 core 的 8080 冲突。
@@ -16,7 +79,7 @@
 
 ## 瞬时写入过载：定位与有界缓冲（2026-10-19 续）
 
-仍在 `backend/experiment-document-affinity` 验证，没有合并开发分支。写入修复为 `e3bae9f`、codec 修复为 `9b2b874`，最终压测源码冻结于 `c51c1bc`。通知仍默认关闭，Java 后端、共享 Redis 日志、独立文档 PG 和接收/持久化确认语义保持不变。
+以下为实验当时的历史记录，代码版本和成绩不随主干整合而改变。写入修复为 `e3bae9f`、codec 修复为 `9b2b874`，最终压测源码冻结于 `c51c1bc`。当时通知默认关闭、测试显式启用；当前默认及正式设计以上方 2026-10-20 章节为准。
 
 ### 原因证据与修复边界
 
@@ -113,7 +176,7 @@ $env:COLLAB_LOAD_TEST='true'
 
 以下保留上一轮冻结的短测及失败记录；它们不是本页上方续测的最终结果，不能与修复后的长测混算。
 
-独立分支：`backend/experiment-document-affinity`。实验没有合并到开发分支，也没有把应用节点和 PostgreSQL 一一绑定。在线追加仍先进入共享文档 Redis Stream，独立文档 PostgreSQL 仍由后台批量归档；它不是 Core 的数据库。
+原实验分支：`backend/experiment-document-affinity`，现保留作历史记录；路线已于 2026-10-20 决定纳入日常开发主干。以下保留当时的实验条件与结论，不把旧实验当作新代码验收。没有把应用节点和 PostgreSQL 一一绑定。
 
 ### 对照设计与复现
 
@@ -174,7 +237,7 @@ $env:JAVA_HOME='D:/Corretto/jdk21.0.12_9'
 
 收尾 Java 回归 **139 项：133 通过、6 跳过、0 失败**。包含真实依赖、多进程、未归档更新故障恢复和两个通知专项测试；另行执行的压测、codec 探针、旧闭环基准及 MQ/完整权限链路等受开关控制的项目未在该回归中运行。未重复运行整个 Core/前端测试集。部分进程退出时仍出现归档任务遇到 Redis 工厂停止中的日志，属于待整理的关闭顺序问题；不能将其混作稳态错误，也不能宣称已修复。
 
-结论：**值得继续软亲和＋提示唤醒原型，但当前不合并为默认架构，不承诺“100 人持续流畅”。** 保留共享日志与独立文档 PG，先补写入排队时间/实际到达间隔/依赖长尾指标，定位预热拒绝；随后评估文档级通知合并、批量水位读取，再用相同矩阵、独立发压机和至少 10 分钟稳态重测。不要先靠无限队列、增加线程或“一台应用配一台 PG”绕过问题。生产网关、稳定槽表、节点摘除/迁移只在这些门槛通过后接入。
+当时结论是继续原型并先定位预热拒绝，暂不合并默认架构；后续已完成上方写入过载定位与长测，项目所有者在 2026-10-20 决定正式采用软亲和＋提示唤醒。保留这些历史记录以解释决策过程，不把它们视为当前“仍不采用”的指令，也不据此承诺生产容量。严格单主、独立存储分片和强制连接迁移仍不在当前范围。
 
 结果文件：`comparison.json` 是全部正式轮次及实际节点落点/耐久核验；`extended-attempts.json` 保留两次延长失败；`calibration.json` 单独保留 13 次工具校准；`failover-unarchived.json` 是故障恢复；`regression.json` 是逐测试类统计；`manifest.json` 记录源码版本、环境、限制和各文件 SHA-256。
 
@@ -230,7 +293,7 @@ $env:JAVA_HOME='D:/Corretto/jdk21.0.12_9'
 
 ## 多进程负载基线（2026-10-19，优化前）
 
-分支管理：`backend/development` 保存工程实现；`backend/testing` 基于本次工程版本，另外包含本轮新增/更新的回归测试、多进程演练、压测与诊断脚本。已有历史测试不从开发分支删除；**本轮完整测试与下面的复跑命令请在 `backend/testing` 执行**。该测试分支继承工程提交，不是脱离工程的脚本集合。后续工程演进后，需先同步到测试分支再回归，不能直接把旧基线当成新版本结果。
+分支管理：`backend/development` 是日常开发主干；`backend/testing` 是测试执行与结果归档工作分支；`backend/experiment-document-affinity` 保留实验历史。本次以保留提交图的合并接纳实验实现及配套回归源码、证据，避免丢失论证过程；后续测试仍在 testing 上开展，不在本机自动执行。测试分支须先同步开发主干，旧报告只代表其记录的旧版本。
 
 这是一份**当前开发环境的短时基线，不是生产容量承诺**。Windows i7-14650HX / 16GiB，两个独立 JVM（各 `-Xmx384m`、4 个正文工作线程、队列 16），共享 WSL 中的 document Redis、document PostgreSQL 和 codec；发压器也在这台电脑。真实 WebSocket、Redis、SQL、codec；票据和 Core 权限由仅存在于测试 classpath 的实现替代。未经过网关/Nacos 选路/MQ，不含真实浏览器渲染、IndexedDB、重连风暴或大文档压测。
 

@@ -1,10 +1,12 @@
 # ConcordiaCloudCowork 开发文档索引
 
-> 状态：v0.1 执行基线  
-> 当前阶段：Phase 0 — 环境与工程骨架  
+> 状态：执行基线，2026-10-20 接纳软亲和路线
+>
+> 当前阶段：实时协作架构整合；新版本待外部环境验收
+>
 > 更新规则：代码、接口和数据结构发生变化时，同一提交必须更新对应文档
 
-这组文档把根目录的总体调研拆成可以逐步执行、逐项验收的开发依据。根目录的《ConcordiaCloudCowork-调研与实施计划》解释“为什么这样设计”；本目录解释“现在具体做什么”。
+当前正式设计请先读 [总体架构](03-architecture.md)，具体升级与配置看 [collaboration-service README](../backend/services/collaboration-service/README.md)。早期调研中的严格 Single Writer、owner epoch 和逐更新 SQL 写入等设想已经被本次决策替代，不再是当前开发要求。历史路线图与启动教学保留供回顾。
 
 ## 建议阅读顺序
 
@@ -40,7 +42,9 @@
 - `collab-codec-service` 是唯一允许的 TypeScript 服务端组件，只做 Yjs 合并、压缩、物化和校验；它不拥有业务数据和决策权。
 - 初期从 `core-service` 模块化单体开始，服务边界被代码和测试证明后再逐个提取。
 - `collaboration-service` 是部署单元名称；文档中的 “collaboration node” 仅指它的某个运行实例，不是另一个服务。
-- 实时编辑热路径不经过 RocketMQ，也默认不等待 codec service。
+- 实时编辑热路径不经过 RocketMQ 或 SQL；当前仍通过 codec 验证每条新更新，不能宣称完全不依赖 codec。
+- 新连接默认文档软亲和，跨节点共享日志与轮询兜底始终保留；不要求所有同文档连接必须在同一台机器。
+- Redis 接收确认与 PostgreSQL 耐久确认分开；增量落库与周期快照合并分开。
 - PostgreSQL/operation log 是耐久事实，Elasticsearch 是可重建投影。
 - Nacos 从 Day 1 作为 WSL Docker 可选 profile 准备并做一次兼容性验证；只有进入多实例/多服务阶段后才成为业务运行依赖。
 - 未经真实测试的性能数字只能写“目标”，不能写进简历成果。
@@ -53,4 +57,4 @@
 - `Verified`：还经过集成、故障或性能验证。
 - `Deprecated`：只为迁移保留，不得新增依赖。
 
-当前所有文档均为 `Draft v0.1`，Phase 0 结束时进行第一次基线评审。
+总体架构为 Accepted 决策；2026-10-20 新代码为已实现待验收，不标为 Verified。历史报告只证明各自注明的源码版本。

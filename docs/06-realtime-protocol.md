@@ -131,6 +131,8 @@ Origin: https://allowed-ui.example
 
 ### 4.2 WS ticket
 
+**2026-10-20 正式路由决策（新代码未执行验证）：** 请求可增加 `failedEndpoints`，最多 3 个不含 ticket 的失败入口地址。Core 仍先鉴权，再按 `soft-affinity`（默认）/`spread`/`fixed` 选择地址签发新票据。软亲和不绑定文档唯一所有者，不迁移健康连接；不同节点上的同文档连接继续依赖共享日志同步。配置、升级限制与待验收事项见 [collaboration-service README](../backend/services/collaboration-service/README.md)。下方 2026-10-05 段落保留为早期阶段记录，不代表当前全部功能状态；当前确认、水位和故障语义以 [总体架构](03-architecture.md) 为准。
+
 **实现状态（2026-10-05）：已接通 core 签发 → collaboration 原子消费票据并鉴权 → HELLO → JOIN 向 core 复核当前权限 → 单 JVM 文档会话 → PING/PONG、LEAVE/断线清理。仅实现接入子集；持续撤权、子协议协商、正文/Yjs、操作序号/快照/同步仍未实现。以下完整同步契约仍为目标，不能把 JOIN_ACCEPTED 当成已进入正文 LIVE。当前实际字段见 §5.3 阶段说明。**
 
 浏览器先使用 HTTPS access token 请求一次性 ticket：
