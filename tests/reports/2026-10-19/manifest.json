@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "reportDate": "2026-10-19",
+  "timezone": "Asia/Shanghai",
+  "implementationBranch": "backend/development",
+  "implementationCommit": "33ef2b1a524c70342e0debcbf4486049ea29350d",
+  "testBranch": "backend/testing",
+  "description": "Archived numeric results from the preceding load-test session; tests were not rerun merely to publish these Git branches.",
+  "environment": {
+    "host": "Windows 11, Intel Core i7-14650HX, approximately 16 GiB RAM",
+    "storageAndCodec": "Shared Docker containers in WSL FedoraLinux-43",
+    "application": "One or two independent Java 21 JVMs on the same physical host",
+    "generator": "Node.js 24.12.0 on the same host, actual Yjs application before acknowledgement",
+    "childHeapMiB": 384,
+    "childActiveProcessorCount": 4,
+    "syncWorkersPerNode": 4,
+    "syncQueueCapacityPerNode": 16,
+    "steadySeconds": 20,
+    "warmupSeconds": 5
+  },
+  "files": {
+    "dual-node-initial.json": "Initial two-node matrix; aborted cases have no steady-state samples and followed earlier failures. Prefer the refined run for overload observations.",
+    "dual-node-refined.json": "Two-node hot-document and distributed-document comparison, with real codec and SQL timings; final 200/s case aborts during warmup.",
+    "single-node-control.json": "Single-node comparison at 50/s and 100/s; cross-node latency is not applicable.",
+    "codec-transport-node.json": "Read-only HTTP write-pattern comparison, collected separately without concurrent load.",
+    "codec-transport-java.json": "Read-only HTTP client/version/localhost-address comparison, collected separately without concurrent load.",
+    "process-crash-recovery.json": "Independent-JVM crash/restart and content consistency regression, not a capacity measurement."
+  },
+  "limitations": [
+    "Short same-host development baseline, not a production capacity or multi-physical-machine result.",
+    "Controlled ticket/Core authorization; no gateway, Nacos routing, MQ load, real browser DOM or IndexedDB.",
+    "Synthetic concurrent append-only text; no large-file, mixed-edit or long-duration soak workload.",
+    "PASSED means the finite workload drained and consistency checks completed, not that backlog stayed bounded or a latency SLO was met.",
+    "Overload cases stopped early; do not infer an all-in-flight delivery or durability guarantee.",
+    "Raw JVM logs, local classpaths, secrets, generated document text and dependency directories are not included."
+  ],
+  "cleanup": "Owned test processes stopped and isolated scopes cleaned after each completed run; shared business containers were not removed."
+}

@@ -24,7 +24,14 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private final DocumentContentService content;
     private final DocumentUpdateSyncService sync;
     private final Executor workers;
+    private final Executor writeWorkers;
     private final long pollMs;
+    @Value("${app.document-log.write-max-pending-bytes:16777216}")
+    private long maxPendingWriteBytes=16*1024*1024;
+    @Value("${app.document-log.write-max-queue-wait-ms:500}")
+    private long maxWriteQueueWaitMs=500;
+    private final java.util.concurrent.atomic.AtomicLong pendingWriteBytes=new java.util.concurrent.atomic.AtomicLong();
+    private DocumentMetrics metrics=DocumentMetrics.NOOP;
     @Value("${app.document-log.sync-max-batches-per-round:8}")
     private int maxBatchesPerRound=8;
     @Value("${app.document-log.sync-round-budget-ms:50}")
@@ -32,6 +39,8 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private final ConcurrentHashMap<Long,Room> rooms=new ConcurrentHashMap<>();
     @Autowired
     public void bindMetrics(DocumentMetrics metrics) {
+        this.metrics=metrics;
+        metrics.gauge("ccw.document.write.pending.bytes", "Payload bytes reserved by queued AND executing writes", pendingWriteBytes::get);
         metrics.gauge("ccw.document.local.rooms", "Documents with content connections on this node", rooms::size);
         metrics.gauge("ccw.document.local.connections", "Content connections, not distinct users",
                 () -> roomSum(r -> r.channels.size()));
@@ -63,22 +72,70 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         long observedHead, observedArchived, observedAt;
         final long createdAt = System.nanoTime();
         int failures;
-        boolean busy;
+        boolean busy, wakePending;
         final String generation;
         Room(long cursor,String generation) { this.cursor=cursor; this.generation=generation; }
     }
     public DocumentRealtimeServiceImpl(DocumentContentService content,DocumentUpdateSyncService sync,
             @Qualifier("documentUpdateSyncWorkers") Executor workers,
+            @Qualifier("documentUpdateWriteWorkers") Executor writeWorkers,
             @Value("${app.document-log.poll-interval-ms:100}") long pollMs) {
         if(pollMs<20) throw new IllegalArgumentException("Poll interval must be >=20ms");
-        this.content=content; this.sync=sync; this.workers=workers; this.pollMs=pollMs;
+        this.content=content; this.sync=sync; this.workers=workers; this.writeWorkers=writeWorkers; this.pollMs=pollMs;
     }
     public DocumentContentService content() { return content; }
     public <T> CompletableFuture<T> work(Supplier<T> action) {
-        try { return CompletableFuture.supplyAsync(action,workers); }
+        return write(0,action); // JOIN initialization shares the bounded task queue, without a client payload.
+    }
+    public <T> CompletableFuture<T> write(int payloadBytes,Supplier<T> action) {
+        if(payloadBytes<0) return CompletableFuture.failedFuture(new IllegalArgumentException("Negative payload size"));
+        long current;
+        do {
+            current=pendingWriteBytes.get();
+            if(payloadBytes>maxPendingWriteBytes-current) {
+                metrics.writeAdmissionRejected(DocumentMetrics.WriteRejection.BYTE_BUDGET);
+                return CompletableFuture.failedFuture(overloaded("Pending document payload budget exhausted"));
+            }
+        } while(!pendingWriteBytes.compareAndSet(current,current+payloadBytes));
+        long submitted=System.nanoTime();
+        try {
+            var execution=CompletableFuture.supplyAsync(()->{
+                long started=System.nanoTime();
+                metrics.writeQueueWait(started-submitted);
+                try {
+                    // Expired work must not reach Redis; already executing writes are never cancelled/re-ACKed.
+                    if(started-submitted>TimeUnit.MILLISECONDS.toNanos(maxWriteQueueWaitMs)) {
+                        metrics.writeAdmissionRejected(DocumentMetrics.WriteRejection.QUEUE_DEADLINE);
+                        throw overloaded("Document write waited too long; retry with the same update identity");
+                    }
+                    return action.get();
+                } finally { pendingWriteBytes.addAndGet(-payloadBytes); }
+            },writeWorkers);
+            // Caller cancellation must not skip the queued supplier and leak its byte reservation.
+            return execution.copy();
+        } catch(RuntimeException e) {
+            pendingWriteBytes.addAndGet(-payloadBytes);
+            return CompletableFuture.failedFuture(e instanceof RejectedExecutionException
+                    ? overloaded("Document workers are temporarily busy") : e);
+        }
+    }
+    private static RealtimeRequestException overloaded(String message) {
+        return new RealtimeRequestException(RealtimeErrorCode.SERVER_OVERLOADED,message);
+    }
+    private <T> CompletableFuture<T> readWork(Supplier<T> action) {
+        return submit(action, workers);
+    }
+    private <T> CompletableFuture<T> submit(Supplier<T> action, Executor executor) {
+        try { return CompletableFuture.supplyAsync(action,executor); }
+        catch(RejectedExecutionException e) {
+            return CompletableFuture.failedFuture(new RealtimeRequestException(
+                    RealtimeErrorCode.SERVER_OVERLOADED,"Document workers are temporarily busy"));
+        }
         catch(RuntimeException e) { return CompletableFuture.failedFuture(e); }
     }
     @PostConstruct void start() {
+        if(maxPendingWriteBytes<1024*1024 || maxPendingWriteBytes>64L*1024*1024 || maxWriteQueueWaitMs<25 || maxWriteQueueWaitMs>5000)
+            throw new IllegalArgumentException("Write budget must be 1..64 MiB and queue wait 25..5000ms");
         if(maxBatchesPerRound<1 || maxBatchesPerRound>64 || roundBudgetMs<1 || roundBudgetMs>1000)
             throw new IllegalArgumentException("Sync batches must be 1..64 and round budget 1..1000ms");
         timer.scheduleWithFixedDelay(this::tick,pollMs,pollMs,TimeUnit.MILLISECONDS);
@@ -107,13 +164,23 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         try { rooms.forEach(this::round); }
         catch(Exception e) { log.warn("Document scheduling failed",e); }
     }
+    @org.springframework.context.event.EventListener
+    public void onUpdateAvailable(DocumentUpdateAvailable hint) {
+        Room room=rooms.get(hint.documentId());
+        if(room==null) return;
+        synchronized(room) {
+            if(room.busy) { room.wakePending=true; return; }
+        }
+        round(hint.documentId(),room);
+    }
     private void round(long id,Room room) {
         final long cursor;
         synchronized(room) {
             if(room.busy || room.channels.isEmpty() || room.nextAttempt>System.nanoTime()) return;
             room.busy=true; cursor=room.cursor;
+            room.wakePending=false;
         }
-        work(()->{
+        readWork(()->{
             if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
             long[] marks={content.head(id),content.archived(id)};
             if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
@@ -132,6 +199,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                     return next;
                 });
             }).whenComplete((next,failure)->{
+                boolean wakeAgain;
                 synchronized(room) {
                     if(failure==null) { room.cursor=Math.min(next,room.rewind); room.failures=0; }
                     else {
@@ -141,6 +209,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                     }
                     room.rewind=Long.MAX_VALUE;
                     room.busy=false;
+                    wakeAgain=failure==null && room.wakePending;
                 }
                 if(failure!=null) {
                     Throwable cause=DocumentRealtimeService.unwrap(failure);
@@ -150,6 +219,10 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                         log.warn("Document {} delivery failed; reconnect required: {}",id,cause.toString());
                         for(Channel ch:channels(room)) dispatch(ch,h->h.contentFailure(ch.pipeline().context(h),cause));
                     }
+                }
+                // Queue, not recurse through completed futures. Keep periodic polling and backoff.
+                if(wakeAgain && !timer.isShutdown()) {
+                    try { timer.execute(()->round(id,room)); } catch(RejectedExecutionException ignored) { }
                 }
             });
     }

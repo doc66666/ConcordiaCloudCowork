@@ -1,0 +1,60 @@
+{
+  "createdAt": "2026-10-19T03:05:03.126Z",
+  "branch": "backend/experiment-document-affinity",
+  "optimizedBaselineRevision": "10c646d",
+  "matrixSourceRevision": "16c093a",
+  "reliabilitySourceRevision": "fa9c852",
+  "environment": {
+    "host": "Windows, Intel Core i7-14650HX, 16 GiB RAM",
+    "dependencies": "Shared Docker containers in WSL FedoraLinux-43",
+    "applicationNodes": 2,
+    "heapPerNodeMiB": 384,
+    "activeProcessorCountPerNode": 4,
+    "writeWorkersPerNode": 4,
+    "syncWorkersPerNode": 4,
+    "workerQueueCapacity": 16,
+    "pollIntervalMs": 100,
+    "archiveBatchSize": 32,
+    "redisAppendfsync": "always",
+    "notifications": "Opt-in; additional two hint workers and one subscription thread per node",
+    "java": "Amazon Corretto 21.0.12_9",
+    "node": "24.12.0"
+  },
+  "evidence": {
+    "matrix": "3 repeats x 4 groups x 3 workloads; 5s warmup + 20s measurement, fixed arrivals, mixed edits",
+    "extended": "Both planned 120s affinity+wakeup runs aborted during warmup; NOT sustained-capacity passes",
+    "failover": "Application JVM killed with Redis head=2 and PG archived=0; shared dependencies remain healthy",
+    "regression": "Content, Redis, separate-process and affinity checks enabled; load tests run separately; MQ/E2E gates not enabled"
+  },
+  "limitations": [
+    "One shared host; no dedicated load machine or CPU isolation",
+    "Performance resolver/direct connection; fault test TCP tunnel; not a production gateway",
+    "Controlled identity/Core permission fixtures, no browser DOM or IndexedDB",
+    "Static soft affinity, not strict ownership, dynamic slot migration or storage sharding",
+    "Per-run p95 range/median, not a pooled p95 or statistical confidence interval",
+    "Partial failed load runs do not certify every in-flight update; successful cases verify all receivers and PG",
+    "Raw logs/metrics/profiles remain in ignored local target; these normalized artifacts are committed"
+  ],
+  "artifacts": {
+    "comparison.json": {
+      "bytes": 314139,
+      "sha256": "060dc6b53d04dad357d23ac1987024374dc13a420bdfed5f6178a67c7d3e71e5"
+    },
+    "calibration.json": {
+      "bytes": 54630,
+      "sha256": "ba6e07a382f6bb6157ece3853c9937e68b5e2c3878771aa7c06f156e92dfb678"
+    },
+    "extended-attempts.json": {
+      "bytes": 21094,
+      "sha256": "b7f3a9ab38357bb2e0705b415463687aa658a5d9a145fb636b5567ff20c548f0"
+    },
+    "failover-unarchived.json": {
+      "bytes": 1157,
+      "sha256": "845beb451a7d91b3d448a700faeedba0fa2b66c05bd148b636ee32852d0c186e"
+    },
+    "regression.json": {
+      "bytes": 13731,
+      "sha256": "bcf656a1dadfb063beb09c354d3d101de21add06351bd905d83a0b320520938c"
+    }
+  }
+}

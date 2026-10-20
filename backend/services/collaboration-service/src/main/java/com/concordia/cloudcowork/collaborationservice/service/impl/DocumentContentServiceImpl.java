@@ -20,6 +20,9 @@ public class DocumentContentServiceImpl implements DocumentContentService {
     private final DocumentArchiveService archive;
     private final YjsCodecClient codec;
     private DocumentRecoveryService recovery;
+    private DocumentUpdateNotifier notifier;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    public void setNotifier(DocumentUpdateNotifier notifier) { this.notifier=notifier; }
     private DocumentMetrics metrics = DocumentMetrics.NOOP;
     @org.springframework.beans.factory.annotation.Autowired
     public void setMetrics(DocumentMetrics metrics) { this.metrics = metrics; }
@@ -37,6 +40,7 @@ public class DocumentContentServiceImpl implements DocumentContentService {
             boolean duplicate = result.getStatus() == DocumentUpdateAppendStatus.DUPLICATE;
             metrics.finish(APPEND, duplicate ? DUPLICATE : SUCCESS, started);
             if (!duplicate) metrics.appendedBytes(update.getPayload().length);
+            if (notifier != null) notifier.appended(update.getDocumentId());
             return result;
         } catch (RuntimeException error) {
             metrics.finish(APPEND, FAILURE, started);

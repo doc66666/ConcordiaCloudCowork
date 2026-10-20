@@ -51,3 +51,15 @@ CREATE INDEX IF NOT EXISTS document_recovery_due_idx ON collaboration.document_r
     WHERE status IN ('PENDING','REBUILDING');
 ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS baseline_seq bigint;
 ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS baseline_snapshot bytea;
+
+-- 升级时必须停止所有旧版 collaboration 实例：旧代码把 archived_seq 当作快照水位。
+-- archived_seq 保留为“增量已持久化”水位；snapshot_seq 是快照实际覆盖的水位。
+-- 先添加可空字段，只回填 NULL，最后收紧约束；中途重启可继续，不覆盖已升级后的快照水位。
+ALTER TABLE collaboration.document_state ADD COLUMN IF NOT EXISTS snapshot_seq bigint
+    CHECK (snapshot_seq >= 0 AND snapshot_seq <= archived_seq);
+UPDATE collaboration.document_state SET snapshot_seq=archived_seq WHERE snapshot_seq IS NULL;
+ALTER TABLE collaboration.document_state ALTER COLUMN snapshot_seq SET DEFAULT 0;
+ALTER TABLE collaboration.document_state ALTER COLUMN snapshot_seq SET NOT NULL;
+ALTER TABLE collaboration.document_state ADD COLUMN IF NOT EXISTS next_snapshot_at timestamptz NOT NULL DEFAULT now();
+CREATE INDEX IF NOT EXISTS document_snapshot_due_idx
+    ON collaboration.document_state(scope,next_snapshot_at) WHERE NOT deleted;

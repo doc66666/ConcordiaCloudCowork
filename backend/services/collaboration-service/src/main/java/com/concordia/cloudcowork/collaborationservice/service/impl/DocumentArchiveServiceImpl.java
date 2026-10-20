@@ -1,6 +1,5 @@
 package com.concordia.cloudcowork.collaborationservice.service.impl;
 
-import com.concordia.cloudcowork.collaborationservice.client.YjsCodecClient;
 import com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapper;
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
@@ -23,7 +22,6 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
     private static final Logger log = LoggerFactory.getLogger(DocumentArchiveServiceImpl.class);
     private final DocumentArchiveMapper mapper;
     private final DocumentUpdateLogService logs;
-    private final YjsCodecClient codec;
     private final TransactionTemplate tx;
     private final long intervalMs;
     private DocumentRecoveryService recovery;
@@ -34,15 +32,21 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
     private int maxBatchesPerDocument=8;
     @Value("${app.document-log.archive-catchup-interval-ms:100}")
     private long catchupIntervalMs=100;
+    @Value("${app.document-log.archive-batch-size:32}")
+    private int batchSize=32;
+    @Value("${app.document-log.archive-max-batch-bytes:1048576}")
+    private int maxBatchBytes=1024*1024;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(
             r -> new Thread(r, "document-archive"));
-    public DocumentArchiveServiceImpl(DocumentArchiveMapper mapper, DocumentUpdateLogService logs, YjsCodecClient codec,
+    public DocumentArchiveServiceImpl(DocumentArchiveMapper mapper, DocumentUpdateLogService logs,
             @Qualifier("documentArchiveTransactions") TransactionTemplate tx,
             @Value("${app.document-log.archive-interval-ms:1000}") long intervalMs) {
         if (intervalMs < 100) throw new IllegalArgumentException("Archive interval must be >= 100ms");
-        this.mapper=mapper; this.logs=logs; this.codec=codec; this.tx=tx; this.intervalMs=intervalMs;
+        this.mapper=mapper; this.logs=logs; this.tx=tx; this.intervalMs=intervalMs;
     }
     @PostConstruct void start() {
+        if(batchSize<1 || batchSize>64 || maxBatchBytes<1024*1024 || maxBatchBytes>8*1024*1024)
+            throw new IllegalArgumentException("Archive batch must be 1..64 records and 1..8 MiB");
         if(maxBatchesPerDocument<1 || maxBatchesPerDocument>64) throw new IllegalArgumentException("Archive batches must be 1..64");
         if(catchupIntervalMs<100 || catchupIntervalMs>intervalMs)
             throw new IllegalArgumentException("Archive catchup interval must be 100ms..archive interval");
@@ -79,18 +83,18 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
             if (logs.head(id)==null) {
                 logs.beginRecovery(id);
                 long cursor=0;
-                while (cursor < snapshot.getServerSeq()) {
+                while (cursor < snapshot.getDurableSeq()) {
                     var batch=mapper.readAfter(id,cursor,8);
                     if (batch.isEmpty()) throw new IllegalStateException("Archive has a gap");
                     for (var update:batch) {
                         if (update.getServerSeq()!=cursor+1) throw new IllegalStateException("Archive has a gap");
-                        logs.restore(update,update.getServerSeq()>snapshot.getServerSeq()-128);
+                        logs.restore(update,update.getServerSeq()>snapshot.getDurableSeq()-128);
                         cursor=update.getServerSeq();
                     }
                 }
-                logs.finishRecovery(id,snapshot.getServerSeq());
+                logs.finishRecovery(id,snapshot.getDurableSeq());
             }
-            if (logs.head(id)<snapshot.getServerSeq()) throw new IllegalStateException("Redis is behind archive; offline recovery required");
+            if (logs.head(id)<snapshot.getDurableSeq()) throw new IllegalStateException("Redis is behind archive; offline recovery required");
             snapshot.setGeneration(logs.generation(id));
             return snapshot;
         });
@@ -110,7 +114,7 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
         int[] committedUpdates = {0};
         // 行锁只串行同一文档的归档/恢复，多个服务实例 SKIP LOCKED 分工，不参与在线追加。
         tx.executeWithoutResult(status -> {
-            var snapshot=mapper.snapshot(id,true,true);
+            var snapshot=mapper.metadata(id,true,true);
             if(snapshot==null || snapshot.isDeleted()) return;
             if(recovery!=null) recovery.assertReadable(id);
             Long head=logs.head(id);
@@ -118,13 +122,12 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
                 if(recovery!=null) recovery.request(id,"Missing log head");
                 mapper.defer(id,intervalMs); return; // 缺失日志不当作空历史。
             }
-            var updates=logs.readAfter(id,snapshot.getServerSeq(),8);
+            var updates=logs.readForArchive(id,snapshot.getDurableSeq(),batchSize,maxBatchBytes);
             if(!updates.isEmpty()) {
-                byte[] merged=codec.merge(snapshot.getPayload(),updates.stream().map(ServerUpdateDto::getPayload).toList());
-                mapper.save(id,updates,merged);
+                mapper.saveUpdates(id,updates);
                 committedUpdates[0] = updates.size();
             }
-            long archived=updates.isEmpty()?snapshot.getServerSeq():updates.getLast().getServerSeq();
+            long archived=updates.isEmpty()?snapshot.getDurableSeq():updates.getLast().getServerSeq();
             // 空闲文档仍按正常周期检查；有积压则较快重访，不让每一小批都多等一秒。
             mapper.defer(id,archived<head?catchupIntervalMs:intervalMs);
         });
@@ -132,10 +135,10 @@ public class DocumentArchiveServiceImpl implements DocumentArchiveService {
         metrics.archivedUpdates(committedUpdates[0]);
         // 必须在事务提交后公布耐久水位。再次取行锁，避免旧归档者晚到覆盖较新水位。
         tx.executeWithoutResult(status -> {
-            var current=mapper.snapshot(id,true,true);
+            var current=mapper.metadata(id,true,true);
             if(current!=null && !current.isDeleted()) {
                 if(recovery!=null) recovery.assertReadable(id);
-                if(logs.head(id)!=null) logs.markArchived(id,current.getServerSeq());
+                if(logs.head(id)!=null) logs.markArchived(id,current.getDurableSeq());
             }
         });
     }

@@ -14,7 +14,7 @@ const server = createServer(async (req, res) => {
   const supplied = Buffer.from(String(req.headers["x-codec-token"] ?? ""));
   const expected = Buffer.from(token);
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) { reply(401, { error: "Unauthorized" }); return; }
-  if (req.method !== "POST" || !["/validate", "/merge", "/materialize"].includes(req.url ?? "")) { reply(404, {}); return; }
+  if (req.method !== "POST" || !["/validate", "/merge", "/merge-snapshots", "/materialize"].includes(req.url ?? "")) { reply(404, {}); return; }
   if (active >= 16) { reply(503, { error: "Codec busy" }); return; }
   active++;
   try {

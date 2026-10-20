@@ -42,6 +42,10 @@ class CollaborationServiceApplicationTests {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             assertEquals(200, response.statusCode());
             assertEquals("UP", objectMapper.readValue(response.body(), Map.class).get("status"));
+            var metrics = client.send(HttpRequest.newBuilder()
+                    .uri(URI.create("http://127.0.0.1:" + port + "/actuator/prometheus"))
+                    .timeout(Duration.ofSeconds(5)).GET().build(), HttpResponse.BodyHandlers.ofString());
+            assertEquals(404, metrics.statusCode(), "Metrics must remain opt-in");
         }
     }
 

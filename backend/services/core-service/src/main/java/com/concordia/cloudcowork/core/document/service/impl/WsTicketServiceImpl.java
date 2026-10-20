@@ -9,13 +9,13 @@ import com.concordia.cloudcowork.core.document.model.dto.WsTicketDataDto;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.model.vo.WsTicketVo;
 import com.concordia.cloudcowork.core.document.service.WsTicketService;
+import com.concordia.cloudcowork.core.document.service.RealtimeRouteService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -37,6 +37,9 @@ public class WsTicketServiceImpl implements WsTicketService {
     private final Duration ttl;
     private final String publicUrl;
     private final SecureRandom random = new SecureRandom();
+    private RealtimeRouteService routes;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setRoutes(RealtimeRouteService routes) { this.routes=routes; }
 
     public WsTicketServiceImpl(ReferenceDataService references, StringRedisTemplate redis,
             ObjectMapper objectMapper, Clock clock,
@@ -45,14 +48,7 @@ public class WsTicketServiceImpl implements WsTicketService {
         if (ttlSeconds < 1 || ttlSeconds > 60) {
             throw new IllegalArgumentException("ticket-ttl-seconds must be between 1 and 60");
         }
-        URI uri = URI.create(publicUrl);
-        boolean local = "127.0.0.1".equals(uri.getHost()) || "localhost".equals(uri.getHost())
-                || "[::1]".equals(uri.getHost()) || "::1".equals(uri.getHost());
-        if (uri.getHost() == null || uri.getRawUserInfo() != null || uri.getRawQuery() != null
-                || uri.getRawFragment() != null || uri.getRawPath().isEmpty()
-                || !("wss".equals(uri.getScheme()) || ("ws".equals(uri.getScheme()) && local))) {
-            throw new IllegalArgumentException("realtime public-url must be wss (or local ws), with a path and no query, fragment or user info");
-        }
+        RealtimeRouteServiceImpl.validatePublicUrl(publicUrl);
         this.references = references;
         this.redis = redis;
         this.objectMapper = objectMapper;
@@ -81,6 +77,8 @@ public class WsTicketServiceImpl implements WsTicketService {
         ticketData.setIssuedAt(issuedAt);
         ticketData.setExpiresAt(issuedAt.plus(ttl));
         String payload = objectMapper.writeValueAsString(ticketData);
+        // 鉴权完成后才选节点；选择失败不创建无用票据。票据仍可由任一可信 collab 实例消费。
+        String endpoint=routes==null?publicUrl:routes.selectEndpoint(documentId,request.getFailedEndpoints());
 
         // 不分成 SET + EXPIRE：用一条命令完成 NX 写入与 TTL，避免没有过期时间的孤儿票据。
         // 极小概率的 key 碰撞也不覆盖旧票据；换随机值重试，最多三次。
@@ -96,7 +94,7 @@ public class WsTicketServiceImpl implements WsTicketService {
                 throw new WsTicketUnavailableException();
             }
             if (Boolean.TRUE.equals(stored)) {
-                return new WsTicketVo(publicUrl + "?ticket=" + ticket,
+                return new WsTicketVo(endpoint + "?ticket=" + ticket,
                         ttl.toSeconds(), ticketData.getExpiresAt());
             }
             if (stored == null) {

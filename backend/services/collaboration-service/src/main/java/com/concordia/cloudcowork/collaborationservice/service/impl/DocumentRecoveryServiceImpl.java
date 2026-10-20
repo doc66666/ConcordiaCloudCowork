@@ -1,6 +1,5 @@
 package com.concordia.cloudcowork.collaborationservice.service.impl;
 
-import com.concordia.cloudcowork.collaborationservice.client.YjsCodecClient;
 import com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException;
 import com.concordia.cloudcowork.collaborationservice.mapper.*;
 import com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode;
@@ -22,18 +21,18 @@ public class DocumentRecoveryServiceImpl implements DocumentRecoveryService {
     private final DocumentArchiveMapper archive;
     private final DocumentRecoveryMapper tasks;
     private final DocumentUpdateLogService logs;
-    private final YjsCodecClient codec;
+    private final DocumentSnapshotService snapshots;
     private final TransactionTemplate tx;
     private final int maxAttempts;
     private final long retryMs;
     private final ScheduledExecutorService timer=Executors.newSingleThreadScheduledExecutor(r->new Thread(r,"document-recovery"));
     public DocumentRecoveryServiceImpl(DocumentArchiveMapper archive, DocumentRecoveryMapper tasks,
-            DocumentUpdateLogService logs,YjsCodecClient codec,
+            DocumentUpdateLogService logs,DocumentSnapshotService snapshots,
             @Qualifier("documentArchiveTransactions") TransactionTemplate tx,
             @Value("${app.document-log.recovery-max-attempts:3}") int maxAttempts,
             @Value("${app.document-log.recovery-retry-ms:2000}") long retryMs) {
         if(maxAttempts<1 || maxAttempts>10 || retryMs<100 || retryMs>30000) throw new IllegalArgumentException("Invalid recovery limits");
-        this.archive=archive;this.tasks=tasks;this.logs=logs;this.codec=codec;this.tx=tx;this.maxAttempts=maxAttempts;this.retryMs=retryMs;
+        this.archive=archive;this.tasks=tasks;this.logs=logs;this.snapshots=snapshots;this.tx=tx;this.maxAttempts=maxAttempts;this.retryMs=retryMs;
     }
     @PostConstruct void start() {
         timer.scheduleWithFixedDelay(()->{
@@ -64,7 +63,7 @@ public class DocumentRecoveryServiceImpl implements DocumentRecoveryService {
             int attempt=job.getAttempts()+1;
             try {
                 if(logs.head(id)==null) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Missing log head");
-                logs.readAfter(id,snapshot.getServerSeq(),8);
+                logs.readAfter(id,snapshot.getDurableSeq(),8);
                 tasks.update(job,RESOLVED,attempt,retryMs);
             } catch(RealtimeRequestException e) {
                 if(e.getCode()==RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE) { tasks.update(job,CANCELLED,attempt,retryMs);return; }
@@ -72,8 +71,8 @@ public class DocumentRecoveryServiceImpl implements DocumentRecoveryService {
                 if(e.getCode()!=RealtimeErrorCode.RESYNC_REQUIRED) { tasks.update(job,FAILED,attempt,retryMs);return; }
                 try {
                     // Validate the last durable baseline before any lossy fallback. Do NOT materialize just a string.
-                    codec.merge(snapshot.getPayload(),java.util.List.of());
-                    tasks.preserveBaseline(job,snapshot.getServerSeq(),snapshot.getPayload());
+                    byte[] baseline=snapshots.materializeDurable(id,snapshot);
+                    tasks.preserveBaseline(job,snapshot.getDurableSeq(),baseline);
                     logs.quarantine(id,job.getRecoveryId());
                     tasks.setRecoveryId(id,job.getRecoveryId());
                     tasks.update(job,REBUILDING,0,retryMs);
@@ -90,17 +89,17 @@ public class DocumentRecoveryServiceImpl implements DocumentRecoveryService {
                 if(logs.head(id)==null) {
                     logs.beginRecovery(id);
                     long cursor=0;
-                    while(cursor<snapshot.getServerSeq()) {
+                    while(cursor<snapshot.getDurableSeq()) {
                         var batch=archive.readAfter(id,cursor,8);
                         if(batch.isEmpty()) throw new IllegalStateException("Durable archive gap");
                         for(var update:batch) {
                             if(update.getServerSeq()!=cursor+1) throw new IllegalStateException("Durable archive gap");
-                            logs.restore(update,update.getServerSeq()>snapshot.getServerSeq()-128);cursor=update.getServerSeq();
+                            logs.restore(update,update.getServerSeq()>snapshot.getDurableSeq()-128);cursor=update.getServerSeq();
                         }
                     }
-                    logs.finishRecovery(id,snapshot.getServerSeq());
+                    logs.finishRecovery(id,snapshot.getDurableSeq());
                 }
-                if(logs.head(id)!=snapshot.getServerSeq()) throw new IllegalStateException("Recovery head changed");
+                if(logs.head(id)!=snapshot.getDurableSeq()) throw new IllegalStateException("Recovery head changed");
                 tasks.update(job,DEGRADED,job.getAttempts()+1,retryMs);
                 // TODO ChatService: deliver notification_pending terminal rows with recovery_id as the idempotency key.
                 // Do not mark them delivered before ChatService acknowledges. Current clients see recoveryId on snapshots.

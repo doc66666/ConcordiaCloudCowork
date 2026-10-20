@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "reportDate": "2026-10-19",
+  "timezone": "Asia/Shanghai",
+  "testBranch": "backend/testing",
+  "baseCommit": "13dfefd8341e4b8672c83d8515d8344532335b77",
+  "sourceState": "Uncommitted optimization work on top of baseCommit; no history rewriting, commit or push in this round",
+  "environment": {
+    "host": "Windows 11, Intel Core i7-14650HX, approximately 16 GiB RAM",
+    "services": "Real shared WSL Docker Redis, PostgreSQL and Node.js 22 codec",
+    "java": "Amazon Corretto 21.0.12.1",
+    "generatorNode": "24.12.0",
+    "applicationNodes": 2,
+    "heapMiBPerNode": 384,
+    "activeProcessorsPerNode": 4,
+    "writeWorkersPerNode": 4,
+    "syncWorkersPerNode": 4,
+    "queueCapacityPerPool": 16,
+    "archiveBatchSize": 32,
+    "archiveMaxBatchBytes": 1048576,
+    "pollMs": 100,
+    "redisAofPolicy": "appendfsync always",
+    "payload": "Real Yjs updates; each operation appends 32 characters",
+    "authentication": "Controlled test-only ticket and Core access"
+  },
+  "changes": [
+    "Bounded Apache HttpClient 5 pool for codec, no automatic retry/redirect; preserve existing Core Feign transport",
+    "Separate bounded append/initialization and delivery pools; overload correctly classified",
+    "Archive batch 32 records / 1 MiB accepted payload, codec supports 64 records / 8 MiB incremental payload, JDBC reWriteBatchedInserts",
+    "No reduction of Yjs validation, sequence validation, Redis AOF durability, or commit-before-durable-watermark rules"
+  ],
+  "files": {
+    "dual-node-matrix.json": "Six 20-second cases after 5-second warmup. First five passed; 400/s aborted in warmup.",
+    "dual-node-matrix-durable-checks.json": "PG row count, snapshot sequence and materialized text checks for successful matrix cases.",
+    "dual-node-hot200-60s.json": "Independent two-node hot document 200/s, 5s warmup and 60s measured; 12000 measured updates passed.",
+    "dual-node-hot200-60s-durable-checks.json": "13000 updates including warmup durably verified.",
+    "dual-node-400-recheck.json": "Independent JVMs: 400/s passed; subsequent fresh low-rate sessions on SAME JVMs passed. Does not erase initial failed 400/s run.",
+    "dual-node-400-recheck-durable-checks.json": "Durable checks for both independently rerun cases.",
+    "codec-client-comparison.json": "Separate 50-sample same-endpoint transport comparison, no concurrent load.",
+    "process-crash-recovery.json": "Independent JVM crash/restart regression; application process crash only."
+  },
+  "regression": {
+    "collaboration": {
+      "total": 136,
+      "passed": 130,
+      "skipped": "Standalone probe/load run separately; legacy closed-loop benchmark, real MQ delivery/deletion and permission E2E not enabled",
+      "failed": 0,
+      "errors": 0,
+      "includes": "Real Redis/PG/codec content integration and independent-JVM crash regression"
+    },
+    "codec": {
+      "testsPassed": 2,
+      "testsFailed": 0,
+      "typeScriptBuild": "PASSED"
+    },
+    "finalHttpClientTargetedRetest": "PASSED after response-body cancellation guard"
+  },
+  "observations": {
+    "hot100ReceiptP95BeforeMs": [
+      58.7,
+      59.6
+    ],
+    "hot100ReceiptP95AfterMs": 7.3903,
+    "hot100DurableP95BeforeSeconds": [
+      13.67,
+      15.66
+    ],
+    "hot100DurableP95AfterSeconds": 1.1462,
+    "hot200LongMeasuredUpdates": 12000,
+    "hot200LongMeasuredUpdatesAccepted": 12000,
+    "rate400Result": "Mixed: queue rejection in matrix warmup, independent 20s recheck passed. Not a stable capacity guarantee.",
+    "remaining": "100ms polling; codec merge/SQL save still tens of milliseconds in several cases; intermittent write queue saturation"
+  },
+  "limitations": [
+    "Same-host finite workload, not production or multi-physical-machine capacity.",
+    "Total content worker threads increased from 4 to 8 per node; not an equal-resource comparison.",
+    "Auth/Core mocked only in test classpath; no real gateway/Nacos/MQ/browser DOM/IndexedDB load.",
+    "Append-only small deltas; no mixed edits, large document, long soak or storage failover test.",
+    "Archive byte limit applies after count-limited Redis fetch; not a bound on total Redis response/JVM heap.",
+    "Independent 400/s recheck passed, so subsequent low-rate run is not proof of recovery after actual overload.",
+    "Failed 400/s matrix has unconfirmed warmup updates; no assertion of all-in-flight durability on failed cases.",
+    "No TCP-level root cause established; transport experiment supports only the observed client-path improvement."
+  ],
+  "cleanup": {
+    "loadScopes": [
+      "it-966759cd-ce91-4e",
+      "it-cdd0c803-d909-4e",
+      "it-153e71f7-f0d2-47"
+    ],
+    "allLoadScopesCleaned": true,
+    "crashTestScope": "it-2793764f-4375-4d",
+    "crashScopeCleaned": true,
+    "ownedApplicationProcessesStopped": true,
+    "businessVolumesDeleted": false
+  },
+  "changedSourceSha256": {
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentArchiveBatchIntegrationTest.java": "00913dcdb5c2a734cf36b6a60dc91a21ecba9bb0288dde9b06f9bbc659c45c93",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentOptimizationTest.java": "4c0b21b0d68bdcd28496f81dc5746e1ae16fbe79b6352a1112b2289499a8fc2a",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/YjsCodecClientTest.java": "723cfa5ad805fe882670b09ba881177ac65fceaf1935628bc32e3b55c5cac39c",
+    "backend/services/collaboration-service/pom.xml": "dc76c63ef03b3be57c9258501dff5ea971e6e711ed9779c43237017c9652dd5e",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/YjsCodecClient.java": "b88395b5751db20171e1e72057770618bcaac00dc295ca19c111de7b32a25d73",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/config/DocumentArchiveConfig.java": "b8d1138696b8becb2e4bff5dcd6e63d72f578a5c89ba89f7167e85ad6b25c615",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/config/DocumentUpdateLogConfig.java": "51e35813d012f30d9677137813b51a82980e6534d236a2b14f6fcce510b88f01",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/handler/RealtimeTextHandler.java": "5ba19a78ff74ec7dab78a9012ef09df77d3b62dc93846847c81976a9c9053fd4",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/mapper/DocumentArchiveMapper.java": "4805cf806d93123c56b56c545a4cadf67100e14ea621c55afd92278868e45ee5",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/monitoring/DocumentMetrics.java": "a56f1611d651d999025364e3c41a073aa661edd671f96234be592dcc11913567",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentUpdateLogService.java": "c470bee4297d184880c7f4f52631d2a9e22e5e231b6bbfaa0717fef6ad5bdebc",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentArchiveServiceImpl.java": "72834593ccd751f32be7a3a81263de3a9524f185e5a9f0b09515b7d1ec5657e8",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentRealtimeServiceImpl.java": "2689c45f2392fc382a380fb6358ddd686bdad1774ee0d6b097f210a55f808899",
+    "backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java": "47e49e81734f94449006646c59ce84cc2d074e6a144ae3274a9432853132e0ef",
+    "backend/services/collaboration-service/src/main/resources/application.properties": "de7fd9915f5ceeff0633ca054012e5e7e00df0414986fe43db839f362bb2b797",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CodecTransportProbeTest.java": "4be0de61cc449a0a32588fe730f4cc1739ab182edae1d99a8d02f0d1f63275d3",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java": "bbd46b0a7d9cbb6bbcf82f97324229426df994c86fa80b680cbf4c1827688799",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentClusterLoadTest.java": "25ae748f800527c5e6f2c35739447fe1971cdbcff305f06dead136568f2ce677",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java": "75abf41045d840ddacf81550881c857f493818943e1ec1a76162adf36b7e654e",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentMetricsTest.java": "fd41d6d506fcc1fe00793f5f0edf23e54fe344acc0b848b28d4dac56cf276663",
+    "backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ProcessCollaborationNode.java": "856a3a48720d1ba56a980e62eb9e29b167df91c4215f38c50d77754b447aae35",
+    "backend/services/yjs-codec/scripts/summarize-load.mjs": "f04223aa2e345a0c882fd9114fd774f3625d3da9f42fa95dec097bda44c0bc11",
+    "backend/services/yjs-codec/src/worker.mjs": "5318a816df9fa5881ceb4305909f54ab4fcf236bbf8ca1b867a429965662461c",
+    "backend/services/yjs-codec/test/codec.test.ts": "f0d5b370ebf6cecc91e121230b150da5bd396cb8e103d32a2a56da9651f28ff0"
+  }
+}

@@ -16,6 +16,19 @@ const session = {
 };
 
 describe("API contract", () => {
+  it("bounds stalled requests without replaying writes or clearing a valid login", async () => {
+    vi.useFakeTimers();
+    const transport=vi.fn<typeof fetch>().mockResolvedValueOnce(ok(session)).mockImplementation((_url,options)=>new Promise((_resolve,reject)=>{
+      options?.signal?.addEventListener("abort",()=>reject(new DOMException("Aborted","AbortError")),{once:true});
+    }));
+    const client=new ApiClient(transport);client.onSession=vi.fn();
+    try {
+      await client.login("test@example.test","password");
+      const assertion=expect(client.request("/workspaces",json("POST",{name:"keep me"}))).rejects.toMatchObject({code:"REQUEST_TIMEOUT"});
+      await vi.advanceTimersByTimeAsync(12000);await assertion;
+      expect(transport).toHaveBeenCalledTimes(2);expect(client.onSession).not.toHaveBeenCalledWith(null);
+    } finally {vi.useRealTimers();}
+  });
   it("unwraps envelopes and sends bearer credentials without persisting tokens", async () => {
     const transport = vi
       .fn<typeof fetch>()

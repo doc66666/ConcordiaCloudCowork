@@ -24,6 +24,27 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class PermissionOutboxPublisherTest {
+    @Test void deletionPayloadContainsDocumentNotMemberDimensions() throws Exception {
+        var producer = mock(Producer.class);
+        var receipt = mock(SendReceipt.class);
+        when(receipt.getMessageId()).thenReturn(mock(MessageId.class));
+        when(producer.send(any())).thenReturn(receipt);
+        var json = JsonMapper.builder().build();
+        var publisher = new PermissionOutboxPublisher(ClientServiceProvider.loadService(), producer, json, "permission-events");
+        var event = event();
+        event.setEventType(PermissionEventType.DOCUMENT_DELETED);
+        event.setDocumentId(123L); event.setUserId(null); event.setWorkspacePermissionVersion(null);
+        publisher.publishPermissionOutbox(event);
+        var capture = ArgumentCaptor.forClass(Message.class);
+        verify(producer).send(capture.capture());
+        var message = capture.getValue();
+        assertEquals("DOCUMENT_DELETED", message.getTag().orElseThrow());
+        var payload = json.readTree(StandardCharsets.UTF_8.decode(message.getBody().duplicate()).toString());
+        assertEquals(5, payload.size()); assertEquals(123, payload.get("documentId").asLong());
+        assertFalse(payload.has("userId")); assertFalse(payload.has("workspacePermissionVersion"));
+        assertEquals(event.getEventId().toString(), payload.get("eventId").asText());
+    }
+
     @Test void buildsBusinessPayloadAndReturnsReceiptUsingInjectedTopic() throws Exception {
         var provider = ClientServiceProvider.loadService();
         var producer = mock(Producer.class);

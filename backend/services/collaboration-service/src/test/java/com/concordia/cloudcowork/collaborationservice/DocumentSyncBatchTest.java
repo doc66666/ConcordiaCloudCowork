@@ -9,6 +9,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class DocumentSyncBatchTest {
+    @Test void completionCallbackMayImmediatelyStartNextBatch() {
+        var content=mock(DocumentContentService.class);
+        var broadcast=mock(DocumentUpdateBroadcastService.class);
+        var update=new ServerUpdateDto();update.setServerSeq(1);
+        when(content.readAfter(10,0,8)).thenReturn(List.of(update));
+        when(content.readAfter(10,1,8)).thenReturn(List.of());
+        var sent=new CompletableFuture<Void>();
+        when(broadcast.broadcast(update)).thenReturn(sent);
+        var sync=new DocumentUpdateSyncServiceImpl(content,broadcast,Runnable::run,1);
+        var chained=sync.syncOnce(10,0,8).thenCompose(cursor->sync.syncOnce(10,cursor,8));
+        sent.complete(null);
+        assertEquals(1,chained.join());
+    }
     @Test void sequentialDeliveryStopsOnFailureAndKeepsCallerCursor() {
         var content=mock(DocumentContentService.class);
         var broadcast=mock(DocumentUpdateBroadcastService.class);

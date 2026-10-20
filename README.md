@@ -4,6 +4,12 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 ## 当前进度
 
+2026-10-20 架构更新：文档软亲和实验路线正式接纳到日常开发主干 `backend/development`，采用 **Core/Nacos 软亲和选路 + 跨节点共享 Redis 日志 + 提示唤醒/轮询兜底 + PostgreSQL 增量耐久与周期快照分离**。默认 `REALTIME_ROUTING_MODE=soft-affinity`、`DOCUMENT_WAKEUP_ENABLED=true`；无需 Nacos 的单节点调试可显式设置 `REALTIME_ROUTING_MODE=fixed`。不做严格文档单主、强迁已有连接或一台 Java 配一台 PG。
+
+旧实验与分支历史保留；后续验收继续在 `backend/testing`。新代码尚未编译/测试，也未升级当前运行环境，不把此前实验成绩当作新版本成绩。当前决策及边界以[总体架构](docs/03-architecture.md)为准，迁移说明见[实时服务说明](backend/services/collaboration-service/README.md)；升级须停止全部旧版 collaboration 并正常重建 codec，禁止新旧水位语义混跑。
+
+现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。聊天与对象存储附件等产品能力仍待实现。下方早期功能记录不能理解为“项目仍只有认证/会话接入”。
+
 第一阶段已经完成 `core-service` 的认证基础能力：
 
 - 用户注册、登录和 BCrypt 密码校验
@@ -65,7 +71,8 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 
 ```text
 backend/services/core-service/   当前 Java 21 Spring Boot 服务
-backend/services/collaboration-service/ 独立实时服务（票据鉴权、JOIN 文档会话）
+backend/services/collaboration-service/ 独立实时集群（WS、正文同步、归档、快照、恢复）
+backend/services/yjs-codec/      TypeScript 官方 Yjs 算法适配服务
 frontend/web/                   React + TypeScript 基础工作台
 deploy/compose/local/            PostgreSQL、Redis、Nacos 本地环境
 docs/                            架构、实施计划和 API 文档
@@ -73,9 +80,9 @@ docs/                            架构、实施计划和 API 文档
 
 ## 本地基础设施
 
-实时接入已贯通：`POST /api/v1/documents/{documentId}/ws-tickets` 使用 Bearer JWT + 两个客户端 UUID，签发默认 30 秒的 Redis 票据；Netty 升级前消费票据并绑定身份，握手后发送 HELLO。前端发送 JOIN，collaboration 调用 core 内部接口复核当前权限后加入单 JVM 文档会话；支持 PING/PONG、LEAVE 和断线清理。**目前只是会话接入，contentSyncReady=false；持续权限撤销、Yjs 编辑和正文持久化仍未实现。** 两个服务以 local profile 启动即可使用本机开发服务凭据；非本机部署必须配置同一 `INTERNAL_SERVICE_TOKEN` 并隔离内部接口。流程及限制见 [实时服务说明](backend/services/collaboration-service/README.md)。
+实时接入与正文链路已实现：Core 鉴权并选择 WS 节点，签发 30 秒一次性票据；Netty 消费票据后，JOIN 经 OpenFeign 向 Core 复核权限，再加载快照和追赶日志。各节点保存本机 Channel，共享 Redis/PG 正文数据；正文、权限撤销、Presence 与后台持久化均有对应实现。非本机部署必须配置服务凭据、可达的 wss 入口并隔离内部接口。流程、默认配置及新版本尚未验收的边界见 [实时服务说明](backend/services/collaboration-service/README.md)。
 
-最小前端已接入真实后端：登录/会话恢复、空间列表与创建、目录浏览、创建、重命名、移动和永久删除。正文编辑、上传和实时协作尚未接入。
+最小前端已接入登录/会话恢复、空间与文件树 CRUD、Y.Text 正文协作、在线状态及本地草稿；上传、聊天与编辑器交互完善仍是后续工作。
 
 Java 服务启动到 8080 后，在 `frontend/web` 运行 `npm ci`、`npm run dev`，访问 <http://127.0.0.1:5173/>。开发账号、测试命令及功能边界见 [前端使用说明](frontend/web/README.md)。
 

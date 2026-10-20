@@ -43,13 +43,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("file manager interactions", () => {
-  it("shows actual metadata but no fake editor, and viewers have no write actions", async () => {
+  it("shows actual metadata and the collaboration entry, and viewers have no write actions", async () => {
     const user = userEvent.setup();
     render(
       <FileBrowser workspace={{ ...workspace, currentUserRole: "VIEWER" }} />,
     );
     await user.click(await screen.findByRole("button", { name: "项目说明" }));
-    expect(screen.getByText("文档目录条目已就绪")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "协作正文" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "新建文档" })).toBeNull();
     expect(screen.queryByRole("button", { name: "删除 项目说明" })).toBeNull();
   });

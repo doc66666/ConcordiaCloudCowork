@@ -1,7 +1,10 @@
 package com.concordia.cloudcowork.collaborationservice.model.entity;
 
-/** PostgreSQL 中已提交的完整 Yjs 状态，以及它覆盖的连续日志水位。 */
+/** serverSeq 只描述 payload 覆盖的水位；durableSeq 可以更高，其差额保存在增量表。 */
 public class DocumentSnapshot {
+    private long durableSeq;
+    public long getDurableSeq() { return durableSeq; }
+    public void setDurableSeq(long durableSeq) { this.durableSeq = durableSeq; }
     private String recoveryId = "0";
     public String getRecoveryId() { return recoveryId; }
     public void setRecoveryId(String recoveryId) { this.recoveryId = recoveryId; }
@@ -13,7 +16,9 @@ public class DocumentSnapshot {
     public void setGeneration(String generation) { this.generation = generation; }
     private long serverSeq;
     private byte[] payload;
-    public DocumentSnapshot(long serverSeq, byte[] payload) { this.serverSeq = serverSeq; this.payload = payload; }
+    public DocumentSnapshot(long serverSeq, byte[] payload) {
+        this.serverSeq = serverSeq; this.durableSeq = serverSeq; this.payload = payload;
+    }
     public long getServerSeq() { return serverSeq; }
     public void setServerSeq(long serverSeq) { this.serverSeq = serverSeq; }
     public byte[] getPayload() { return payload; }

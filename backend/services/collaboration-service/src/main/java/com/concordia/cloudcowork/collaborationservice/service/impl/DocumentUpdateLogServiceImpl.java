@@ -80,6 +80,17 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
         if (documentId <= 0 || afterServerSeq < 0 || batchSize < 1 || batchSize > 8) {
             throw new IllegalArgumentException("Expected positive document ID, nonnegative cursor and batch size 1..8");
         }
+        return readBatch(documentId, afterServerSeq, batchSize, 8 * 1024 * 1024);
+    }
+
+    @Override public List<ServerUpdateDto> readForArchive(long documentId, long afterServerSeq, int batchSize, int maxBytes) {
+        if (documentId <= 0 || afterServerSeq < 0 || batchSize < 1 || batchSize > 64
+                || maxBytes < RealtimeBinaryCodec.MAX_UPDATE_BYTES || maxBytes > 8 * 1024 * 1024)
+            throw new IllegalArgumentException("Archive batch must be 1..64 records and 1..8 MiB");
+        return readBatch(documentId, afterServerSeq, batchSize, maxBytes);
+    }
+
+    private List<ServerUpdateDto> readBatch(long documentId, long afterServerSeq, int batchSize, int maxBytes) {
         try {
             byte[] headBytes = redis.opsForValue().get(keys.head(documentId));
             if (headBytes == null) throw storageUnavailable();
@@ -93,6 +104,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
                     StreamOffset.create(keys.updates(documentId), ReadOffset.from(afterServerSeq + "-0")));
             if (records == null || records.isEmpty()) throw resyncRequired();
             var result = new ArrayList<ServerUpdateDto>();
+            int payloadBytes = 0;
             long previous = afterServerSeq;
             for (var record : records) {
                 var fields = record.getValue();
@@ -108,6 +120,8 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
                 byte[] payload = fields.get("payload");
                 if (payload == null || payload.length == 0 || payload.length > RealtimeBinaryCodec.MAX_UPDATE_BYTES
                         || !payloadSha256(payload).equals(text(fields.get("payloadSha256")))) throw storageUnavailable();
+                if (payloadBytes + payload.length > maxBytes) break;
+                payloadBytes += payload.length;
                 var update = new ServerUpdateDto();
                 update.setDocumentId(documentId); update.setServerSeq(sequence);
                 update.setClientInstanceId(clientId); update.setClientSeq(clientSeq); update.setPayload(payload);

@@ -221,7 +221,7 @@ public class RealtimeTextHandler
         if(pendingUpdates>=4) throw new RealtimeRequestException(RealtimeErrorCode.SERVER_OVERLOADED,"Too many pending updates");
         long permissionVersion=joinedAccess.getPermissionVersion();
         pendingUpdates++;
-        content.work(()->{
+        content.write(update.getPayload().length,()->{
             if(permissionVersion<connections.getChangeVersion(identity.getWorkspaceId(),identity.getUserId()))
                 throw new RealtimeRequestException(RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE,"Permission changed");
             return content.content().append(update);
@@ -566,6 +566,8 @@ public class RealtimeTextHandler
     public void contentFailure(ChannelHandlerContext ctx,Throwable failure) {
         Throwable cause=DocumentRealtimeService.unwrap(failure);
         if(cause instanceof RealtimeRequestException e) error(ctx,null,e.getCode(),e.getMessage());
+        else if(cause instanceof RejectedExecutionException)
+            error(ctx,null,RealtimeErrorCode.SERVER_OVERLOADED,"Document workers are temporarily busy");
         else error(ctx,null,RealtimeErrorCode.PERSISTENCE_UNAVAILABLE,"Document storage temporarily unavailable");
     }
     private void onLoop(ChannelHandlerContext ctx,Runnable action) {
