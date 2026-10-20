@@ -1,7 +1,7 @@
 // TEST ONLY: loopback WebSocket proxy; static membership and TCP liveness, not a production gateway.
 import http from 'node:http';
 import net from 'node:net';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, rename } from 'node:fs/promises';
 import { performance, monitorEventLoopDelay } from 'node:perf_hooks';
 
 const config=JSON.parse(await readFile(process.argv[2],'utf8'));
@@ -73,6 +73,8 @@ const health=setInterval(()=>config.nodes.forEach((n,index)=>{
   probe.once('error',()=>{alive[index]=false;});probe.once('timeout',()=>{alive[index]=false;probe.destroy();});
 }),250);
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-await writeFile(config.ready,JSON.stringify({port:server.address().port,pid:process.pid,routing:config.routing,transport,tunnel:config.tunnel!==false}));
+const temporaryReady=`${config.ready}.${process.pid}.tmp`;
+await writeFile(temporaryReady,JSON.stringify({port:server.address().port,pid:process.pid,routing:config.routing,transport,tunnel:config.tunnel!==false}));
+await rename(temporaryReady,config.ready);
 process.stdin.resume();
 process.stdin.on('end',()=>{clearInterval(health);loop.disable();for(const socket of sockets) socket.destroy();server.close();});

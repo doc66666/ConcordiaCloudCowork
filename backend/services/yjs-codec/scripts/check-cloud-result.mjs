@@ -17,6 +17,15 @@ const durable = JSON.parse(await readFile(path.join(path.dirname(candidates[0]),
 const cleanup = JSON.parse(await readFile(path.join(path.dirname(candidates[0]), 'cleanup.json'), 'utf8'));
 if (!cleanup.completed || report.cases.length !== 1) throw new Error('Incomplete cleanup or unexpected case count');
 for (const result of report.cases) {
+  if (['affinity','spread'].includes(report.routing)) {
+    const placements=Object.values(result.placement ?? {});
+    if (!report.router || report.router.routing !== report.routing || !placements.length ||
+        placements.length !== result.documentChecks?.length ||
+        placements.reduce((sum,indices)=>sum+indices.length,0) !== result.clients ||
+        placements.some(indices=>indices.some(index=>!Number.isInteger(index) || index<0 || index>=report.nodes.length) ||
+          (report.routing==='affinity' ? new Set(indices).size!==1 : new Set(indices).size!==report.nodes.length)))
+      throw new Error('Routing evidence missing/mismatched; cannot count requested scenario as passed');
+  }
   const expectedDocuments = result.documentChecks?.length ?? 0;
   const checks = durable.filter(d => d.case === result.name && d.verified);
   if (result.status !== 'PASSED' || !expectedDocuments || checks.length !== expectedDocuments ||

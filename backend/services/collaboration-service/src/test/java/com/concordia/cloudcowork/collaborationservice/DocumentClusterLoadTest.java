@@ -164,6 +164,14 @@ class DocumentClusterLoadTest {
         long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
         while(!Files.exists(ready) && router.isAlive() && System.nanoTime()<deadline) Thread.sleep(50);
         assertTrue(router.isAlive() && Files.exists(ready),"Router startup failed");
-        return JSON.readTree(Files.readString(ready));
+        JsonNode readiness = JSON.readTree(Files.readString(ready));
+        assertNotNull(readiness, "Router readiness must not be empty/null");
+        assertTrue(readiness.isObject(), "Router readiness must be an object");
+        assertEquals(routing, readiness.path("routing").asText(), "Router mode mismatch");
+        assertEquals(router.pid(), readiness.path("pid").asLong(), "Router PID mismatch");
+        assertTrue(readiness.path("port").canConvertToInt()
+                && readiness.path("port").asInt() > 0 && readiness.path("port").asInt() <= 65535,
+                "Router port missing/invalid");
+        return readiness;
     }
 }

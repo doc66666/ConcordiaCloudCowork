@@ -8,6 +8,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import path from 'node:path';
 
 const config = JSON.parse(await readFile(process.argv[2], 'utf8'));
+if (['affinity','spread'].includes(config.routing) &&
+    (!config.router || config.router.routing !== config.routing ||
+     !Number.isInteger(config.router.port) || config.router.port < 1 || config.router.port > 65535))
+  throw new Error('Requested routing requires verified router readiness; refusing direct fallback');
 if (!/^it-[a-z0-9-]{1,29}$/.test(config.scope) || !config.nodes?.length || config.nodes.length > 4)
   throw new Error('Only isolated test nodes are allowed');
 const output = path.resolve(config.output);
