@@ -1,0 +1,491 @@
+#!/usr/bin/env python3
+"""Foreground, disposable integration fixture. Always run under the outer supervisor.
+
+Usage: run-integrated-lifecycle.py BASE RUN_DIR PHASE
+PHASE=fixture starts the dependencies, checks them, idles for ten seconds, and exits.
+PHASE=fixture-abort deliberately kills its PostgreSQL leader after readiness to test cleanup.
+Other phases invoke BASE/tools/integrated-phase.sh PHASE as another owned child.
+The outer supervisor enforces total tree RSS, host memory/disk, and the final timeout.
+"""
+import json
+import os
+import pathlib
+import re
+import resource
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import time
+import urllib.request
+
+MIB = 1024 ** 2
+PORTS = (16380, 15433, 18090)
+PASSWORD = "123456"  # Public, disposable test-fixture credential, never a user account.
+
+
+class LifecycleError(RuntimeError):
+    pass
+
+
+class Lifecycle:
+    def __init__(self, base, directory, phase):
+        self.base = base.resolve()
+        self.directory = directory.resolve()
+        self.phase = phase
+        self.started = time.monotonic()
+        self.next_sample = 0.0
+        self.interrupted = False
+        self.children = []
+        self.services = {}
+        self.events = None
+        self.samples = None
+        self.maximum_data = 0
+        self.maximum_logs = {}
+        self.cleanup_errors = []
+        self.injected_dependency_exit = None
+        self.env = dict(os.environ)
+        self.repo = self.base / "repo"
+        self.tools = self.base / "tools"
+        self.logs = self.directory / "logs"
+        self.data = self.directory / "data"
+        self.redis_data = self.data / "redis"
+        self.pg_data = self.data / "postgres"
+        self.sockets = self.directory / "pgsocket"
+        self.tmp = self.directory / "tmp"
+
+    def event(self, kind, **values):
+        self.events.write(json.dumps({
+            "elapsed_seconds": round(time.monotonic() - self.started, 3),
+            "event": kind, **values,
+        }) + "\n")
+        self.events.flush()
+
+    def prepare(self):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", self.phase):
+            raise LifecycleError("Invalid phase name")
+        self.directory.relative_to(self.base)
+        if not self.repo.is_dir():
+            raise LifecycleError("BASE/repo does not exist")
+        if os.geteuid() == 0:
+            raise LifecycleError("PostgreSQL fixture must run as a non-root user")
+        required = [
+            self.tools / "redis/bin/redis-server",
+            self.tools / "redis/bin/redis-cli",
+            *[self.tools / ("postgres/bin/" + name)
+              for name in ("initdb", "postgres", "pg_isready", "createdb", "psql")],
+            self.tools / "node22/bin/node",
+        ]
+        for path in required:
+            if not path.is_file() or not os.access(path, os.X_OK):
+                raise LifecycleError("Missing executable: " + str(path))
+        if self.phase not in ("fixture", "fixture-abort") and \
+                not (self.tools / "integrated-phase.sh").is_file():
+            raise LifecycleError("Missing tools/integrated-phase.sh")
+        for port in PORTS:
+            if not self.port_free(port):
+                raise LifecycleError(f"Port {port} is already occupied; will not reuse or stop it")
+        reserved = (
+            self.logs, self.data, self.sockets, self.tmp,
+            self.directory / "lifecycle-events.jsonl",
+            self.directory / "lifecycle-resources.jsonl",
+            self.directory / "lifecycle-result.json",
+        )
+        if any(path.exists() or path.is_symlink() for path in reserved):
+            raise LifecycleError("Run directory contains prior lifecycle artifacts; use a fresh run")
+        self.directory.mkdir(parents=True, exist_ok=True)
+        for path in (self.logs, self.redis_data, self.sockets, self.tmp):
+            path.mkdir(parents=True, exist_ok=False)
+        self.events = (self.directory / "lifecycle-events.jsonl").open("x", buffering=1)
+        self.samples = (self.directory / "lifecycle-resources.jsonl").open("x", buffering=1)
+        self.env.update({
+            "PATH": ":".join(str(self.tools / name / "bin")
+                             for name in ("node22", "redis", "postgres"))
+                    + ":" + self.env.get("PATH", ""),
+            "TMPDIR": str(self.tmp),
+            "PGPASSWORD": PASSWORD,
+            "PGCONNECT_TIMEOUT": "3",
+            "INTEGRATED_RUN_DIR": str(self.directory),
+            "INTEGRATED_BASE": str(self.base),
+            "NO_PROXY": "127.0.0.1,localhost",
+            "no_proxy": "127.0.0.1,localhost",
+        })
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        fd = os.pidfd_open(os.getpid())
+        try:
+            signal.pidfd_send_signal(fd, 0)
+        finally:
+            os.close(fd)
+        self.event("prepared", phase=self.phase, pgid=os.getpgrp(),
+                   data_limit_bytes=1024 ** 3, log_limit_bytes=32 * MIB)
+
+    @staticmethod
+    def port_free(port):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind(("127.0.0.1", port))
+                return True
+            except OSError:
+                return False
+
+    @staticmethod
+    def directory_bytes(root):
+        def traversal_failed(error):
+            raise error
+
+        size = 0
+        for directory, _, names in os.walk(root, followlinks=False, onerror=traversal_failed):
+            for name in names:
+                try:
+                    info = (pathlib.Path(directory) / name).lstat()
+                except FileNotFoundError:
+                    continue
+                if stat.S_ISREG(info.st_mode):
+                    size += info.st_size
+        return size
+
+    def check(self, force=False):
+        if self.interrupted:
+            raise LifecycleError("INTERRUPTED")
+        now = time.monotonic()
+        if not force and now < self.next_sample:
+            return
+        self.next_sample = now + 1
+        for name, child in self.services.items():
+            code = self.poll(child)
+            if code is not None:
+                raise LifecycleError(f"Dependency {name} exited unexpectedly: {code}")
+        data_bytes = self.directory_bytes(self.data) + self.directory_bytes(self.tmp)
+        self.maximum_data = max(self.maximum_data, data_bytes)
+        sizes = {}
+        if not self.logs.is_dir():
+            raise LifecycleError("Log directory is unavailable")
+        for path in self.logs.glob("*.log"):
+            sizes[path.name] = path.stat().st_size
+            self.maximum_logs[path.name] = max(
+                self.maximum_logs.get(path.name, 0), sizes[path.name])
+        self.samples.write(json.dumps({
+            "elapsed_seconds": round(now - self.started, 3),
+            "data_and_temp_bytes": data_bytes, "log_bytes": sizes,
+            "service_pids": {name: child["proc"].pid for name, child in self.services.items()},
+        }) + "\n")
+        self.samples.flush()
+        if data_bytes > 1024 ** 3:
+            raise LifecycleError("DATA_AND_TEMP_GT_1GIB")
+        oversized = [name for name, size in sizes.items() if size > 32 * MIB]
+        if oversized:
+            raise LifecycleError("LOG_GT_32MIB: " + ", ".join(oversized))
+
+    def launch(self, name, command, *, cwd=None, extra_env=None, service=False,
+               input_bytes=None):
+        self.check()
+        env = dict(self.env)
+        env.update(extra_env or {})
+        log_path = self.logs / (name + ".log")
+        with log_path.open("ab", buffering=0) as log:
+            proc = subprocess.Popen(
+                [str(part) for part in command], cwd=str(cwd or self.repo),
+                env=env, stdin=subprocess.PIPE if input_bytes is not None else subprocess.DEVNULL,
+                stdout=log, stderr=subprocess.STDOUT, close_fds=True,
+            )
+        # Register before any other fallible operation so every child is cleaned up.
+        child = {"name": name, "proc": proc, "fd": None, "log": log_path}
+        self.children.append(child)
+        child["fd"] = os.pidfd_open(proc.pid)
+        # Native PostgreSQL backend processes may later use setsid themselves.
+        # This condition concerns only each foreground leader launched here.
+        if os.getpgid(proc.pid) != os.getpgrp() or os.getsid(proc.pid) != os.getsid(0):
+            raise LifecycleError(f"{name} did not inherit the execution group/session")
+        if service:
+            self.services[name] = child
+        self.event("started", name=name, pid=proc.pid, command=[str(p) for p in command])
+        if input_bytes is not None:
+            try:
+                proc.stdin.write(input_bytes)
+                proc.stdin.close()
+            except BrokenPipeError:
+                pass
+        return child
+
+    def poll(self, child):
+        code = child["proc"].poll()
+        if code is not None and child["fd"] is not None:
+            os.close(child["fd"])
+            child["fd"] = None
+        return code
+
+    def wait_command(self, child, seconds, require_success=True):
+        deadline = time.monotonic() + seconds
+        while True:
+            self.check()
+            code = self.poll(child)
+            if code is not None:
+                self.check(force=True)
+                self.event("finished", name=child["name"], pid=child["proc"].pid, code=code)
+                if require_success and code != 0:
+                    raise LifecycleError(f"{child['name']} failed: exit {code}; see {child['log'].name}")
+                return code
+            if time.monotonic() >= deadline:
+                raise LifecycleError(f"{child['name']} timed out after {seconds}s")
+            time.sleep(0.1)
+
+    def command(self, name, command, seconds=60, require_success=True, **kwargs):
+        return self.wait_command(self.launch(name, command, **kwargs),
+                                 seconds, require_success)
+
+    def ready_command(self, name, command, seconds=30):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            if self.command(name, command, seconds=5, require_success=False) == 0:
+                self.check(force=True)
+                return
+            time.sleep(0.25)
+        raise LifecycleError(name + " readiness deadline exceeded")
+
+    def start_dependencies(self):
+        redis = self.tools / "redis/bin"
+        self.launch("redis", [
+            redis / "redis-server", "--bind", "127.0.0.1", "--port", "16380",
+            "--daemonize", "no", "--protected-mode", "yes", "--dir", self.redis_data,
+            "--save", "", "--appendonly", "yes", "--appendfsync", "always",
+            "--auto-aof-rewrite-percentage", "0", "--maxmemory", "256mb",
+            "--maxmemory-policy", "noeviction", "--requirepass", PASSWORD,
+            "--logfile", "", "--loglevel", "notice",
+        ], service=True)
+        self.ready_command("redis-health", [
+            redis / "redis-cli", "--no-auth-warning", "-h", "127.0.0.1",
+            "-p", "16380", "-a", PASSWORD, "PING",
+        ])
+        # Verify readiness belongs to the newly started server, not another listener.
+        self.command("redis-identity", [
+            redis / "redis-cli", "--no-auth-warning", "-h", "127.0.0.1",
+            "-p", "16380", "-a", PASSWORD, "INFO", "server",
+        ])
+        identity = (self.logs / "redis-identity.log").read_text()
+        if f"process_id:{self.services['redis']['proc'].pid}\n" not in identity:
+            raise LifecycleError("Redis endpoint did not identify our foreground leader")
+
+        pg = self.tools / "postgres/bin"
+        self.command("initdb", [
+            pg / "initdb", "-D", self.pg_data, "-U", "collab_app", "--encoding=UTF8",
+            "--locale=C", "--auth-local=scram-sha-256", "--auth-host=scram-sha-256",
+            "--pwfile=/dev/stdin",
+        ], seconds=90, input_bytes=(PASSWORD + "\n").encode())
+        self.launch("postgres", [
+            pg / "postgres", "-D", self.pg_data, "-h", "127.0.0.1", "-p", "15433",
+            # All clients use TCP; the long workspace path exceeds AF_UNIX limits.
+            "-k", "", "-c", "shared_buffers=128MB", "-c", "work_mem=4MB",
+            "-c", "maintenance_work_mem=64MB", "-c", "max_connections=30",
+            "-c", "max_wal_size=256MB", "-c", "logging_collector=off",
+            "-c", "log_destination=stderr", "-c", "fsync=on",
+            "-c", "synchronous_commit=on", "-c", "full_page_writes=on",
+        ], service=True)
+        self.ready_command("postgres-health", [
+            pg / "pg_isready", "-h", "127.0.0.1", "-p", "15433",
+            "-U", "collab_app", "-d", "postgres", "-t", "2",
+        ], seconds=60)
+        self.command("postgres-identity", [
+            pg / "psql", "-X", "-h", "127.0.0.1", "-p", "15433",
+            "-U", "collab_app", "-d", "postgres", "-A", "-t",
+            "-v", "ON_ERROR_STOP=1", "-c", "SHOW data_directory",
+        ])
+        if (self.logs / "postgres-identity.log").read_text().strip() != str(self.pg_data):
+            raise LifecycleError("PostgreSQL endpoint does not use this run's data directory")
+        if int((self.pg_data / "postmaster.pid").read_text().splitlines()[0]) != \
+                self.services["postgres"]["proc"].pid:
+            raise LifecycleError("PostgreSQL postmaster identity mismatch")
+        self.command("createdb", [
+            pg / "createdb", "-h", "127.0.0.1", "-p", "15433",
+            "-U", "collab_app", "-O", "collab_app", "collaboration",
+        ])
+        self.command("postgres-database", [
+            pg / "psql", "-X", "-h", "127.0.0.1", "-p", "15433",
+            "-U", "collab_app", "-d", "collaboration", "-A", "-t",
+            "-v", "ON_ERROR_STOP=1", "-c", "SELECT current_database(), current_user",
+        ])
+        if (self.logs / "postgres-database.log").read_text().strip() != \
+                "collaboration|collab_app":
+            raise LifecycleError("Unexpected PostgreSQL database/user")
+
+        codec = self.repo / "backend/services/yjs-codec"
+        self.launch("codec", [self.tools / "node22/bin/node", "--import", "tsx", "src/server.ts"],
+                    cwd=codec, service=True, extra_env={
+                        "NODE_OPTIONS": "--max-old-space-size=192",
+                        "CODEC_TOKEN": "local-codec-development-token",
+                        "PORT": "18090", "HOST": "127.0.0.1",
+                    })
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        deadline = time.monotonic() + 30
+        while time.monotonic() < deadline:
+            self.check()
+            try:
+                with opener.open("http://127.0.0.1:18090/health", timeout=0.5) as response:
+                    ready = response.status == 200
+                    response.read(4096)
+                if ready:
+                    self.check(force=True)
+                    self.event("dependencies_ready")
+                    return
+            except (OSError, ValueError):
+                pass
+            time.sleep(0.2)
+        raise LifecycleError("Codec readiness deadline exceeded")
+
+    def execute(self):
+        self.start_dependencies()
+        if self.phase in ("fixture", "fixture-abort"):
+            idle_seconds = 10 if self.phase == "fixture" else 3
+            deadline = time.monotonic() + idle_seconds
+            while time.monotonic() < deadline:
+                self.check()
+                time.sleep(0.1)
+            self.check(force=True)
+            self.event("fixture_idle_completed", seconds=idle_seconds)
+            if self.phase == "fixture-abort":
+                postgres = self.services["postgres"]
+                self.event("injecting_expected_fixture_failure", dependency="postgres",
+                           pid=postgres["proc"].pid, signal="SIGKILL",
+                           purpose="Verify abnormal dependency death and descendant cleanup")
+                signal.pidfd_send_signal(postgres["fd"], signal.SIGKILL)
+                self.injected_dependency_exit = "postgres"
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    self.check(force=True)
+                    time.sleep(0.1)
+                raise LifecycleError("Expected PostgreSQL exit was not observed")
+        else:
+            timeout = int(self.env.get("INTEGRATED_PHASE_TIMEOUT_SECONDS", "1200"))
+            if not 1 <= timeout <= 1700:
+                raise LifecycleError("Phase timeout must be between 1 and 1700 seconds")
+            self.command("phase", ["/bin/bash", self.tools / "integrated-phase.sh", self.phase],
+                         seconds=timeout)
+
+    def send_owned(self, child, sig):
+        try:
+            if self.poll(child) is None:
+                if child["fd"] is None:
+                    # The direct child has not been reaped, so its PID cannot be reused.
+                    child["fd"] = os.pidfd_open(child["proc"].pid)
+                signal.pidfd_send_signal(child["fd"], sig)
+        except ProcessLookupError:
+            pass
+        except Exception as error:
+            self.cleanup_errors.append(f"{child['name']} signal {sig}: {error!r}")
+
+    def cleanup(self):
+        # Signal all owned leaders, even if one fails. Never signal an arbitrary PID,
+        # process name, process group, shared service, or another run's data directory.
+        for child in reversed(self.children):
+            self.send_owned(child, signal.SIGINT if child["name"] == "postgres"
+                            else signal.SIGTERM)
+        for grace, kill in ((8, False), (3, True)):
+            if kill:
+                for child in self.children:
+                    self.send_owned(child, signal.SIGKILL)
+            deadline = time.monotonic() + grace
+            while True:
+                active = []
+                for child in self.children:
+                    try:
+                        if self.poll(child) is None:
+                            active.append(child)
+                    except Exception as error:
+                        self.cleanup_errors.append(f"{child['name']} wait: {error!r}")
+                        active.append(child)
+                if not active:
+                    break
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(0.1)
+            if not active:
+                break
+        for child in self.children:
+            try:
+                child["proc"].wait(timeout=0)
+            except subprocess.TimeoutExpired:
+                self.cleanup_errors.append(child["name"] + " is still alive")
+            except Exception as error:
+                self.cleanup_errors.append(f"{child['name']} final wait: {error!r}")
+            if child["fd"] is not None:
+                try:
+                    os.close(child["fd"])
+                except OSError as error:
+                    self.cleanup_errors.append(f"{child['name']} close: {error!r}")
+                child["fd"] = None
+        deadline = time.monotonic() + 3
+        occupied = []
+        while time.monotonic() < deadline:
+            occupied = [port for port in PORTS if not self.port_free(port)]
+            if not occupied:
+                break
+            time.sleep(0.1)
+        if occupied:
+            self.cleanup_errors.append("Ports not released: " + repr(occupied))
+
+    def run(self):
+        problem = None
+        prepared = False
+        try:
+            self.prepare()
+            prepared = True
+            self.execute()
+        except Exception as error:
+            problem = repr(error)
+        finally:
+            if self.children:
+                try:
+                    self.cleanup()
+                except Exception as error:
+                    self.cleanup_errors.append("Cleanup failed: " + repr(error))
+        result = {
+            "status": "PASS" if problem is None and not self.cleanup_errors else "ABORTED",
+            "phase": self.phase, "reason": problem,
+            "cleanup_errors": self.cleanup_errors,
+            "injected_dependency_exit": self.injected_dependency_exit,
+            "expected_fixture_abort_observed": (
+                self.phase == "fixture-abort"
+                and self.injected_dependency_exit == "postgres"
+                and problem == "LifecycleError('Dependency postgres exited unexpectedly: -9')"
+            ),
+            "owned_leaders_reaped": all(child["proc"].returncode is not None
+                                       for child in self.children),
+            "owned_ports_released": prepared and all(self.port_free(p) for p in PORTS),
+            "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+            "maximum_data_and_temp_bytes": self.maximum_data,
+            "maximum_log_bytes": self.maximum_logs,
+            "elapsed_seconds": round(time.monotonic() - self.started, 3),
+            "children": [{"name": child["name"], "pid": child["proc"].pid,
+                          "exit_code": child["proc"].returncode} for child in self.children],
+        }
+        if result["status"] == "PASS" and not result["owned_ports_released"]:
+            result["status"] = "ABORTED"
+            result["reason"] = "Final port-release verification failed"
+        try:
+            if prepared:
+                (self.directory / "lifecycle-result.json").write_text(
+                    json.dumps(result, indent=2) + "\n")
+        except OSError as error:
+            result["status"] = "ABORTED"
+            result["reason"] = "Could not preserve result: " + repr(error)
+        print(json.dumps(result), flush=True)
+        return 0 if result["status"] == "PASS" else 99
+
+
+def main():
+    if len(sys.argv) != 4:
+        print(__doc__, file=sys.stderr)
+        return 2
+    lifecycle = Lifecycle(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3])
+
+    def stop(_signum, _frame):
+        lifecycle.interrupted = True
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    return lifecycle.run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
