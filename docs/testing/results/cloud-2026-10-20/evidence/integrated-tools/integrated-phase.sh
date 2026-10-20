@@ -39,12 +39,14 @@ case "$1" in
    routing=${BASH_REMATCH[1]}; scenario=${BASH_REMATCH[2]}; seconds=${BASH_REMATCH[3]}
    (( seconds >= 5 && seconds <= 600 )) || exit 2
    if [[ $scenario == hot250-25 || $scenario == hot500-25 ]]; then (( seconds <= 30 )) || exit 2; fi
+   conservative_jvm=true
+   if [[ ${INTEGRATED_ORIGINAL_HEAPS:-false} == true ]]; then conservative_jvm=false; fi
    snapshot_seconds=${INTEGRATED_SNAPSHOT_CONVERGENCE_SECONDS:-0}
    [[ $snapshot_seconds =~ ^[0-9]+$ ]] && (( snapshot_seconds <= 60 )) || exit 2
    export COLLAB_LOAD_TEST=true
    cd "$REPO/backend/services/collaboration-service"
    touch "$INTEGRATED_RUN_DIR/load-start.marker"
-   mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentClusterLoadTest "-Dload.snapshot-convergence-seconds=$snapshot_seconds" -Dload.nodes=2 -Dload.processors=2 -Dload.external-container-sampling=true "-Dload.routing=$routing" "-Dload.cases=$scenario" "-Dload.seconds=$seconds" -Dload.warmup-seconds=5 -Dload.wakeup=true test
+   mvn "${mvn_args[@]}" "${test_args[@]}" "-Dcloud.conservative-jvm=$conservative_jvm" "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentClusterLoadTest "-Dload.snapshot-convergence-seconds=$snapshot_seconds" -Dload.nodes=2 -Dload.processors=2 -Dload.external-container-sampling=true "-Dload.routing=$routing" "-Dload.cases=$scenario" "-Dload.seconds=$seconds" -Dload.warmup-seconds=5 -Dload.wakeup=true test
    node ../yjs-codec/scripts/check-cloud-result.mjs target/cluster-load "$INTEGRATED_RUN_DIR/load-start.marker" | tee "$INTEGRATED_RUN_DIR/load-validity.json"
    node "$BASE/tools/check-integrated-slo.mjs" "$INTEGRATED_RUN_DIR/load-validity.json" | tee "$INTEGRATED_RUN_DIR/load-slo.json"
    ;;
