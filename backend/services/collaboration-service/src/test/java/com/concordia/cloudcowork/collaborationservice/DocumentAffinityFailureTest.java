@@ -78,11 +78,11 @@ class DocumentAffinityFailureTest {
                 assertEquals(java.util.stream.LongStream.rangeClosed(peer.snapshotSeq+1,5).boxed().toList(),peer.received);
                 assertTrue(peer.messages.stream().noneMatch(m->"ERROR".equals(m.path("type").asText())));
             }
-            assertEquals(expectedText,materialize(fixture.mapper.snapshot(10,false,false).getPayload()));
+            assertEquals(expectedText,materialize(fixture.durableSnapshot(10).getPayload()));
             assertEquals(5,fixture.jdbc.queryForObject("SELECT count(*) FROM collaboration.document_update WHERE scope=? AND document_id=10",Integer.class,fixture.scope));
             report.put("verified",List.of("same-document affinity","owned JVM crash","fallback to survivor","duplicate retry",
                     "write on survivor","old/new owner coexistence","cross-node updates after rejoin","missed-hint polling recovery",
-                    "all receiver text","PG snapshot and raw rows"));
+                    "all receiver text","PG snapshot plus durable tail and raw rows"));
             report.put("routing",routerState());report.put("verifiedUpdates",5);report.put("status","PASSED");
             report.put("archiveMode","Initial background archive delayed 60s; explicit checkpoint after failover and split placement");
         } catch(Exception|AssertionError error) {report.put("status","FAILED");report.put("failure",error.toString());throw error;}

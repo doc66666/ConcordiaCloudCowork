@@ -1,6 +1,5 @@
 package com.concordia.cloudcowork.collaborationservice;
 
-import com.concordia.cloudcowork.collaborationservice.client.YjsCodecClient;
 import com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapper;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
@@ -67,18 +66,16 @@ class DocumentCatchupSchedulingTest {
     @Test void archiveUsesFastRevisitOnlyWhileBacklogged() {
         var mapper=mock(DocumentArchiveMapper.class);
         var logs=mock(DocumentUpdateLogService.class);
-        var codec=mock(YjsCodecClient.class);
         var tx=mock(TransactionTemplate.class);
         doAnswer(call->{
             ((java.util.function.Consumer<org.springframework.transaction.TransactionStatus>)call.getArgument(0)).accept(null);
             return null;
         }).when(tx).executeWithoutResult(any());
-        when(mapper.snapshot(10,true,true)).thenReturn(new DocumentSnapshot(0,new byte[]{0,0}));
+        when(mapper.metadata(10,true,true)).thenReturn(new DocumentSnapshot(0,null));
         when(logs.head(10)).thenReturn(16L);
         var update=new ServerUpdateDto();update.setServerSeq(8);update.setPayload(new byte[]{0,0});
         when(logs.readForArchive(10,0,32,1048576)).thenReturn(List.of(update));
-        when(codec.merge(any(),anyList())).thenReturn(new byte[]{0,0});
-        var service=new DocumentArchiveServiceImpl(mapper,logs,codec,tx,1000);
+        var service=new DocumentArchiveServiceImpl(mapper,logs,tx,1000);
         try {
             service.archiveOnce(10);
             verify(mapper).defer(10,100);

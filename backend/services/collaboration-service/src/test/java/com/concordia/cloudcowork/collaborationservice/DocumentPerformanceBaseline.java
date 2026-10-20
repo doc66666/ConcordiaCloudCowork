@@ -132,7 +132,7 @@ final class DocumentPerformanceBaseline {
                 }
             }
             assertEquals(total, fixture.logs.head(10));
-            var snapshot = fixture.mapper.snapshot(10, false, false);
+            var snapshot = fixture.durableSnapshot(10);
             assertEquals(total, snapshot.getServerSeq());
             assertEquals(total, fixture.jdbc.queryForObject(
                     "SELECT count(*) FROM collaboration.document_update WHERE scope=? AND document_id=10", Integer.class, fixture.scope));

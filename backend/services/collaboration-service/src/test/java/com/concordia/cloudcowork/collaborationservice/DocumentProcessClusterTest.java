@@ -135,7 +135,7 @@ class DocumentProcessClusterTest {
                 waitUntil(()->fixture.logs.archived(document.id)==2L*EDITS &&
                         hasReceived(document.a,2L*EDITS) && hasReceived(document.b,2L*EDITS),45,"final archive and delivery");
                 verifyPackets(document,document.a,2L*EDITS);verifyPackets(document,document.b,2L*EDITS);
-                var snapshot=fixture.mapper.snapshot(document.id,false,false);
+                var snapshot=fixture.durableSnapshot(document.id);
                 assertEquals(2L*EDITS,snapshot.getServerSeq());
                 assertEquals(document.corpus.path("expectedText").asText(),materialize(snapshot.getPayload()));
                 assertEquals(2*EDITS,fixture.jdbc.queryForObject(
@@ -149,8 +149,8 @@ class DocumentProcessClusterTest {
             assertNotEquals(crashedPid,restarted.process.pid());
             for(var document:documents) {
                 var peer=connect(restarted,document.id,UUID.randomUUID().toString());
-                assertEquals(2L*EDITS,peer.snapshotSeq);
-                assertEquals(document.corpus.path("expectedText").asText(),materialize(peer.snapshot.toByteArray()));
+                waitUntil(()->hasReceived(peer,2L*EDITS),45,"snapshot plus durable tail after restart");
+                verifyClientText(document,peer);
                 assertFalse(peer.closed.isDone());
             }
             report.put("crashedPid",crashedPid);report.put("restartedPid",restarted.process.pid());

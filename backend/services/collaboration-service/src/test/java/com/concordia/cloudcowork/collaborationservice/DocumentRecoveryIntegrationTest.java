@@ -25,7 +25,7 @@ class DocumentRecoveryIntegrationTest {
         recovery=service(f.logs);f.content.setRecovery(recovery);f.archive.setRecovery(recovery);
     }
     DocumentRecoveryServiceImpl service(DocumentUpdateLogService logs) {
-        var s=new DocumentRecoveryServiceImpl(f.mapper,tasks,logs,f.codec,new DocumentArchiveConfig().documentArchiveTransactions(f.ds),3,100);
+        var s=new DocumentRecoveryServiceImpl(f.mapper,tasks,logs,f.snapshots,new DocumentArchiveConfig().documentArchiveTransactions(f.ds),3,100);
         services.add(s);return s;
     }
     @AfterEach void cleanup() { services.forEach(s->ReflectionTestUtils.invokeMethod(s,"stop"));if(f!=null)f.cleanup(); }
@@ -50,7 +50,10 @@ class DocumentRecoveryIntegrationTest {
         recovery.runOnce(10);assertEquals("PENDING",status());
         recovery.runOnce(10);assertEquals("DEGRADED",status());
         var snapshot=f.content.initialize(10);
-        assertEquals(1,snapshot.getServerSeq());assertNotEquals("0",snapshot.getRecoveryId());
+        assertEquals(0,snapshot.getServerSeq());assertEquals(1,snapshot.getDurableSeq());assertNotEquals("0",snapshot.getRecoveryId());
+        assertEquals(1,f.jdbc.queryForObject("SELECT baseline_seq FROM collaboration.document_recovery WHERE scope=?",Long.class,f.scope));
+        assertArrayEquals(DocumentContentClusterTest.ALPHA,f.jdbc.queryForObject(
+                "SELECT baseline_snapshot FROM collaboration.document_recovery WHERE scope=?",byte[].class,f.scope));
         assertNotEquals(oldGeneration,snapshot.getGeneration());
         assertEquals(2,f.redis.opsForStream().size(f.keys.recoveryEvidence(10,snapshot.getRecoveryId(),"updates")));
         assertEquals(1,f.logs.head(10));
@@ -65,7 +68,7 @@ class DocumentRecoveryIntegrationTest {
     @Test void missingLogThatReappearsResolvesWithoutRollback() {
         String generation=corrupt();
         // Restore the missing historical entry via the existing archive fallback path, then preserve the log generation.
-        var baseline=f.mapper.snapshot(10,false,false);
+        var baseline=f.durableSnapshot(10);
         var updates=new ArrayList<com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto>();
         for(int i=2;i<=3;i++) {
             var u=new com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto();u.setDocumentId(10);u.setServerSeq(i);

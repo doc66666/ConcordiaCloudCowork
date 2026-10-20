@@ -84,7 +84,7 @@ class DocumentClusterLoadTest {
                 if (!"PASSED".equals(run.path("status").asText())) continue;
                 for (var document : run.has("documentChecks") ? run.path("documentChecks") : run.path("documents")) {
                     long id = document.path("id").asLong(), count = document.path("updates").asLong();
-                    var snapshot = fixture.mapper.snapshot(id, false, false);
+                    var snapshot = fixture.durableSnapshot(id);
                     assertNotNull(snapshot); assertEquals(count, snapshot.getServerSeq());
                     assertEquals(count, fixture.jdbc.queryForObject("SELECT count(*) FROM collaboration.document_update WHERE scope=? AND document_id=?", Long.class, fixture.scope, id));
                     var request = HttpRequest.newBuilder(URI.create("http://localhost:18090/materialize"))

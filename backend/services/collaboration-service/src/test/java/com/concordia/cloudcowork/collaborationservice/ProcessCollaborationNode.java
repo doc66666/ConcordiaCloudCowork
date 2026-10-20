@@ -107,8 +107,15 @@ public final class ProcessCollaborationNode {
             var snapshot = registry.timer("ccw.load.store", "operation", "snapshot");
             var defer = registry.timer("ccw.load.store", "operation", "defer");
             return new com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapper(jdbc, scope) {
-                @Override public void save(long id, java.util.List<com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto> updates, byte[] payload) {
-                    save.record(() -> super.save(id, updates, payload));
+                @Override public void saveUpdates(long id, java.util.List<com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto> updates) {
+                    save.record(() -> super.saveUpdates(id, updates));
+                }
+                @Override public com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot metadata(long id,boolean lock,boolean skipLocked) {
+                    return registry.timer("ccw.load.store","operation","metadata").record(()->super.metadata(id,lock,skipLocked));
+                }
+                @Override public boolean saveSnapshot(long id,long expected,String recovery,long seq,byte[] payload,long delay) {
+                    return registry.timer("ccw.load.store","operation","save_snapshot")
+                            .record(()->super.saveSnapshot(id,expected,recovery,seq,payload,delay));
                 }
                 @Override public com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot snapshot(long id, boolean lock, boolean skipLocked) {
                     return snapshot.record(() -> super.snapshot(id, lock, skipLocked));
@@ -134,6 +141,10 @@ public final class ProcessCollaborationNode {
                 })); }
                 @Override public byte[] merge(byte[] snapshot, java.util.List<byte[]> updates) {
                     return merge.record(() -> super.merge(snapshot, updates));
+                }
+                @Override public byte[] mergeSnapshots(byte[] snapshot,byte[] delta) {
+                    return registry.timer("ccw.load.codec","operation","merge_snapshots")
+                            .record(()->super.mergeSnapshots(snapshot,delta));
                 }
             };
         }

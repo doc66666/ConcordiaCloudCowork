@@ -3,6 +3,23 @@ import assert from "node:assert/strict";
 import * as Y from "yjs";
 import { CodecPool } from "../src/pool.js";
 
+test("two snapshots merge through a separate bounded endpoint without relaxing client update size",async()=>{
+  const pool=new CodecPool(),base=new Y.Doc(),tail=new Y.Doc();
+  try {
+    base.getText("content").insert(0,"base");
+    const snapshot=Buffer.from(Y.encodeStateAsUpdate(base)).toString("base64");
+    tail.getText("content").insert(0,"x".repeat(2*1024*1024));
+    const delta=Buffer.from(Y.encodeStateAsUpdate(tail)).toString("base64");
+    const result=await pool.run({path:"/merge-snapshots",body:{snapshot,delta}});
+    assert.equal(result.error,undefined);
+    const view=await pool.run({path:"/materialize",body:{snapshot:result.snapshot,updates:[]}});
+    assert.equal(String(view.text).length,2*1024*1024+4);
+    assert.ok(String(view.text).includes("base"));
+    assert.ok((await pool.run({path:"/validate",body:{update:delta}})).error);
+    assert.ok((await pool.run({path:"/merge-snapshots",body:{snapshot,delta:"AQ=="}})).error);
+  } finally {base.destroy();tail.destroy();pool.close();}
+});
+
 test("legal 4 MiB snapshots survive strict base64 validation without regexp stack exhaustion", async () => {
   const pool=new CodecPool(),doc=new Y.Doc();
   try {

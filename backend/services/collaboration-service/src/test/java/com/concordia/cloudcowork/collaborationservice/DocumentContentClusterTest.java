@@ -46,6 +46,7 @@ class DocumentContentClusterTest {
     HikariDataSource ds; JdbcTemplate jdbc; LettuceConnectionFactory factory; RedisTemplate<String,byte[]> redis;
     DocumentUpdateLogKeys keys; DocumentUpdateLogServiceImpl logs; DocumentArchiveMapper mapper;
     DocumentArchiveServiceImpl archive; DocumentContentServiceImpl content;
+    DocumentSnapshotServiceImpl snapshots;
     YjsCodecClient codec;
     final HttpClient http = HttpClient.newHttpClient();
 
@@ -60,13 +61,15 @@ class DocumentContentClusterTest {
         logs=new DocumentUpdateLogServiceImpl(redis,lc.appendDocumentUpdateScript(),keys);
         mapper=new DocumentArchiveMapper(jdbc,scope);
         codec=new YjsCodecClient("http://localhost:18090","local-codec-development-token");
-        archive=new DocumentArchiveServiceImpl(mapper,logs,codec,ac.documentArchiveTransactions(ds),1000);
+        archive=new DocumentArchiveServiceImpl(mapper,logs,ac.documentArchiveTransactions(ds),1000);
+        snapshots=new DocumentSnapshotServiceImpl(mapper,codec,ac.documentArchiveTransactions(ds),10000);
         content=new DocumentContentServiceImpl(logs,archive,codec);
     }
     @AfterEach void cleanup() {
         for(var peer:peers) if(peer.ws!=null) peer.ws.abort();
         for(var node:nodes) node.stop();
         if(archive!=null) ReflectionTestUtils.invokeMethod(archive,"stop");
+        if(snapshots!=null) ReflectionTestUtils.invokeMethod(snapshots,"stop");
         http.close();
         if(codec!=null) try { codec.close(); } catch(java.io.IOException e) { throw new IllegalStateException(e); }
         if(redis!=null) for(long id:documentIds)
@@ -94,27 +97,30 @@ class DocumentContentClusterTest {
         bob.update(1,BETA); alice.awaitSequence(2); bob.awaitSequence(2);
         archive.archiveOnce(10);
         await(()->alice.messages.stream().anyMatch(m->"2".equals(m.path("data").path("archivedSeq").asText())));
-        assertEquals(2,mapper.snapshot(10,false,false).getServerSeq());
-        assertArrayEquals(codec.merge(new byte[]{0,0},List.of(ALPHA,BETA)),mapper.snapshot(10,false,false).getPayload());
+        assertEquals(2,mapper.metadata(10,false,false).getDurableSeq());
+        assertEquals(0,mapper.metadata(10,false,false).getServerSeq());
+        assertArrayEquals(codec.merge(new byte[]{0,0},List.of(ALPHA,BETA)),durableSnapshot(10).getPayload());
 
         bob.ws.abort(); alice.update(2,BANG); alice.awaitSequence(3);
         Peer reconnect=connect(b); reconnect.awaitSequence(3);
-        assertEquals(2,reconnect.snapshotSeq);
+        assertEquals(0,reconnect.snapshotSeq); // 旧快照 + Redis/PG 尾部增量。
         archive.archiveOnce(10);
         String oldGeneration=content.generation(10);
         redis.delete(List.of(keys.head(10),keys.updates(10),keys.dedup(10),keys.archived(10),keys.generation(10)));
         // 不需要原来的 JVM 内存：JOIN 从独立 PG 快照、归档更新和去重身份重建 Redis。
         var recovered=content.initialize(10);
-        assertEquals(3,recovered.getServerSeq()); assertNotEquals(oldGeneration,recovered.getGeneration());
-        Peer afterLoss=connect(a); assertEquals(3,afterLoss.snapshotSeq);
+        assertEquals(0,recovered.getServerSeq());assertEquals(3,recovered.getDurableSeq());
+        assertNotEquals(oldGeneration,recovered.getGeneration());
+        Peer afterLoss=connect(a);afterLoss.awaitSequence(3);assertEquals(0,afterLoss.snapshotSeq);
         var original=update(alice.clientId,1,ALPHA,recovered.getGeneration());
         assertEquals(1,logs.append(original).getServerSeq());
         original.setGeneration(oldGeneration);
         assertThrows(com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException.class,()->logs.append(original));
-        assertArrayEquals(codec.merge(new byte[]{0,0},List.of(ALPHA,BETA,BANG)),afterLoss.snapshot.toByteArray());
+        assertArrayEquals(codec.merge(new byte[]{0,0},List.of(ALPHA,BETA,BANG)),
+                codec.merge(afterLoss.snapshot.toByteArray(),afterLoss.packets.stream().map(p->Arrays.copyOfRange(p,64,p.length)).toList()));
 
         a.stop(); Node restarted=node(); Peer restartPeer=connect(restarted);
-        assertEquals(3,restartPeer.snapshotSeq);
+        restartPeer.awaitSequence(3);assertEquals(0,restartPeer.snapshotSeq);
     }
     @Test void trimmedHistoryFallsBackToArchiveAndConcurrentRetriesAllocateOnce() throws Exception {
         var baseline=content.initialize(10);
@@ -162,21 +168,25 @@ class DocumentContentClusterTest {
             var snapshot=actual.initialize(10);
             actual.append(update(UUID.randomUUID().toString(),1,ALPHA,snapshot.getGeneration()));
             await(()->actual.archived(10)==1);
-            assertEquals(1,mapper.snapshot(10,false,false).getServerSeq());
+            assertEquals(1,mapper.metadata(10,false,false).getDurableSeq());
         }
     }
     @Test void archiveFailureNeverPublishesDurableProgressAndRetryCommitsAtomically() {
         var snapshot=content.initialize(10);
         content.append(update(UUID.randomUUID().toString(),1,ALPHA,snapshot.getGeneration()));
-        var brokenCodec=mock(YjsCodecClient.class);
-        when(brokenCodec.merge(any(),anyList())).thenThrow(new IllegalStateException("codec unavailable"));
-        var failedArchive=new DocumentArchiveServiceImpl(mapper,logs,brokenCodec,
+        var brokenMapper=spy(mapper);
+        // 真实 INSERT 后抛错：验证事务回滚，不能只 mock 在 SQL 前失败。
+        doAnswer(call->{call.callRealMethod();throw new IllegalStateException("database failure");})
+                .when(brokenMapper).saveUpdates(anyLong(),anyList());
+        var failedArchive=new DocumentArchiveServiceImpl(brokenMapper,logs,
                 new DocumentArchiveConfig().documentArchiveTransactions(ds),1000);
-        assertThrows(IllegalStateException.class,()->failedArchive.archiveOnce(10));
-        assertEquals(0,logs.archived(10)); assertEquals(0,mapper.snapshot(10,false,false).getServerSeq());
-        assertTrue(mapper.readAfter(10,0,8).isEmpty());
-        archive.archiveOnce(10);
-        assertEquals(1,logs.archived(10)); assertEquals(1,mapper.readAfter(10,0,8).size());
+        try {
+            assertThrows(IllegalStateException.class,()->failedArchive.archiveOnce(10));
+            assertEquals(0,logs.archived(10)); assertEquals(0,mapper.metadata(10,false,false).getDurableSeq());
+            assertTrue(mapper.readAfter(10,0,8).isEmpty());
+            archive.archiveOnce(10);
+            assertEquals(1,logs.archived(10)); assertEquals(1,mapper.readAfter(10,0,8).size());
+        } finally { ReflectionTestUtils.invokeMethod(failedArchive,"stop"); }
     }
     @Test void missingHeadAloneCannotEraseSurvivingUnarchivedUpdates() {
         var snapshot=content.initialize(10);
@@ -193,6 +203,15 @@ class DocumentContentClusterTest {
     private ClientUpdateDto update(String client,long seq,byte[] payload,String generation) {
         var update=new ClientUpdateDto(); update.setDocumentId(10); update.setClientInstanceId(client);
         update.setClientSeq(seq); update.setPayload(payload); update.setGeneration(generation); return update;
+    }
+    /** 验收 PostgreSQL 实际可恢复的全文，不要求周期快照已经追平 durable 水位。 */
+    com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot durableSnapshot(long id) {
+        return new DocumentArchiveConfig().documentArchiveTransactions(ds).execute(status->{
+            var state=mapper.snapshot(id,true,false);
+            state.setPayload(snapshots.materializeDurable(id,state));
+            state.setServerSeq(state.getDurableSeq());
+            return state;
+        });
     }
     Node node() throws Exception { return node(30); }
     Node node(long pollMs) throws Exception { var node=new Node(pollMs); nodes.add(node); return node; }

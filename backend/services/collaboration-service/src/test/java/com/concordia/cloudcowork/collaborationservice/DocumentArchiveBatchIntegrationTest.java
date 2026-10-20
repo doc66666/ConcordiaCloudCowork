@@ -22,9 +22,12 @@ class DocumentArchiveBatchIntegrationTest {
         assertThrows(IllegalArgumentException.class,()->f.logs.readAfter(10,0,32));
         assertEquals(8,f.logs.readAfter(10,0,8).size());
         f.archive.archiveOnce(10);
-        assertEquals(32,f.logs.archived(10));assertEquals(32,f.mapper.snapshot(10,false,false).getServerSeq());
+        assertEquals(32,f.logs.archived(10));assertEquals(32,f.mapper.metadata(10,false,false).getDurableSeq());
+        assertEquals(0,f.mapper.snapshot(10,false,false).getServerSeq());
         assertEquals(32,f.jdbc.queryForObject("SELECT count(*) FROM collaboration.document_update WHERE scope=?",Long.class,f.scope));
         f.archive.archiveOnce(10);assertEquals(40,f.logs.archived(10));
+        f.snapshots.compactOnce(10);
+        assertEquals(40,f.mapper.snapshot(10,false,false).getServerSeq());
         assertArrayEquals(f.codec.merge(new byte[]{0,0},List.of(DocumentContentClusterTest.ALPHA)),f.mapper.snapshot(10,false,false).getPayload());
     }
     @Test void archiveByteBudgetReturnsOnlyAContiguousPrefixAndGapStillFails() {

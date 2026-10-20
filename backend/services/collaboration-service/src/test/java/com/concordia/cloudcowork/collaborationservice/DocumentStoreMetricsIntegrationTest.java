@@ -108,20 +108,20 @@ class DocumentStoreMetricsIntegrationTest {
         f.content.append(update); f.content.append(update);
         assertEquals(1, DocumentMetricsTest.count(registry, "append", "success"));
         assertEquals(1, DocumentMetricsTest.count(registry, "append", "duplicate"));
-        var logs = spy(f.logs); var codec = spy(f.codec);
-        var archive = new DocumentArchiveServiceImpl(f.mapper, logs, codec,
+        var logs = spy(f.logs);var mapper=spy(f.mapper);
+        var archive = new DocumentArchiveServiceImpl(mapper, logs,
                 new DocumentArchiveConfig().documentArchiveTransactions(f.ds), 1000);
         archive.setMetrics(metrics);
         try {
-            doThrow(new IllegalStateException("codec offline")).when(codec).merge(any(), anyList());
+            doThrow(new IllegalStateException("SQL offline")).when(mapper).saveUpdates(anyLong(),anyList());
             assertThrows(IllegalStateException.class, () -> archive.archiveOnce(10));
             assertEquals(0, registry.get("ccw.document.archived.updates").counter().count());
-            assertEquals(0, f.mapper.snapshot(10, false, false).getServerSeq());
-            doCallRealMethod().when(codec).merge(any(), anyList());
+            assertEquals(0, f.mapper.metadata(10, false, false).getDurableSeq());
+            doCallRealMethod().when(mapper).saveUpdates(anyLong(),anyList());
             doThrow(new IllegalStateException("watermark publication failed")).when(logs).markArchived(10, 1);
             assertThrows(IllegalStateException.class, () -> archive.archiveOnce(10));
             assertEquals(1, registry.get("ccw.document.archived.updates").counter().count());
-            assertEquals(1, f.mapper.snapshot(10, false, false).getServerSeq());
+            assertEquals(1, f.mapper.metadata(10, false, false).getDurableSeq());
             assertEquals(0, f.logs.archived(10));
             doCallRealMethod().when(logs).markArchived(10, 1);
             archive.archiveOnce(10);

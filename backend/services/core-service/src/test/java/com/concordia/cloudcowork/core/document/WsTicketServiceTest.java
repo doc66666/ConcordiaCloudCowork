@@ -94,6 +94,22 @@ class WsTicketServiceTest {
         verify(values, times(2)).setIfAbsent(anyString(), anyString(), eq(Duration.ofSeconds(30)));
     }
 
+    @Test void routesAfterAuthorizationAndBeforeTicketCreationWithoutChangingIdentity() {
+        var routes=mock(com.concordia.cloudcowork.core.document.service.RealtimeRouteService.class);
+        service.setRoutes(routes);
+        var request=request();request.setFailedEndpoints(java.util.List.of("wss://a.example/realtime"));
+        when(routes.selectEndpoint(10,request.getFailedEndpoints())).thenReturn("wss://b.example/realtime");
+        assertTrue(service.issueTicket(8L,10L,request).getWebSocketUrl().startsWith("wss://b.example/realtime?ticket="));
+        clearInvocations(redis,values,routes);
+        when(routes.selectEndpoint(10,request.getFailedEndpoints())).thenThrow(new WsTicketUnavailableException());
+        assertThrows(WsTicketUnavailableException.class,()->service.issueTicket(8L,10L,request));
+        verifyNoInteractions(redis,values);
+        clearInvocations(routes);
+        when(mapper.findReadableTicketData(8L,10L)).thenReturn(Optional.empty());
+        assertThrows(DocumentNotFoundException.class,()->service.issueTicket(8L,10L,request));
+        verifyNoInteractions(routes);
+    }
+
     @Test
     void invisibleAndMissingDocumentsDoNotTouchRedis() {
         when(mapper.findReadableTicketData(8L, 10L)).thenReturn(Optional.empty());

@@ -184,3 +184,18 @@ it("requests a fresh ticket when retrying after handshake failure", async () => 
   expect(FakeSocket.instances[0].close).toHaveBeenCalled();
   expect(FakeSocket.instances).toHaveLength(2);
 });
+
+it("automatic retry excludes failed endpoints but never includes the bearer ticket",async()=>{
+  render(<RealtimeConnection documentId={10}/>);
+  await userEvent.click(screen.getByRole("button",{name:"建立实时连接"}));
+  await waitFor(()=>expect(FakeSocket.instances).toHaveLength(1));
+  vi.useFakeTimers();
+  request.mockResolvedValue({...ticket,webSocketUrl:"ws://127.0.0.1:8084/realtime?ticket=another-secret"});
+  act(()=>FakeSocket.instances[0].onerror?.());
+  await act(async()=>vi.advanceTimersByTimeAsync(1500));
+  expect(FakeSocket.instances).toHaveLength(2);
+  const body=JSON.parse(request.mock.calls[1][1]?.body as string);
+  expect(body.failedEndpoints).toEqual(["ws://127.0.0.1:8082/realtime"]);
+  expect(JSON.stringify(body)).not.toContain("secret");
+  expect(FakeSocket.instances[1].url).toContain(":8084/");
+});
