@@ -34,7 +34,8 @@ class RealtimeRouteServiceTest {
         assertEquals(chosen,service("soft-affinity").selectEndpoint(10,List.of()));
         String alternate=first.selectEndpoint(10,List.of(chosen));
         assertNotEquals(chosen,alternate);
-        when(discovery.getInstances("collaboration-service")).thenReturn(List.of(node(alternate)));
+        var alternateNodes=List.of(node(alternate));
+        when(discovery.getInstances("collaboration-service")).thenReturn(alternateNodes);
         assertEquals(alternate,first.selectEndpoint(10,List.of()));
         // 节点回来仅影响新票据，不需要移动已有连接。
         when(discovery.getInstances("collaboration-service")).thenReturn(nodes);
@@ -44,8 +45,9 @@ class RealtimeRouteServiceTest {
         String good="wss://a.example/realtime";
         var management=mock(ServiceInstance.class);
         when(management.getMetadata()).thenReturn(Map.of("realtime-public-url","wss://unused.example/realtime","realtime-enabled","false"));
-        when(discovery.getInstances("collaboration-service")).thenReturn(List.of(
-                node("http://internal:8081"),node("wss://a.example/realtime?ticket=secret"),management,node(good)));
+        var candidates=List.of(
+                node("http://internal:8081"),node("wss://a.example/realtime?ticket=secret"),management,node(good));
+        when(discovery.getInstances("collaboration-service")).thenReturn(candidates);
         var routes=service("soft-affinity");
         assertEquals(good,routes.selectEndpoint(10,null));
         assertThrows(WsTicketUnavailableException.class,()->routes.selectEndpoint(10,List.of(good)));
@@ -56,7 +58,8 @@ class RealtimeRouteServiceTest {
         assertEquals("ws://127.0.0.1:8082/realtime",service("fixed").selectEndpoint(10,null));
         verifyNoInteractions(discovery);
         String a="wss://a.example/realtime",b="wss://b.example/realtime";
-        when(discovery.getInstances("collaboration-service")).thenReturn(List.of(node(a),node(b)));
+        var eligibleNodes=List.of(node(a),node(b));
+        when(discovery.getInstances("collaboration-service")).thenReturn(eligibleNodes);
         var spread=service("spread");
         for(int i=0;i<20;i++) {
             assertTrue(List.of(a,b).contains(spread.selectEndpoint(10,null)));
