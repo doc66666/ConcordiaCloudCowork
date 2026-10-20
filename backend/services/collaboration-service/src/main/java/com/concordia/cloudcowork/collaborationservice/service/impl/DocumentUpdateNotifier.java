@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.concurrent.*;
 
-/** Experimental, opt-in latency optimization. Losing any/all hints is safe: polling remains enabled. */
+/** 提示唤醒是默认延迟优化；可关闭。通知不是日志，丢失任何提示仍由轮询补齐。 */
 @Component
 @ConditionalOnProperty(prefix="app.document-log", name={"enabled", "wakeup-enabled"}, havingValue="true")
 public class DocumentUpdateNotifier implements org.springframework.context.SmartLifecycle {

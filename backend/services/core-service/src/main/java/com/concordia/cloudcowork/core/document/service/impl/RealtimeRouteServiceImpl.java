@@ -26,7 +26,7 @@ public class RealtimeRouteServiceImpl implements RealtimeRouteService {
     private final String serviceId;
 
     public RealtimeRouteServiceImpl(ObjectProvider<DiscoveryClient> discovery,
-            @Value("${app.realtime.routing-mode:fixed}") String mode,
+            @Value("${app.realtime.routing-mode:soft-affinity}") String mode,
             @Value("${app.realtime.public-url:ws://127.0.0.1:8082/realtime}") String fixedUrl,
             @Value("${app.realtime.service-id:collaboration-service}") String serviceId) {
         if(!List.of("fixed","spread","soft-affinity").contains(mode))
