@@ -1,0 +1,2 @@
+# Preserve original evidence bytes, including Redis CRLF responses and binary samples.
+evidence/** -text
