@@ -1,89 +1,88 @@
-# 云端并发测试报告：预检门禁阻塞
+# 云端测试阶段报告：编译及独立正确性回归
 
-更新：2026-10-20 14:19 UTC（北京时间 22:19）。本报告替代本次 14:05 UTC 的初始预检报告；GitHub CLI 登录已解除源码克隆阻塞，但资源保护执行仍受阻。
+更新：2026-10-20 14:45 UTC（北京时间 22:45）。这是实际执行结果，不是完整并发验收。此前预检报告保留为 PREVIOUS-PREFLIGHT.md；其中「未安装工具、未编译」已被本报告替代。GitHub 认证阻塞已解决，原始硬资源保护通道仍不可用。
 
-## 摘要
+## 1. 结论和阶段状态
 
-完整克隆成功、版本与历史已核验、独立测试分支已创建。尝试交接脚本的第一条 `deps` 命令，脚本因当前非 root 且无可用 sudo 立即退出 2。没有安装 npm 依赖，没有开始编译、正确性回归、故障测试或压力测试。
+- 两个 Java 服务的主代码和测试代码编译通过，codec TypeScript 编译通过。
+- 最终 **243 项不同测试通过，0 断言失败、0 错误、0 跳过**：codec 5、collaboration 独立 50、core 路由/票据 16、core 其他独立 169、本进程 loopback fixture 3。并非完整后端回归或全量集成通过。
+- 首次 collaboration 50 项执行出现 42 项 Mockito 初始化错误；首次 core 16 项出现 3 项测试 stub 错误。失败证据未删除，修复后原选择全量重跑通过。
+- 编译与正确性回归：部分完成，尚缺真实 Redis/PG/codec 集成一致性验证。
+- 多节点故障验证、分级短测、长时间稳定性测试：全部未执行。没有跳过前置阶段后加压。
+- 正式工作未触发保护阈值。监督器故障注入的 RSS、超时、监控失败保护性中止是预期自测，不能当作后端失败。
+- 没有业务实现修改、断言屏蔽、放宽一致性判据、远端推送、外部服务或专用容器启动。
 
-这不是后端失败、OOM 中止或性能容量结论，而是环境保护前置门禁未满足。没有修改业务代码、削弱资源限额或屏蔽断言。未推送远端。
+## 2. 环境、版本和授权范围
 
-## 1. 源码、分支与历史
+云端命令环境为 Debian 13.6 / Linux 6.18.55 / x86_64。内存总计约 9.7 GiB，无 Swap；正式阶段最低 MemAvailable 约 8.13 GiB。工作区约 32 GiB，正式阶段最少可用约 27.59 GiB。nproc=9 仅代表可见调度能力，不代表独占 9 核。
 
-- 仓库：https://github.com/doc66666/ConcordiaCloudCowork.git
-- 克隆分支：backend/development（不是 main）。使用 HTTPS 完整 single-branch 克隆，未使用 depth/filter；`is-shallow-repository=false`，基线可达提交数 37。
-- 实际 checkout 基线：`aa93985c918b68183487286a78fee82a4f71925a`。
-- 用户要求的 aa93985 与文档要求的 `f8c6dda81b1c6338857bb5270820fbe08484d267` 均经 `git merge-base --is-ancestor` 核验，退出码 0。
-- 克隆后原工作区干净，已从该基线创建 `backend/testing-cloud-concurrency`。本次只新增报告与证据，不改写旧提交；期间没有 pull。
-- 存在 `DocumentReadCoalescingTest.java`、`run-cloud-check.sh`、专用 Compose 配置。已重新阅读 checkout 中的交接文档；架构与保护配置已审阅。
-- 上述 SHA 是实际预检源码基线；没有任何性能场景在该 SHA 上完成，因此不能称为已通过测试的版本。
+官方独立工具：Temurin JDK 21.0.12.1+1、Maven 3.9.16、Node 22.23.3、npm 10.9.9；下载地址及 SHA256/SHA512 校验值见 evidence/verified-downloads.json。只修改本次 PATH/JAVA_HOME，缓存和临时文件均置于专用目录。Docker/Podman/Redis/PostgreSQL 可执行文件未发现，没有安装或改动他人服务。
 
-首次匿名克隆失败后，用户亲自完成 GitHub CLI 设备授权。CLI 的全局 Git 配置写入因只读文件系统失败，改用单条 clone 命令的 credential helper 后克隆成功；没有修改全局 Git 设置，也没有把令牌写入 URL、日志或仓库。授权配置保存在仓库外的独立目录，不包含在本报告或证据包中。
+仓库完整 single-branch 克隆自 backend/development，无 depth/filter，is-shallow=false，原基线 37 个可达提交。源码基线及远端克隆时 HEAD 均为 **aa93985c918b68183487286a78fee82a4f71925a**，已验证包含该提交和 f8c6dda81b1c6338857bb5270820fbe08484d267。之后未拉取或改写历史。
 
-## 2. 实际可见环境
+本地分支 backend/testing-cloud-concurrency。实际阶段 SHA：
+- codec/Java compile：78117efa0a544920582f4133b1822dde9ea546e7；只有监督器新增，业务/测试源码与基线一致。
+- collaboration 50 项失败及启动 agent 后通过、core 初编译：a07cf38d72b6abc39b865e5a7b4b842dc4b1a6f6；启动 agent 为仓库外阶段脚本修正，随后提交记录。
+- core 初轮 16 项：a73b2f98eb6e3140966df51e45bb92d6af211924。
+- core 修复后 16 项：7f00f003970250812506b2e625c812712eb7e5ec。
+- core 169 项：a8ba7b13050ad15a762b5d06ce54dfc2156ca296。
+- loopback 3 项：**795febcfcf3f40c7eec258cd8067270ba64c956d**。这是最后实际运行源码 SHA；之后结果归档提交不是另一次实测。
 
-| 项目 | 结果 |
-| --- | --- |
-| OS / 架构 | Debian GNU/Linux 13.6，Linux 6.18.55，x86_64 |
-| 内存 | 总计约 9.7 GiB，初检可用约 8.7 GiB，无 Swap |
-| 工作盘 | /workspace 约 32 GiB，总可用约 29 GiB |
-| CPU | nproc 返回 9；lscpu 因 sysfs 不可见失败，不代表独占 9 核 |
-| Java | JRE 21.0.12.1；javac 不在 PATH，未确认完整 JDK |
-| Maven | 不在 PATH |
-| Node / npm | v24.19.0 / 11.9.0，不是指定 Node 22 |
-| Docker / Compose | docker 不在 PATH，未取得 daemon、容器清单或数据目录信息 |
-| systemd / cgroup | 命令沙箱 PID 1 为 codex；systemctl=offline；/sys/fs/cgroup 不可见 |
-| 权限 | uid 1000；sudo 不在 PATH |
-| 监听端口 | 仅能检查沙箱可见范围，未见测试端口 15433/16380/18090；不是完整宿主机清单 |
+用户明确同意仅编译和选定独立单测使用保守采样式替代保护，已披露它不等价于 cgroup 硬上限。原 run-cloud-check.sh、Compose 和全部一致性断言保持不变。原脚本 deps 初次因非 root/无 sudo 退出 2；systemd/cgroup 在命令沙箱不可见，提升执行初始化失败，不能据此断言宿主机没有 systemd。未调整沙箱或安全设置。
 
-不得将沙箱现象解释为「宿主机一定没有 systemd」。受支持的提升执行路径曾在 bwrap 初始化时因只读文件系统错误失败，命令未执行；因此宿主机资源控制、服务现状仍不能核验。改变沙箱安全限制不属于测试工具兼容性修复，未尝试绕过。
+GitHub CLI 设备授权由用户亲自完成；实际 scopes 为 gist、read:org、repo、workflow。凭据按 CLI 提示明文保存在仓库外的专用目录，该风险已提前披露。认证配置不包含在报告、Git 或证据包中；授权不代表允许推送或其它任务修改。
 
-JDK/Maven/Node 的缺失可通过标准安装解决，但不能解决当前资源控制通道不可用的问题。仅为了把编译跑起来而绕过保护脚本，同样违反本次约束，故未直接运行 npm ci 或 Maven。
+## 3. 保护实现、运行场景及资源
 
-## 3. 实际执行及未执行项目
+新增 backend/services/yjs-codec/scripts/run-conservative-check.py，仅用于已批准的有限阶段。独立父监督进程每秒读取 /proc，记录子进程树 RSS、MemAvailable、工作盘余量；工作负载独立会话/进程组、nice=10、每阶段明确超时，串行运行。通过 pidfd 保持进程身份，终止仅限已观察到的本次子进程。低于 3 GiB 系统余量、超过 2 GiB 树 RSS、低于 10 GiB 磁盘、超时、监测不可用、清理不可验证即停止。工具安装、正常退出、低 RSS 阈值故障注入、超时及监控失效自测证据均保留。
 
-| 检查 / 阶段 | 状态 | 证据与边界 |
-| --- | --- | --- |
-| 完整 clone、分支、祖先、完整 SHA | 通过 | evidence/source.txt |
-| run-cloud-check.sh 的 bash -n | 通过 | 仅语法检查 |
-| check-cloud-result.mjs 与 summarize-load.mjs 的 node --check | 通过（受限） | 使用现有 Node 24，不是 Node 22 验收 |
-| deps 保护脚本 | 门禁阻塞，退出 2 | 提示需要 root 以配置 systemd 限制；没有执行依赖安装 |
-| Compose config / 实际容器内存限制 | 未执行 | Docker 不可用 |
-| 编译与正确性回归 | 未执行（阶段跳过） | 无 Maven/Surefire 结果，不得说全部 skip 为通过 |
-| 多节点故障验证 | 未执行（阶段跳过） | 未启动 Java 子节点和专用依赖 |
-| 分级短测 | 未执行（阶段跳过） | 没有压力场景或连接 |
-| 长时间稳定性测试 | 未执行（阶段跳过） | 没有 120s/600s 数据 |
+Maven Xmx256m；单个复用测试 fork Xmx384m、DirectMemory128m、Metaspace192m、CodeCache64m、ActiveProcessorCount2；Node主进程384MiB上限。堆限制不等于总 RSS；采样峰值不保证捕获瞬时尖峰，也不能替代硬隔离。没有利用小堆宣称总进程树受硬限制。
 
-这是预检阶段的保护性停止，不是运行中触发 HOST_MEMORY_HEADROOM、DISK_HEADROOM、CONTAINER_OOM 等监控阈值。没有生成 cloud-runs 或 cluster-load 性能报告。
+| 阶段 | 结果 | 监督耗时 s | 采样树 RSS 峰值 MiB | 最低可用 GiB |
+|---|---|---:|---:|---:|
+| codec-deps | PASS | 10.009 | 125.5 | 8.54 |
+| codec-typecheck | PASS | 2.007 | 192.0 | 8.49 |
+| codec-unit | PASS | 3.008 | 263.7 | 8.32 |
+| collaboration-compile | PASS | 59.086 | 361.7 | 8.29 |
+| collaboration-loopback-unit | PASS | 6.017 | 504.5 | 8.14 |
+| collaboration-unit | COMMAND_FAILED | 38.036 | 530.5 | 8.16 |
+| collaboration-unit-startup-agent | PASS | 7.009 | 536.3 | 8.14 |
+| core-compile | PASS | 25.025 | 347.7 | 8.29 |
+| core-extra-unit | PASS | 12.015 | 506.7 | 8.17 |
+| core-unit | COMMAND_FAILED | 7.011 | 493.8 | 8.13 |
+| core-unit-fixed | PASS | 11.011 | 537.6 | 8.14 |
 
-## 4. 指标与瓶颈结论
+这些是编译/单测过程指标，不是服务运行性能。原始每秒资源数据、命令、stdout/stderr、退出状态和 cleanup_verified 位于 evidence/conservative-runs。全部正式阶段结束时 cleanup_verified=true。
 
-有效持续负载、连接数、活跃编辑人数、总更新/s、吞吐、接收/远端 apply p95/p99、durable 延迟、队列/GC、资源曲线、丢更新及文本一致性：全部未测。未测不等于零，也不等于通过。
+测试选择详见 evidence/phase.sh。其余有真实 Redis/PG/MQ、节点子进程、压力驱动器的测试刻意未选择，不是将它们的条件 skip 算成通过。额外 core 21 类仅 mock/MockMvc 或小范围配置上下文；JWT生成一次 RSA2048、BCrypt成本4、少量有界线程，不启动完整服务。loopback 3项是 YjsCodecClientTest（1项、4次本进程临时HTTP请求）与 RealtimeServerTest（2项、127.0.0.1临时WebSocket，1 accept/2 I/O/4 auth线程，队列64）。不连接外部codec或真实存储。WebSocket用例断言正常关闭和绑定失败后事件循环全部终止；监督器另验证测试进程清理。
 
-因此不能给出并发容量或后端瓶颈，不能把部署前置阻塞当作 codec、Redis、PG 或广播瓶颈。没有同环境旧基线对照，不能给出优化提升百分比。历史开发机的指标不属于本轮测试。
+注意：Surefire 目录可能包含前一命令遗留 XML，不应直接累计该目录全部 tests 数；每次命令日志的最终 summary 和 explicit -Dtest 是本轮执行范围。报告 243 为最终成功选择的去重总数，不包含失败重试重复计数。
 
-## 5. 后续运行的不可降低门槛
+## 4. 失败定位与修复
 
-- Linux、systemd、cgroup v2 memory controller；至少 7.5 GiB MemTotal，每条命令开始前至少 5.5 GiB MemAvailable；工作盘和 Docker 数据盘分别至少 10 GiB 空闲。
-- 整个测试进程树总限额 4 GiB，高水位 3500 MiB，禁用其 Swap。Redis 640 MiB、PG 768 MiB、codec 640 MiB，核对实际 Docker HostConfig.Memory/MemorySwap。
-- 给系统、SSH、Docker 与助手预留约 2 GiB，并实时看 MemAvailable。连续两次低于 1.5 GiB、一次低于 1 GiB、磁盘低于 5 GiB、专用容器 OOM/异常退出均停止。
-- 只使用专用数据卷和回环端口，不混跑新旧 collaboration 版本；不重启他人 daemon、不清理他人数据。
-- 发压器堆上限 1 GiB；ELU >0.85、发包调度 p95 偏移 >50ms、GENERATOR_LATE、采样失败/OOM 视为发压端或资源受限，不作为后端极限。
-- 500 连接低写入 case 是全体合计 25 更新/s，不能声称 500 人同时高频编辑，也不验证 500 光标的浏览器展示。
-- 不放宽 apply p95 ≤100ms、p99 ≤250ms、durable p95 ≤2s、600s 无持续增长耐久积压、停写 60s 排空等既定判据。
+1. collaboration 初轮：50项中8通过、42初始化错误、0断言失败、0跳过。日志为 Mockito inline Byte Buddy 无法通过外部进程 self-attach。采用 Mockito 推荐的 JVM 启动时 -javaagent 加载已从 Maven Central 获取的 mockito-core 5.20.0。没有改 MockMaker、关闭校验或降低系统安全设置。相同50项随后全通过。失败和成功日志/XML分目录保留。
+2. core 初轮：16项中13通过、3个 RealtimeRouteServiceTest 报 UnfinishedStubbing。node() 在外层 when(...).thenReturn(...) 尚未结束时执行另一层 stub。修复仅将3处候选节点预先构造；所有原路由稳定性、排除回退、失效关闭及随机候选断言逐条保留。提交7f00f003970250812506b2e625c812712eb7e5ec，原选择16项重跑全通过。
 
-## 6. 下一步三项优先工作
+没有发现可归因于业务实现的一致性断言失败，但独立mock测试通过不能证明跨节点或耐久数据一致性。
 
-当前无有效性能样本，不应凭空指定三项已证实的后端优化。按优先级先建立可验证条件：
+## 5. 容量、吞吐、延迟、一致性及瓶颈
 
-1. 恢复当前云电脑受支持的主机执行能力。验证 systemd、cgroup v2、可设置且实际生效的 MemoryHigh/Max/SwapMax，以及完整宿主机服务和端口清单。若需要改换执行环境，先由用户明确同意；不削弱现有限制。
-2. 在保护条件满足后补齐完整 JDK 21、Maven 3.9.x、Node 22、Docker Engine/Compose v2。使用官方发行包及校验和，限定测试会话 PATH/JAVA_HOME；验证工具版本、Compose config 与实际容器资源限制，再从 deps 起逐阶段执行。
-3. 用有效测试证据选择性能优化。按正确性→故障→短测→长测推进，关键 affinity/spread 场景交替各三次，保存原始报告、Redis 差值、GC/队列/codec/PG 指标；只有指标确认瓶颈后才决定广播、codec 或归档优化，再以相同资源基线验证收益。
+有效且持续的并发容量、连接数/活跃编辑人数/总更新速率、吞吐、远端 apply p95/p99、持久化延迟、耐久队列增长、实际Redis/PG/codec资源及数据一致性：**均未测**。不报告0或用单测运行时间代替性能数据。没有运行500连接，更不声称500人高频协同。
 
-## 7. 清理、归档和权限
+已定位的只是执行环境的动态agent兼容性和测试fixture错误，不是后端性能瓶颈。没有有效同环境旧基线对照，不能报告任何优化提升百分比。
 
-没有创建测试 Java/Node 发压进程、systemd 单元、Docker 容器或数据卷，没有需要停止的测试服务。GitHub CLI 授权进程已退出，克隆已结束。没有全局杀进程、删除测试或非测试数据、修改 SSH、安全设置或 OOM 行为。
+## 6. 后续最值得推进的三项工作及验证
 
-本目录包含中文报告及脱敏 evidence。GitHub 认证配置位于仓库外，不提交、不打包。登录状态实际显示的授权 scopes 为 gist、read:org、repo、workflow，以用户亲自批准的 GitHub 授权页为准。凭据在云端按 CLI 的提示为明文文件保存，此事实已在授权时向用户披露；权限不扩大为其他任务的发送、修改或推送授权。
+目前没有依据宣称三个已证实的性能优化，优先完成能产生可信证据的步骤：
 
-本分支仅记录预检报告，无业务修复 diff。没有自动推送。需要的真正测试原始报告尚不存在。
+1. 固化单测可靠性。保留本轮 Mockito 启动agent方案及route stub修复，在原基线/修复分支使用相同选择、JDK及资源限制复现，确保失败来自已知测试工具而非把断言隐藏。进一步可在CI显式配置同等测试启动参数。
+2. 建立隔离的真实存储正确性环境。最小完整文档集成需 Redis16380(AOF always,maxmemory256MiB)、PG15433(shared_buffers128MiB,max_connections30)、codec18090(heap192MiB)，以及测试JVM中的两个Netty实例。首选恢复受支持的宿主执行并验证systemd/cgroup/Docker；容器硬限额640/768/640MiB，测试进程树4GiB/High3500MiB/Swap0，检查实际限制和只属于本次的卷。若需改成用户态Redis/PG，不可沿用单测授权，应先批准新的安装、全生命周期预算/监督/清理方案；不能先启动后补保护。更小的第一步可仅部署专用 Redis 并运行 DocumentUpdateDedupRedisTest（随机scope、只清理自身key），无需PG/codec/多节点，但同样要先确认服务安装与全生命周期保护。成功标准是原集成组全部一致性断言通过，再做故障恢复。
+3. 依据分层指标定位性能优化。正确性及故障验证通过后再16连接合计50更新/s短测，按原文分级、关键affinity/spread各交替3次，再120/600秒；同步采集驱动ELU/调度偏移、广播队列/GC、codec延迟、Redis/PG耐久指标。驱动ELU>0.85或调度p95>50ms应标注发压端受限。只有证据出现后才选择广播、codec批处理或归档优化，用相同环境对照验证，不预先编造收益。
+
+原文门槛保留：启动MemTotal≥7.5GiB、MemAvailable≥5.5GiB、工作盘及Docker盘各≥10GiB；原加压停止阈值连续两次可用<1.5GiB、一次<1GiB、磁盘<5GiB、专用容器OOM/异常退出。apply p95≤100ms/p99≤250ms、durable p95≤2s、600秒无持续积压、停写60秒排空均不能放宽。500连接case仅全体25更新/s且≤30秒。
+
+## 7. 清理、报告位置与交付
+
+所有本次监督启动的Java/Node/工具进程均已结束，每次清理验证通过；短暂loopback fixture退出，没有常驻测试服务。没有创建Docker容器、卷、systemd单元，不存在需停止的本次外部依赖。仅移动自己产生的pycache到专用工具目录；没有清理他人数据、重启服务或全局杀进程。原失败现场及工具缓存保留。
+
+仓库内报告：docs/testing/results/cloud-2026-10-20/README.md。完整阶段原始证据在其evidence子目录；原始测试target目录也保留。结果将以本地追加提交和完整Git bundle交付，不推送远端。认证目录、Maven代理配置及工具缓存不打包。

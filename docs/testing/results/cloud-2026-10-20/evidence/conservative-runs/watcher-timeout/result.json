@@ -1,0 +1,13 @@
+{
+  "status": "ABORTED",
+  "reason": "TIMEOUT",
+  "exit_code": 99,
+  "command_return_code": -15,
+  "elapsed_seconds": 2.205,
+  "peak_tree_rss_bytes": 15073280,
+  "minimum_mem_available_bytes": 9237602304,
+  "minimum_disk_free_bytes": 30693261312,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false
+}

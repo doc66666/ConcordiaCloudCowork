@@ -1,0 +1,13 @@
+{
+  "status": "ABORTED",
+  "reason": "MONITOR_OR_RUNNER_FAILURE: RuntimeError('intentional harmless monitor failure self-test')",
+  "exit_code": 99,
+  "command_return_code": -15,
+  "elapsed_seconds": 0.203,
+  "peak_tree_rss_bytes": 0,
+  "minimum_mem_available_bytes": 9287282688,
+  "minimum_disk_free_bytes": 29860249600,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false
+}

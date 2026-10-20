@@ -1,0 +1,15 @@
+{
+  "command": [
+    "bash",
+    "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/phase.sh",
+    "codec-deps"
+  ],
+  "cwd": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo",
+  "timeout_seconds": 600.0,
+  "rss_limit_bytes": 2147483648,
+  "minimum_available_bytes": 3221225472,
+  "minimum_disk_bytes": 10737418240,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "purpose": "approved serial compile and standalone unit tests only"
+}

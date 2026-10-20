@@ -1,0 +1,12 @@
+{"elapsed_seconds": 0.002, "tree_rss_bytes": 131072, "mem_available_bytes": 9252069376, "disk_free_bytes": 29633204224, "pids": [13]}
+{"elapsed_seconds": 1.003, "tree_rss_bytes": 100823040, "mem_available_bytes": 9165676544, "disk_free_bytes": 29633179648, "pids": [13]}
+{"elapsed_seconds": 2.004, "tree_rss_bytes": 135020544, "mem_available_bytes": 9124716544, "disk_free_bytes": 29633175552, "pids": [13]}
+{"elapsed_seconds": 3.004, "tree_rss_bytes": 294674432, "mem_available_bytes": 8979324928, "disk_free_bytes": 29633703936, "pids": [13]}
+{"elapsed_seconds": 4.005, "tree_rss_bytes": 340983808, "mem_available_bytes": 8937734144, "disk_free_bytes": 29633687552, "pids": [13]}
+{"elapsed_seconds": 5.006, "tree_rss_bytes": 349315072, "mem_available_bytes": 8927166464, "disk_free_bytes": 29633482752, "pids": [13]}
+{"elapsed_seconds": 6.007, "tree_rss_bytes": 352714752, "mem_available_bytes": 8914632704, "disk_free_bytes": 29633175552, "pids": [13]}
+{"elapsed_seconds": 7.008, "tree_rss_bytes": 481632256, "mem_available_bytes": 8813912064, "disk_free_bytes": 29633105920, "pids": [13, 69, 70]}
+{"elapsed_seconds": 8.009, "tree_rss_bytes": 500789248, "mem_available_bytes": 8799756288, "disk_free_bytes": 29633105920, "pids": [13, 69, 70]}
+{"elapsed_seconds": 9.009, "tree_rss_bytes": 563716096, "mem_available_bytes": 8741359616, "disk_free_bytes": 29633110016, "pids": [13, 69, 70]}
+{"elapsed_seconds": 10.01, "tree_rss_bytes": 359006208, "mem_available_bytes": 8837218304, "disk_free_bytes": 29633089536, "pids": [13]}
+{"elapsed_seconds": 11.011, "tree_rss_bytes": 0, "mem_available_bytes": 9177108480, "disk_free_bytes": 29633200128, "pids": []}
