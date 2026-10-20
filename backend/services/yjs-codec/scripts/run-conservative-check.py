@@ -80,11 +80,15 @@ def remember(table, alive, tracked):
 
 
 def signal_tracked(tracked, sig):
+    errors = []
     for record in tracked.values():
         try:
             signal.pidfd_send_signal(record["fd"], sig)
         except ProcessLookupError:
             pass
+        except OSError as error:
+            errors.append(repr(error))
+    return errors
 
 
 def command_finished(proc):
@@ -103,7 +107,9 @@ def terminate(proc, tracked):
             remember(table, alive, tracked)
             if not alive:
                 return True
-            signal_tracked(tracked, sig)
+            errors = signal_tracked(tracked, sig)
+            if errors:
+                raise RuntimeError("Some pidfd signals failed: " + "; ".join(errors))
             time.sleep(0.2)
     return not members(processes(), proc.pid, tracked)
 
@@ -201,7 +207,10 @@ def main():
             if command_finished(proc):
                 proc.wait()
         for record in tracked.values():
-            os.close(record["fd"])
+            try:
+                os.close(record["fd"])
+            except OSError:
+                pass
     if not cleanup:
         reason = reason or "CLEANUP_UNVERIFIABLE"
     code = 99 if reason else proc.returncode
