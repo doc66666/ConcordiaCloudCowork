@@ -125,6 +125,7 @@ def main():
     ap.add_argument("--timeout", type=float, default=1200)
     # Default remains the original conservative budget; explicit expansion to at most 4096 MiB was user-authorized.
     ap.add_argument("--rss-limit-mib", type=int, default=2048)
+    ap.add_argument("--available-floor-mib", type=int, choices=(2560,3072), default=3072)
     ap.add_argument("command", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     command = a.command[1:] if a.command[:1] == ["--"] else a.command
@@ -133,7 +134,7 @@ def main():
     output = pathlib.Path(a.output)
     output.mkdir(parents=True, exist_ok=False)
     baseline_available, baseline_disk = resources(a.cwd)
-    if baseline_available < 3 * GIB or baseline_disk < 10 * GIB:
+    if baseline_available < a.available_floor_mib * 1024 ** 2 or baseline_disk < 10 * GIB:
         (output / "result.json").write_text(json.dumps({
             "status": "PRECHECK_ABORT", "available": baseline_available,
             "disk_free": baseline_disk, "exit_code": 99
@@ -166,7 +167,7 @@ def main():
     (output / "command.json").write_text(json.dumps({
         "command": command, "cwd": a.cwd, "timeout_seconds": a.timeout,
         "rss_limit_bytes": a.rss_limit_mib * 1024 ** 2,
-        "minimum_available_bytes": 3 * GIB, "minimum_disk_bytes": 10 * GIB,
+        "minimum_available_bytes": a.available_floor_mib * 1024 ** 2, "minimum_disk_bytes": 10 * GIB,
         "sample_interval_seconds": 1, "hard_memory_limit": False,
         "purpose": "approved integrated lifecycle: all dependency and test descendants in one invocation"
     }, indent=2))
@@ -197,7 +198,7 @@ def main():
                     reason = "USER_CANCELLED"
                 elif interrupted:
                     reason = "INTERRUPTED"
-                elif available < 3 * GIB:
+                elif available < a.available_floor_mib * 1024 ** 2:
                     reason = "MEMAVAILABLE_LT_3GIB"
                 elif rss > a.rss_limit_mib * 1024 ** 2:
                     reason = "TREE_RSS_LIMIT"
