@@ -140,8 +140,7 @@ class DocumentMetricsTest {
                 assertEquals(1, registry.get("ccw.document.local.connections").gauge().value());
                 assertTrue(Double.isNaN(registry.get("ccw.document.delivery.lag").gauge().value()));
                 verifyNoInteractions(content, sync); // 抓取本身不触发 I/O。
-                when(content.generation(10)).thenReturn("g"); when(content.head(10)).thenReturn(10L);
-                when(content.archived(10)).thenReturn(3L);
+                when(content.watermarks(10)).thenReturn(new com.concordia.cloudcowork.collaborationservice.model.dto.DocumentWatermarksDto("g",10,3));
                 when(sync.syncOnce(10, 0, 8)).thenReturn(CompletableFuture.completedFuture(8L));
                 when(sync.syncOnce(10, 8, 8)).thenReturn(CompletableFuture.completedFuture(10L));
                 ReflectionTestUtils.invokeMethod(service, "tick");

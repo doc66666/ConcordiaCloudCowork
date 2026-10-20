@@ -66,6 +66,7 @@ public class DocumentContentServiceImpl implements DocumentContentService {
         return batch;
     }
     public String generation(long id) { return logs.generation(id); }
+    public DocumentWatermarksDto watermarks(long id) { return logs.watermarks(id); }
     public long head(long id) {
         Long head=logs.head(id);
         if(head==null) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Document log needs recovery");

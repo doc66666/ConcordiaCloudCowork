@@ -4,6 +4,7 @@ import com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestE
 import com.concordia.cloudcowork.collaborationservice.model.dto.ClientUpdateDto;
 import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentUpdateAppendResultDto;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
+import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentWatermarksDto;
 import com.concordia.cloudcowork.collaborationservice.model.enums.DocumentUpdateAppendStatus;
 import com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode;
 import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeBinaryCodec;
@@ -143,6 +144,23 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
     @Override public Long head(long documentId) {
         byte[] value = redis.opsForValue().get(keys.head(documentId));
         return value == null ? null : Long.parseLong(new String(value, StandardCharsets.UTF_8));
+    }
+    @Override public DocumentWatermarksDto watermarks(long documentId) {
+        try {
+            // 一个 Redis 命令、同一个 hash slot。Lua 追加/删除/恢复不能插入 MGET 内部。
+            var values = redis.opsForValue().multiGet(List.of(
+                    keys.generation(documentId), keys.head(documentId), keys.archived(documentId)));
+            if (values == null || values.size() != 3 || values.get(0) == null) throw resyncRequired();
+            String generation = text(values.get(0));
+            if ("DELETED".equals(generation)) throw documentDeleted();
+            if ("RECOVERING".equals(generation) || values.get(1) == null) throw resyncRequired();
+            long head = Long.parseLong(text(values.get(1)));
+            long archived = values.get(2) == null ? 0 : Long.parseLong(text(values.get(2)));
+            if (generation.isBlank() || head < 0 || archived < 0 || archived > head) throw resyncRequired();
+            return new DocumentWatermarksDto(generation, head, archived);
+        } catch (DataAccessException | NumberFormatException e) {
+            throw storageUnavailable();
+        }
     }
     @Override public String generation(long documentId) {
         byte[] value=redis.opsForValue().get(keys.generation(documentId));

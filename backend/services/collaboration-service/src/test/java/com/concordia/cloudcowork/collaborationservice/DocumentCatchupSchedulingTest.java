@@ -2,6 +2,7 @@ package com.concordia.cloudcowork.collaborationservice;
 
 import com.concordia.cloudcowork.collaborationservice.mapper.DocumentArchiveMapper;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
+import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentWatermarksDto;
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
 import com.concordia.cloudcowork.collaborationservice.service.*;
 import com.concordia.cloudcowork.collaborationservice.service.impl.*;
@@ -17,9 +18,7 @@ class DocumentCatchupSchedulingTest {
     @Test void drainsBacklogWithinBudgetAndContinuesFromSavedCursorNextTick() {
         var content=mock(DocumentContentService.class);
         var sync=mock(DocumentUpdateSyncService.class);
-        when(content.generation(10)).thenReturn("generation");
-        when(content.head(10)).thenReturn(40L);
-        when(content.archived(10)).thenReturn(0L);
+        when(content.watermarks(10)).thenReturn(new DocumentWatermarksDto("generation",40,0));
         when(sync.syncOnce(eq(10L),anyLong(),eq(8)))
                 .thenAnswer(call->CompletableFuture.completedFuture((long)call.getArgument(1)+8));
         var service=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,Runnable::run,100);
@@ -48,8 +47,7 @@ class DocumentCatchupSchedulingTest {
     @Test void emptyBatchDoesNotSpinEvenIfSampledHeadIsAhead() {
         var content=mock(DocumentContentService.class);
         var sync=mock(DocumentUpdateSyncService.class);
-        when(content.generation(10)).thenReturn("generation");
-        when(content.head(10)).thenReturn(40L);
+        when(content.watermarks(10)).thenReturn(new DocumentWatermarksDto("generation",40,0));
         when(sync.syncOnce(10,0,8)).thenReturn(CompletableFuture.completedFuture(0L));
         var service=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,Runnable::run,100);
         var channel=new EmbeddedChannel();

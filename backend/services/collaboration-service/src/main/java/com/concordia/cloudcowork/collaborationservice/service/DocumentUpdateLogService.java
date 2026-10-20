@@ -3,6 +3,7 @@ package com.concordia.cloudcowork.collaborationservice.service;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ClientUpdateDto;
 import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentUpdateAppendResultDto;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
+import com.concordia.cloudcowork.collaborationservice.model.dto.DocumentWatermarksDto;
 import java.util.List;
 
 public interface DocumentUpdateLogService {
@@ -20,6 +21,8 @@ public interface DocumentUpdateLogService {
     List<ServerUpdateDto> readForArchive(long documentId, long afterServerSeq, int batchSize, int maxBytes);
 
     Long head(long documentId);
+    /** 单次 MGET 原子读取同 slot 的三项状态，不跨多个往返拼凑不同代次的水位。 */
+    DocumentWatermarksDto watermarks(long documentId);
     String generation(long documentId);
     long archived(long documentId);
     /** 以下恢复方法只允许在 PostgreSQL 对应文档行锁内、且 head 缺失时调用。 */

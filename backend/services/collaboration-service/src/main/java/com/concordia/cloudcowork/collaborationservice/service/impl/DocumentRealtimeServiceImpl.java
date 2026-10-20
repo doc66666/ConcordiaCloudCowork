@@ -36,6 +36,8 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     private int maxBatchesPerRound=8;
     @Value("${app.document-log.sync-round-budget-ms:50}")
     private long roundBudgetMs=50;
+    @Value("${app.document-log.progress-heartbeat-ms:1000}")
+    private long progressHeartbeatMs=1000;
     private final ConcurrentHashMap<Long,Room> rooms=new ConcurrentHashMap<>();
     @Autowired
     public void bindMetrics(DocumentMetrics metrics) {
@@ -70,6 +72,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
         final Map<ChannelId,Channel> channels=new HashMap<>();
         long cursor,rewind=Long.MAX_VALUE,nextAttempt;
         long observedHead, observedArchived, observedAt;
+        long membershipVersion, progressVersion=-1, progressHead=-1, progressArchived=-1, progressAt;
         final long createdAt = System.nanoTime();
         int failures;
         boolean busy, wakePending;
@@ -138,6 +141,8 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
             throw new IllegalArgumentException("Write budget must be 1..64 MiB and queue wait 25..5000ms");
         if(maxBatchesPerRound<1 || maxBatchesPerRound>64 || roundBudgetMs<1 || roundBudgetMs>1000)
             throw new IllegalArgumentException("Sync batches must be 1..64 and round budget 1..1000ms");
+        if(progressHeartbeatMs<100 || progressHeartbeatMs>5000)
+            throw new IllegalArgumentException("Progress heartbeat must be 100..5000ms");
         timer.scheduleWithFixedDelay(this::tick,pollMs,pollMs,TimeUnit.MILLISECONDS);
     }
     @PreDestroy void stop() { timer.shutdownNow(); rooms.values().forEach(r->{synchronized(r){r.channels.values().forEach(Channel::close);}}); }
@@ -150,6 +155,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
             if(room==null) room=new Room(snapshotSeq,generation);
             synchronized(room) {
                 room.channels.put(channel.id(),channel);
+                room.membershipVersion++;
                 // 新连接需要从自己的快照追赶。已追上的连接按 lastSent 去重，不重复应用。
                 if(room.busy) room.rewind=Math.min(room.rewind,snapshotSeq);
                 else room.cursor=Math.min(room.cursor,snapshotSeq);
@@ -175,27 +181,44 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     }
     private void round(long id,Room room) {
         final long cursor;
+        final long membershipVersion;
         synchronized(room) {
             if(room.busy || room.channels.isEmpty() || room.nextAttempt>System.nanoTime()) return;
             room.busy=true; cursor=room.cursor;
+            membershipVersion=room.membershipVersion;
             room.wakePending=false;
         }
         readWork(()->{
-            if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
-            long[] marks={content.head(id),content.archived(id)};
-            if(!room.generation.equals(content.generation(id))) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
+            var marks=content.watermarks(id);
+            if(!room.generation.equals(marks.getGeneration())) throw new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed");
             return marks;
         })
             .thenCompose(watermarks->{
                 synchronized (room) {
-                    room.observedHead = watermarks[0]; room.observedArchived = watermarks[1];
+                    room.observedHead = watermarks.getHead(); room.observedArchived = watermarks.getArchived();
                     room.observedAt = System.nanoTime();
                 }
-                if(watermarks[0]<cursor) return CompletableFuture.<Long>failedFuture(
+                if(watermarks.getHead()<cursor) return CompletableFuture.<Long>failedFuture(
                     new RealtimeRequestException(RealtimeErrorCode.RESYNC_REQUIRED,"Log generation changed; reconnect"));
                 long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(roundBudgetMs);
-                return drain(id,cursor,watermarks[0],maxBatchesPerRound,deadline).thenApply(next->{
-                    for(Channel channel:channels(room)) dispatch(channel,h->h.contentProgress(channel.pipeline().context(h),watermarks[0],watermarks[1],room.generation));
+                var delivery=watermarks.getHead()==cursor ? CompletableFuture.completedFuture(cursor)
+                        : drain(id,cursor,watermarks.getHead(),maxBatchesPerRound,deadline);
+                return delivery.thenApply(next->{
+                    boolean notify;
+                    synchronized(room) {
+                        long now=System.nanoTime();
+                        notify=room.progressVersion!=membershipVersion || room.progressHead!=watermarks.getHead()
+                                || room.progressArchived!=watermarks.getArchived()
+                                || now-room.progressAt>=TimeUnit.MILLISECONDS.toNanos(progressHeartbeatMs);
+                        if(notify) {
+                            // 只确认本轮开始前的成员版本；处理中新增的连接下一轮仍会收到进度。
+                            room.progressVersion=membershipVersion;
+                            room.progressHead=watermarks.getHead(); room.progressArchived=watermarks.getArchived();
+                            room.progressAt=now;
+                        }
+                    }
+                    if(notify) for(Channel channel:channels(room)) dispatch(channel,h->h.contentProgress(
+                            channel.pipeline().context(h),watermarks.getHead(),watermarks.getArchived(),room.generation));
                     return next;
                 });
             }).whenComplete((next,failure)->{

@@ -15,7 +15,7 @@ class DocumentOptimizationTest {
     @Test void rejectingWritesDoesNotBlockReadPumpOrRunWriteOnCaller() {
         var content = mock(DocumentContentService.class);
         var sync = mock(DocumentUpdateSyncService.class);
-        when(content.generation(10)).thenReturn("g"); when(content.head(10)).thenReturn(1L);
+        when(content.watermarks(10)).thenReturn(new com.concordia.cloudcowork.collaborationservice.model.dto.DocumentWatermarksDto("g",1,0));
         when(sync.syncOnce(10,0,8)).thenReturn(CompletableFuture.completedFuture(1L));
         Executor full = task -> { throw new RejectedExecutionException("full"); };
         var service = new DocumentRealtimeServiceImpl(content,sync,Runnable::run,full,100);

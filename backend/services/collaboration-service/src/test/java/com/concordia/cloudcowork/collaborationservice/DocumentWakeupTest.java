@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DocumentWakeupTest {
     @Test void thousandsOfHintsCoalesceWithoutLosingAWakeupDuringAnInflightRead() throws Exception {
         var content=mock(DocumentContentService.class);var sync=mock(DocumentUpdateSyncService.class);
-        when(content.generation(10)).thenReturn("g");when(content.head(10)).thenReturn(1L,2L);
+        when(content.watermarks(10)).thenReturn(new DocumentWatermarksDto("g",1,0),new DocumentWatermarksDto("g",2,0));
         var first=new CompletableFuture<Long>();var second=new CompletableFuture<Long>();
         when(sync.syncOnce(10,0,8)).thenReturn(first);when(sync.syncOnce(10,1,8)).thenReturn(second);
         var pump=new DocumentRealtimeServiceImpl(content,sync,Runnable::run,Runnable::run,100);
