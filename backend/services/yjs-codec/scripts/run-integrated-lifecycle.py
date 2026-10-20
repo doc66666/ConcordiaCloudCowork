@@ -19,6 +19,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+import uuid
 
 MIB = 1024 ** 2
 PORTS = (16380, 15433, 18090)
@@ -34,6 +35,7 @@ class Lifecycle:
         self.base = base.resolve()
         self.directory = directory.resolve()
         self.phase = phase
+        self.ports = PORTS + ((18080, 18091, 18092) if phase == "real-core" else ())
         self.started = time.monotonic()
         self.next_sample = 0.0
         self.interrupted = False
@@ -45,7 +47,11 @@ class Lifecycle:
         self.maximum_logs = {}
         self.cleanup_errors = []
         self.injected_dependency_exit = None
-        self.env = dict(os.environ)
+        blocked_prefixes = ("SPRING_", "NACOS_", "APP_", "DOCUMENT_", "YJS_", "REDIS_",
+                            "POSTGRES_", "COLLAB_", "PERMISSION_MQ_", "ROCKETMQ_", "REAL_CORE_FLOW_")
+        self.env = {key: value for key, value in os.environ.items()
+                    if not key.startswith(blocked_prefixes)
+                    and key not in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS") }
         self.repo = self.base / "repo"
         self.tools = self.base / "tools"
         self.logs = self.directory / "logs"
@@ -83,7 +89,7 @@ class Lifecycle:
         if self.phase not in ("fixture", "fixture-abort") and \
                 not (self.tools / "integrated-phase.sh").is_file():
             raise LifecycleError("Missing tools/integrated-phase.sh")
-        for port in PORTS:
+        for port in self.ports:
             if not self.port_free(port):
                 raise LifecycleError(f"Port {port} is already occupied; will not reuse or stop it")
         reserved = (
@@ -162,10 +168,14 @@ class Lifecycle:
         sizes = {}
         if not self.logs.is_dir():
             raise LifecycleError("Log directory is unavailable")
-        for path in self.logs.glob("*.log"):
-            sizes[path.name] = path.stat().st_size
-            self.maximum_logs[path.name] = max(
-                self.maximum_logs.get(path.name, 0), sizes[path.name])
+        log_paths = list(self.logs.glob("*.log"))
+        for service in ("collaboration-service", "core-service"):
+            target = self.repo / "backend/services" / service / "target"
+            log_paths.extend(target.rglob("*.log"))
+        for path in log_paths:
+            name = str(path.relative_to(self.base))
+            sizes[name] = path.stat().st_size
+            self.maximum_logs[name] = max(self.maximum_logs.get(name, 0), sizes[name])
         self.samples.write(json.dumps({
             "elapsed_seconds": round(now - self.started, 3),
             "data_and_temp_bytes": data_bytes, "log_bytes": sizes,
@@ -333,8 +343,79 @@ class Lifecycle:
             time.sleep(0.2)
         raise LifecycleError("Codec readiness deadline exceeded")
 
+    def ready_http(self, name, url, seconds=90):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            self.check()
+            try:
+                with opener.open(url, timeout=0.5) as response:
+                    body = response.read(4096)
+                    if response.status == 200 and b'"UP"' in body:
+                        self.event("application_ready", name=name)
+                        return
+            except (OSError, ValueError):
+                pass
+            time.sleep(0.2)
+        raise LifecycleError(name + " HTTP readiness deadline exceeded")
+
+    def start_real_applications(self):
+        pg = self.tools / "postgres/bin"
+        self.command("create-core-db", [pg / "createdb", "-h", "127.0.0.1", "-p", "15433",
+                     "-U", "collab_app", "-O", "collab_app", "core_flow"])
+        keys = self.data / "ephemeral-jwt"
+        keys.mkdir(mode=0o700)
+        self.command("generate-fixture-key", ["openssl", "genpkey", "-algorithm", "RSA",
+                     "-pkeyopt", "rsa_keygen_bits:2048", "-out", keys / "private.pem"])
+        self.command("derive-fixture-public-key", ["openssl", "pkey", "-in", keys / "private.pem",
+                     "-pubout", "-out", keys / "public.pem"])
+        scope = "it-" + uuid.uuid4().hex[:20]
+        self.env.update({
+            "JWT_PRIVATE_KEY_LOCATION": "file:" + str(keys / "private.pem"),
+            "JWT_PUBLIC_KEY_LOCATION": "file:" + str(keys / "public.pem"),
+            "INTERNAL_SERVICE_TOKEN": "isolated-real-core-fixture-token",
+            "DOCUMENT_LOG_SCOPE": scope,
+            "REAL_CORE_DOCUMENT_FLOW_IT": "true",
+            "REAL_CORE_FLOW_CORE_URL": "http://127.0.0.1:18080",
+            "REAL_CORE_FLOW_WS_URL": "ws://127.0.0.1:18092/realtime",
+            "REAL_CORE_FLOW_ARCHIVE_JDBC_URL": "jdbc:postgresql://127.0.0.1:15433/collaboration",
+            "REAL_CORE_FLOW_ARCHIVE_USER": "collab_app", "REAL_CORE_FLOW_ARCHIVE_PASSWORD": PASSWORD,
+            "REAL_CORE_FLOW_SCOPE": scope, "REAL_CORE_FLOW_CODEC_URL": "http://127.0.0.1:18090",
+            "REAL_CORE_FLOW_CODEC_TOKEN": "local-codec-development-token",
+        })
+        java = [self.tools / "jdk21/bin/java", "-Xmx256m", "-XX:MaxDirectMemorySize=64m",
+                "-XX:MaxMetaspaceSize=192m", "-XX:ReservedCodeCacheSize=64m",
+                "-XX:ActiveProcessorCount=2", "-XX:+ExitOnOutOfMemoryError",
+                "-Djava.io.tmpdir=" + str(self.tmp), "-jar"]
+        common = ["--server.address=127.0.0.1", "--server.tomcat.threads.max=8",
+                  "--server.tomcat.threads.min-spare=1", "--server.tomcat.max-connections=64",
+                  "--spring.cloud.nacos.discovery.enabled=false", "--app.rocketmq.enabled=false",
+                  "--spring.data.redis.host=127.0.0.1", "--spring.data.redis.port=16380",
+                  "--spring.data.redis.password=" + PASSWORD]
+        self.launch("real-core", java + [self.repo / "backend/services/core-service/target/core-service-0.1.0-SNAPSHOT.jar"]
+                    + common + ["--spring.profiles.active=local", "--server.port=18080",
+                    "--app.realtime.routing-mode=fixed", "--app.realtime.public-url=ws://127.0.0.1:18092/realtime",
+                    "--spring.datasource.url=jdbc:postgresql://127.0.0.1:15433/core_flow",
+                    "--spring.datasource.username=collab_app", "--spring.datasource.password=" + PASSWORD,
+                    "--spring.datasource.hikari.maximum-pool-size=2", "--spring.datasource.hikari.minimum-idle=1"], service=True)
+        self.ready_http("real-core", "http://127.0.0.1:18080/actuator/health")
+        self.launch("real-collaboration", java + [self.repo / "backend/services/collaboration-service/target/collaboration-service-0.1.0-SNAPSHOT.jar"]
+                    + common + ["--spring.profiles.active=local,realtime-dev,content", "--server.port=18091",
+                    "--app.realtime.port=18092", "--app.document-log.redis.host=127.0.0.1",
+                    "--app.document-log.redis.port=16380", "--app.document-log.redis.password=" + PASSWORD,
+                    "--app.document-log.postgres.url=jdbc:postgresql://127.0.0.1:15433/collaboration?socketTimeout=15",
+                    "--app.document-log.postgres.username=collab_app", "--app.document-log.postgres.password=" + PASSWORD,
+                    "--app.document-log.codec.url=http://127.0.0.1:18090",
+                    "--app.document-log.codec.token=local-codec-development-token",
+                    "--spring.cloud.discovery.client.simple.instances.core-service[0].uri=http://127.0.0.1:18080"], service=True)
+        self.ready_http("real-collaboration", "http://127.0.0.1:18091/actuator/health")
+        self.event("real_core_chain_ready", scope=scope, real_core=True, real_ticket=True, mq=False,
+                   core_database="core_flow", archive_database="collaboration")
+
     def execute(self):
         self.start_dependencies()
+        if self.phase == "real-core":
+            self.start_real_applications()
         if self.phase in ("fixture", "fixture-abort"):
             idle_seconds = 10 if self.phase == "fixture" else 3
             deadline = time.monotonic() + idle_seconds
@@ -417,7 +498,7 @@ class Lifecycle:
         deadline = time.monotonic() + 3
         occupied = []
         while time.monotonic() < deadline:
-            occupied = [port for port in PORTS if not self.port_free(port)]
+            occupied = [port for port in self.ports if not self.port_free(port)]
             if not occupied:
                 break
             time.sleep(0.1)
@@ -451,7 +532,7 @@ class Lifecycle:
             ),
             "owned_leaders_reaped": all(child["proc"].returncode is not None
                                        for child in self.children),
-            "owned_ports_released": prepared and all(self.port_free(p) for p in PORTS),
+            "owned_ports_released": prepared and all(self.port_free(p) for p in self.ports),
             "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
             "maximum_data_and_temp_bytes": self.maximum_data,
             "maximum_log_bytes": self.maximum_logs,
