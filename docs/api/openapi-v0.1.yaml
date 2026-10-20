@@ -969,6 +969,14 @@ components:
       additionalProperties: false
       required: [deviceId, clientInstanceId]
       properties:
+        failedEndpoints:
+          type: array
+          maxItems: 3
+          description: Optional routing hints from this reconnect cycle. Endpoints without ticket/query; only exclude known candidates for this request. Not an authorization signal. Ignored in fixed routing mode.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 512
         clientInstanceId:
           type: string
           format: uuid

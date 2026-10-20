@@ -46,6 +46,7 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
   const [recoveryNotice, setRecoveryNotice] = useState("");
   const [drafts, setDrafts] = useState<RecoveryDraft[]>([]);
   const retries = useRef(0);
+  const failedEndpoints = useRef<string[]>([]);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [participants, setParticipants] = useState<OnlineParticipant[]>([]);
   const [presenceAvailable, setPresenceAvailable] = useState(false);
@@ -71,7 +72,7 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
     }
   }
   useEffect(() => {
-    setCanDraft(false);setEditable(false);setText("");setDrafts([]);setRecoveryNotice("");retries.current=0;clientId.current=null;
+    setCanDraft(false);setEditable(false);setText("");setDrafts([]);setRecoveryNotice("");retries.current=0;clientId.current=null;failedEndpoints.current=[];
     return () => { dispose(); document.current?.destroy(); document.current = null; };
   }, [documentId]);
   useEffect(() => {
@@ -83,15 +84,19 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
 
   async function connect(automatic = false) {
     if (pending.current || socket.current) return;
-    if (!automatic) retries.current = 0;
+    if (!automatic) { retries.current = 0;failedEndpoints.current=[]; }
     dispose();
     const current = generation.current;
     const controller = new AbortController();
     abort.current = controller;
     pending.current = true;
     setBusy(true); setConnected(false); setError(""); setReply(""); setStatus("正在申请票据…");
+    let attemptedEndpoint: string | null = null;
     function fail(message: string, retryable = true) {
       if (current !== generation.current) return;
+      if (retryable && attemptedEndpoint && !failedEndpoints.current.includes(attemptedEndpoint)) {
+        failedEndpoints.current=[...failedEndpoints.current,attemptedEndpoint].slice(-3);
+      }
       dispose(); setBusy(false); setConnected(false); setStatus("连接失败"); setError(message);
       if (!retryable) { setEditable(false);document.current?.setWriteAllowed(false);return; }
       if (retries.current < 3) {
@@ -120,11 +125,13 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
       if (document.current) document.current.onFailure = error => fail(error.message);
       clientId.current ??= crypto.randomUUID();
       const ticket = await api.request<Ticket>(`/documents/${documentId}/ws-tickets`, {
-        ...json("POST", { deviceId: deviceId(), clientInstanceId: clientId.current }),
+        ...json("POST", { deviceId: deviceId(), clientInstanceId: clientId.current,
+          ...(failedEndpoints.current.length ? { failedEndpoints: failedEndpoints.current } : {}) }),
         signal: controller.signal,
       });
       if (current !== generation.current) return;
       setStatus("正在验证票据并建立连接…");
+      attemptedEndpoint=ticket.webSocketUrl.split("?")[0]; // 保持注册元数据原样，不携带 ticket。
       const ws = new WebSocket(ticket.webSocketUrl);
       ws.binaryType = "arraybuffer";
       const joinRequestId = crypto.randomUUID();
@@ -178,7 +185,9 @@ export default function RealtimeConnection({ documentId }: { documentId: number 
             return;
           }
           await document.current?.receiveControl(message.type, message.data);
-          if (message.type === "SYNC_READY") { setStatus("正文同步完成，可以协作编辑");setCanDraft(true);retries.current=0; }
+          if (message.type === "SYNC_READY") {
+            setStatus("正文同步完成，可以协作编辑");setCanDraft(true);retries.current=0;failedEndpoints.current=[];
+          }
           if (!message.type.startsWith("SNAPSHOT_") && !["PROGRESS", "PRESENCE_SNAPSHOT"].includes(message.type)) setReply(event.data.slice(0, 512));
         } catch (failure) { fail(errorText(failure).slice(0,256)); }
       }); };
