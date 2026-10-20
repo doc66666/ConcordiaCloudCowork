@@ -221,7 +221,8 @@ class RealCoreDocumentFlowTest {
         await(() -> peer.ready, 12, "real Core authorization and content sync");
         assertTrue(peer.hasType("JOIN_ACCEPTED"));
         var joined = peer.messages.stream().filter(m -> "JOIN_ACCEPTED".equals(m.path("type").asText())).findFirst().orElseThrow();
-        assertEquals("EDIT", joined.path("data").path("accessMode").asText());
+        // The workspace creator is OWNER; RealtimeTextHandler maps OWNER/ADMIN to MANAGE.
+        assertEquals("MANAGE", joined.path("data").path("accessMode").asText());
     }
 
     private void awaitArchive(Connection database, String scope, long document) throws Exception {
