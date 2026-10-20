@@ -34,5 +34,17 @@ case "$1" in
  real-core) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=RealCoreDocumentFlowTest test;;
  process-fault) export COLLAB_PROCESS_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentProcessClusterTest test;;
  affinity-fault) export COLLAB_AFFINITY_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentAffinityFailureTest test;;
+ load-*)
+   [[ "$1" =~ ^load-(affinity|spread)-(hot16-50|hot32-75|hot32-100|hot32-125|hot32-200|hot100-100|hot100-200|spread32-100|spread32-200|spread64-400|hot250-25|hot500-25)-([0-9]+)$ ]] || exit 2
+   routing=${BASH_REMATCH[1]}; scenario=${BASH_REMATCH[2]}; seconds=${BASH_REMATCH[3]}
+   (( seconds >= 5 && seconds <= 600 )) || exit 2
+   if [[ $scenario == hot250-25 || $scenario == hot500-25 ]]; then (( seconds <= 30 )) || exit 2; fi
+   export COLLAB_LOAD_TEST=true
+   cd "$REPO/backend/services/collaboration-service"
+   touch "$INTEGRATED_RUN_DIR/load-start.marker"
+   mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentClusterLoadTest -Dload.nodes=2 -Dload.processors=2 -Dload.external-container-sampling=true "-Dload.routing=$routing" "-Dload.cases=$scenario" "-Dload.seconds=$seconds" -Dload.warmup-seconds=5 -Dload.wakeup=true test
+   node ../yjs-codec/scripts/check-cloud-result.mjs target/cluster-load "$INTEGRATED_RUN_DIR/load-start.marker" | tee "$INTEGRATED_RUN_DIR/load-validity.json"
+   node "$BASE/tools/check-integrated-slo.mjs" "$INTEGRATED_RUN_DIR/load-validity.json" | tee "$INTEGRATED_RUN_DIR/load-slo.json"
+   ;;
  *) echo 'Unsupported phase'; exit 2;;
 esac
