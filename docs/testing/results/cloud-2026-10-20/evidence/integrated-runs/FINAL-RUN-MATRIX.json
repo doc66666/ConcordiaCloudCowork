@@ -1,0 +1,1755 @@
+[
+  {
+    "run": "load-affinity-hot100-100-20-sharded2",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+      "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+    },
+    "case": "hot100-100",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 20,
+    "driver": "sharded",
+    "accepted_within_window": 2000,
+    "actual_window_seconds": 20.001484935999542,
+    "eventual_receipts": 2000,
+    "offered": 2000,
+    "total_including_warmup": 2500,
+    "remote_apply_ms": {
+      "samples": 198000,
+      "p50": 11.241871001198888,
+      "p95": 23.100221998989582,
+      "p99": 36.93659500032663,
+      "max": 95.42312300018966
+    },
+    "durable_notification_ms": {
+      "samples": 2000,
+      "p50": 505.51332899928093,
+      "p95": 987.7790520004928,
+      "p99": 1034.648791000247,
+      "max": 1087.9506939984858
+    },
+    "driver_metrics": {
+      "eventLoopUtilization": 0.4402510645976867,
+      "cpuCores": 0.8808493935246247,
+      "rssMiB": 245,
+      "eventLoopDelayP95Ms": 12.951551,
+      "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+    },
+    "driver_validity": {
+      "passed": true,
+      "reasons": []
+    },
+    "schedule_delay_ms": {
+      "samples": 2000,
+      "p50": 0.790047999471426,
+      "p95": 4.242298999801278,
+      "p99": 7.1713449992239475,
+      "max": 33.66266999952495
+    },
+    "drain_seconds": 0.04557334099896252,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 2110160896,
+    "min_available_bytes": 7642550272,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 99.9925758712201,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 2500,
+        "verified": true,
+        "case": "hot100-100"
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot100-100-60",
+    "classification": "INVALID_ROUTING",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot100-100",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 6000,
+    "actual_window_seconds": 60.002902468,
+    "eventual_receipts": 6000,
+    "offered": 6000,
+    "total_including_warmup": 6500,
+    "remote_apply_ms": {
+      "samples": 594000,
+      "p50": 13.578419999999824,
+      "p95": 27.05967399999645,
+      "p99": 41.482678000000305,
+      "max": 140.9103479999976
+    },
+    "durable_notification_ms": {
+      "samples": 6000,
+      "p50": 519.440204999999,
+      "p95": 984.9690659999978,
+      "p99": 1028.374581,
+      "max": 1073.3853939999972
+    },
+    "driver_metrics": {
+      "cpuCores": 0.7066136015309362,
+      "eventLoopUtilization": 0.6696346160320512,
+      "eventLoopDelayP95Ms": 15.359999,
+      "rssMiB": 208.3046875
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 6000,
+      "p50": 0.32717499999853317,
+      "p95": 5.427838999996311,
+      "p99": 12.42446999999811,
+      "max": 76.47164600000178
+    },
+    "drain_seconds": 0.4394261689999985,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 1985957888,
+    "min_available_bytes": 7596617728,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 99.99516278733091,
+    "independent_pg_checks": [
+      {
+        "case": "hot100-100",
+        "verified": true,
+        "updates": 6500,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot100-100-60-routerfix",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    },
+    "case": "hot100-100",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 6000,
+    "actual_window_seconds": 59.999783175000005,
+    "eventual_receipts": 6000,
+    "offered": 6000,
+    "total_including_warmup": 6500,
+    "remote_apply_ms": {
+      "samples": 594000,
+      "p50": 13.361071999999695,
+      "p95": 28.503575999999157,
+      "p99": 48.8545490000015,
+      "max": 138.75328199999785
+    },
+    "durable_notification_ms": {
+      "samples": 6000,
+      "p50": 522.393806,
+      "p95": 988.0758510000014,
+      "p99": 1030.084799999997,
+      "max": 1073.4972949999992
+    },
+    "driver_metrics": {
+      "cpuCores": 0.6528111406211421,
+      "eventLoopUtilization": 0.6215464137471955,
+      "eventLoopDelayP95Ms": 17.907711,
+      "rssMiB": 203.16796875
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 6000,
+      "p50": 0.13674199999513803,
+      "p95": 8.017627999999604,
+      "p99": 16.100029999999606,
+      "max": 81.40990000000238
+    },
+    "drain_seconds": 0.6408305739999923,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 2055745536,
+    "min_available_bytes": 7554363392,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 100.00036137630592,
+    "independent_pg_checks": [
+      {
+        "updates": 6500,
+        "verified": true,
+        "case": "hot100-100",
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot100-100-600-4g",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "c256c1e3e36f5b414927bba20398f2d2abdde6c2",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    },
+    "case": "hot100-100",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 600,
+    "driver": "original",
+    "accepted_within_window": 60000,
+    "actual_window_seconds": 599.999983658,
+    "eventual_receipts": 60000,
+    "offered": 60000,
+    "total_including_warmup": 60500,
+    "remote_apply_ms": {
+      "samples": 5940000,
+      "p50": 13.382187999988673,
+      "p95": 28.273053999990225,
+      "p99": 58.25531000003684,
+      "max": 616.3935560000828
+    },
+    "durable_notification_ms": {
+      "samples": 60000,
+      "p50": 522.738806999987,
+      "p95": 984.380456999992,
+      "p99": 1026.4364569999962,
+      "max": 1302.3240630000364
+    },
+    "driver_metrics": {
+      "cpuCores": 0.7219303229302936,
+      "eventLoopUtilization": 0.6749951831132837,
+      "eventLoopDelayP95Ms": 19.513343,
+      "rssMiB": 868.5234375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 60000,
+      "p50": 0.6284950000117533,
+      "p95": 9.691592999966815,
+      "p99": 20.850112000014633,
+      "max": 430.23861200001556
+    },
+    "drain_seconds": 0.867172704000026,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 3262935040,
+    "min_available_bytes": 6327361536,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 100.00000272366674,
+    "independent_pg_checks": [
+      {
+        "case": "hot100-100",
+        "verified": true,
+        "updates": 60500,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot100-200-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot100-200",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 200,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 11996,
+    "actual_window_seconds": 59.99940122300001,
+    "eventual_receipts": 12000,
+    "offered": 12000,
+    "total_including_warmup": 13000,
+    "remote_apply_ms": {
+      "samples": 1188000,
+      "p50": 18.522485999994387,
+      "p95": 49.887973999997484,
+      "p99": 137.60952700000053,
+      "max": 425.180465999998
+    },
+    "durable_notification_ms": {
+      "samples": 12000,
+      "p50": 542.1244960000004,
+      "p95": 994.4706819999992,
+      "p99": 1038.892088999999,
+      "max": 1109.6422890000013
+    },
+    "driver_metrics": {
+      "cpuCores": 0.9220273276052319,
+      "eventLoopUtilization": 0.8405495953748222,
+      "eventLoopDelayP95Ms": 29.327359,
+      "rssMiB": 276.14453125
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 12000,
+      "p50": 3.73937400000068,
+      "p95": 21.560842999999295,
+      "p99": 54.33410300000105,
+      "max": 192.31219300000157
+    },
+    "drain_seconds": 0.29314689399999044,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 2084405248,
+    "min_available_bytes": 7474503680,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 199.935328611271,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 13000,
+        "verified": true,
+        "case": "hot100-200"
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot16-50-20-r1",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 1000,
+    "actual_window_seconds": 19.999549950000002,
+    "eventual_receipts": 1000,
+    "offered": 1000,
+    "total_including_warmup": 1250,
+    "remote_apply_ms": {
+      "samples": 15000,
+      "p50": 11.063383000000613,
+      "p95": 19.424707000000126,
+      "p99": 42.85494099999778,
+      "max": 155.37956399999894
+    },
+    "durable_notification_ms": {
+      "samples": 1000,
+      "p50": 519.1200290000015,
+      "p95": 986.1648230000028,
+      "p99": 1032.0702069999988,
+      "max": 1100.695029999999
+    },
+    "driver_metrics": {
+      "cpuCores": 0.0984539074748661,
+      "eventLoopUtilization": 0.08794692891299342,
+      "eventLoopDelayP95Ms": 10.854399,
+      "rssMiB": 102.859375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 1000,
+      "p50": -0.28177599999980885,
+      "p95": 0.6003280000004452,
+      "p99": 1.0560920000007172,
+      "max": 11.564722999999503
+    },
+    "drain_seconds": 0.5768288739999989,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1791578112,
+    "min_available_bytes": 7858442240,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 50.00112515031869,
+    "independent_pg_checks": [
+      {
+        "case": "hot16-50",
+        "verified": true,
+        "updates": 1250,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot16-50-20-r2",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 1000,
+    "actual_window_seconds": 19.999057097999998,
+    "eventual_receipts": 1000,
+    "offered": 1000,
+    "total_including_warmup": 1250,
+    "remote_apply_ms": {
+      "samples": 15000,
+      "p50": 10.367130999999063,
+      "p95": 16.93569099999968,
+      "p99": 20.690432000001238,
+      "max": 50.213190999999824
+    },
+    "durable_notification_ms": {
+      "samples": 1000,
+      "p50": 527.1187559999998,
+      "p95": 977.345926,
+      "p99": 1018.9935750000004,
+      "max": 1038.332624999999
+    },
+    "driver_metrics": {
+      "cpuCores": 0.09124904136133725,
+      "eventLoopUtilization": 0.08215008102330924,
+      "eventLoopDelayP95Ms": 10.829823,
+      "rssMiB": 98.2109375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 1000,
+      "p50": -0.28921700000137207,
+      "p95": 0.5841389999986859,
+      "p99": 0.8031339999979537,
+      "max": 2.7567330000001675
+    },
+    "drain_seconds": 0.5132088470000017,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1799434240,
+    "min_available_bytes": 7829553152,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 50.00235736613827,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 1250,
+        "verified": true,
+        "case": "hot16-50"
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot16-50-20-r3",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 1000,
+    "actual_window_seconds": 19.999011427000003,
+    "eventual_receipts": 1000,
+    "offered": 1000,
+    "total_including_warmup": 1250,
+    "remote_apply_ms": {
+      "samples": 15000,
+      "p50": 10.555363000001307,
+      "p95": 16.56431000000066,
+      "p99": 21.94670700000097,
+      "max": 54.26890900000035
+    },
+    "durable_notification_ms": {
+      "samples": 1000,
+      "p50": 526.2323230000002,
+      "p95": 977.0305669999998,
+      "p99": 1025.0617859999984,
+      "max": 1068.556360999999
+    },
+    "driver_metrics": {
+      "cpuCores": 0.09021669131796188,
+      "eventLoopUtilization": 0.07984098345988333,
+      "eventLoopDelayP95Ms": 10.846207,
+      "rssMiB": 102.375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 1000,
+      "p50": -0.3916559999997844,
+      "p95": 0.6206019999990531,
+      "p99": 0.96875,
+      "max": 3.5462360000001354
+    },
+    "drain_seconds": 0.5391797540000007,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1808105472,
+    "min_available_bytes": 7839207424,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 50.002471554665604,
+    "independent_pg_checks": [
+      {
+        "case": "hot16-50",
+        "document": 10,
+        "updates": 1250,
+        "verified": true
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot250-25-20",
+    "classification": "INVALID_DRIVER",
+    "outer_status_unchanged": "COMMAND_FAILED",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    },
+    "case": "hot250-25",
+    "clients": 250,
+    "documents": 1,
+    "aggregate_rate": 25,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 500,
+    "actual_window_seconds": 20.010779236,
+    "eventual_receipts": 500,
+    "offered": 500,
+    "total_including_warmup": 625,
+    "remote_apply_ms": {
+      "samples": 124500,
+      "p50": 34.794081000000006,
+      "p95": 70.83830699999817,
+      "p99": 94.64120899999944,
+      "max": 171.43611599999895
+    },
+    "durable_notification_ms": {
+      "samples": 500,
+      "p50": 554.0480119999993,
+      "p95": 1025.4282009999988,
+      "p99": 1075.0908359999994,
+      "max": 1166.8098630000004
+    },
+    "driver_metrics": {
+      "cpuCores": 1.0559402327421827,
+      "eventLoopUtilization": 0.8845812498020064,
+      "eventLoopDelayP95Ms": 52.723711,
+      "rssMiB": 189.609375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 500,
+      "p50": 14.062212000000727,
+      "p95": 37.19135599999936,
+      "p99": 46.66948500000035,
+      "max": 71.19949300000007
+    },
+    "drain_seconds": 0.10384724699999788,
+    "verified_client_documents": 250,
+    "peak_tree_rss_bytes": 1891708928,
+    "min_available_bytes": 7687245824,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 24.986533213083714,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "case": "hot250-25",
+        "verified": true,
+        "updates": 625
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot250-25-20-sharded2",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+      "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+    },
+    "case": "hot250-25",
+    "clients": 250,
+    "documents": 1,
+    "aggregate_rate": 25,
+    "seconds": 20,
+    "driver": "sharded",
+    "accepted_within_window": 500,
+    "actual_window_seconds": 20.00058555099895,
+    "eventual_receipts": 500,
+    "offered": 500,
+    "total_including_warmup": 625,
+    "remote_apply_ms": {
+      "samples": 124500,
+      "p50": 22.623816000297666,
+      "p95": 42.105635998770595,
+      "p99": 84.71962100081146,
+      "max": 279.78575900010765
+    },
+    "durable_notification_ms": {
+      "samples": 500,
+      "p50": 550.7611130010337,
+      "p95": 1009.3551670014858,
+      "p99": 1063.8145279996097,
+      "max": 1160.5897659994662
+    },
+    "driver_metrics": {
+      "eventLoopUtilization": 0.5596597210126754,
+      "cpuCores": 1.1135206523731882,
+      "rssMiB": 281.375,
+      "eventLoopDelayP95Ms": 25.788415,
+      "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+    },
+    "driver_validity": {
+      "passed": true,
+      "reasons": []
+    },
+    "schedule_delay_ms": {
+      "samples": 500,
+      "p50": 0.7953769993036985,
+      "p95": 10.583185000345111,
+      "p99": 31.440824000164866,
+      "max": 123.9646560009569
+    },
+    "drain_seconds": 0.7520568540003151,
+    "verified_client_documents": 250,
+    "peak_tree_rss_bytes": 2065887232,
+    "min_available_bytes": 7653998592,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 24.99926808268006,
+    "independent_pg_checks": [
+      {
+        "updates": 625,
+        "document": 10,
+        "case": "hot250-25",
+        "verified": true
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot32-100-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-100",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 6000,
+    "actual_window_seconds": 59.999214683999995,
+    "eventual_receipts": 6000,
+    "offered": 6000,
+    "total_including_warmup": 6500,
+    "remote_apply_ms": {
+      "samples": 186000,
+      "p50": 7.9973639999989246,
+      "p95": 15.325237000000925,
+      "p99": 22.37902099999974,
+      "max": 196.0882070000007
+    },
+    "durable_notification_ms": {
+      "samples": 6000,
+      "p50": 514.0994440000068,
+      "p95": 972.767267999996,
+      "p99": 1014.9361539999991,
+      "max": 1044.192497
+    },
+    "driver_metrics": {
+      "cpuCores": 0.1983418201976929,
+      "eventLoopUtilization": 0.18652073844302083,
+      "eventLoopDelayP95Ms": 10.919935,
+      "rssMiB": 140.25390625
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 6000,
+      "p50": -0.3480420000014419,
+      "p95": 0.23362799999995332,
+      "p99": 1.7939230000047246,
+      "max": 19.86212599999999
+    },
+    "drain_seconds": 0.562165731000001,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1849196544,
+    "min_available_bytes": 7776038912,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 100.00130887713138,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 6500,
+        "verified": true,
+        "case": "hot32-100"
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot32-125-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-125",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 125,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 7500,
+    "actual_window_seconds": 59.999463159,
+    "eventual_receipts": 7500,
+    "offered": 7500,
+    "total_including_warmup": 8125,
+    "remote_apply_ms": {
+      "samples": 232500,
+      "p50": 7.855518000000302,
+      "p95": 14.765507000003709,
+      "p99": 23.90729000000283,
+      "max": 90.98810499999672
+    },
+    "durable_notification_ms": {
+      "samples": 7500,
+      "p50": 517.3844769999996,
+      "p95": 975.4567650000026,
+      "p99": 1018.6579090000014,
+      "max": 1059.6317359999994
+    },
+    "driver_metrics": {
+      "cpuCores": 0.22483104258537046,
+      "eventLoopUtilization": 0.20974276386765242,
+      "eventLoopDelayP95Ms": 10.944511,
+      "rssMiB": 144.73828125
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 7500,
+      "p50": -0.2754080000013346,
+      "p95": 0.5335020000056829,
+      "p99": 1.5647559999997611,
+      "max": 7.7499480000115
+    },
+    "drain_seconds": 0.35151072900000147,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1890361344,
+    "min_available_bytes": 7732027392,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 125.00111842875697,
+    "independent_pg_checks": [
+      {
+        "updates": 8125,
+        "document": 10,
+        "case": "hot32-125",
+        "verified": true
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot32-200-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-200",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 200,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 12000,
+    "actual_window_seconds": 59.998922056,
+    "eventual_receipts": 12000,
+    "offered": 12000,
+    "total_including_warmup": 13000,
+    "remote_apply_ms": {
+      "samples": 372000,
+      "p50": 8.36636400000134,
+      "p95": 18.8366989999995,
+      "p99": 85.51302199999918,
+      "max": 385.3477599999969
+    },
+    "durable_notification_ms": {
+      "samples": 12000,
+      "p50": 526.5673650000026,
+      "p95": 991.0990569999994,
+      "p99": 1064.1963739999992,
+      "max": 1233.3985979999998
+    },
+    "driver_metrics": {
+      "cpuCores": 0.31187723887969215,
+      "eventLoopUtilization": 0.2885630701237074,
+      "eventLoopDelayP95Ms": 11.223039,
+      "rssMiB": 169.41015625
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 12000,
+      "p50": -0.3970039999985602,
+      "p95": 0.9738419999994221,
+      "p99": 3.173917000000074,
+      "max": 25.450173999997787
+    },
+    "drain_seconds": 0.16139200300000084,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1938411520,
+    "min_available_bytes": 7659069440,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 200.00359321122136,
+    "independent_pg_checks": [
+      {
+        "verified": true,
+        "case": "hot32-200",
+        "document": 10,
+        "updates": 13000
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot32-200-600-4g",
+    "classification": "MEASURED_PASS_WRAPPER_FAILED_127",
+    "outer_status_unchanged": "COMMAND_FAILED",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "c256c1e3e36f5b414927bba20398f2d2abdde6c2",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    },
+    "case": "hot32-200",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 200,
+    "seconds": 600,
+    "driver": "original",
+    "accepted_within_window": 120000,
+    "actual_window_seconds": 599.999797095,
+    "eventual_receipts": 120000,
+    "offered": 120000,
+    "total_including_warmup": 121000,
+    "remote_apply_ms": {
+      "samples": 3720000,
+      "p50": 8.032202999980655,
+      "p95": 15.299211000005016,
+      "p99": 36.19510299991816,
+      "max": 303.8562410000013
+    },
+    "durable_notification_ms": {
+      "samples": 120000,
+      "p50": 516.6632669999963,
+      "p95": 974.3980569999985,
+      "p99": 1016.6415399999969,
+      "max": 1154.0811090000207
+    },
+    "driver_metrics": {
+      "cpuCores": 0.3976067237256178,
+      "eventLoopUtilization": 0.33211893312784285,
+      "eventLoopDelayP95Ms": 11.354111,
+      "rssMiB": 928.234375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 120000,
+      "p50": -0.36616700000013225,
+      "p95": 1.2362120000179857,
+      "p99": 4.346133999992162,
+      "max": 193.6274170000106
+    },
+    "drain_seconds": 0.20848188300000037,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 3503972352,
+    "min_available_bytes": 6136090624,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 200.00006763502287,
+    "independent_pg_checks": [
+      {
+        "updates": 121000,
+        "verified": true,
+        "case": "hot32-200",
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot32-75-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-75",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 75,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 4500,
+    "actual_window_seconds": 59.99932036199999,
+    "eventual_receipts": 4500,
+    "offered": 4500,
+    "total_including_warmup": 4875,
+    "remote_apply_ms": {
+      "samples": 139500,
+      "p50": 9.443087999999989,
+      "p95": 15.543445999999676,
+      "p99": 20.612552000000505,
+      "max": 50.02747399999862
+    },
+    "durable_notification_ms": {
+      "samples": 4500,
+      "p50": 518.099556000001,
+      "p95": 974.939572999996,
+      "p99": 1015.7792079999999,
+      "max": 1042.6287890000003
+    },
+    "driver_metrics": {
+      "cpuCores": 0.15728042336715217,
+      "eventLoopUtilization": 0.14817798156479808,
+      "eventLoopDelayP95Ms": 10.878975,
+      "rssMiB": 129.48046875
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 4500,
+      "p50": -0.3473690000028,
+      "p95": 0.5888263333326904,
+      "p99": 1.0063696666693431,
+      "max": 6.201485333333039
+    },
+    "drain_seconds": 0.7422855960000015,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1834610688,
+    "min_available_bytes": 7814758400,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 75.0008495571232,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 4875,
+        "verified": true,
+        "case": "hot32-75"
+      }
+    ]
+  },
+  {
+    "run": "load-affinity-hot500-25-20-sharded4",
+    "classification": "INVALID_DRIVER",
+    "outer_status_unchanged": "COMMAND_FAILED",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+      "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+    },
+    "case": "hot500-25",
+    "clients": 500,
+    "documents": 1,
+    "aggregate_rate": 25,
+    "seconds": 20,
+    "driver": "sharded",
+    "accepted_within_window": 499,
+    "actual_window_seconds": 20.036793986999328,
+    "eventual_receipts": 500,
+    "offered": 500,
+    "total_including_warmup": 625,
+    "remote_apply_ms": {
+      "samples": 249500,
+      "p50": 38.006074000149965,
+      "p95": 103.54327100142837,
+      "p99": 145.93519000150263,
+      "max": 439.81144800037146
+    },
+    "durable_notification_ms": {
+      "samples": 500,
+      "p50": 590.6369270011783,
+      "p95": 1050.252302000299,
+      "p99": 1108.6627319995314,
+      "max": 1166.6709289997816
+    },
+    "driver_metrics": {
+      "eventLoopUtilization": 0.8443469648713968,
+      "cpuCores": 3.6982444592932726,
+      "rssMiB": 715.3828125,
+      "eventLoopDelayP95Ms": 67.764223,
+      "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+    },
+    "driver_validity": {
+      "passed": false,
+      "reasons": [
+        "worker 1 schedule p95 > 50 ms",
+        "worker 3 schedule p95 > 50 ms",
+        "Merged schedule p95 > 50 ms"
+      ]
+    },
+    "schedule_delay_ms": {
+      "samples": 500,
+      "p50": 10.91682800091803,
+      "p95": 60.51110799983144,
+      "p99": 88.16155200079083,
+      "max": 159.9768240004778
+    },
+    "drain_seconds": 0.9669438060000539,
+    "verified_client_documents": 500,
+    "peak_tree_rss_bytes": 2527395840,
+    "min_available_bytes": 7223762944,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 24.904183789271432,
+    "independent_pg_checks": []
+  },
+  {
+    "run": "load-spread-hot100-100-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot100-100",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 6000,
+    "actual_window_seconds": 60.00127512,
+    "eventual_receipts": 6000,
+    "offered": 6000,
+    "total_including_warmup": 6500,
+    "remote_apply_ms": {
+      "samples": 594000,
+      "p50": 13.661637999997765,
+      "p95": 28.328535000000556,
+      "p99": 49.337680999999066,
+      "max": 136.41172499999993
+    },
+    "durable_notification_ms": {
+      "samples": 6000,
+      "p50": 523.3437959999937,
+      "p95": 987.4560720000009,
+      "p99": 1029.6849450000009,
+      "max": 1105.683766999995
+    },
+    "driver_metrics": {
+      "cpuCores": 0.704842499082326,
+      "eventLoopUtilization": 0.6698104432433948,
+      "eventLoopDelayP95Ms": 15.900671,
+      "rssMiB": 212.6953125
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 6000,
+      "p50": 0.324826000003668,
+      "p95": 5.881006999999954,
+      "p99": 12.554273000001558,
+      "max": 45.07786599999963
+    },
+    "drain_seconds": 0.6212874719999963,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 2018512896,
+    "min_available_bytes": 7563423744,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 99.99787484516379,
+    "independent_pg_checks": [
+      {
+        "case": "hot100-100",
+        "verified": true,
+        "updates": 6500,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot100-200-60",
+    "classification": "INVALID_DRIVER",
+    "outer_status_unchanged": "COMMAND_FAILED",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot100-200",
+    "clients": 100,
+    "documents": 1,
+    "aggregate_rate": 200,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 11998,
+    "actual_window_seconds": 60.00152455500002,
+    "eventual_receipts": 12000,
+    "offered": 12000,
+    "total_including_warmup": 13000,
+    "remote_apply_ms": {
+      "samples": 1188000,
+      "p50": 14.368394000004628,
+      "p95": 36.96925800000099,
+      "p99": 61.17194400000153,
+      "max": 177.40965599999618
+    },
+    "durable_notification_ms": {
+      "samples": 12000,
+      "p50": 527.7292039999957,
+      "p95": 993.2533679999979,
+      "p99": 1038.1022830000002,
+      "max": 1112.0544360000058
+    },
+    "driver_metrics": {
+      "cpuCores": 0.9741346497693603,
+      "eventLoopUtilization": 0.903987415719052,
+      "eventLoopDelayP95Ms": 22.413311,
+      "rssMiB": 287.16796875
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 12000,
+      "p50": 2.4193630000008852,
+      "p95": 13.15515000000596,
+      "p99": 24.762377000000924,
+      "max": 85.60809900000459
+    },
+    "drain_seconds": 0.3284371809999866,
+    "verified_client_documents": 100,
+    "peak_tree_rss_bytes": 2000723968,
+    "min_available_bytes": 7560744960,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 199.9615857927428,
+    "independent_pg_checks": [
+      {
+        "case": "hot100-200",
+        "verified": true,
+        "updates": 13000,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot16-50-120",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 120,
+    "driver": "original",
+    "accepted_within_window": 6000,
+    "actual_window_seconds": 119.99895403,
+    "eventual_receipts": 6000,
+    "offered": 6000,
+    "total_including_warmup": 6250,
+    "remote_apply_ms": {
+      "samples": 90000,
+      "p50": 12.00967700000183,
+      "p95": 22.48880900000222,
+      "p99": 27.563616999999795,
+      "max": 110.27598299999954
+    },
+    "durable_notification_ms": {
+      "samples": 6000,
+      "p50": 516.4033670000063,
+      "p95": 972.9544679999999,
+      "p99": 1013.3080709999995,
+      "max": 1076.8745720000006
+    },
+    "driver_metrics": {
+      "cpuCores": 0.09151123116547456,
+      "eventLoopUtilization": 0.08605413884135893,
+      "eventLoopDelayP95Ms": 10.854399,
+      "rssMiB": 126.0390625
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 6000,
+      "p50": -0.3966939999954775,
+      "p95": 0.6693799999920884,
+      "p99": 1.1166249999951106,
+      "max": 14.742362999999386
+    },
+    "drain_seconds": 0.7832505970000057,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1895735296,
+    "min_available_bytes": 7712743424,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 50.00043582463216,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 6250,
+        "verified": true,
+        "case": "hot16-50"
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot16-50-120-snapshot",
+    "classification": "INTERRUPTED_RUNTIME_TEARDOWN",
+    "cleanup_verified": null,
+    "note": "Supervisor attestation absent; supported runtime namespace teardown evidence retained",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "07c44447559e14ac5cb450b8229ed0f4cd07e81f",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    }
+  },
+  {
+    "run": "load-spread-hot16-50-20-r1",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 1000,
+    "actual_window_seconds": 20.000178038999998,
+    "eventual_receipts": 1000,
+    "offered": 1000,
+    "total_including_warmup": 1250,
+    "remote_apply_ms": {
+      "samples": 15000,
+      "p50": 12.851098999999522,
+      "p95": 22.293803999999,
+      "p99": 28.033085999999457,
+      "max": 39.289403999999195
+    },
+    "durable_notification_ms": {
+      "samples": 1000,
+      "p50": 515.8221489999996,
+      "p95": 972.0211899999995,
+      "p99": 1012.9849570000006,
+      "max": 1053.4362360000014
+    },
+    "driver_metrics": {
+      "cpuCores": 0.09679604928847578,
+      "eventLoopUtilization": 0.09082571958795542,
+      "eventLoopDelayP95Ms": 10.829823,
+      "rssMiB": 110.1484375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 1000,
+      "p50": -0.24059399999987363,
+      "p95": 0.4243700000006356,
+      "p99": 0.6920280000013008,
+      "max": 3.3837449999991804
+    },
+    "drain_seconds": 0.20682779200000004,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1819824128,
+    "min_available_bytes": 7829389312,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 49.99955490646221,
+    "independent_pg_checks": [
+      {
+        "case": "hot16-50",
+        "verified": true,
+        "updates": 1250,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot16-50-20-r2",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 1000,
+    "actual_window_seconds": 20.000390286000002,
+    "eventual_receipts": 1000,
+    "offered": 1000,
+    "total_including_warmup": 1250,
+    "remote_apply_ms": {
+      "samples": 15000,
+      "p50": 12.21143099999972,
+      "p95": 22.22103000000061,
+      "p99": 27.03844399999798,
+      "max": 36.23082700000032
+    },
+    "durable_notification_ms": {
+      "samples": 1000,
+      "p50": 520.0306280000004,
+      "p95": 988.3683579999997,
+      "p99": 1032.8267930000002,
+      "max": 1090.2158170000002
+    },
+    "driver_metrics": {
+      "cpuCores": 0.08988608492901015,
+      "eventLoopUtilization": 0.08007545663282917,
+      "eventLoopDelayP95Ms": 10.788863,
+      "rssMiB": 110.51953125
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 1000,
+      "p50": -0.30150700000012876,
+      "p95": 0.474025000000438,
+      "p99": 0.5977980000006937,
+      "max": 3.2066740000009304
+    },
+    "drain_seconds": 0.250183474999998,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1824686080,
+    "min_available_bytes": 7808421888,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 49.99902430404002,
+    "independent_pg_checks": [
+      {
+        "updates": 1250,
+        "verified": true,
+        "case": "hot16-50",
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot16-50-20-r3",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot16-50",
+    "clients": 16,
+    "documents": 1,
+    "aggregate_rate": 50,
+    "seconds": 20,
+    "driver": "original",
+    "accepted_within_window": 1000,
+    "actual_window_seconds": 19.999629247,
+    "eventual_receipts": 1000,
+    "offered": 1000,
+    "total_including_warmup": 1250,
+    "remote_apply_ms": {
+      "samples": 15000,
+      "p50": 12.204056000000492,
+      "p95": 23.97441600000002,
+      "p99": 28.444752000001245,
+      "max": 43.8450840000005
+    },
+    "durable_notification_ms": {
+      "samples": 1000,
+      "p50": 519.8704849999995,
+      "p95": 977.450832999999,
+      "p99": 1028.7573890000003,
+      "max": 1051.1972959999985
+    },
+    "driver_metrics": {
+      "cpuCores": 0.09238640309182951,
+      "eventLoopUtilization": 0.08466200731966482,
+      "eventLoopDelayP95Ms": 10.862591,
+      "rssMiB": 110.87890625
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 1000,
+      "p50": -0.2947669999994105,
+      "p95": 0.17855299999791896,
+      "p99": 1.2533330000005662,
+      "max": 8.577833999999712
+    },
+    "drain_seconds": 0.3085352409999978,
+    "verified_client_documents": 16,
+    "peak_tree_rss_bytes": 1811386368,
+    "min_available_bytes": 7853895680,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 50.00092689968254,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 1250,
+        "verified": true,
+        "case": "hot16-50"
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot16-50-600",
+    "classification": "PROTECTIVE_ABORT",
+    "outer_status_unchanged": "ABORTED",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+      "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+    },
+    "case": null,
+    "clients": null,
+    "documents": null,
+    "aggregate_rate": null,
+    "seconds": null,
+    "driver": "original",
+    "accepted_within_window": null,
+    "actual_window_seconds": null,
+    "eventual_receipts": null,
+    "offered": null,
+    "total_including_warmup": null,
+    "remote_apply_ms": null,
+    "durable_notification_ms": null,
+    "driver_metrics": null,
+    "driver_validity": null,
+    "schedule_delay_ms": null,
+    "drain_seconds": null,
+    "verified_client_documents": null,
+    "peak_tree_rss_bytes": 2149662720,
+    "min_available_bytes": 7501783040,
+    "cleanup_verified": true,
+    "independent_pg_checks": null
+  },
+  {
+    "run": "load-spread-hot32-100-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-100",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 100,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 6000,
+    "actual_window_seconds": 59.999682977000006,
+    "eventual_receipts": 6000,
+    "offered": 6000,
+    "total_including_warmup": 6500,
+    "remote_apply_ms": {
+      "samples": 186000,
+      "p50": 9.905988999998954,
+      "p95": 20.24154500000077,
+      "p99": 24.547475999999733,
+      "max": 39.5004820000031
+    },
+    "durable_notification_ms": {
+      "samples": 6000,
+      "p50": 511.98902400000225,
+      "p95": 973.0372339999958,
+      "p99": 1014.8174319999962,
+      "max": 1058.858483
+    },
+    "driver_metrics": {
+      "cpuCores": 0.19761346313039946,
+      "eventLoopUtilization": 0.18694034032002052,
+      "eventLoopDelayP95Ms": 10.870783,
+      "rssMiB": 138.91796875
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 6000,
+      "p50": -0.47747500000332366,
+      "p95": 0.7029729999994743,
+      "p99": 1.140890999995463,
+      "max": 6.882494999999835
+    },
+    "drain_seconds": 0.11559541999999783,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1906245632,
+    "min_available_bytes": 7746899968,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 100.00052837445844,
+    "independent_pg_checks": [
+      {
+        "case": "hot32-100",
+        "verified": true,
+        "updates": 6500,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot32-125-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-125",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 125,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 7499,
+    "actual_window_seconds": 59.999144078,
+    "eventual_receipts": 7500,
+    "offered": 7500,
+    "total_including_warmup": 8125,
+    "remote_apply_ms": {
+      "samples": 232500,
+      "p50": 8.969217000001663,
+      "p95": 21.465527999998812,
+      "p99": 48.73188200000004,
+      "max": 161.073848
+    },
+    "durable_notification_ms": {
+      "samples": 7500,
+      "p50": 511.8781569999992,
+      "p95": 974.0688010000013,
+      "p99": 1018.0721649999996,
+      "max": 1071.1808949999977
+    },
+    "driver_metrics": {
+      "cpuCores": 0.24586020144285214,
+      "eventLoopUtilization": 0.23298302417604658,
+      "eventLoopDelayP95Ms": 10.944511,
+      "rssMiB": 147.375
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 7500,
+      "p50": -0.43236800000158837,
+      "p95": 0.38448500000231434,
+      "p99": 1.4622309999977006,
+      "max": 47.453622999997606
+    },
+    "drain_seconds": 1.054225848999995,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1903964160,
+    "min_available_bytes": 7706615808,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 124.98511629184512,
+    "independent_pg_checks": [
+      {
+        "case": "hot32-125",
+        "verified": true,
+        "updates": 8125,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot32-200-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-200",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 200,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 12000,
+    "actual_window_seconds": 60.000229919000006,
+    "eventual_receipts": 12000,
+    "offered": 12000,
+    "total_including_warmup": 13000,
+    "remote_apply_ms": {
+      "samples": 372000,
+      "p50": 7.935914000001503,
+      "p95": 14.38353300000017,
+      "p99": 25.823295999998663,
+      "max": 148.0899530000006
+    },
+    "durable_notification_ms": {
+      "samples": 12000,
+      "p50": 515.4307689999987,
+      "p95": 976.5289009999979,
+      "p99": 1020.2670460000008,
+      "max": 1108.74496299999
+    },
+    "driver_metrics": {
+      "cpuCores": 0.308023295721718,
+      "eventLoopUtilization": 0.28494386129344706,
+      "eventLoopDelayP95Ms": 10.903551,
+      "rssMiB": 171.36328125
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 12000,
+      "p50": -0.5140390000015032,
+      "p95": 0.695783000002848,
+      "p99": 1.6913140000033309,
+      "max": 32.835422000003746
+    },
+    "drain_seconds": 1.0429050229999994,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1960132608,
+    "min_available_bytes": 7623311360,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 199.9992336062701,
+    "independent_pg_checks": [
+      {
+        "updates": 13000,
+        "verified": true,
+        "case": "hot32-200",
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot32-200-600-4g",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+      "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+    },
+    "case": "hot32-200",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 200,
+    "seconds": 600,
+    "driver": "original",
+    "accepted_within_window": 120000,
+    "actual_window_seconds": 600.000968658,
+    "eventual_receipts": 120000,
+    "offered": 120000,
+    "total_including_warmup": 121000,
+    "remote_apply_ms": {
+      "samples": 3720000,
+      "p50": 7.528976000001421,
+      "p95": 13.923190000001341,
+      "p99": 26.70368800000142,
+      "max": 284.43834100000095
+    },
+    "durable_notification_ms": {
+      "samples": 120000,
+      "p50": 514.0424460000359,
+      "p95": 972.2849520000163,
+      "p99": 1014.4235780000017,
+      "max": 1265.6342840000289
+    },
+    "driver_metrics": {
+      "cpuCores": 0.37278234446043246,
+      "eventLoopUtilization": 0.30913410348703707,
+      "eventLoopDelayP95Ms": 10.985471,
+      "rssMiB": 991.35546875
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 120000,
+      "p50": -0.27444499998819083,
+      "p95": 0.6851480000041192,
+      "p99": 2.973848999943584,
+      "max": 181.092816999997
+    },
+    "drain_seconds": 0.9135930689999368,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 3593183232,
+    "min_available_bytes": 6023405568,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 199.99967711452126,
+    "independent_pg_checks": [
+      {
+        "case": "hot32-200",
+        "verified": true,
+        "updates": 121000,
+        "document": 10
+      }
+    ]
+  },
+  {
+    "run": "load-spread-hot32-75-60",
+    "classification": "PASS",
+    "outer_status_unchanged": "PASS",
+    "source": {
+      "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+      "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+      "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+    },
+    "case": "hot32-75",
+    "clients": 32,
+    "documents": 1,
+    "aggregate_rate": 75,
+    "seconds": 60,
+    "driver": "original",
+    "accepted_within_window": 4500,
+    "actual_window_seconds": 59.99962400499999,
+    "eventual_receipts": 4500,
+    "offered": 4500,
+    "total_including_warmup": 4875,
+    "remote_apply_ms": {
+      "samples": 139500,
+      "p50": 11.173232000001008,
+      "p95": 21.587142000000313,
+      "p99": 29.562126000000717,
+      "max": 162.01370699999825
+    },
+    "durable_notification_ms": {
+      "samples": 4500,
+      "p50": 517.3574999999983,
+      "p95": 974.408658999997,
+      "p99": 1019.9140699999989,
+      "max": 1064.7130279999983
+    },
+    "driver_metrics": {
+      "cpuCores": 0.16760190566343716,
+      "eventLoopUtilization": 0.1580763659298689,
+      "eventLoopDelayP95Ms": 10.911743,
+      "rssMiB": 132.7890625
+    },
+    "driver_validity": null,
+    "schedule_delay_ms": {
+      "samples": 4500,
+      "p50": -0.3757063333396218,
+      "p95": 0.4941556666744873,
+      "p99": 1.1778290000002016,
+      "max": 39.32383799999661
+    },
+    "drain_seconds": 0.6795820200000017,
+    "verified_client_documents": 32,
+    "peak_tree_rss_bytes": 1882939392,
+    "min_available_bytes": 7774220288,
+    "cleanup_verified": true,
+    "accepted_updates_per_second": 75.00046999669529,
+    "independent_pg_checks": [
+      {
+        "document": 10,
+        "updates": 4875,
+        "verified": true,
+        "case": "hot32-75"
+      }
+    ]
+  }
+]

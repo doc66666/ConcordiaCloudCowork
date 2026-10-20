@@ -1,0 +1,45 @@
+[
+  {
+    "case": "unchanged",
+    "passed": true
+  },
+  {
+    "case": "source",
+    "passed": true,
+    "rejection": "Tool source changed during execution: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/freeze-tools-selfcheck-v1/checks/source/base/tools/integrated-phase.sh"
+  },
+  {
+    "case": "frozen",
+    "passed": true,
+    "rejection": "Frozen tool changed during execution: cluster-load.mjs"
+  },
+  {
+    "case": "java",
+    "passed": true,
+    "rejection": "Guarded source/dependency definition changed: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/freeze-tools-selfcheck-v1/checks/java/base/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/YjsCodecClientTest.java"
+  },
+  {
+    "case": "lockfile",
+    "passed": true,
+    "rejection": "Guarded source/dependency definition changed: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/freeze-tools-selfcheck-v1/checks/lockfile/base/repo/backend/services/yjs-codec/package-lock.json"
+  },
+  {
+    "case": "inventory",
+    "passed": true,
+    "rejection": "Source tool inventory changed during execution"
+  },
+  {
+    "case": "manifest",
+    "passed": true,
+    "rejection": "Frozen SHA256 manifest changed"
+  },
+  {
+    "case": "dependency-link",
+    "passed": true,
+    "rejection": "Frozen dependency link changed"
+  },
+  {
+    "case": "duplicate-run",
+    "passed": true
+  }
+]

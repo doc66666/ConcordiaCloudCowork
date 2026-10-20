@@ -1,0 +1,36 @@
+{
+  "name": "hot32-125",
+  "clients": 32,
+  "rate": 125,
+  "seconds": 60,
+  "status": "PASSED",
+  "remoteApplyLatencyMs": {
+    "samples": 232500,
+    "p50": 7.855518000000302,
+    "p95": 14.765507000003709,
+    "p99": 23.90729000000283,
+    "max": 90.98810499999672
+  },
+  "durableNotificationLatencyMs": {
+    "samples": 7500,
+    "p50": 517.3844769999996,
+    "p95": 975.4567650000026,
+    "p99": 1018.6579090000014,
+    "max": 1059.6317359999994
+  },
+  "generator": {
+    "cpuCores": 0.22483104258537046,
+    "eventLoopUtilization": 0.20974276386765242,
+    "eventLoopDelayP95Ms": 10.944511,
+    "rssMiB": 144.73828125
+  },
+  "scheduleDelayMs": {
+    "samples": 7500,
+    "p50": -0.2754080000013346,
+    "p95": 0.5335020000056829,
+    "p99": 1.5647559999997611,
+    "max": 7.7499480000115
+  },
+  "source": "target/cluster-load/it-ace2a9cd-5153-4d/report.json",
+  "sloPassed": true
+}

@@ -1,0 +1,52 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-20T08:07:59.092-07:00  INFO 78 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Starting CoreServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 78 (/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/core-service/target/core-service-0.1.0-SNAPSHOT.jar started by agent in /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo)
+2026-10-20T08:07:59.096-07:00  INFO 78 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : The following 1 profile is active: "local"
+2026-10-20T08:08:00.336-07:00  INFO 78 --- [core-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=cf52d876-dfe1-37b9-9620-958bbd585d3e
+2026-10-20T08:08:00.908-07:00  INFO 78 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-10-20T08:08:00.922-07:00  INFO 78 --- [core-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-20T08:08:00.923-07:00  INFO 78 --- [core-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-20T08:08:00.947-07:00  INFO 78 --- [core-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1803 ms
+2026-10-20T08:08:01.448-07:00  INFO 78 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-20T08:08:01.646-07:00  INFO 78 --- [core-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6338afe2
+2026-10-20T08:08:01.648-07:00  INFO 78 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-20T08:08:01.682-07:00  INFO 78 --- [core-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15433/core_flow (PostgreSQL 18.6)
+2026-10-20T08:08:01.740-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.database.base.Schema   : Creating schema "core" ...
+2026-10-20T08:08:01.745-07:00  INFO 78 --- [core-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "core"."flyway_schema_history" ...
+2026-10-20T08:08:01.789-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "core": null
+2026-10-20T08:08:01.800-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "001 - create identity tables"
+2026-10-20T08:08:01.821-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "002 - create workspace tables"
+2026-10-20T08:08:01.835-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "003 - create workspace invitations"
+2026-10-20T08:08:01.854-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "004 - create document nodes"
+2026-10-20T08:08:01.885-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "005 - create permission event outbox"
+2026-10-20T08:08:01.897-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "006 - document deletion outbox"
+2026-10-20T08:08:01.908-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" with repeatable migration "seed local identity data"
+2026-10-20T08:08:01.913-07:00  INFO 78 --- [core-service] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : +--------+
+| setval |
++--------+
+| 1002   |
++--------+
+
+2026-10-20T08:08:01.922-07:00  INFO 78 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 7 migrations to schema "core", now at version v006 (execution time 00:00.058s)
+2026-10-20T08:08:02.681-07:00  INFO 78 --- [core-service] [           main] org.redisson.Version                     : Redisson 4.7.0
+2026-10-20T08:08:02.807-07:00  WARN 78 --- [core-service] [           main] io.netty.util.internal.MacAddressUtil    : Failed to find a usable hardware address from the network interfaces; using random bytes: 63:8d:93:4c:5a:be:35:fe
+2026-10-20T08:08:02.977-07:00  INFO 78 --- [core-service] [isson-netty-4-5] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16380
+2026-10-20T08:08:02.977-07:00  INFO 78 --- [core-service] [isson-netty-4-4] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16380
+2026-10-20T08:08:04.104-07:00  INFO 78 --- [core-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-10-20T08:08:04.164-07:00  INFO 78 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-10-20T08:08:04.189-07:00  INFO 78 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Started CoreServiceApplication in 5.607 seconds (process running for 6.174)
+2026-10-20T08:08:04.403-07:00  INFO 78 --- [core-service] [.1-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-20T08:08:04.403-07:00  INFO 78 --- [core-service] [.1-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-20T08:08:04.405-07:00  INFO 78 --- [core-service] [.1-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-10-20T08:08:20.000-07:00  INFO 78 --- [core-service] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-10-20T08:08:20.001-07:00  INFO 78 --- [core-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-10-20T08:08:20.045-07:00  INFO 78 --- [core-service] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-10-20T08:08:20.047-07:00  INFO 78 --- [core-service] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.

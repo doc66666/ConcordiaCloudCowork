@@ -1,0 +1,235 @@
+{
+  "scope": "it-e5a49253-abde-47",
+  "startedAt": "2026-10-20T15:13:58.865Z",
+  "finishedAt": "2026-10-20T15:14:27.334Z",
+  "routing": "affinity",
+  "wakeup": true,
+  "nodes": 2,
+  "nodeConfiguration": [
+    {
+      "archiveMaxBatchBytes": 1048576,
+      "writeWorkers": 4,
+      "pollIntervalMs": 100,
+      "syncWorkers": 4,
+      "codecTransport": "apache-httpclient5",
+      "wakeupEnabled": true,
+      "injectedFirstCodecDelayMs": 0,
+      "writeQueueCapacity": 64,
+      "archiveBatchSize": 32
+    },
+    {
+      "archiveMaxBatchBytes": 1048576,
+      "writeWorkers": 4,
+      "pollIntervalMs": 100,
+      "syncWorkers": 4,
+      "codecTransport": "apache-httpclient5",
+      "wakeupEnabled": true,
+      "injectedFirstCodecDelayMs": 0,
+      "writeQueueCapacity": 64,
+      "archiveBatchSize": 32
+    }
+  ],
+  "limitations": [
+    "Separate application JVMs and Node load generator on one linux host; shared container storage/codec",
+    "Controlled ticket/Core permissions; test-only loopback router, no production gateway/auth/RPC/MQ load",
+    "Receiver timing includes Yjs apply, but no DOM/rendering or IndexedDB",
+    "Fixed arrival slots; late slots and aborted workload are reported, never hidden as lower offered rate",
+    "Synthetic independent writers; mixed mode also deletes own tail every fourth edit, not rich-text or large-file workloads"
+  ],
+  "cases": [
+    {
+      "name": "hot16-50",
+      "status": "PASSED",
+      "clients": 16,
+      "documents": 1,
+      "targetUpdatesPerSecond": 50,
+      "measuredSeconds": 19.999549950000002,
+      "sent": 1000,
+      "accepted": 1000,
+      "notSent": 0,
+      "unacknowledged": 0,
+      "totalSentIncludingWarmup": 1250,
+      "totalAcceptedIncludingWarmup": 1250,
+      "elapsedUntilSendingStoppedSeconds": 24.999549950000002,
+      "acceptedWithinWindow": 1000,
+      "errors": {},
+      "unexpectedCloses": 0,
+      "receiptMs": {
+        "samples": 1000,
+        "p50": 3.6443319999998494,
+        "p95": 8.662793999999849,
+        "p99": 22.470965000000433,
+        "max": 104.89934899999935
+      },
+      "crossNodeYjsApplyMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "remoteApplyMs": {
+        "samples": 15000,
+        "p50": 11.063383000000613,
+        "p95": 19.424707000000126,
+        "p99": 42.85494099999778,
+        "max": 155.37956399999894
+      },
+      "placement": {
+        "10": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "router": {
+        "routing": "affinity",
+        "transport": "resolver-direct-v1",
+        "slots": 4096,
+        "alive": [
+          true,
+          true
+        ],
+        "routed": [
+          16,
+          0
+        ],
+        "active": [
+          0,
+          0
+        ],
+        "routes": {
+          "10": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "cpuCores": 0.010175842839865494,
+        "eventLoopDelayP95Ms": 10.518527,
+        "rssMiB": 61.71875
+      },
+      "mixed": false,
+      "minuteWindows": [
+        {
+          "fromSecond": 0,
+          "toSecond": 20,
+          "sent": 1000,
+          "accepted": 1000,
+          "receiptMs": {
+            "samples": 1000,
+            "p50": 3.6443319999998494,
+            "p95": 8.662793999999849,
+            "p99": 22.470965000000433,
+            "max": 104.89934899999935
+          },
+          "remoteApplyMs": {
+            "samples": 15000,
+            "p50": 11.063383000000613,
+            "p95": 19.424707000000126,
+            "p99": 42.85494099999778,
+            "max": 155.37956399999894
+          },
+          "durableMs": {
+            "samples": 1000,
+            "p50": 519.1200290000015,
+            "p95": 986.1648230000028,
+            "p99": 1032.0702069999988,
+            "max": 1100.695029999999
+          },
+          "scheduleDelayMs": {
+            "samples": 1000,
+            "p50": -0.28177599999980885,
+            "p95": 0.6003280000004452,
+            "p99": 1.0560920000007172,
+            "max": 11.564722999999503
+          }
+        }
+      ],
+      "durableNotificationMs": {
+        "samples": 1000,
+        "p50": 519.1200290000015,
+        "p95": 986.1648230000028,
+        "p99": 1032.0702069999988,
+        "max": 1100.695029999999
+      },
+      "scheduleDelayMs": {
+        "samples": 1000,
+        "p50": -0.28177599999980885,
+        "p95": 0.6003280000004452,
+        "p99": 1.0560920000007172,
+        "max": 11.564722999999503
+      },
+      "drainSeconds": 0.5768288739999989,
+      "generator": {
+        "cpuCores": 0.0984539074748661,
+        "eventLoopUtilization": 0.08794692891299342,
+        "eventLoopDelayP95Ms": 10.854399,
+        "rssMiB": 102.859375
+      },
+      "metricSampleErrors": 0,
+      "clientApply": {
+        "calls": 20000,
+        "totalMs": 500.43091999996705,
+        "meanMs": 0.02502154599999835
+      },
+      "generatorWholeCaseCpuCores": 0.11372792276858343,
+      "metricWindow": "steady",
+      "serverSamples": 20,
+      "measuredMetricIntervalSeconds": 19.00663211,
+      "appendMeanMs": 3.960624507368421,
+      "codecValidateRpcMeanMs": 1.7918507810526314,
+      "codecMergeRpcMeanMs": 3.5140938235294117,
+      "storeSaveMeanMs": 1.4737289999999998,
+      "storeSnapshotMeanMs": 0.5045570000000009,
+      "storeDeferMeanMs": 0.23164542857142847,
+      "archiveRoundMeanMs": 6.8990463478260855,
+      "workerQueuedMax": 0,
+      "workerActiveMax": 1,
+      "writeWorkerQueuedMax": 0,
+      "writeWorkerActiveMax": 2,
+      "workerRejections": 0,
+      "writeAdmissionRejections": 0,
+      "writeQueueWaitMeanMs": 0.20879181368421051,
+      "writeQueueWaitMaxMs": 36.768448,
+      "pendingWriteBytesMax": 86,
+      "maxNodeDeliveryLag": 1,
+      "maxNodeArchiveLag": 51,
+      "nodeArchiveLagAtWindowStart": 12,
+      "nodeArchiveLagAtWindowEnd": 25,
+      "maxNodeWatermarkAgeSeconds": 0.059449343,
+      "applicationCpuUsageMax": 0.10825892857142858,
+      "applicationCpuUsageSumMean": 0.07028571461505619,
+      "syncRounds": 930,
+      "gcPauseSeconds": 0.03699999999999999,
+      "verifiedClientDocuments": 16,
+      "verifiedDeliveries": 20000
+    }
+  ]
+}

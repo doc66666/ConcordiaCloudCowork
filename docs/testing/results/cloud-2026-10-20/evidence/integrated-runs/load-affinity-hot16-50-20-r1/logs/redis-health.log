@@ -1,0 +1,2 @@
+Could not connect to Redis at 127.0.0.1:16380: Connection refused
+PONG

@@ -1,0 +1,56 @@
+{
+  "scope" : "it-d66a3bdd-5ed4-44",
+  "output" : "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-d66a3bdd-5ed4-44",
+  "nodes" : [ {
+    "pid" : 592,
+    "port" : 35089,
+    "scope" : "it-d66a3bdd-5ed4-44",
+    "configuration" : {
+      "injectedFirstCodecDelayMs" : 0,
+      "wakeupEnabled" : true,
+      "codecTransport" : "apache-httpclient5",
+      "syncWorkers" : 4,
+      "pollIntervalMs" : 100,
+      "writeWorkers" : 4,
+      "archiveMaxBatchBytes" : 1048576,
+      "archiveBatchSize" : 32,
+      "writeQueueCapacity" : 64
+    },
+    "managementPort" : 33821
+  }, {
+    "pid" : 670,
+    "port" : 46729,
+    "scope" : "it-d66a3bdd-5ed4-44",
+    "configuration" : {
+      "injectedFirstCodecDelayMs" : 0,
+      "wakeupEnabled" : true,
+      "codecTransport" : "apache-httpclient5",
+      "syncWorkers" : 4,
+      "pollIntervalMs" : 100,
+      "writeWorkers" : 4,
+      "archiveMaxBatchBytes" : 1048576,
+      "archiveBatchSize" : 32,
+      "writeQueueCapacity" : 64
+    },
+    "managementPort" : 34841
+  } ],
+  "cases" : [ {
+    "seconds" : 60,
+    "clients" : 32,
+    "warmupSeconds" : 5,
+    "name" : "hot32-125",
+    "mixed" : false,
+    "documents" : 1,
+    "rate" : 125
+  } ],
+  "routing" : "spread",
+  "wakeup" : true,
+  "trace" : false,
+  "router" : {
+    "port" : 34223,
+    "pid" : 748,
+    "routing" : "spread",
+    "transport" : "resolver-direct-v1",
+    "tunnel" : false
+  }
+}

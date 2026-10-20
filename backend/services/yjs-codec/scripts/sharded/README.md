@@ -1,3 +1,5 @@
+> 验证后状态（2026-10-20 UTC）：下文是验证前设计记录。此版本已通过13个离线与3个进程生命周期测试，真实100/100/20及250/25/20两分片场景通过；500/25/20四分片因调度门槛无效。详见 docs/testing/results/cloud-2026-10-20/README.md。主动运行中worker-crash方案未执行。
+
 # Bounded multi-process load-generator candidate
 
 Status: candidate outside the repository, not deployed or load-tested. The source and test files were written while the original driver baseline was active; no tests, syntax checks, services or workloads were run by the author at that time. Review and run the commands below only when the parent permits it. Existing application and test assertions were not edited.

@@ -1,0 +1,87 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------< com.concordia.cloudcowork:collaboration-service >-----------
+[INFO] Building collaboration-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ collaboration-service ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ collaboration-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ collaboration-service ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ collaboration-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ collaboration-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest
+08:48:24.336 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:48:24.463 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@4e38d975
+08:48:24.464 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+08:50:47.986 [main] WARN io.netty.util.internal.MacAddressUtil -- Failed to find a usable hardware address from the network interfaces; using random bytes: da:7f:52:56:61:8b:af:52
+08:50:48.095 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:50:48.097 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+Cluster load report: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-5d01ce31-156e-41
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 144.2 s -- in com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:26 min
+[INFO] Finished at: 2026-10-20T08:50:48-07:00
+[INFO] ------------------------------------------------------------------------
+(node:423) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"report":"target/cluster-load/it-5d01ce31-156e-41/report.json","passed":true}
+(node:436) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "name": "hot16-50",
+  "clients": 16,
+  "rate": 50,
+  "seconds": 120,
+  "status": "PASSED",
+  "remoteApplyLatencyMs": {
+    "samples": 90000,
+    "p50": 12.00967700000183,
+    "p95": 22.48880900000222,
+    "p99": 27.563616999999795,
+    "max": 110.27598299999954
+  },
+  "durableNotificationLatencyMs": {
+    "samples": 6000,
+    "p50": 516.4033670000063,
+    "p95": 972.9544679999999,
+    "p99": 1013.3080709999995,
+    "max": 1076.8745720000006
+  },
+  "generator": {
+    "cpuCores": 0.09151123116547456,
+    "eventLoopUtilization": 0.08605413884135893,
+    "eventLoopDelayP95Ms": 10.854399,
+    "rssMiB": 126.0390625
+  },
+  "scheduleDelayMs": {
+    "samples": 6000,
+    "p50": -0.3966939999954775,
+    "p95": 0.6693799999920884,
+    "p99": 1.1166249999951106,
+    "max": 14.742362999999386
+  },
+  "source": "target/cluster-load/it-5d01ce31-156e-41/report.json",
+  "sloPassed": true
+}

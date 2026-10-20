@@ -1,0 +1,17 @@
+2026-10-20 08:07:56.376 PDT [32] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-20 08:07:56.376 PDT [32] LOG:  listening on IPv4 address "127.0.0.1", port 15433
+2026-10-20 08:07:56.379 PDT [39] LOG:  database system was shut down at 2026-10-20 08:07:55 PDT
+2026-10-20 08:07:56.380 PDT [32] LOG:  database system is ready to accept connections
+2026-10-20 08:08:19.992 PDT [32] LOG:  received fast shutdown request
+2026-10-20 08:08:19.992 PDT [32] LOG:  aborting any active transactions
+2026-10-20 08:08:19.993 PDT [158] FATAL:  terminating connection due to administrator command
+2026-10-20 08:08:19.993 PDT [104] FATAL:  terminating connection due to administrator command
+2026-10-20 08:08:19.993 PDT [152] FATAL:  terminating connection due to administrator command
+2026-10-20 08:08:19.993 PDT [157] FATAL:  terminating connection due to administrator command
+2026-10-20 08:08:19.993 PDT [108] FATAL:  terminating connection due to administrator command
+2026-10-20 08:08:19.993 PDT [156] FATAL:  terminating connection due to administrator command
+2026-10-20 08:08:19.994 PDT [32] LOG:  background worker "logical replication launcher" (PID 42) exited with exit code 1
+2026-10-20 08:08:19.994 PDT [37] LOG:  shutting down
+2026-10-20 08:08:19.999 PDT [37] LOG:  checkpoint starting: shutdown immediate
+2026-10-20 08:08:20.297 PDT [37] LOG:  checkpoint complete: wrote 1962 buffers (12.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.015 s, sync=0.281 s, total=0.303 s; sync files=674, longest=0.004 s, average=0.001 s; distance=9246 kB, estimate=9246 kB; lsn=0/200DAE8, redo lsn=0/200DAE8
+2026-10-20 08:08:20.303 PDT [32] LOG:  database system is shut down

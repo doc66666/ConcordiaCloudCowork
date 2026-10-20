@@ -1,0 +1,15 @@
+431:C 20 Oct 2026 08:16:36.947 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+431:C 20 Oct 2026 08:16:36.947 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+431:C 20 Oct 2026 08:16:36.947 * Redis version=8.10.1, bits=64, commit=00000000, modified=1, pid=431, just started
+431:C 20 Oct 2026 08:16:36.947 * Configuration loaded
+431:M 20 Oct 2026 08:16:36.948 * monotonic clock: POSIX clock_gettime
+431:M 20 Oct 2026 08:16:36.949 * Running mode=standalone, port=16380.
+431:M 20 Oct 2026 08:16:36.949 * Server initialized
+431:M 20 Oct 2026 08:16:36.949 * BGSAVE done, 0 keys saved, 0 keys skipped, 89 bytes written.
+431:M 20 Oct 2026 08:16:36.953 * Creating AOF base file appendonly.aof.1.base.rdb on server start
+431:M 20 Oct 2026 08:16:36.954 * Creating AOF incr file appendonly.aof.1.incr.aof on server start
+431:M 20 Oct 2026 08:16:36.954 * Ready to accept connections tcp
+431:signal-handler (1792509446) Received SIGTERM scheduling shutdown...
+431:M 20 Oct 2026 08:17:26.186 * User requested shutdown...
+431:M 20 Oct 2026 08:17:26.186 * Calling fsync() on the AOF file.
+431:M 20 Oct 2026 08:17:26.187 # Redis is now ready to exit, bye bye...

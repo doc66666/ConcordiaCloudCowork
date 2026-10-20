@@ -1,0 +1,474 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------< com.concordia.cloudcowork:collaboration-service >-----------
+[INFO] Building collaboration-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ collaboration-service ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ collaboration-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ collaboration-service ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ collaboration-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ collaboration-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.concordia.cloudcowork.collaborationservice.DocumentPresenceIntegrationTest
+08:02:05.919 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:06.063 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@5b022357
+08:02:06.064 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+08:02:07.070 [main] WARN io.netty.util.internal.MacAddressUtil -- Failed to find a usable hardware address from the network interfaces; using random bytes: d6:5f:73:d0:70:1b:3d:eb
+Local realtime listener started at /127.0.0.1:35587/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:35603/realtime (document content enabled=true)
+08:02:08.277 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:08.284 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:08.304 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:08.316 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@615bad16
+08:02:08.317 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:37531/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:36843/realtime (document content enabled=true)
+08:02:08.460 [document-sync-3] WARN com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRealtimeServiceImpl -- Document 10 delivery failed; reconnect required: com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException: Log generation changed
+08:02:11.008 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:11.010 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:11.014 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:11.021 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@1e5aacd9
+08:02:11.021 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:41293/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:36431/realtime (document content enabled=true)
+08:02:12.477 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:12.479 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:12.482 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:12.487 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@448086ab
+08:02:12.487 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:33015/realtime (document content enabled=true)
+08:02:14.911 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:14.912 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:14.916 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:14.922 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@5d9bb69b
+08:02:14.922 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:33903/realtime (document content enabled=true)
+08:02:14.997 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:14.997 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:15.000 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:15.008 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@29aa4bc9
+08:02:15.008 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:40999/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:40113/realtime (document content enabled=true)
+08:02:15.193 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:15.221 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:15.224 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:15.231 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@4a4ff5ed
+08:02:15.231 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:37631/realtime (document content enabled=true)
+08:02:15.386 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:15.408 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:15.412 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:15.420 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@42d174ad
+08:02:15.420 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:34121/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:38945/realtime (document content enabled=true)
+08:02:15.827 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:15.829 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:15.831 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:15.840 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@3129299f
+08:02:15.840 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:46095/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:36923/realtime (document content enabled=true)
+08:02:16.189 [presence-worker-1] WARN com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl -- Document 10 presence unavailable; reporting unknown presence and retrying
+java.lang.IllegalStateException: presence-only injected failure
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:514)
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.sync(DocumentPresenceServiceImpl.java:124)
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.lambda$submit$4(DocumentPresenceServiceImpl.java:115)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+08:02:16.432 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:16.434 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:16.437 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:16.446 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@11adab6d
+08:02:16.446 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:32845/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:45333/realtime (document content enabled=true)
+08:02:16.632 [document-sync-3] WARN com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRealtimeServiceImpl -- Document 10 delivery failed; reconnect required: com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException: Document has been deleted
+08:02:16.649 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:16.669 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.15 s -- in com.concordia.cloudcowork.collaborationservice.DocumentPresenceIntegrationTest
+[INFO] Running com.concordia.cloudcowork.collaborationservice.DocumentDeletionIntegrationTest
+08:02:16.682 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:16.690 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@bfd97fb
+08:02:16.691 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+08:02:16.985 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:16.987 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:16.989 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:16.998 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@30bbe83
+08:02:16.999 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+08:02:17.540 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:17.541 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:17.544 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:17.550 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@45849604
+08:02:17.550 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+08:02:17.656 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:17.687 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+08:02:17.698 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:17.706 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@48f4f03e
+08:02:17.706 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:41137/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:42983/realtime (document content enabled=true)
+08:02:17.879 [document-sync-2] WARN com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRealtimeServiceImpl -- Document 10 delivery failed; reconnect required: com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException: Document has been deleted
+08:02:17.949 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown initiated...
+08:02:17.950 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Shutdown completed.
+[WARNING] Tests run: 5, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 1.273 s -- in com.concordia.cloudcowork.collaborationservice.DocumentDeletionIntegrationTest
+[INFO] Running com.concordia.cloudcowork.collaborationservice.DocumentContentClusterTest
+08:02:17.956 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Starting...
+08:02:17.961 [main] INFO com.zaxxer.hikari.pool.HikariPool -- document-archive - Added connection org.postgresql.jdbc.PgConnection@41404aa2
+08:02:17.962 [main] INFO com.zaxxer.hikari.HikariDataSource -- document-archive - Start completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-20T08:02:18.380-07:00  INFO 130 --- [collaboration-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.6 using Java 21.0.12.1 with PID 130 (started by agent in /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service)
+2026-10-20T08:02:18.382-07:00  INFO 130 --- [collaboration-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-10-20T08:02:19.085-07:00  INFO 130 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=95e25c19-1bd3-33ca-8e26-31be77ff8236
+2026-10-20T08:02:19.310-07:00  INFO 130 --- [collaboration-service] [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'core-service' URL not provided. Will try picking an instance via load-balancing.
+2026-10-20T08:02:19.409-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:19.418-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@154cbb46
+2026-10-20T08:02:19.419-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:19.901-07:00  WARN 130 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-10-20T08:02:20.020-07:00  INFO 130 --- [collaboration-service] [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 1.908 seconds (process running for 15.188)
+2026-10-20T08:02:20.098-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:20.098-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:20.119-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:20.120-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:20.123-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:20.128-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@12b962b1
+2026-10-20T08:02:20.128-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:42223/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:46019/realtime (document content enabled=true)
+2026-10-20T08:02:20.415-07:00  WARN 130 --- [collaboration-service] [document-sync-3] c.c.c.c.s.i.DocumentRealtimeServiceImpl  : Document 10 delivery failed; reconnect required: com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException: Document update history requires resynchronization
+2026-10-20T08:02:20.416-07:00  WARN 130 --- [collaboration-service] [document-sync-1] c.c.c.c.s.i.DocumentRealtimeServiceImpl  : Document 10 delivery failed; reconnect required: com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException: Document update history requires resynchronization
+Local realtime listener started at /127.0.0.1:45741/realtime (document content enabled=true)
+2026-10-20T08:02:20.522-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:20.523-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:20.525-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:20.531-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@3647b274
+2026-10-20T08:02:20.531-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:20.571-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:20.571-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:20.574-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:20.579-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@3c2d4274
+2026-10-20T08:02:20.580-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:45343/realtime (document content enabled=true)
+2026-10-20T08:02:20.667-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:20.669-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:20.674-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:20.698-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@2ca4b010
+2026-10-20T08:02:20.700-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:20.970-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:20.971-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:20.987-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:20.996-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@3e5d10fc
+2026-10-20T08:02:20.997-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:21.207-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:21.249-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:21.254-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:21.264-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@616d9a6d
+2026-10-20T08:02:21.264-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:39745/realtime (document content enabled=true)
+2026-10-20T08:02:21.410-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:21.438-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+[WARNING] Tests run: 8, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 3.487 s -- in com.concordia.cloudcowork.collaborationservice.DocumentContentClusterTest
+[INFO] Running com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest
+2026-10-20T08:02:21.445-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:21.457-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@6affa355
+2026-10-20T08:02:21.457-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:21.528-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:21.529-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:21.531-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:21.539-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@5d4a1d2c
+2026-10-20T08:02:21.539-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:21.624-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:21.624-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:21.626-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:21.636-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@140e003e
+2026-10-20T08:02:21.637-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:40857/realtime (document content enabled=true)
+Local realtime listener started at /127.0.0.1:38489/realtime (document content enabled=true)
+2026-10-20T08:02:21.860-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:21.861-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:21.864-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:21.877-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@72cf43fa
+2026-10-20T08:02:21.877-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:22.946-07:00  WARN 130 --- [collaboration-service] [ocument-archive] c.c.c.c.s.i.DocumentArchiveServiceImpl   : Document 10 archive failed; will retry
+
+com.concordia.cloudcowork.collaborationservice.exception.RealtimeRequestException: Document update history requires resynchronization
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.resyncRequired(DocumentUpdateLogServiceImpl.java:140) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.readBatch(DocumentUpdateLogServiceImpl.java:116) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.readForArchive(DocumentUpdateLogServiceImpl.java:91) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$archiveAndPublish$3(DocumentArchiveServiceImpl.java:125) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67) ~[spring-tx-7.0.9.jar:7.0.9]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveAndPublish(DocumentArchiveServiceImpl.java:116) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveOnce(DocumentArchiveServiceImpl.java:106) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$start$1(DocumentArchiveServiceImpl.java:59) ~[classes/:na]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-10-20T08:02:23.224-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.225-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:23.227-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:23.233-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@7115d5af
+2026-10-20T08:02:23.233-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:23.405-07:00  WARN 130 --- [collaboration-service] [           main] c.c.c.c.s.i.DocumentRecoveryServiceImpl  : Document 10 recovery publication failed; bounded retry
+
+java.lang.IllegalStateException: temporary failure
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.finishRecovery(DocumentUpdateLogServiceImpl.java:202) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRecoveryServiceImpl.lambda$runOnce$4(DocumentRecoveryServiceImpl.java:100) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67) ~[spring-tx-7.0.9.jar:7.0.9]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRecoveryServiceImpl.runOnce(DocumentRecoveryServiceImpl.java:83) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest.restartResumesPreparedRecoveryWithoutReplacingOriginalEvidence(DocumentRecoveryIntegrationTest.java:107) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125) ~[surefire-api-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.6.jar:3.5.6]
+
+2026-10-20T08:02:23.424-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.451-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:23.453-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:23.459-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@6dbe6891
+2026-10-20T08:02:23.459-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:34315/realtime (document content enabled=true)
+2026-10-20T08:02:23.557-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.558-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:23.561-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:23.567-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@78652c15
+2026-10-20T08:02:23.568-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:23.634-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.635-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:23.639-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:23.645-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@6df8131c
+2026-10-20T08:02:23.646-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:23.711-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.711-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:23.713-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:23.718-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@43b41cb9
+2026-10-20T08:02:23.718-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:23.860-07:00  WARN 130 --- [collaboration-service] [           main] c.c.c.c.s.i.DocumentRecoveryServiceImpl  : Document 10 recovery publication failed; bounded retry
+
+java.lang.IllegalStateException: reply lost
+	at com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest.lambda$lostPublicationReplyIsResumedWithoutDuplicatingRecovery$10(DocumentRecoveryIntegrationTest.java:129) ~[test-classes/:na]
+	at org.mockito.internal.stubbing.StubbedInvocationMatcher.answer(StubbedInvocationMatcher.java:42) ~[mockito-core-5.20.0.jar:na]
+	at org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:103) ~[mockito-core-5.20.0.jar:na]
+	at org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29) ~[mockito-core-5.20.0.jar:na]
+	at org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34) ~[mockito-core-5.20.0.jar:na]
+	at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:84) ~[mockito-core-5.20.0.jar:na]
+	at org.mockito.internal.creation.bytebuddy.MockMethodAdvice.handle(MockMethodAdvice.java:136) ~[mockito-core-5.20.0.jar:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.finishRecovery(DocumentUpdateLogServiceImpl.java:202) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRecoveryServiceImpl.lambda$runOnce$4(DocumentRecoveryServiceImpl.java:100) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67) ~[spring-tx-7.0.9.jar:7.0.9]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentRecoveryServiceImpl.runOnce(DocumentRecoveryServiceImpl.java:83) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest.lostPublicationReplyIsResumedWithoutDuplicatingRecovery(DocumentRecoveryIntegrationTest.java:130) ~[test-classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:701) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:502) ~[junit-platform-commons-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.support.MethodReflectionUtils.invoke(MethodReflectionUtils.java:45) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:61) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:124) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:163) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:148) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:123) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:105) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:99) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:66) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:47) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:39) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:104) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:98) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invokeVoid(InterceptingExecutableInvoker.java:71) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$0(TestMethodTestDescriptor.java:219) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:215) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:157) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:70) ~[junit-jupiter-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:176) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) ~[na:na]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:42) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$2(NodeTestTask.java:180) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$1(NodeTestTask.java:166) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:138) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$0(NodeTestTask.java:164) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:74) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:163) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:116) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:36) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:52) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:58) ~[junit-platform-engine-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.executeEngine(EngineExecutionOrchestrator.java:246) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.failOrExecuteEngine(EngineExecutionOrchestrator.java:218) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:179) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:108) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:66) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:157) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:65) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:125) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:114) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$2(InterceptingLauncher.java:57) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:56) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:58) ~[junit-platform-launcher-6.0.3.jar:6.0.3]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.apache.maven.surefire.api.util.ReflectionUtils.invokeMethodWithArray(ReflectionUtils.java:125) ~[surefire-api-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.executeWithCancellationToken(LauncherAdapter.java:68) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.LauncherAdapter.execute(LauncherAdapter.java:54) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:203) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:168) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:136) ~[surefire-junit-platform-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507) ~[surefire-booter-3.5.6.jar:3.5.6]
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495) ~[surefire-booter-3.5.6.jar:3.5.6]
+
+2026-10-20T08:02:23.883-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.898-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+2026-10-20T08:02:23.901-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:02:23.909-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@32a7c583
+2026-10-20T08:02:23.911-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+2026-10-20T08:02:23.993-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:02:23.999-07:00  INFO 130 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.558 s -- in com.concordia.cloudcowork.collaborationservice.DocumentRecoveryIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 2
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.541 s
+[INFO] Finished at: 2026-10-20T08:02:24-07:00
+[INFO] ------------------------------------------------------------------------

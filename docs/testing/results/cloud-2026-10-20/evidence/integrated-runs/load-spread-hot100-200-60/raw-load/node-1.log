@@ -1,0 +1,44 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-20T08:40:29.415-07:00  INFO 671 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : Starting ProcessCollaborationNode using Java 21.0.12.1 with PID 671 (/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/test-classes started by agent in /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service)
+2026-10-20T08:40:29.419-07:00  INFO 671 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : The following 2 profiles are active: "realtime-dev", "observability"
+2026-10-20T08:40:30.341-07:00  INFO 671 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=d2b6a09f-80e3-3e05-a31a-30147226883f
+2026-10-20T08:40:30.605-07:00  INFO 671 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-10-20T08:40:30.618-07:00  INFO 671 --- [collaboration-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-20T08:40:30.618-07:00  INFO 671 --- [collaboration-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-20T08:40:30.662-07:00  INFO 671 --- [collaboration-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1198 ms
+2026-10-20T08:40:30.944-07:00  INFO 671 --- [collaboration-service] [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'core-service' URL not provided. Will try picking an instance via load-balancing.
+2026-10-20T08:40:31.187-07:00  INFO 671 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:40:31.300-07:00  INFO 671 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@5d221b20
+2026-10-20T08:40:31.301-07:00  INFO 671 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-20T08:40:32.190-07:00  WARN 671 --- [collaboration-service] [           main] io.netty.util.internal.MacAddressUtil    : Failed to find a usable hardware address from the network interfaces; using random bytes: a3:f4:ba:99:b0:c3:05:0e
+Local realtime listener started at /127.0.0.1:37345/realtime (document content enabled=true)
+2026-10-20T08:40:32.756-07:00  WARN 671 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-10-20T08:40:32.804-07:00  INFO 671 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 44753 (http) with context path '/'
+2026-10-20T08:40:32.877-07:00  INFO 671 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-10-20T08:40:32.878-07:00  INFO 671 --- [collaboration-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-20T08:40:32.878-07:00  INFO 671 --- [collaboration-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-20T08:40:32.906-07:00  INFO 671 --- [collaboration-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 97 ms
+2026-10-20T08:40:32.934-07:00  INFO 671 --- [collaboration-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-10-20T08:40:33.010-07:00  INFO 671 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 34747 (http) with context path '/'
+2026-10-20T08:40:33.390-07:00  INFO 671 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : Started ProcessCollaborationNode in 4.35 seconds (process running for 4.884)
+2026-10-20T08:40:36.621-07:00  INFO 671 --- [collaboration-service] [1-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServletRegistration'
+2026-10-20T08:40:36.622-07:00  INFO 671 --- [collaboration-service] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServletRegistration'
+2026-10-20T08:40:36.623-07:00  INFO 671 --- [collaboration-service] [1-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-10-20T08:41:48.627-07:00  INFO 671 --- [collaboration-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-10-20T08:41:48.629-07:00  INFO 671 --- [collaboration-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-10-20T08:41:48.630-07:00  INFO 671 --- [collaboration-service] [           main] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-10-20T08:41:48.631-07:00  INFO 671 --- [collaboration-service] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-10-20T08:41:48.634-07:00  INFO 671 --- [collaboration-service] [           main] o.apache.catalina.core.StandardService   : Stopping service [Tomcat]
+2026-10-20T08:41:48.636-07:00  INFO 671 --- [collaboration-service] [           main] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Destroying Spring FrameworkServlet 'dispatcherServletRegistration'
+2026-10-20T08:41:48.678-07:00  INFO 671 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:41:48.686-07:00  INFO 671 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.

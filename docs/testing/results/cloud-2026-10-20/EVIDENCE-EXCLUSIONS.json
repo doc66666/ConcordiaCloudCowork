@@ -1,0 +1,11 @@
+{
+  "excluded": [
+    "GitHub auth config and credentials",
+    "Maven proxy settings",
+    "temporary JWT private keys",
+    "PostgreSQL/Redis data directories",
+    "tool binaries and caches",
+    "symlinks"
+  ],
+  "scan": "No GitHub-token or private-key PEM pattern found in delivery report/evidence files. This is a targeted scan, not a universal secret detector."
+}

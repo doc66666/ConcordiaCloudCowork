@@ -1,0 +1,15 @@
+2026-10-20 09:09:09.741 PDT [33] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-20 09:09:09.741 PDT [33] LOG:  listening on IPv4 address "127.0.0.1", port 15433
+2026-10-20 09:09:09.743 PDT [40] LOG:  database system was shut down at 2026-10-20 09:09:09 PDT
+2026-10-20 09:09:09.745 PDT [33] LOG:  database system is ready to accept connections
+2026-10-20 09:14:09.842 PDT [38] LOG:  checkpoint starting: time
+2026-10-20 09:17:56.179 PDT [38] LOG:  checkpoint complete: wrote 2256 buffers (13.8%), wrote 4 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=226.295 s, sync=0.040 s, total=226.337 s; sync files=338, longest=0.002 s, average=0.001 s; distance=20780 kB, estimate=20780 kB; lsn=0/3D84350, redo lsn=0/2B51278
+2026-10-20 09:19:09.280 PDT [38] LOG:  checkpoint starting: time
+2026-10-20 09:19:56.931 PDT [33] LOG:  received fast shutdown request
+2026-10-20 09:19:56.931 PDT [33] LOG:  aborting any active transactions
+2026-10-20 09:19:56.932 PDT [33] LOG:  background worker "logical replication launcher" (PID 43) exited with exit code 1
+2026-10-20 09:19:56.964 PDT [38] LOG:  checkpoint complete: wrote 1678 buffers (10.2%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 2 recycled; write=47.663 s, sync=0.018 s, total=47.684 s; sync files=26, longest=0.005 s, average=0.001 s; distance=24637 kB, estimate=24637 kB; lsn=0/54093D0, redo lsn=0/4360950
+2026-10-20 09:19:56.964 PDT [38] LOG:  shutting down
+2026-10-20 09:19:56.964 PDT [38] LOG:  checkpoint starting: shutdown immediate
+2026-10-20 09:19:56.979 PDT [38] LOG:  checkpoint complete: wrote 1065 buffers (6.5%), wrote 2 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.005 s, sync=0.009 s, total=0.016 s; sync files=19, longest=0.003 s, average=0.001 s; distance=17058 kB, estimate=23879 kB; lsn=0/5409448, redo lsn=0/5409448
+2026-10-20 09:19:56.986 PDT [33] LOG:  database system is shut down

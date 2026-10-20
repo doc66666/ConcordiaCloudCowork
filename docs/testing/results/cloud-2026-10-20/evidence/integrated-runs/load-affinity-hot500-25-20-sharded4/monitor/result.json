@@ -1,0 +1,13 @@
+{
+  "status": "COMMAND_FAILED",
+  "reason": null,
+  "exit_code": 99,
+  "command_return_code": 99,
+  "elapsed_seconds": 67.187,
+  "peak_tree_rss_bytes": 2527395840,
+  "minimum_mem_available_bytes": 7223762944,
+  "minimum_disk_free_bytes": 25853259776,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false
+}

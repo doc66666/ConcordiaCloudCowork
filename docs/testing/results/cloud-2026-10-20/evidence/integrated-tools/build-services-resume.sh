@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-BASE=${CONCORDIA_TEST_ROOT:?Set dedicated task root}
+BASE=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
 make -C "$BASE/tools/service-src/redis-8.10.1/src" -j1 MALLOC=libc BUILD_TLS=no OPTIMIZATION=-O2 REDIS_CFLAGS= REDIS_LDFLAGS= PREFIX="$BASE/tools/redis" install
 export PATH="$BASE/tools/parser-tools/usr/bin:$PATH"
 export BISON_PKGDATADIR="$BASE/tools/parser-tools/usr/share/bison"

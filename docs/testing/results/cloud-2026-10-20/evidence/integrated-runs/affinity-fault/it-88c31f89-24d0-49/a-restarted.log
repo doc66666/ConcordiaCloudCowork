@@ -1,0 +1,24 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-20T08:12:55.531-07:00  INFO 314 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : Starting ProcessCollaborationNode using Java 21.0.12.1 with PID 314 (/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/test-classes started by agent in /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service)
+2026-10-20T08:12:55.535-07:00  INFO 314 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : The following 1 profile is active: "realtime-dev"
+2026-10-20T08:12:56.295-07:00  INFO 314 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=f89bc839-1c2d-39e9-b679-07c0c3eea72d
+2026-10-20T08:12:56.551-07:00  INFO 314 --- [collaboration-service] [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'core-service' URL not provided. Will try picking an instance via load-balancing.
+2026-10-20T08:12:56.749-07:00  INFO 314 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T08:12:56.909-07:00  INFO 314 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@11c78080
+2026-10-20T08:12:56.911-07:00  INFO 314 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-20T08:12:57.776-07:00  WARN 314 --- [collaboration-service] [           main] io.netty.util.internal.MacAddressUtil    : Failed to find a usable hardware address from the network interfaces; using random bytes: 08:b1:29:35:65:2f:6e:8c
+Local realtime listener started at /127.0.0.1:42659/realtime (document content enabled=true)
+2026-10-20T08:12:58.167-07:00  WARN 314 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-10-20T08:12:58.509-07:00  INFO 314 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : Started ProcessCollaborationNode in 3.382 seconds (process running for 3.849)
+2026-10-20T08:13:00.193-07:00  INFO 314 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T08:13:00.195-07:00  INFO 314 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.

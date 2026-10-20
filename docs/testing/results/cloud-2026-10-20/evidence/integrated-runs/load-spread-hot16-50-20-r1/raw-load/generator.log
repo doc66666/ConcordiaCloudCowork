@@ -1,0 +1,3 @@
+(node:335) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"case":"hot16-50","status":"PASSED","rate":50,"clients":16,"documents":1,"receiptP95":6.865798000000723,"crossApplyP95":23.83350000000064,"durableP95":972.0211899999995,"accepted":1000,"errors":{}}

@@ -1,0 +1,55 @@
+{
+  "status" : "PASSED",
+  "startedAt" : "2026-10-20T15:11:48.058807260Z",
+  "scope" : "it-834c6434-a424-48",
+  "parentPid" : 133,
+  "environment" : {
+    "os" : "Linux",
+    "java" : "21.0.12.1"
+  },
+  "scenario" : {
+    "childHeapMiB" : 256,
+    "coldDocumentInitialEditsPerWriter" : 5,
+    "initialConnections" : 8,
+    "documents" : 4,
+    "editsPerWriter" : 40,
+    "hotDocumentInitialEditsPerWriter" : 20,
+    "childActiveProcessorCount" : 2
+  },
+  "limitations" : [ "Separate application JVMs on one host; real shared Redis/PG/codec", "Controlled ticket/Core authorization; no gateway/Nacos/MQ or browser rendering load", "Closed-loop traffic; per-document delivery timings are diagnostic, not a capacity/SLA result", "Only the owned application child is killed; no Redis/PG/codec crash or storage HA claim", "Retry covers an accepted update replay, not an arbitrary network write with unknown acceptance" ],
+  "initialNodePids" : [ 168, 171 ],
+  "phase" : "restarted-node-snapshots-verified",
+  "initialCrossNodeDeliveryMsByDocument" : {
+    "10" : {
+      "max" : 179.253097,
+      "samples" : 40,
+      "p50" : 79.923956,
+      "p95" : 138.780993
+    },
+    "11" : {
+      "max" : 108.23085,
+      "samples" : 10,
+      "p50" : 80.414153,
+      "p95" : 108.23085
+    },
+    "12" : {
+      "max" : 124.414177,
+      "samples" : 10,
+      "p50" : 75.298275,
+      "p95" : 124.414177
+    },
+    "13" : {
+      "max" : 105.637184,
+      "samples" : 10,
+      "p50" : 74.973117,
+      "p95" : 105.637184
+    }
+  },
+  "crashedPid" : 168,
+  "reconnectAndReplayAllDocumentsMs" : 510.508118,
+  "restartedPid" : 361,
+  "verifiedArchivedUpdates" : 320,
+  "verifiedTextCharacters" : 10240,
+  "cleanupCompleted" : true,
+  "finishedAt" : "2026-10-20T15:12:08.145992393Z"
+}

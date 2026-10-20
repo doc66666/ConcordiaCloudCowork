@@ -1,0 +1,147 @@
+{
+  "load-affinity-hot32-75-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot16-50-20-r2": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot32-200-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot250-25-20": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-spread-hot16-50-20-r3": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot32-200-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot32-100-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot16-50-120": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-affinity-hot100-100-60-routerfix": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-affinity-hot100-200-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot100-200-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot16-50-20-r1": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot16-50-20-r2": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot16-50-20-r3": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot16-50-20-r1": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot32-125-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot100-100-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot32-125-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot32-100-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot32-75-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "afe9202de1050cb94c95b891f793667632ea6645",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-affinity-hot100-100-60": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "919b134203c297acd269458fa6ebf4d0186b58fd",
+    "note": "No business implementation changes; commits add test harness and protection/telemetry tools."
+  },
+  "load-spread-hot16-50-600": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "c4f37a1fbdc94d263f669a729c460d20e2831833",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-spread-hot16-50-120-snapshot": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "07c44447559e14ac5cb450b8229ed0f4cd07e81f",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-affinity-hot100-100-600-4g": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "c256c1e3e36f5b414927bba20398f2d2abdde6c2",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-affinity-hot32-200-600-4g": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "c256c1e3e36f5b414927bba20398f2d2abdde6c2",
+    "note": "No business implementation changes. Result status and actual resource budget must be read separately from this run evidence."
+  },
+  "load-affinity-hot100-100-20-sharded2": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+    "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+  },
+  "load-affinity-hot250-25-20-sharded2": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+    "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+  },
+  "load-affinity-hot500-25-20-sharded4": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+    "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+  },
+  "load-spread-hot32-200-600-4g": {
+    "application_source_baseline": "aa93985c918b68183487286a78fee82a4f71925a",
+    "checkout_sha": "ad86d89611d6654b620d08e08f5290c3fb3f1d84",
+    "note": "Per-run frozen scripts, source manifest; no business implementation changes."
+  }
+}

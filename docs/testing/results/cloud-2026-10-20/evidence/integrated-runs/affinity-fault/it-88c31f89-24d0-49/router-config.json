@@ -1,0 +1,1 @@
+{"nodes":[{"port":42659},{"port":44105}],"routing":"affinity","scope":"it-88c31f89-24d0-49","ready":"/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/affinity-failure/it-88c31f89-24d0-49/router-ready.json"}

@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "reason": null,
+  "exit_code": 0,
+  "command_return_code": 0,
+  "elapsed_seconds": 91.192,
+  "peak_tree_rss_bytes": 1960132608,
+  "minimum_mem_available_bytes": 7623311360,
+  "minimum_disk_free_bytes": 27405508608,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false
+}

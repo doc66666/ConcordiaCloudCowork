@@ -1,88 +1,127 @@
-# 云端测试阶段报告：编译及独立正确性回归
+# ConcordiaCloudCowork 云端正确性、故障与并发测试报告
 
-更新：2026-10-20 14:45 UTC（北京时间 22:45）。这是实际执行结果，不是完整并发验收。此前预检报告保留为 PREVIOUS-PREFLIGHT.md；其中「未安装工具、未编译」已被本报告替代。GitHub 认证阻塞已解决，原始硬资源保护通道仍不可用。
+日期：2026-10-20（UTC）。本报告以原始数据和实际执行为准；旧预检/独立单测报告保留为历史，不再代表最终阶段状态。
 
-## 1. 结论和阶段状态
+## 结论摘要
 
-- 两个 Java 服务的主代码和测试代码编译通过，codec TypeScript 编译通过。
-- 最终 **243 项不同测试通过，0 断言失败、0 错误、0 跳过**：codec 5、collaboration 独立 50、core 路由/票据 16、core 其他独立 169、本进程 loopback fixture 3。并非完整后端回归或全量集成通过。
-- 首次 collaboration 50 项执行出现 42 项 Mockito 初始化错误；首次 core 16 项出现 3 项测试 stub 错误。失败证据未删除，修复后原选择全量重跑通过。
-- 编译与正确性回归：部分完成，尚缺真实 Redis/PG/codec 集成一致性验证。
-- 多节点故障验证、分级短测、长时间稳定性测试：全部未执行。没有跳过前置阶段后加压。
-- 正式工作未触发保护阈值。监督器故障注入的 RSS、超时、监控失败保护性中止是预期自测，不能当作后端失败。
-- 没有业务实现修改、断言屏蔽、放宽一致性判据、远端推送、外部服务或专用容器启动。
+- 291项去重后的正确性检查通过，包含真实Core功能链路、真实Redis/PG/codec及双JVM故障恢复；另有2项条件跳过，初次失败与修复证据均保留。
+- 有效持续场景：100连接/总100更新每秒/600秒 affinity，以及32连接/总200更新每秒/600秒 spread。有效低频短测：250连接/总25更新每秒/20秒。不能把这三者混成一个更高容量数字。
+- 500连接已试，但四分片调度超线，无效；不计容量通过，也未据此确定后端上限。
+- 29次负载尝试中22次执行/一致性/有效发压/SLO门禁PASS（不代表全部稳态条件已验证），3次发压无效、1次路由工具场景无效、1次2GiB保护中止、1次wrapper127失败、1次按指示取消。其它未覆盖范围列于下文；不是所有原交接项都已完成。
 
-## 2. 环境、版本和授权范围
+## 范围和结论口径
 
-云端命令环境为 Debian 13.6 / Linux 6.18.55 / x86_64。内存总计约 9.7 GiB，无 Swap；正式阶段最低 MemAvailable 约 8.13 GiB。工作区约 32 GiB，正式阶段最少可用约 27.59 GiB。nproc=9 仅代表可见调度能力，不代表独占 9 核。
+这是同一台云端命令环境中的隔离测试，不是生产全栈容量承诺。真实 Core 登录/JWT、工作区/文档、一次性票据、真实权限 RPC、协作编辑、Redis、codec、PG 全链路单独通过；负载和双 JVM 故障工具使用受控身份及 mock Core 权限。未覆盖真实 Nacos、RocketMQ 权限撤销、浏览器渲染或跨主机网络，不能把负载数字套用于这些缺失环节。
 
-官方独立工具：Temurin JDK 21.0.12.1+1、Maven 3.9.16、Node 22.23.3、npm 10.9.9；下载地址及 SHA256/SHA512 校验值见 evidence/verified-downloads.json。只修改本次 PATH/JAVA_HOME，缓存和临时文件均置于专用目录。Docker/Podman/Redis/PostgreSQL 可执行文件未发现，没有安装或改动他人服务。
+短测有效场景是两个不同维度：100连接、全体200更新/秒、60秒 affinity（原驱动ELU0.84055，接近门槛）；以及250连接、全体25更新/秒、20秒 affinity（两分片最大ELU0.560）。不能组合成“250人每秒200更新”的已验证容量。500连接/全体25更新每秒/20秒已执行，四分片全局调度p95=60.51ms超过50ms门槛，判发压无效，不计容量通过；已停止升档。所有速率均为全体合计，不是每人速率。
 
-仓库完整 single-branch 克隆自 backend/development，无 depth/filter，is-shallow=false，原基线 37 个可达提交。源码基线及远端克隆时 HEAD 均为 **aa93985c918b68183487286a78fee82a4f71925a**，已验证包含该提交和 f8c6dda81b1c6338857bb5270820fbe08484d267。之后未拉取或改写历史。
+原2GiB试跑预算下的16/50/600在生命周期595.6秒触及树RSS 2050.08MiB而保护性中止，系统仍有6.99GiB可用，不是后端容量极限；600秒测量未完成。用户随后批准整组4GiB采样预算、保持3GiB系统可用下限，并要求恢复原有100/100/600规模后再扩展。
 
-本地分支 backend/testing-cloud-concurrency。实际阶段 SHA：
-- codec/Java compile：78117efa0a544920582f4133b1822dde9ea546e7；只有监督器新增，业务/测试源码与基线一致。
-- collaboration 50 项失败及启动 agent 后通过、core 初编译：a07cf38d72b6abc39b865e5a7b4b842dc4b1a6f6；启动 agent 为仓库外阶段脚本修正，随后提交记录。
-- core 初轮 16 项：a73b2f98eb6e3140966df51e45bb92d6af211924。
-- core 修复后 16 项：7f00f003970250812506b2e625c812712eb7e5ec。
-- core 169 项：a8ba7b13050ad15a762b5d06ce54dfc2156ca296。
-- loopback 3 项：**795febcfcf3f40c7eec258cd8067270ba64c956d**。这是最后实际运行源码 SHA；之后结果归档提交不是另一次实测。
+4GiB预算下，100连接/全体100更新每秒/600秒 affinity 已通过：测量窗60000条全部按窗接收，100个Yjs客户端和PG最终一致，apply p95/p99 28.27/58.26ms，耐久通知p95 984.38ms，10个逐分钟SLO均通过，停写排空0.867s。驱动ELU 0.675，树RSS峰值3.039GiB，系统最低可用5.893GiB，正常清理验证通过。快照在这轮仅有周期指标，未附停写后纯只读收敛观察。此为已验证的10分钟持续场景，不外推无限时长或生产全链路容量。
 
-用户明确同意仅编译和选定独立单测使用保守采样式替代保护，已披露它不等价于 cgroup 硬上限。原 run-cloud-check.sh、Compose 和全部一致性断言保持不变。原脚本 deps 初次因非 root/无 sudo 退出 2；systemd/cgroup 在命令沙箱不可见，提升执行初始化失败，不能据此断言宿主机没有 systemd。未调整沙箱或安全设置。
+32连接/全体200更新每秒/600秒 affinity 的负载、PG、快照只读观察及体验门禁全部完成：120000条测量更新窗内接收，121000条含预热归档并与全部32客户端一致；apply p95/p99 15.30/36.20ms，耐久通知p95 974.40ms，驱动ELU0.332，排空0.208s，snapshot_seq=archived_seq=121000。但本轮外层为COMMAND_FAILED：准备下一阶段时误改正在执行的phase.sh，bash续读到残片退出127；这一工具操作错误发生在上述检查成功之后。保留原始失败状态及脚本前后证据，不把整轮提升为干净PASS。清理已完整验证；后续改为每轮不可变脚本副本与哈希守卫，并安排spread32/200/600干净复测。
 
-GitHub CLI 设备授权由用户亲自完成；实际 scopes 为 gist、read:org、repo、workflow。凭据按 CLI 提示明文保存在仓库外的专用目录，该风险已提前披露。认证配置不包含在报告、Git 或证据包中；授权不代表允许推送或其它任务修改。
+新增分片工具保留每个接收者真实Yjs应用、APPLIED、payload/CRC/序列/文本/耐久验证；全局唯一发送时隙/身份、同步测量窗，原始样本落盘后有界精确分位数合并，绝不平均各worker的p95。任何worker无效会使全局无效。13个离线fixture、3个进程生命周期fixture通过；真实100/100/20两分片通过后才推进250/500。controller256MiB，worker各256MiB；CPU/RSS总量与最慢worker ELU分开记录，全部仍在4GiB监督树内。主动在已连接状态下杀worker的专门故障注入方案已准备但未执行，不宣称覆盖。
 
-## 3. 保护实现、运行场景及资源
+最终跨节点spread场景（实际16+16连接）32连接/全体200更新每秒/600秒干净通过：120000测量更新全部窗内接收，实际约200.000更新/s；32客户端与PG121000条含预热一致。apply p95/p99=13.92/26.70ms，跨节点样本p95/p99=14.03/26.94ms，耐久通知p95/p99=972.28/1014.42ms。10个分钟SLO均通过，停写排空0.914s，只读查询确认snapshot_seq=archived_seq=121000；树RSS峰3.346GiB、系统最低可用5.610GiB，冻结/全部清理验证通过。这是本次最高已验证的热点持续总更新率，不是系统最大吞吐。
 
-新增 backend/services/yjs-codec/scripts/run-conservative-check.py，仅用于已批准的有限阶段。独立父监督进程每秒读取 /proc，记录子进程树 RSS、MemAvailable、工作盘余量；工作负载独立会话/进程组、nice=10、每阶段明确超时，串行运行。通过 pidfd 保持进程身份，终止仅限已观察到的本次子进程。低于 3 GiB 系统余量、超过 2 GiB 树 RSS、低于 10 GiB 磁盘、超时、监测不可用、清理不可验证即停止。工具安装、正常退出、低 RSS 阈值故障注入、超时及监控失效自测证据均保留。
+## 环境、源码与保护
 
-Maven Xmx256m；单个复用测试 fork Xmx384m、DirectMemory128m、Metaspace192m、CodeCache64m、ActiveProcessorCount2；Node主进程384MiB上限。堆限制不等于总 RSS；采样峰值不保证捕获瞬时尖峰，也不能替代硬隔离。没有利用小堆宣称总进程树受硬限制。
+- Debian 13.6、Linux 6.18.55、x86_64；可见 MemTotal 约9.7GiB，无swap，nproc=9不代表独占9核。工作区约32GiB；最终资源边界见逐轮数据。
+- 官方独立目录工具：Temurin JDK21.0.12.1+1、Maven3.9.16、Node22.23.3/npm10.9.9、Redis8.10.1、PostgreSQL18.6。下载来源与校验和、Debian解析器工具包签名验证留证。Redis为libc分配器核心server构建；PG为无SSL/ICU/readline/压缩库的专用回环构建，另装ltree。仅设置任务PATH/JAVA_HOME，不改全局默认、不重启他人服务。
+- 完整非浅single-branch克隆 backend/development，基线及克隆时HEAD为 aa93985c918b68183487286a78fee82a4f71925a，37个原始可达提交；已确认包含该提交及 f8c6dda81b1c6338857bb5270820fbe08484d267。后续未pull、未改写旧提交、未推送。
+- 本地分支 backend/testing-cloud-concurrency。4GiB原驱动100/100和32/200 affinity实际启动SHA为 c256c1e3e36f5b414927bba20398f2d2abdde6c2；分片及最终spread长测为 ad86d89611d6654b620d08e08f5290c3fb3f1d84。各实际负载完整SHA见 load-source-versions.json；测试工具补丁前后分开记录，业务实现未修改。归档提交不冒充再次实测。
+- 原 run-cloud-check.sh、Compose 硬限额配置未删改。当前命令沙箱没有可用systemd/cgroup/Docker执行通道；提升执行初始化失败，不能据此断言宿主机缺失systemd。用户先后明确批准采样式替代方案及真实依赖扩展。没有Docker容器，因此镜像digest、Docker OOM、systemd MemoryPeak不适用，而非0。
+- 单一外部监督器覆盖全部本次Redis/PG/codec、Maven/Surefire、两个JVM、路由器及发压器；低优先级、串行、明确总超时、每秒/proc树采样、subreaper追踪脱离会话的PG后代、pidfd身份安全清理。早期树RSS超过2GiB即停；后续经用户批准的原规模及扩容轮改为4GiB，MemAvailable低于3GiB、盘余量低于10GiB、监控丢失/超时/清理不可验证即停。原文预算是“测试cgroup硬限4GiB（高水位3500MiB）+三个容器合计2GiB”，本次替代方案是所有服务与发压合计采样4GiB，不是沿用原Docker/systemd隔离。原停止阈值为可用内存连续两次<1.5GiB/一次<1GiB、磁盘<5GiB；本次3/10GiB保留线更保守，但没有硬限制这一层，不能说保护等价。RSS求和可能重复计入共享页，故是保守进程树指标，不是独占物理内存；采样会漏瞬时尖峰，绝不等同cgroup硬隔离。
+- Maven Xmx256m，Surefire Xmx384m；负载子节点采用显式opt-in Xmx256m/direct64m/metaspace160m/code48m/CPU2，原默认384/128/192/64未改变；早期驱动heap256MiB（原默认1GiB）；4GiB预算基线恢复原子节点384/128/192/64与驱动1GiB，Maven/Surefire不变。codec主heap192MiB及有界workers。堆不等于RSS，恢复原堆不是放宽一致性或体验门槛。ActiveProcessorCount=2仅约束JVM的处理器感知，不是操作系统CPU硬配额；Node worker各用一个V8线程池线程，主机CPU/steal另记，不能假设9核独占。
+- 独占回环端口Redis16380、PG15433、codec18090，每轮新建数据目录、scope。Redis maxmemory256MiB/noeviction/AOF always；PG shared_buffers128MiB/max_connections30，fsync、synchronous_commit、full_page_writes全部开启。真实Core单轮另用18080/18091/18092；Nacos/MQ关闭，静态本地发现，不冒充生产服务发现。
+- GitHub CLI由用户亲自完成设备授权；实际scopes gist/read:org/repo/workflow。凭据按CLI提示明文保存在仓库外专用配置，已事先披露；认证配置、密钥、缓存不入Git或证据包，授权不等于允许push。
 
-| 阶段 | 结果 | 监督耗时 s | 采样树 RSS 峰值 MiB | 最低可用 GiB |
-|---|---|---:|---:|---:|
-| codec-deps | PASS | 10.009 | 125.5 | 8.54 |
-| codec-typecheck | PASS | 2.007 | 192.0 | 8.49 |
-| codec-unit | PASS | 3.008 | 263.7 | 8.32 |
-| collaboration-compile | PASS | 59.086 | 361.7 | 8.29 |
-| collaboration-loopback-unit | PASS | 6.017 | 504.5 | 8.14 |
-| collaboration-unit | COMMAND_FAILED | 38.036 | 530.5 | 8.16 |
-| collaboration-unit-startup-agent | PASS | 7.009 | 536.3 | 8.14 |
-| core-compile | PASS | 25.025 | 347.7 | 8.29 |
-| core-extra-unit | PASS | 12.015 | 506.7 | 8.17 |
-| core-unit | COMMAND_FAILED | 7.011 | 493.8 | 8.13 |
-| core-unit-fixed | PASS | 11.011 | 537.6 | 8.14 |
+## 正确性与故障验证
 
-这些是编译/单测过程指标，不是服务运行性能。原始每秒资源数据、命令、stdout/stderr、退出状态和 cleanup_verified 位于 evidence/conservative-runs。全部正式阶段结束时 cleanup_verified=true。
+最终成功选择共291项不同检查：原243（codec5、collaboration50、core16+169、临时loopback3）＋真实Redis去重5＋归档/快照/指标9＋正文集群/恢复/删除/presence31＋真实Core链路1＋双JVM/亲和故障2。失败重跑不重复计数；负载矩阵和工具自检另计，不冒充更多独立业务单测。
 
-测试选择详见 evidence/phase.sh。其余有真实 Redis/PG/MQ、节点子进程、压力驱动器的测试刻意未选择，不是将它们的条件 skip 算成通过。额外 core 21 类仅 mock/MockMvc 或小范围配置上下文；JWT生成一次 RSA2048、BCrypt成本4、少量有界线程，不启动完整服务。loopback 3项是 YjsCodecClientTest（1项、4次本进程临时HTTP请求）与 RealtimeServerTest（2项、127.0.0.1临时WebSocket，1 accept/2 I/O/4 auth线程，队列64）。不连接外部codec或真实存储。WebSocket用例断言正常关闭和绑定失败后事件循环全部终止；监督器另验证测试进程清理。
+两项条件跳过明确保留：repeatableTwoNodePerformanceBaseline（未启COLLAB_CONTENT_BENCHMARK）及 realMqDeliversDeletionToBothGroupsAndBackgroundCleanupCompletes（无真实MQ端点）。本轮其它负载不能回填为这两项已跑。
 
-注意：Surefire 目录可能包含前一命令遗留 XML，不应直接累计该目录全部 tests 数；每次命令日志的最终 summary 和 explicit -Dtest 是本轮执行范围。报告 243 为最终成功选择的去重总数，不包含失败重试重复计数。
+### 未完成/跳过的范围
 
-## 4. 失败定位与修复
+- 真实Nacos服务发现、RocketMQ权限撤销消息链路、浏览器/公网/跨宿主机故障，以及完整Core认证链路的容量测试未覆盖。真实Core仅完成上述正确性链路。
+- 本轮按用户后续指示恢复原历史100/100/600并优先扩大规模，没有对每个高档都做affinity/spread各3次；三次交替重复仅完成16/50/20低档。高档单轮结论不得包装成统计显著提升。
+- 新云机未执行8文档spread32-100/200及旧64连接/8文档/400更新每秒/20秒场景、单独关闭wakeup的60秒负载对照、18df315同资源业务版本对照；轮询正确性有故障用例覆盖，但不能替代关闭提示的性能对照。500驱动无效后停止更高档与对应spread500，不强行加压。
+- 取消了低档补充120秒快照测试，保留中断现场；转向原规模长测。新增分片的主动运行中worker SIGKILL、协调器SIGKILL专项未执行，只有无服务生命周期/IPC丢失检查，不夸大工具故障覆盖。
 
-1. collaboration 初轮：50项中8通过、42初始化错误、0断言失败、0跳过。日志为 Mockito inline Byte Buddy 无法通过外部进程 self-attach。采用 Mockito 推荐的 JVM 启动时 -javaagent 加载已从 Maven Central 获取的 mockito-core 5.20.0。没有改 MockMaker、关闭校验或降低系统安全设置。相同50项随后全通过。失败和成功日志/XML分目录保留。
-2. core 初轮：16项中13通过、3个 RealtimeRouteServiceTest 报 UnfinishedStubbing。node() 在外层 when(...).thenReturn(...) 尚未结束时执行另一层 stub。修复仅将3处候选节点预先构造；所有原路由稳定性、排除回退、失效关闭及随机候选断言逐条保留。提交7f00f003970250812506b2e625c812712eb7e5ec，原选择16项重跑全通过。
 
-没有发现可归因于业务实现的一致性断言失败，但独立mock测试通过不能证明跨节点或耐久数据一致性。
+真实Core用例验证匿名/外部成员拒绝、无效及重复票据拒绝、两合法编辑者Alpha!一致、重复更新不新增第三条归档、第三客户端重入重建；不是该链路压力测试。进程故障用例在4文档/8初始连接、320归档更新下验证自身JVM崩溃/重启/重放；亲和故障验证同文档落点、节点故障后转移、去重、跨节点并存、漏通知轮询补偿和PG文本。不证明Redis/PG高可用或任意网络故障恢复。
 
-## 5. 容量、吞吐、延迟、一致性及瓶颈
+### 已保留的失败及合法修复
 
-有效且持续的并发容量、连接数/活跃编辑人数/总更新速率、吞吐、远端 apply p95/p99、持久化延迟、耐久队列增长、实际Redis/PG/codec资源及数据一致性：**均未测**。不报告0或用单测运行时间代替性能数据。没有运行500连接，更不声称500人高频协同。
+1. Mockito在命令环境无法外部self-attach，原50项42初始化错误，及首轮节点子JVM启动失败；用官方Mockito依赖的启动-javaagent解决，不改系统安全设置、不换MockMaker掩盖断言。
+2. 原Core路由单测3个UnfinishedStubbing：将嵌套node mock构造移到外层stub之前，原断言保留，同选择重跑通过。
+3. 新真实Core测试把owner访问模式误写为EDIT；依据实际角色映射修正为精确MANAGE，匿名/外部成员等鉴权断言全部保留。原失败报告保留。
+4. 实验路由ready文件创建与写完有竞态。旧100/100 affinity读取null后工具静默直连，实为50+50分散；撤回其affinity通过/比较资格，保留一致性观测。当时20轮已完成短测的路由审计仅该轮异常。修复为同目录临时文件原子rename、Java验证对象/模式/PID/端口、驱动拒绝缺router、报告门禁校验实际placement。正常及4种错误fixture受监控验证，修复后同档重跑100客户端全在节点0通过。没有改业务路由。
+5. 运行中改写phase.sh导致32/200长测检查结束后的shell续读偏移和exit127。不是后端失败，但整轮监督未通过；保留失败并将执行脚本改为每轮冻结副本、运行中/退出哈希校验，禁止修改本轮源码/依赖。
+6. 原单驱动100/200 spread与250/25 affinity虽Maven成功、最终一致，但独立门禁因ELU超0.85非零退出，不算容量通过。新四分片500/25也被调度p95门禁拒绝；该无效case跳过最终PG durable-checks，不能把客户端一致冒充500连接PG校验通过。没有放宽门槛或隐藏失败。
 
-已定位的只是执行环境的动态agent兼容性和测试fixture错误，不是后端性能瓶颈。没有有效同环境旧基线对照，不能报告任何优化提升百分比。
+## 负载口径与判据
 
-## 6. 后续最值得推进的三项工作及验证
+每次固定到达率，32字符/更新，5秒预热；测量窗与预热分别计数，PG最终校验包含预热。客户端是Node/Yjs实例，真实执行Y.applyUpdate与全文比较，不是浏览器。热点单文档每更新向所有连接扇出；presence名单上限32，连接数不代表同数可见光标。100连接100/s为约10,000次投递/s，32连接200/s为约6,400次投递/s，因此写入率较低也可能更耗驱动CPU。
 
-目前没有依据宣称三个已证实的性能优化，优先完成能产生可信证据的步骤：
+有效性必须同时满足：无未发送/未确认/意外断连/文本或PG不一致，驱动ELU≤0.85、调度p95≤50ms、无采样错误、清理完整；体验SLO为远端apply p95≤100ms/p99≤250ms，耐久通知p95≤2s。长期还需逐分钟门槛、无持续耐久积压、停写60秒内排空。未放宽任何一项。
 
-1. 固化单测可靠性。保留本轮 Mockito 启动agent方案及route stub修复，在原基线/修复分支使用相同选择、JDK及资源限制复现，确保失败来自已知测试工具而非把断言隐藏。进一步可在CI显式配置同等测试启动参数。
-2. 建立隔离的真实存储正确性环境。最小完整文档集成需 Redis16380(AOF always,maxmemory256MiB)、PG15433(shared_buffers128MiB,max_connections30)、codec18090(heap192MiB)，以及测试JVM中的两个Netty实例。首选恢复受支持的宿主执行并验证systemd/cgroup/Docker；容器硬限额640/768/640MiB，测试进程树4GiB/High3500MiB/Swap0，检查实际限制和只属于本次的卷。若需改成用户态Redis/PG，不可沿用单测授权，应先批准新的安装、全生命周期预算/监督/清理方案；不能先启动后补保护。更小的第一步可仅部署专用 Redis 并运行 DocumentUpdateDedupRedisTest（随机scope、只清理自身key），无需PG/codec/多节点，但同样要先确认服务安装与全生命周期保护。成功标准是原集成组全部一致性断言通过，再做故障恢复。
-3. 依据分层指标定位性能优化。正确性及故障验证通过后再16连接合计50更新/s短测，按原文分级、关键affinity/spread各交替3次，再120/600秒；同步采集驱动ELU/调度偏移、广播队列/GC、codec延迟、Redis/PG耐久指标。驱动ELU>0.85或调度p95>50ms应标注发压端受限。只有证据出现后才选择广播、codec批处理或归档优化，用相同环境对照验证，不预先编造收益。
+remote apply是发送到其他客户端Yjs应用完成，单机loopback“远端”不是跨主机。affinity无跨节点样本时写“无样本”，不是0ms。durableNotificationLatency是发送到首次收到覆盖序号的PROGRESS，含归档周期、PG事务、Redis水位、通知和驱动等待；不是纯PG commit延迟。storeSave仅mapper.saveUpdates计时，不含外层commit。当前没有独立纯commit延迟指标。
 
-原文门槛保留：启动MemTotal≥7.5GiB、MemAvailable≥5.5GiB、工作盘及Docker盘各≥10GiB；原加压停止阈值连续两次可用<1.5GiB、一次<1GiB、磁盘<5GiB、专用容器OOM/异常退出。apply p95≤100ms/p99≤250ms、durable p95≤2s、600秒无持续积压、停写60秒排空均不能放宽。500连接case仅全体25更新/s且≤30秒。
+完整逐轮数据见 FINAL-RUN-MATRIX.md / .json（包含实际窗内吞吐、原始状态、完整SHA、PG检查及资源），600秒逐分钟数据见各轮minute-analysis.json。关键已完成结果如下，数值未取最佳轮替代其它轮：
 
-## 7. 清理、报告位置与交付
+| 场景/路由/驱动 | 连接数 | 计划总更新/s | 时长 | 实际窗内接收/最终接收 | apply p95/p99 ms | 耐久通知p95 ms | 结论 |
+|---|---:|---:|---:|---:|---:|---:|---|
+| hot100-100 affinity 原驱动 | 100 | 100 | 600s | 60000/60000 | 28.27/58.26 | 984.38 | 有效PASS，约100/s |
+| hot32-200 affinity 原驱动 | 32 | 200 | 600s | 120000/120000 | 15.30/36.20 | 974.40 | 测量/PG/快照通过，但wrapper127整轮失败 |
+| hot100-200 affinity 原驱动 | 100 | 200 | 60s | 11996/12000 | 49.89/137.61 | 994.47 | 短测PASS，窗内约199.93/s；ELU接近门槛 |
+| hot250-25 affinity 原驱动 | 250 | 25 | 20s | 500/500 | 70.84/94.64 | 1025.43 | ELU0.88458无效 |
+| hot100-100 affinity 两分片 | 100 | 100 | 20s | 2000/2000 | 23.10/36.94 | 987.78 | 有效PASS |
+| hot250-25 affinity 两分片 | 250 | 25 | 20s | 500/500 | 42.11/84.72 | 1009.36 | 有效PASS，约25/s；PG625条含预热 |
+| hot500-25 affinity 四分片 | 500 | 25 | 20s | 499/500 | 103.54/145.94 | 1050.25 | 调度p95超线，PG独立最终检查未执行 |
 
-所有本次监督启动的Java/Node/工具进程均已结束，每次清理验证通过；短暂loopback fixture退出，没有常驻测试服务。没有创建Docker容器、卷、systemd单元，不存在需停止的本次外部依赖。仅移动自己产生的pycache到专用工具目录；没有清理他人数据、重启服务或全局杀进程。原失败现场及工具缓存保留。
+500低频档每个连接在20秒测量窗计划仅一次编辑，250档仅约两次；不是500人每秒多次编辑。不同人数的独立CRDT writer/冲突结构也不同，不能仅按接收处理总次数等比例外推。
 
-仓库内报告：docs/testing/results/cloud-2026-10-20/README.md。完整阶段原始证据在其evidence子目录；原始测试target目录也保留。结果将以本地追加提交和完整Git bundle交付，不推送远端。认证目录、Maven代理配置及工具缓存不打包。
+100/100/600的归档lag逐分钟峰值97–108条，最终归零，快照lag有界且每约10–11秒有保存调用；调用计数不等于提交成功计数。100客户端最终60500条含预热通过PG快照+尾部重构。树RSS随时间从约1.8GiB增至3.039GiB，主因发压器保留样本/CRDT，应用JVM也增长；不能以10分钟通过证明无限期内存稳定。32affinity长测只读快照查询则明确证实121000条水位追平。
+
+最终spread32/200/600每分钟各发出并最终接收12000条；每分钟apply p95在12.67–16.17ms、p99在18.09–83.12ms，耐久通知p95在968.25–977.78ms，全部门槛通过。持续积压与快照趋势的原始逐分钟指标见该轮minute-analysis.json及final-stability-analysis.md；最终PG水位121000直接验证，不仅依赖滞后的监控gauge。归档lag各分钟峰值为201/201/202/204/202/202/200/201/197/202，末尾两节点均归零，没有持续归档积压。
+
+**长期稳定性总判定：部分完成，而非整体稳态验收全通过。** 两轮600秒负载的正确性、吞吐、延迟与保护门禁通过，但RSS仍增长，未建立平台期，文档“内存不持续增长”这一条件尚未闭环。最终spread监督60→600秒树RSS约1852→3113MiB，driver199→964MiB，双JVM649→799MiB。已确认的是限定600秒内的持续能力，不应外推更长时长。快照首次查询已追平也不等于查询耗时就是停写后的收敛耗时。
+
+## 与仓库历史结果的关系
+
+仓库2026-10-19报告中，最终100/100/600 affinity与spread各有一次通过，另有一个旧codec版本通过，不能算同版本同环境三次重复。32/200/600两种路由历史为DRAIN_TIMEOUT，分别残留28372/31173个持久化确认。旧64连接、8文档、总400更新/s、20秒通过属于不同多文档场景，本轮没有复测，不能据本轮热点200/s宣称它是系统最大吞吐。
+
+历史Windows应用/发压端使用i7-14650HX（16物理/24逻辑核）、约15.71GiB RAM、Corretto21、Node24，依赖在Fedora WSL Docker；本轮Linux/Temurin21/Node22及资源分配不同。只能描述各自通过/失败事实，不能算跨环境提升百分比或将当前通过单独归因于aa93985。原18df315同机对照未做。
+
+## 瓶颈、证据与三项优先优化
+
+连接规模升档时首先触及的是发压器有效性，不是后端吞吐上限；另有一次早期2GiB整树保护中止，不能混为同一限制。100/200 spread ELU约0.904、250/25 affinity约0.885；后端/客户端最后文本与PG仍一致不等于发压有效。不能凭它们宣布后端只能支持100或250人。本轮分片使250/25从“原驱动无效”变成“有效短测”，这是工具覆盖改善，不是后端吞吐提升。没有同环境优化前18df315对照，不提供提升百分比。
+
+分片后500档的限制更具体：最慢worker ELU0.84435没有越0.85，但worker1/3调度p95为66.10/61.76ms、全局60.51ms，故无效。两个规模每worker均为125个接收者、78125次Yjs apply调用，独立writer却从250增到500；实际单次apply平均墙钟耗时从0.110增到0.180ms（包含预热，非端到端p95）。后半段CPU和调度偏移随新writer引入增长，Yjs冲突插入结构是优先假设，但缺CPU profile/worker GC，不能定因。Presence名单上限32，不应说500人名单导致JSON大小翻倍；主机统计窗口约67% idle、3.09% steal，也不能说整机CPU饱和。详见sharded-driver-analysis.md。
+
+100/100/600整轮Redis INFO差值：MGET 48697、GET 256621、XREAD 42257、PUBLISH 43550、EVALSHA 61747次；6个error replies均为NOSCRIPT并有6次EVAL回退，不应当作6次丢写。AOF最后写入状态ok、delayed_fsync=0、evicted_keys=0、rejected_connections=0。它们来自整轮依赖启动后至检查完成的窗口，含预热/验证，不是纯600秒测量窗；命令计时也不能替代真实PG提交或端到端延迟。每轮原始前后快照及主机CPU/磁盘计数保留。
+
+后端亦有瞬时排队信号：32/200 affinity约16秒处写队列45/64，下一秒1、再归零，排队max310.76ms、append max281.28ms，远端max385.35ms，拒绝0；同窗GC增量很小、codec最大值未创新高，尚不能定位为GC、codec、Redis/AOF或调度中的某一环。短窗空队列和低均值不能否认这些尖峰。
+
+1. 继续降低发压端消息处理成本，并把大规模发压从应用宿主机分离。本轮两分片已使250低频场景有效，但四分片500仍调度超线，不是单纯扩大堆能解决。先采样CPU profile，分解Yjs apply、presence/控制帧、JSON解析和调度成本，以证据决定更细分片或独立发压机；保留全部接收者与一致性校验，采用有界原始样本存储。不能修改冲突插入模式使原场景变容易后冒充优化收益。验证：相同500/25/20、相同后端配置，所有worker ELU≤0.85及调度p95≤50ms、全局精确计数、PG一致，再做长测；异机发压须单独控制网络与资源并标注新环境。
+2. 拆分耐久链路计时后再优化调度。当前约1秒PROGRESS尾延迟与1秒归档节奏一致，不能说PG写入耗时1秒。增加归档等待、真实事务提交、Redis水位发布和PROGRESS发送/接收分段计时，保留AOF always、fsync及提交后确认；再小范围比较有限自适应调度/通知批次，验证p95/p99、PG写入放大、资源和崩溃恢复，不能提前确认换低延迟。
+3. 为append/写队列长尾增加同窗可关联采样。关联队列、worker、Redis/AOF、codec、GC与CPU调度，避免凭一次尖峰直接加线程/扩大队列。用重复相同32/200场景验证原因；只在定位后改相应瓶颈，继续保持有界队列、零丢失、相同SLO与资源预算。
+
+## 清理与交付
+
+本次测试停止扩容后结束，最终阶段没有继续新建服务或负载。本次创建的Redis、PostgreSQL、codec、Maven/Surefire、应用节点、router和generator均随各轮清理；最终spread长测监督器cleanup_verified=true，lifecycle确认owned_leaders_reaped与owned_ports_released。没有创建Docker容器，也未执行全局pkill、prune、FLUSHALL或清理其它业务数据。
+
+一项清理证明例外必须保留：取消的load-spread-hot16-50-120-snapshot被Ctrl-C终止，没有自身最终监督结果；不能说该轮cleanup_verified=true。保留了执行器版本匹配的PID命名空间退出/内核清理依据及有限setsid心跳对照，支持会话退出时进程树终止，但不伪装为正常优雅关闭。详见cancelled-supplement-runtime-teardown.md。其故障数据目录保留，不重新启动。
+
+- 仓库：/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo
+- 本报告相对路径：docs/testing/results/cloud-2026-10-20/README.md
+- 原始运行目录：/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs
+- Git内原始证据：docs/testing/results/cloud-2026-10-20/evidence/integrated-runs
+- 所有负载轮次：FINAL-RUN-MATRIX.md / FINAL-RUN-MATRIX.json；实际启动SHA：load-source-versions.json。
+- 原预检与243项阶段报告保留为PREVIOUS-PREFLIGHT.md、UNIT-PHASE.md，已明确是历史状态。新报告替代其“未执行”结论。
+- 最后实际测试源码：ad86d89611d6654b620d08e08f5290c3fb3f1d84。之后仅归档报告与证据；交付结果提交完整SHA在随附DELIVERY.json与报告附件头部列明，不冒充经过再次压测。
+
+原始失败数据目录保留用于本地故障分析；交付包只含报告、原始日志、指标、测试结果和复现脚本，不含PG/Redis数据目录、临时JWT私钥、GitHub凭据或工具缓存。全部提交只在本地测试分支追加，完整历史Git bundle另附，不自动推送。

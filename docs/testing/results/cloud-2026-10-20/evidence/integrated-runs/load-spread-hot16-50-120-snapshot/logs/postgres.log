@@ -1,0 +1,4 @@
+2026-10-20 09:02:42.574 PDT [35] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-20 09:02:42.574 PDT [35] LOG:  listening on IPv4 address "127.0.0.1", port 15433
+2026-10-20 09:02:42.576 PDT [42] LOG:  database system was shut down at 2026-10-20 09:02:42 PDT
+2026-10-20 09:02:42.578 PDT [35] LOG:  database system is ready to accept connections

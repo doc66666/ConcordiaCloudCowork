@@ -1,0 +1,15 @@
+-------------------------------------------------------------------------------
+Test set: com.concordia.cloudcowork.collaborationservice.RealCoreDocumentFlowTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 2.948 s <<< FAILURE! -- in com.concordia.cloudcowork.collaborationservice.RealCoreDocumentFlowTest
+com.concordia.cloudcowork.collaborationservice.RealCoreDocumentFlowTest.realLoginAuthorizationTicketsEditsAndArchiveRemainConsistent -- Time elapsed: 2.763 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <EDIT> but was: <MANAGE>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.concordia.cloudcowork.collaborationservice.RealCoreDocumentFlowTest.join(RealCoreDocumentFlowTest.java:224)
+	at com.concordia.cloudcowork.collaborationservice.RealCoreDocumentFlowTest.realLoginAuthorizationTicketsEditsAndArchiveRemainConsistent(RealCoreDocumentFlowTest.java:114)
+

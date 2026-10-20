@@ -1,0 +1,721 @@
+{
+  "index": 0,
+  "plan": {
+    "warmupSeconds": 5,
+    "clients": 100,
+    "seconds": 20,
+    "rate": 100,
+    "documents": 1,
+    "mixed": false,
+    "name": "hot100-100",
+    "chars": 32
+  },
+  "manifest": [
+    {
+      "client": "b35a62b2-da11-49e1-8c16-8441a423f07a",
+      "index": 0,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "5cd92b6d-a164-4817-a117-2a202abd4e24",
+      "index": 1,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "ab6d10d6-21e7-4e43-9699-f69d1a0162aa",
+      "index": 2,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "be1817c1-c2a7-4235-9823-5dc754facee4",
+      "index": 3,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "4bdc875a-6e1f-4639-878b-4b4a7d261b97",
+      "index": 4,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "b002bf23-0fad-4f61-b2eb-ea80dd418cee",
+      "index": 5,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "e23b176c-6044-4863-aaf0-4557956a48bc",
+      "index": 6,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "8aa46682-c6bc-4294-880d-52dba2fcc953",
+      "index": 7,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "6ac1e9b6-0a1d-44f6-b5e3-457ea96fd684",
+      "index": 8,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "265c22e1-b0d7-404f-923f-c133517dcb5a",
+      "index": 9,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "4f2b0aba-eb57-479e-9566-61e26941f352",
+      "index": 10,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "ac3b222c-b8dd-4352-a50a-d60cafa53414",
+      "index": 11,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "12f5d79d-37de-46ca-b62a-878fc39462ff",
+      "index": 12,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "831b40f7-629c-40cf-8bb4-aed98ee57a22",
+      "index": 13,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "98219352-40a2-446c-9182-c0c0f33e5af2",
+      "index": 14,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "163f0d41-c854-49bf-8b3e-f32049d7a0ef",
+      "index": 15,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "e191b742-9739-40bc-be3a-36aaa9c0cd98",
+      "index": 16,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "a1232e05-fe1a-4fe8-b844-73da5a94fde8",
+      "index": 17,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "48623c86-fe17-441f-aab2-afc44800edbd",
+      "index": 18,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "acefc67e-19a8-45d5-982e-37ea73692b8a",
+      "index": 19,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "e841743d-ad79-447b-8b2c-00b37c46f8f2",
+      "index": 20,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "30cbd20e-e9ae-4f28-a7b6-326f3a11100d",
+      "index": 21,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "091f3298-4d8d-4c41-930c-64df137dfd98",
+      "index": 22,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "f7d02a14-1451-4f75-96f7-d82324b84cd0",
+      "index": 23,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "8c24ba6e-aad1-4447-a50a-3266d87985c4",
+      "index": 24,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "496209a8-1dd7-45bf-97c7-4a5784e00353",
+      "index": 25,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "f5404d30-e34a-4aaf-a84e-1751d093c1c5",
+      "index": 26,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "c6718d19-745a-47aa-91a3-d90ad7021db5",
+      "index": 27,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "3a8df360-daa5-429a-9002-df338f5ebc29",
+      "index": 28,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "0bf051f1-8c68-46ce-becc-eae131bd9d59",
+      "index": 29,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "f5883693-b79f-47e9-8956-3b8fe253844a",
+      "index": 30,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "60119736-6550-4b20-9fe4-2f8b764fa6b4",
+      "index": 31,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "54009791-a5cf-4199-9449-18be636f12ec",
+      "index": 32,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "76172bfa-f7d8-40d8-b9f6-908c4cb77fad",
+      "index": 33,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "6f8b6a2e-3f7d-46b6-af45-9cff763caafd",
+      "index": 34,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "a645cf4b-6f88-4698-a8d6-e2a37c87753f",
+      "index": 35,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "8cc5ba88-2c0a-4d52-aa1f-0e438b56180e",
+      "index": 36,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "91442c3e-d3ee-46d7-8d23-10c76afbffe5",
+      "index": 37,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "a26a8a0c-f8a1-4587-ae76-8d9aefe7f8a0",
+      "index": 38,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "7a3c9916-7280-4cfc-8505-91cbec8e8c85",
+      "index": 39,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "aebb3bd4-d85e-487c-9572-3a5146ca4038",
+      "index": 40,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "2c70592a-a4c1-42a9-81e1-caed1f9b60ff",
+      "index": 41,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "2eb2dc94-ad71-4c43-b66e-f37d7fbff6b5",
+      "index": 42,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "7b277cf5-c05b-4daa-b075-8df3daf4c41c",
+      "index": 43,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "3a054d1f-b668-44b8-82ca-d6f4ef053750",
+      "index": 44,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "2530c6c8-7053-4159-9c35-c564647fc86d",
+      "index": 45,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "2ba0ee57-9d45-40fe-8a8b-18842ae00700",
+      "index": 46,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "b960612c-6a28-468b-909f-2ed27ceb61e9",
+      "index": 47,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "43231c0d-eadb-4a84-a6c9-8039be2999a5",
+      "index": 48,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "4f31a354-4391-41ea-a097-3c0f13cfc7ca",
+      "index": 49,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "c24a01e4-5aab-47f2-ba2c-27cf541acc51",
+      "index": 50,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "4ed83666-5227-4d1e-876f-e7dd06a4fce4",
+      "index": 51,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "f79e07ce-86e6-4e5e-9a2f-5568f75bade0",
+      "index": 52,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "119db69a-31da-4a28-b333-97aa71c29701",
+      "index": 53,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "932c1d98-513d-4c1c-994a-4f46cd24116f",
+      "index": 54,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "1251b6ae-ee62-4a53-84d8-eeab360d943a",
+      "index": 55,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "487acd9b-983c-48d3-bb27-a751dca13fae",
+      "index": 56,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "ee34266a-82df-4bea-a172-a0c3036171ab",
+      "index": 57,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "8e6c975e-740b-4c38-a4d9-4e7c03f62027",
+      "index": 58,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "0f5f2f25-3eec-421d-bf6e-14eb7ecf78e2",
+      "index": 59,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "51d050b5-db01-4178-a843-cef56d78306e",
+      "index": 60,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "bf879c07-3549-4047-a9ae-9d341771e7f0",
+      "index": 61,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "4aa10159-66ae-458e-a09c-a1cfb63a20c5",
+      "index": 62,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "fb9de8e6-4e40-4869-9f69-7acdd309ef66",
+      "index": 63,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "8f62a9af-ecfc-4873-8a20-da2caa6d030f",
+      "index": 64,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "70069a69-69cc-4d90-bcc0-5479ec7c1ef8",
+      "index": 65,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "819ff8df-68ee-4e37-83b9-a4b2b8ba2012",
+      "index": 66,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "5c400c5c-a0e8-4609-b696-a5f6e00ffcbf",
+      "index": 67,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "fc761c0e-378c-4372-beed-05735e51636c",
+      "index": 68,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "31f9687e-f880-4ab5-979c-be4137fe6860",
+      "index": 69,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "d35f051d-8988-4784-9e95-16795bcf4b00",
+      "index": 70,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "64eb56d0-dfad-41b8-8fd1-638291ea068f",
+      "index": 71,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "f148b67b-998c-43a7-85c2-b1b5b67d3780",
+      "index": 72,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "0faef8b5-3d15-47ec-9426-8893569ccd81",
+      "index": 73,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "e8c1a67f-3a92-49e3-908c-eb95e987fbf8",
+      "index": 74,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "7f8a7324-8954-4619-bd28-c9dd8491f5cc",
+      "index": 75,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "3f6f12f3-dd64-4e21-a323-35e5bb7e6a83",
+      "index": 76,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "00c5d90d-9a01-475c-8e03-2df78a5f8c8b",
+      "index": 77,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "14fcad8b-fa03-47f0-a063-19c9fe656fd6",
+      "index": 78,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "d760534d-2041-4802-a8a1-873b39051e5a",
+      "index": 79,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "305df182-7f57-4bc9-9242-99d417ffbf6b",
+      "index": 80,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "236558f7-83c0-4683-946e-18a929bdc43f",
+      "index": 81,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "488981f9-a1c2-48f8-b9f4-8138baf7bcae",
+      "index": 82,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "4799faa0-59d5-4dac-a040-03fae47f46e9",
+      "index": 83,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "09a0a3b3-3f83-4751-9fda-d80a4d4a46fe",
+      "index": 84,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "911332ae-f5e1-4101-a3d1-48562884a7f9",
+      "index": 85,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "b14712ae-d1fb-42d6-aacf-a1279ff76d00",
+      "index": 86,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "d11eb488-5a50-4014-82f4-e377f9ff5d67",
+      "index": 87,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "dde001e0-d936-40f5-b495-dd909b3aaacf",
+      "index": 88,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "0241c8e3-9c48-4a20-ae1a-b1a6bfc9aa44",
+      "index": 89,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "3cf8add1-2983-458b-94ea-0141ed42d586",
+      "index": 90,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "74eedf5e-ea31-41ea-8fda-15077cbac3e5",
+      "index": 91,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "362b5c3e-19d1-47be-baae-89cc9837b831",
+      "index": 92,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "3fd4887f-1abd-4ef7-87a2-9492c5a125dd",
+      "index": 93,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "75a9ab39-38b0-4f5a-b329-dade8dee6069",
+      "index": 94,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "424c28ab-3302-489b-849c-072861a1037b",
+      "index": 95,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "b958f02b-063c-46ed-9767-18f7346ad690",
+      "index": 96,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "6073472a-bac4-4fc2-a37b-088ab5bdd0dd",
+      "index": 97,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "e0c5af60-6cce-4837-bdf2-b0fc6b9e5479",
+      "index": 98,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "42f1e296-2c4c-4ab4-b95a-8f48c40112e8",
+      "index": 99,
+      "document": 10,
+      "nodeIndex": 0
+    }
+  ],
+  "globalJoinOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "sharding": {
+    "workers": 2,
+    "workerHeapMiB": 256
+  }
+}

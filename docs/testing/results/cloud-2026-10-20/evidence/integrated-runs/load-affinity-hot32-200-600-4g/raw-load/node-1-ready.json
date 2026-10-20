@@ -1,0 +1,1 @@
+{"pid":244,"port":38039,"scope":"it-2de36e05-6095-46","configuration":{"archiveBatchSize":32,"archiveMaxBatchBytes":1048576,"writeWorkers":4,"pollIntervalMs":100,"syncWorkers":4,"codecTransport":"apache-httpclient5","wakeupEnabled":true,"injectedFirstCodecDelayMs":0,"writeQueueCapacity":64},"managementPort":39377}

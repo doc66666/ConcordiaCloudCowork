@@ -1,0 +1,13 @@
+{
+  "status": "ABORTED",
+  "reason": "TREE_RSS_LIMIT",
+  "exit_code": 99,
+  "command_return_code": -15,
+  "elapsed_seconds": 595.567,
+  "peak_tree_rss_bytes": 2149662720,
+  "minimum_mem_available_bytes": 7501783040,
+  "minimum_disk_free_bytes": 26759729152,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false
+}

@@ -1,0 +1,710 @@
+{
+  "startedAt": "2026-10-20T16:38:49.129Z",
+  "scope": "it-e41d89bb-b232-46",
+  "node": "v22.23.3",
+  "routing": "affinity",
+  "wakeup": true,
+  "router": {
+    "port": 33315,
+    "pid": 323,
+    "routing": "affinity",
+    "transport": "resolver-direct-v1",
+    "tunnel": false
+  },
+  "nodes": [
+    {
+      "pid": 167,
+      "port": 46439,
+      "scope": "it-e41d89bb-b232-46",
+      "configuration": {
+        "archiveBatchSize": 32,
+        "archiveMaxBatchBytes": 1048576,
+        "writeWorkers": 4,
+        "pollIntervalMs": 100,
+        "syncWorkers": 4,
+        "codecTransport": "apache-httpclient5",
+        "wakeupEnabled": true,
+        "injectedFirstCodecDelayMs": 0,
+        "writeQueueCapacity": 64
+      },
+      "managementPort": 44939
+    },
+    {
+      "pid": 245,
+      "port": 37429,
+      "scope": "it-e41d89bb-b232-46",
+      "configuration": {
+        "writeQueueCapacity": 64,
+        "injectedFirstCodecDelayMs": 0,
+        "wakeupEnabled": true,
+        "codecTransport": "apache-httpclient5",
+        "syncWorkers": 4,
+        "pollIntervalMs": 100,
+        "writeWorkers": 4,
+        "archiveMaxBatchBytes": 1048576,
+        "archiveBatchSize": 32
+      },
+      "managementPort": 43071
+    }
+  ],
+  "sharding": {
+    "workers": 2,
+    "workerHeapMiB": 256
+  },
+  "cases": [
+    {
+      "warmupSeconds": 5,
+      "clients": 100,
+      "seconds": 20,
+      "rate": 100,
+      "documents": 1,
+      "mixed": false,
+      "name": "hot100-100",
+      "chars": 32,
+      "status": "PASSED",
+      "startedAt": "2026-10-20T16:38:49.131Z",
+      "placement": {
+        "10": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "clockEvidence": [
+        {
+          "stage": "before",
+          "worker": 0,
+          "pid": 349,
+          "brackets": [
+            {
+              "beforeNs": "9808786308729",
+              "workerNs": "9808786629129",
+              "afterNs": "9808786756537",
+              "roundTripMs": 0.447808
+            },
+            {
+              "beforeNs": "9808786784258",
+              "workerNs": "9808786855684",
+              "afterNs": "9808787038074",
+              "roundTripMs": 0.253816
+            },
+            {
+              "beforeNs": "9808787048109",
+              "workerNs": "9808787132473",
+              "afterNs": "9808787204390",
+              "roundTripMs": 0.156281
+            },
+            {
+              "beforeNs": "9808787211691",
+              "workerNs": "9808787278890",
+              "afterNs": "9808787324999",
+              "roundTripMs": 0.113308
+            },
+            {
+              "beforeNs": "9808787332299",
+              "workerNs": "9808787402022",
+              "afterNs": "9808787446679",
+              "roundTripMs": 0.11438
+            },
+            {
+              "beforeNs": "9808787456704",
+              "workerNs": "9808787498966",
+              "afterNs": "9808787536572",
+              "roundTripMs": 0.079868
+            },
+            {
+              "beforeNs": "9808787542961",
+              "workerNs": "9808787582950",
+              "afterNs": "9808787618954",
+              "roundTripMs": 0.075993
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 1,
+          "pid": 350,
+          "brackets": [
+            {
+              "beforeNs": "9808787634997",
+              "workerNs": "9808787891146",
+              "afterNs": "9808788066035",
+              "roundTripMs": 0.431038
+            },
+            {
+              "beforeNs": "9808788074458",
+              "workerNs": "9808788156959",
+              "afterNs": "9808788211761",
+              "roundTripMs": 0.137303
+            },
+            {
+              "beforeNs": "9808788217409",
+              "workerNs": "9808788457064",
+              "afterNs": "9808788529902",
+              "roundTripMs": 0.312493
+            },
+            {
+              "beforeNs": "9808788537243",
+              "workerNs": "9808788608047",
+              "afterNs": "9808788652744",
+              "roundTripMs": 0.115501
+            },
+            {
+              "beforeNs": "9808788660856",
+              "workerNs": "9808788725731",
+              "afterNs": "9808788769637",
+              "roundTripMs": 0.108781
+            },
+            {
+              "beforeNs": "9808788776737",
+              "workerNs": "9808788840341",
+              "afterNs": "9808788883175",
+              "roundTripMs": 0.106438
+            },
+            {
+              "beforeNs": "9808788890395",
+              "workerNs": "9808788985666",
+              "afterNs": "9808789029221",
+              "roundTripMs": 0.138826
+            }
+          ]
+        },
+        {
+          "stage": "after",
+          "worker": 0,
+          "pid": 349,
+          "brackets": [
+            {
+              "beforeNs": "9835539313945",
+              "workerNs": "9835539542783",
+              "afterNs": "9835539655881",
+              "roundTripMs": 0.341936
+            },
+            {
+              "beforeNs": "9835539675690",
+              "workerNs": "9835539749509",
+              "afterNs": "9835539858260",
+              "roundTripMs": 0.18257
+            },
+            {
+              "beforeNs": "9835539867504",
+              "workerNs": "9835539948093",
+              "afterNs": "9835541976822",
+              "roundTripMs": 2.109318
+            },
+            {
+              "beforeNs": "9835541980838",
+              "workerNs": "9835544981365",
+              "afterNs": "9835545074643",
+              "roundTripMs": 3.093805
+            },
+            {
+              "beforeNs": "9835545078499",
+              "workerNs": "9835545161752",
+              "afterNs": "9835545296201",
+              "roundTripMs": 0.217702
+            },
+            {
+              "beforeNs": "9835545298875",
+              "workerNs": "9835545370661",
+              "afterNs": "9835545428917",
+              "roundTripMs": 0.130042
+            },
+            {
+              "beforeNs": "9835545431120",
+              "workerNs": "9835545474174",
+              "afterNs": "9835545506271",
+              "roundTripMs": 0.075151
+            }
+          ]
+        },
+        {
+          "stage": "after",
+          "worker": 1,
+          "pid": 350,
+          "brackets": [
+            {
+              "beforeNs": "9835545520022",
+              "workerNs": "9835545645147",
+              "afterNs": "9835545688991",
+              "roundTripMs": 0.168969
+            },
+            {
+              "beforeNs": "9835545690994",
+              "workerNs": "9835545726317",
+              "afterNs": "9835545744323",
+              "roundTripMs": 0.053329
+            },
+            {
+              "beforeNs": "9835545745715",
+              "workerNs": "9835545768809",
+              "afterNs": "9835545784683",
+              "roundTripMs": 0.038968
+            },
+            {
+              "beforeNs": "9835545785845",
+              "workerNs": "9835545805514",
+              "afterNs": "9835545819404",
+              "roundTripMs": 0.033559
+            },
+            {
+              "beforeNs": "9835545820496",
+              "workerNs": "9835545839794",
+              "afterNs": "9835545854236",
+              "roundTripMs": 0.03374
+            },
+            {
+              "beforeNs": "9835545855247",
+              "workerNs": "9835545873945",
+              "afterNs": "9835545950037",
+              "roundTripMs": 0.09479
+            },
+            {
+              "beforeNs": "9835545952020",
+              "workerNs": "9835545977538",
+              "afterNs": "9835546008904",
+              "roundTripMs": 0.056884
+            }
+          ]
+        }
+      ],
+      "commonClock": {
+        "startMs": 9810460.169616,
+        "measurementStartMs": 9815460.169616,
+        "measurementEndMs": 9835460.169616
+      },
+      "controller": {
+        "cpuCores": 0.008789591316472523,
+        "eventLoopUtilization": 0.005656602625580409,
+        "rssMiB": 79.55078125,
+        "window": "arm + warmup + measurement; diagnostic only, not same worker measured window"
+      },
+      "workerLifecycle": [
+        {
+          "worker": 0,
+          "pid": 349,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 1,
+          "pid": 350,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        }
+      ],
+      "clientValidationStatus": "PASSED",
+      "driverValidity": {
+        "passed": true,
+        "reasons": []
+      },
+      "totalSentIncludingWarmup": 2500,
+      "totalAcceptedIncludingWarmup": 2500,
+      "offeredUpdates": 2000,
+      "sentUpdates": 2000,
+      "receipts": 2000,
+      "notSent": 0,
+      "unacknowledged": 0,
+      "acceptedWithinWindow": 2000,
+      "actualMeasuredWindowSeconds": 20.001484935999542,
+      "fixedMeasuredWindowSeconds": 20,
+      "acceptedWithinWindowDefinition": "Receipt timestamp <= shared fixed measurement end, not late worker completion",
+      "unexpectedCloses": 0,
+      "errors": {},
+      "errorExamples": [],
+      "verifiedDeliveries": 250000,
+      "verifiedClientDocuments": 100,
+      "documentChecks": [
+        {
+          "id": 10,
+          "updates": 2500,
+          "text": "0:1:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:2:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:3:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:4:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:5:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:6:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:7:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:8:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:9:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:10:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:11:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:12:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:13:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:14:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:15:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:16:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:17:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:18:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:19:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:20:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:21:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:22:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:23:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:24:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:25:aaaaaaaaaaaaaaaaaaaaaaaaaaa1:1:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:2:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:3:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:4:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:5:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:6:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:7:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:8:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:9:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:10:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:11:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:12:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:13:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:14:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:15:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:16:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:17:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:18:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:19:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:20:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:21:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:22:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:23:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:24:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:25:bbbbbbbbbbbbbbbbbbbbbbbbbbb2:1:cccccccccccccccccccccccccccc2:2:cccccccccccccccccccccccccccc2:3:cccccccccccccccccccccccccccc2:4:cccccccccccccccccccccccccccc2:5:cccccccccccccccccccccccccccc2:6:cccccccccccccccccccccccccccc2:7:cccccccccccccccccccccccccccc2:8:cccccccccccccccccccccccccccc2:9:cccccccccccccccccccccccccccc2:10:ccccccccccccccccccccccccccc2:11:ccccccccccccccccccccccccccc2:12:ccccccccccccccccccccccccccc2:13:ccccccccccccccccccccccccccc2:14:ccccccccccccccccccccccccccc2:15:ccccccccccccccccccccccccccc2:16:ccccccccccccccccccccccccccc2:17:ccccccccccccccccccccccccccc2:18:ccccccccccccccccccccccccccc2:19:ccccccccccccccccccccccccccc2:20:ccccccccccccccccccccccccccc2:21:ccccccccccccccccccccccccccc2:22:ccccccccccccccccccccccccccc2:23:ccccccccccccccccccccccccccc2:24:ccccccccccccccccccccccccccc2:25:ccccccccccccccccccccccccccc3:1:dddddddddddddddddddddddddddd3:2:dddddddddddddddddddddddddddd3:3:dddddddddddddddddddddddddddd3:4:dddddddddddddddddddddddddddd3:5:dddddddddddddddddddddddddddd3:6:dddddddddddddddddddddddddddd3:7:dddddddddddddddddddddddddddd3:8:dddddddddddddddddddddddddddd3:9:dddddddddddddddddddddddddddd3:10:ddddddddddddddddddddddddddd3:11:ddddddddddddddddddddddddddd3:12:ddddddddddddddddddddddddddd3:13:ddddddddddddddddddddddddddd3:14:ddddddddddddddddddddddddddd3:15:ddddddddddddddddddddddddddd3:16:ddddddddddddddddddddddddddd3:17:ddddddddddddddddddddddddddd3:18:ddddddddddddddddddddddddddd3:19:ddddddddddddddddddddddddddd3:20:ddddddddddddddddddddddddddd3:21:ddddddddddddddddddddddddddd3:22:ddddddddddddddddddddddddddd3:23:ddddddddddddddddddddddddddd3:24:ddddddddddddddddddddddddddd3:25:ddddddddddddddddddddddddddd4:1:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:2:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:3:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:4:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:5:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:6:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:7:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:8:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:9:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:10:eeeeeeeeeeeeeeeeeeeeeeeeeee4:11:eeeeeeeeeeeeeeeeeeeeeeeeeee4:12:eeeeeeeeeeeeeeeeeeeeeeeeeee4:13:eeeeeeeeeeeeeeeeeeeeeeeeeee4:14:eeeeeeeeeeeeeeeeeeeeeeeeeee4:15:eeeeeeeeeeeeeeeeeeeeeeeeeee4:16:eeeeeeeeeeeeeeeeeeeeeeeeeee4:17:eeeeeeeeeeeeeeeeeeeeeeeeeee4:18:eeeeeeeeeeeeeeeeeeeeeeeeeee4:19:eeeeeeeeeeeeeeeeeeeeeeeeeee4:20:eeeeeeeeeeeeeeeeeeeeeeeeeee4:21:eeeeeeeeeeeeeeeeeeeeeeeeeee4:22:eeeeeeeeeeeeeeeeeeeeeeeeeee4:23:eeeeeeeeeeeeeeeeeeeeeeeeeee4:24:eeeeeeeeeeeeeeeeeeeeeeeeeee4:25:eeeeeeeeeeeeeeeeeeeeeeeeeee5:1:ffffffffffffffffffffffffffff5:2:ffffffffffffffffffffffffffff5:3:ffffffffffffffffffffffffffff5:4:ffffffffffffffffffffffffffff5:5:ffffffffffffffffffffffffffff5:6:ffffffffffffffffffffffffffff5:7:ffffffffffffffffffffffffffff5:8:ffffffffffffffffffffffffffff5:9:ffffffffffffffffffffffffffff5:10:fffffffffffffffffffffffffff5:11:fffffffffffffffffffffffffff5:12:fffffffffffffffffffffffffff5:13:fffffffffffffffffffffffffff5:14:fffffffffffffffffffffffffff5:15:fffffffffffffffffffffffffff5:16:fffffffffffffffffffffffffff5:17:fffffffffffffffffffffffffff5:18:fffffffffffffffffffffffffff5:19:fffffffffffffffffffffffffff5:20:fffffffffffffffffffffffffff5:21:fffffffffffffffffffffffffff5:22:fffffffffffffffffffffffffff5:23:fffffffffffffffffffffffffff5:24:fffffffffffffffffffffffffff5:25:fffffffffffffffffffffffffff6:1:gggggggggggggggggggggggggggg6:2:gggggggggggggggggggggggggggg6:3:gggggggggggggggggggggggggggg6:4:gggggggggggggggggggggggggggg6:5:gggggggggggggggggggggggggggg6:6:gggggggggggggggggggggggggggg6:7:gggggggggggggggggggggggggggg6:8:gggggggggggggggggggggggggggg6:9:gggggggggggggggggggggggggggg6:10:ggggggggggggggggggggggggggg6:11:ggggggggggggggggggggggggggg6:12:ggggggggggggggggggggggggggg6:13:ggggggggggggggggggggggggggg6:14:ggggggggggggggggggggggggggg6:15:ggggggggggggggggggggggggggg6:16:ggggggggggggggggggggggggggg6:17:ggggggggggggggggggggggggggg6:18:ggggggggggggggggggggggggggg6:19:ggggggggggggggggggggggggggg6:20:ggggggggggggggggggggggggggg6:21:ggggggggggggggggggggggggggg6:22:ggggggggggggggggggggggggggg6:23:ggggggggggggggggggggggggggg6:24:ggggggggggggggggggggggggggg6:25:ggggggggggggggggggggggggggg7:1:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:2:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:3:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:4:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:5:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:6:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:7:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:8:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:9:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:10:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:11:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:12:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:13:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:14:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:15:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:16:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:17:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:18:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:19:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:20:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:21:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:22:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:23:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:24:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:25:hhhhhhhhhhhhhhhhhhhhhhhhhhh8:1:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:2:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:3:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:4:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:5:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:6:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:7:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:8:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:9:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:10:iiiiiiiiiiiiiiiiiiiiiiiiiii8:11:iiiiiiiiiiiiiiiiiiiiiiiiiii8:12:iiiiiiiiiiiiiiiiiiiiiiiiiii8:13:iiiiiiiiiiiiiiiiiiiiiiiiiii8:14:iiiiiiiiiiiiiiiiiiiiiiiiiii8:15:iiiiiiiiiiiiiiiiiiiiiiiiiii8:16:iiiiiiiiiiiiiiiiiiiiiiiiiii8:17:iiiiiiiiiiiiiiiiiiiiiiiiiii8:18:iiiiiiiiiiiiiiiiiiiiiiiiiii8:19:iiiiiiiiiiiiiiiiiiiiiiiiiii8:20:iiiiiiiiiiiiiiiiiiiiiiiiiii8:21:iiiiiiiiiiiiiiiiiiiiiiiiiii8:22:iiiiiiiiiiiiiiiiiiiiiiiiiii8:23:iiiiiiiiiiiiiiiiiiiiiiiiiii8:24:iiiiiiiiiiiiiiiiiiiiiiiiiii8:25:iiiiiiiiiiiiiiiiiiiiiiiiiii9:1:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:2:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:3:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:4:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:5:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:6:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:7:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:8:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:9:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:10:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:11:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:12:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:13:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:14:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:15:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:16:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:17:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:18:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:19:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:20:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:21:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:22:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:23:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:24:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:25:jjjjjjjjjjjjjjjjjjjjjjjjjjj10:1:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:2:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:3:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:4:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:5:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:6:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:7:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:8:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:9:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:10:kkkkkkkkkkkkkkkkkkkkkkkkkk10:11:kkkkkkkkkkkkkkkkkkkkkkkkkk10:12:kkkkkkkkkkkkkkkkkkkkkkkkkk10:13:kkkkkkkkkkkkkkkkkkkkkkkkkk10:14:kkkkkkkkkkkkkkkkkkkkkkkkkk10:15:kkkkkkkkkkkkkkkkkkkkkkkkkk10:16:kkkkkkkkkkkkkkkkkkkkkkkkkk10:17:kkkkkkkkkkkkkkkkkkkkkkkkkk10:18:kkkkkkkkkkkkkkkkkkkkkkkkkk10:19:kkkkkkkkkkkkkkkkkkkkkkkkkk10:20:kkkkkkkkkkkkkkkkkkkkkkkkkk10:21:kkkkkkkkkkkkkkkkkkkkkkkkkk10:22:kkkkkkkkkkkkkkkkkkkkkkkkkk10:23:kkkkkkkkkkkkkkkkkkkkkkkkkk10:24:kkkkkkkkkkkkkkkkkkkkkkkkkk10:25:kkkkkkkkkkkkkkkkkkkkkkkkkk11:1:lllllllllllllllllllllllllll11:2:lllllllllllllllllllllllllll11:3:lllllllllllllllllllllllllll11:4:lllllllllllllllllllllllllll11:5:lllllllllllllllllllllllllll11:6:lllllllllllllllllllllllllll11:7:lllllllllllllllllllllllllll11:8:lllllllllllllllllllllllllll11:9:lllllllllllllllllllllllllll11:10:llllllllllllllllllllllllll11:11:llllllllllllllllllllllllll11:12:llllllllllllllllllllllllll11:13:llllllllllllllllllllllllll11:14:llllllllllllllllllllllllll11:15:llllllllllllllllllllllllll11:16:llllllllllllllllllllllllll11:17:llllllllllllllllllllllllll11:18:llllllllllllllllllllllllll11:19:llllllllllllllllllllllllll11:20:llllllllllllllllllllllllll11:21:llllllllllllllllllllllllll11:22:llllllllllllllllllllllllll11:23:llllllllllllllllllllllllll11:24:llllllllllllllllllllllllll11:25:llllllllllllllllllllllllll12:1:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:2:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:3:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:4:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:5:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:6:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:7:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:8:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:9:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:10:mmmmmmmmmmmmmmmmmmmmmmmmmm12:11:mmmmmmmmmmmmmmmmmmmmmmmmmm12:12:mmmmmmmmmmmmmmmmmmmmmmmmmm12:13:mmmmmmmmmmmmmmmmmmmmmmmmmm12:14:mmmmmmmmmmmmmmmmmmmmmmmmmm12:15:mmmmmmmmmmmmmmmmmmmmmmmmmm12:16:mmmmmmmmmmmmmmmmmmmmmmmmmm12:17:mmmmmmmmmmmmmmmmmmmmmmmmmm12:18:mmmmmmmmmmmmmmmmmmmmmmmmmm12:19:mmmmmmmmmmmmmmmmmmmmmmmmmm12:20:mmmmmmmmmmmmmmmmmmmmmmmmmm12:21:mmmmmmmmmmmmmmmmmmmmmmmmmm12:22:mmmmmmmmmmmmmmmmmmmmmmmmmm12:23:mmmmmmmmmmmmmmmmmmmmmmmmmm12:24:mmmmmmmmmmmmmmmmmmmmmmmmmm12:25:mmmmmmmmmmmmmmmmmmmmmmmmmm13:1:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:2:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:3:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:4:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:5:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:6:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:7:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:8:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:9:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:10:nnnnnnnnnnnnnnnnnnnnnnnnnn13:11:nnnnnnnnnnnnnnnnnnnnnnnnnn13:12:nnnnnnnnnnnnnnnnnnnnnnnnnn13:13:nnnnnnnnnnnnnnnnnnnnnnnnnn13:14:nnnnnnnnnnnnnnnnnnnnnnnnnn13:15:nnnnnnnnnnnnnnnnnnnnnnnnnn13:16:nnnnnnnnnnnnnnnnnnnnnnnnnn13:17:nnnnnnnnnnnnnnnnnnnnnnnnnn13:18:nnnnnnnnnnnnnnnnnnnnnnnnnn13:19:nnnnnnnnnnnnnnnnnnnnnnnnnn13:20:nnnnnnnnnnnnnnnnnnnnnnnnnn13:21:nnnnnnnnnnnnnnnnnnnnnnnnnn13:22:nnnnnnnnnnnnnnnnnnnnnnnnnn13:23:nnnnnnnnnnnnnnnnnnnnnnnnnn13:24:nnnnnnnnnnnnnnnnnnnnnnnnnn13:25:nnnnnnnnnnnnnnnnnnnnnnnnnn14:1:ooooooooooooooooooooooooooo14:2:ooooooooooooooooooooooooooo14:3:ooooooooooooooooooooooooooo14:4:ooooooooooooooooooooooooooo14:5:ooooooooooooooooooooooooooo14:6:ooooooooooooooooooooooooooo14:7:ooooooooooooooooooooooooooo14:8:ooooooooooooooooooooooooooo14:9:ooooooooooooooooooooooooooo14:10:oooooooooooooooooooooooooo14:11:oooooooooooooooooooooooooo14:12:oooooooooooooooooooooooooo14:13:oooooooooooooooooooooooooo14:14:oooooooooooooooooooooooooo14:15:oooooooooooooooooooooooooo14:16:oooooooooooooooooooooooooo14:17:oooooooooooooooooooooooooo14:18:oooooooooooooooooooooooooo14:19:oooooooooooooooooooooooooo14:20:oooooooooooooooooooooooooo14:21:oooooooooooooooooooooooooo14:22:oooooooooooooooooooooooooo14:23:oooooooooooooooooooooooooo14:24:oooooooooooooooooooooooooo14:25:oooooooooooooooooooooooooo15:1:ppppppppppppppppppppppppppp15:2:ppppppppppppppppppppppppppp15:3:ppppppppppppppppppppppppppp15:4:ppppppppppppppppppppppppppp15:5:ppppppppppppppppppppppppppp15:6:ppppppppppppppppppppppppppp15:7:ppppppppppppppppppppppppppp15:8:ppppppppppppppppppppppppppp15:9:ppppppppppppppppppppppppppp15:10:pppppppppppppppppppppppppp15:11:pppppppppppppppppppppppppp15:12:pppppppppppppppppppppppppp15:13:pppppppppppppppppppppppppp15:14:pppppppppppppppppppppppppp15:15:pppppppppppppppppppppppppp15:16:pppppppppppppppppppppppppp15:17:pppppppppppppppppppppppppp15:18:pppppppppppppppppppppppppp15:19:pppppppppppppppppppppppppp15:20:pppppppppppppppppppppppppp15:21:pppppppppppppppppppppppppp15:22:pppppppppppppppppppppppppp15:23:pppppppppppppppppppppppppp15:24:pppppppppppppppppppppppppp15:25:pppppppppppppppppppppppppp16:1:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:2:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:3:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:4:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:5:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:6:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:7:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:8:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:9:qqqqqqqqqqqqqqqqqqqqqqqqqqq16:10:qqqqqqqqqqqqqqqqqqqqqqqqqq16:11:qqqqqqqqqqqqqqqqqqqqqqqqqq16:12:qqqqqqqqqqqqqqqqqqqqqqqqqq16:13:qqqqqqqqqqqqqqqqqqqqqqqqqq16:14:qqqqqqqqqqqqqqqqqqqqqqqqqq16:15:qqqqqqqqqqqqqqqqqqqqqqqqqq16:16:qqqqqqqqqqqqqqqqqqqqqqqqqq16:17:qqqqqqqqqqqqqqqqqqqqqqqqqq16:18:qqqqqqqqqqqqqqqqqqqqqqqqqq16:19:qqqqqqqqqqqqqqqqqqqqqqqqqq16:20:qqqqqqqqqqqqqqqqqqqqqqqqqq16:21:qqqqqqqqqqqqqqqqqqqqqqqqqq16:22:qqqqqqqqqqqqqqqqqqqqqqqqqq16:23:qqqqqqqqqqqqqqqqqqqqqqqqqq16:24:qqqqqqqqqqqqqqqqqqqqqqqqqq16:25:qqqqqqqqqqqqqqqqqqqqqqqqqq17:1:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:2:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:3:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:4:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:5:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:6:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:7:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:8:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:9:rrrrrrrrrrrrrrrrrrrrrrrrrrr17:10:rrrrrrrrrrrrrrrrrrrrrrrrrr17:11:rrrrrrrrrrrrrrrrrrrrrrrrrr17:12:rrrrrrrrrrrrrrrrrrrrrrrrrr17:13:rrrrrrrrrrrrrrrrrrrrrrrrrr17:14:rrrrrrrrrrrrrrrrrrrrrrrrrr17:15:rrrrrrrrrrrrrrrrrrrrrrrrrr17:16:rrrrrrrrrrrrrrrrrrrrrrrrrr17:17:rrrrrrrrrrrrrrrrrrrrrrrrrr17:18:rrrrrrrrrrrrrrrrrrrrrrrrrr17:19:rrrrrrrrrrrrrrrrrrrrrrrrrr17:20:rrrrrrrrrrrrrrrrrrrrrrrrrr17:21:rrrrrrrrrrrrrrrrrrrrrrrrrr17:22:rrrrrrrrrrrrrrrrrrrrrrrrrr17:23:rrrrrrrrrrrrrrrrrrrrrrrrrr17:24:rrrrrrrrrrrrrrrrrrrrrrrrrr17:25:rrrrrrrrrrrrrrrrrrrrrrrrrr18:1:sssssssssssssssssssssssssss18:2:sssssssssssssssssssssssssss18:3:sssssssssssssssssssssssssss18:4:sssssssssssssssssssssssssss18:5:sssssssssssssssssssssssssss18:6:sssssssssssssssssssssssssss18:7:sssssssssssssssssssssssssss18:8:sssssssssssssssssssssssssss18:9:sssssssssssssssssssssssssss18:10:ssssssssssssssssssssssssss18:11:ssssssssssssssssssssssssss18:12:ssssssssssssssssssssssssss18:13:ssssssssssssssssssssssssss18:14:ssssssssssssssssssssssssss18:15:ssssssssssssssssssssssssss18:16:ssssssssssssssssssssssssss18:17:ssssssssssssssssssssssssss18:18:ssssssssssssssssssssssssss18:19:ssssssssssssssssssssssssss18:20:ssssssssssssssssssssssssss18:21:ssssssssssssssssssssssssss18:22:ssssssssssssssssssssssssss18:23:ssssssssssssssssssssssssss18:24:ssssssssssssssssssssssssss18:25:ssssssssssssssssssssssssss19:1:ttttttttttttttttttttttttttt19:2:ttttttttttttttttttttttttttt19:3:ttttttttttttttttttttttttttt19:4:ttttttttttttttttttttttttttt19:5:ttttttttttttttttttttttttttt19:6:ttttttttttttttttttttttttttt19:7:ttttttttttttttttttttttttttt19:8:ttttttttttttttttttttttttttt19:9:ttttttttttttttttttttttttttt19:10:tttttttttttttttttttttttttt19:11:tttttttttttttttttttttttttt19:12:tttttttttttttttttttttttttt19:13:tttttttttttttttttttttttttt19:14:tttttttttttttttttttttttttt19:15:tttttttttttttttttttttttttt19:16:tttttttttttttttttttttttttt19:17:tttttttttttttttttttttttttt19:18:tttttttttttttttttttttttttt19:19:tttttttttttttttttttttttttt19:20:tttttttttttttttttttttttttt19:21:tttttttttttttttttttttttttt19:22:tttttttttttttttttttttttttt19:23:tttttttttttttttttttttttttt19:24:tttttttttttttttttttttttttt19:25:tttttttttttttttttttttttttt20:1:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:2:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:3:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:4:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:5:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:6:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:7:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:8:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:9:uuuuuuuuuuuuuuuuuuuuuuuuuuu20:10:uuuuuuuuuuuuuuuuuuuuuuuuuu20:11:uuuuuuuuuuuuuuuuuuuuuuuuuu20:12:uuuuuuuuuuuuuuuuuuuuuuuuuu20:13:uuuuuuuuuuuuuuuuuuuuuuuuuu20:14:uuuuuuuuuuuuuuuuuuuuuuuuuu20:15:uuuuuuuuuuuuuuuuuuuuuuuuuu20:16:uuuuuuuuuuuuuuuuuuuuuuuuuu20:17:uuuuuuuuuuuuuuuuuuuuuuuuuu20:18:uuuuuuuuuuuuuuuuuuuuuuuuuu20:19:uuuuuuuuuuuuuuuuuuuuuuuuuu20:20:uuuuuuuuuuuuuuuuuuuuuuuuuu20:21:uuuuuuuuuuuuuuuuuuuuuuuuuu20:22:uuuuuuuuuuuuuuuuuuuuuuuuuu20:23:uuuuuuuuuuuuuuuuuuuuuuuuuu20:24:uuuuuuuuuuuuuuuuuuuuuuuuuu20:25:uuuuuuuuuuuuuuuuuuuuuuuuuu21:1:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:2:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:3:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:4:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:5:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:6:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:7:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:8:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:9:vvvvvvvvvvvvvvvvvvvvvvvvvvv21:10:vvvvvvvvvvvvvvvvvvvvvvvvvv21:11:vvvvvvvvvvvvvvvvvvvvvvvvvv21:12:vvvvvvvvvvvvvvvvvvvvvvvvvv21:13:vvvvvvvvvvvvvvvvvvvvvvvvvv21:14:vvvvvvvvvvvvvvvvvvvvvvvvvv21:15:vvvvvvvvvvvvvvvvvvvvvvvvvv21:16:vvvvvvvvvvvvvvvvvvvvvvvvvv21:17:vvvvvvvvvvvvvvvvvvvvvvvvvv21:18:vvvvvvvvvvvvvvvvvvvvvvvvvv21:19:vvvvvvvvvvvvvvvvvvvvvvvvvv21:20:vvvvvvvvvvvvvvvvvvvvvvvvvv21:21:vvvvvvvvvvvvvvvvvvvvvvvvvv21:22:vvvvvvvvvvvvvvvvvvvvvvvvvv21:23:vvvvvvvvvvvvvvvvvvvvvvvvvv21:24:vvvvvvvvvvvvvvvvvvvvvvvvvv21:25:vvvvvvvvvvvvvvvvvvvvvvvvvv22:1:wwwwwwwwwwwwwwwwwwwwwwwwwww22:2:wwwwwwwwwwwwwwwwwwwwwwwwwww22:3:wwwwwwwwwwwwwwwwwwwwwwwwwww22:4:wwwwwwwwwwwwwwwwwwwwwwwwwww22:5:wwwwwwwwwwwwwwwwwwwwwwwwwww22:6:wwwwwwwwwwwwwwwwwwwwwwwwwww22:7:wwwwwwwwwwwwwwwwwwwwwwwwwww22:8:wwwwwwwwwwwwwwwwwwwwwwwwwww22:9:wwwwwwwwwwwwwwwwwwwwwwwwwww22:10:wwwwwwwwwwwwwwwwwwwwwwwwww22:11:wwwwwwwwwwwwwwwwwwwwwwwwww22:12:wwwwwwwwwwwwwwwwwwwwwwwwww22:13:wwwwwwwwwwwwwwwwwwwwwwwwww22:14:wwwwwwwwwwwwwwwwwwwwwwwwww22:15:wwwwwwwwwwwwwwwwwwwwwwwwww22:16:wwwwwwwwwwwwwwwwwwwwwwwwww22:17:wwwwwwwwwwwwwwwwwwwwwwwwww22:18:wwwwwwwwwwwwwwwwwwwwwwwwww22:19:wwwwwwwwwwwwwwwwwwwwwwwwww22:20:wwwwwwwwwwwwwwwwwwwwwwwwww22:21:wwwwwwwwwwwwwwwwwwwwwwwwww22:22:wwwwwwwwwwwwwwwwwwwwwwwwww22:23:wwwwwwwwwwwwwwwwwwwwwwwwww22:24:wwwwwwwwwwwwwwwwwwwwwwwwww22:25:wwwwwwwwwwwwwwwwwwwwwwwwww23:1:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:2:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:3:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:4:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:5:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:6:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:7:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:8:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:9:xxxxxxxxxxxxxxxxxxxxxxxxxxx23:10:xxxxxxxxxxxxxxxxxxxxxxxxxx23:11:xxxxxxxxxxxxxxxxxxxxxxxxxx23:12:xxxxxxxxxxxxxxxxxxxxxxxxxx23:13:xxxxxxxxxxxxxxxxxxxxxxxxxx23:14:xxxxxxxxxxxxxxxxxxxxxxxxxx23:15:xxxxxxxxxxxxxxxxxxxxxxxxxx23:16:xxxxxxxxxxxxxxxxxxxxxxxxxx23:17:xxxxxxxxxxxxxxxxxxxxxxxxxx23:18:xxxxxxxxxxxxxxxxxxxxxxxxxx23:19:xxxxxxxxxxxxxxxxxxxxxxxxxx23:20:xxxxxxxxxxxxxxxxxxxxxxxxxx23:21:xxxxxxxxxxxxxxxxxxxxxxxxxx23:22:xxxxxxxxxxxxxxxxxxxxxxxxxx23:23:xxxxxxxxxxxxxxxxxxxxxxxxxx23:24:xxxxxxxxxxxxxxxxxxxxxxxxxx23:25:xxxxxxxxxxxxxxxxxxxxxxxxxx24:1:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:2:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:3:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:4:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:5:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:6:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:7:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:8:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:9:yyyyyyyyyyyyyyyyyyyyyyyyyyy24:10:yyyyyyyyyyyyyyyyyyyyyyyyyy24:11:yyyyyyyyyyyyyyyyyyyyyyyyyy24:12:yyyyyyyyyyyyyyyyyyyyyyyyyy24:13:yyyyyyyyyyyyyyyyyyyyyyyyyy24:14:yyyyyyyyyyyyyyyyyyyyyyyyyy24:15:yyyyyyyyyyyyyyyyyyyyyyyyyy24:16:yyyyyyyyyyyyyyyyyyyyyyyyyy24:17:yyyyyyyyyyyyyyyyyyyyyyyyyy24:18:yyyyyyyyyyyyyyyyyyyyyyyyyy24:19:yyyyyyyyyyyyyyyyyyyyyyyyyy24:20:yyyyyyyyyyyyyyyyyyyyyyyyyy24:21:yyyyyyyyyyyyyyyyyyyyyyyyyy24:22:yyyyyyyyyyyyyyyyyyyyyyyyyy24:23:yyyyyyyyyyyyyyyyyyyyyyyyyy24:24:yyyyyyyyyyyyyyyyyyyyyyyyyy24:25:yyyyyyyyyyyyyyyyyyyyyyyyyy25:1:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:2:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:3:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:4:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:5:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:6:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:7:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:8:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:9:zzzzzzzzzzzzzzzzzzzzzzzzzzz25:10:zzzzzzzzzzzzzzzzzzzzzzzzzz25:11:zzzzzzzzzzzzzzzzzzzzzzzzzz25:12:zzzzzzzzzzzzzzzzzzzzzzzzzz25:13:zzzzzzzzzzzzzzzzzzzzzzzzzz25:14:zzzzzzzzzzzzzzzzzzzzzzzzzz25:15:zzzzzzzzzzzzzzzzzzzzzzzzzz25:16:zzzzzzzzzzzzzzzzzzzzzzzzzz25:17:zzzzzzzzzzzzzzzzzzzzzzzzzz25:18:zzzzzzzzzzzzzzzzzzzzzzzzzz25:19:zzzzzzzzzzzzzzzzzzzzzzzzzz25:20:zzzzzzzzzzzzzzzzzzzzzzzzzz25:21:zzzzzzzzzzzzzzzzzzzzzzzzzz25:22:zzzzzzzzzzzzzzzzzzzzzzzzzz25:23:zzzzzzzzzzzzzzzzzzzzzzzzzz25:24:zzzzzzzzzzzzzzzzzzzzzzzzzz25:25:zzzzzzzzzzzzzzzzzzzzzzzzzz26:1:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:2:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:3:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:4:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:5:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:6:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:7:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:8:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:9:aaaaaaaaaaaaaaaaaaaaaaaaaaa26:10:aaaaaaaaaaaaaaaaaaaaaaaaaa26:11:aaaaaaaaaaaaaaaaaaaaaaaaaa26:12:aaaaaaaaaaaaaaaaaaaaaaaaaa26:13:aaaaaaaaaaaaaaaaaaaaaaaaaa26:14:aaaaaaaaaaaaaaaaaaaaaaaaaa26:15:aaaaaaaaaaaaaaaaaaaaaaaaaa26:16:aaaaaaaaaaaaaaaaaaaaaaaaaa26:17:aaaaaaaaaaaaaaaaaaaaaaaaaa26:18:aaaaaaaaaaaaaaaaaaaaaaaaaa26:19:aaaaaaaaaaaaaaaaaaaaaaaaaa26:20:aaaaaaaaaaaaaaaaaaaaaaaaaa26:21:aaaaaaaaaaaaaaaaaaaaaaaaaa26:22:aaaaaaaaaaaaaaaaaaaaaaaaaa26:23:aaaaaaaaaaaaaaaaaaaaaaaaaa26:24:aaaaaaaaaaaaaaaaaaaaaaaaaa26:25:aaaaaaaaaaaaaaaaaaaaaaaaaa27:1:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:2:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:3:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:4:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:5:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:6:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:7:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:8:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:9:bbbbbbbbbbbbbbbbbbbbbbbbbbb27:10:bbbbbbbbbbbbbbbbbbbbbbbbbb27:11:bbbbbbbbbbbbbbbbbbbbbbbbbb27:12:bbbbbbbbbbbbbbbbbbbbbbbbbb27:13:bbbbbbbbbbbbbbbbbbbbbbbbbb27:14:bbbbbbbbbbbbbbbbbbbbbbbbbb27:15:bbbbbbbbbbbbbbbbbbbbbbbbbb27:16:bbbbbbbbbbbbbbbbbbbbbbbbbb27:17:bbbbbbbbbbbbbbbbbbbbbbbbbb27:18:bbbbbbbbbbbbbbbbbbbbbbbbbb27:19:bbbbbbbbbbbbbbbbbbbbbbbbbb27:20:bbbbbbbbbbbbbbbbbbbbbbbbbb27:21:bbbbbbbbbbbbbbbbbbbbbbbbbb27:22:bbbbbbbbbbbbbbbbbbbbbbbbbb27:23:bbbbbbbbbbbbbbbbbbbbbbbbbb27:24:bbbbbbbbbbbbbbbbbbbbbbbbbb27:25:bbbbbbbbbbbbbbbbbbbbbbbbbb28:1:ccccccccccccccccccccccccccc28:2:ccccccccccccccccccccccccccc28:3:ccccccccccccccccccccccccccc28:4:ccccccccccccccccccccccccccc28:5:ccccccccccccccccccccccccccc28:6:ccccccccccccccccccccccccccc28:7:ccccccccccccccccccccccccccc28:8:ccccccccccccccccccccccccccc28:9:ccccccccccccccccccccccccccc28:10:cccccccccccccccccccccccccc28:11:cccccccccccccccccccccccccc28:12:cccccccccccccccccccccccccc28:13:cccccccccccccccccccccccccc28:14:cccccccccccccccccccccccccc28:15:cccccccccccccccccccccccccc28:16:cccccccccccccccccccccccccc28:17:cccccccccccccccccccccccccc28:18:cccccccccccccccccccccccccc28:19:cccccccccccccccccccccccccc28:20:cccccccccccccccccccccccccc28:21:cccccccccccccccccccccccccc28:22:cccccccccccccccccccccccccc28:23:cccccccccccccccccccccccccc28:24:cccccccccccccccccccccccccc28:25:cccccccccccccccccccccccccc29:1:ddddddddddddddddddddddddddd29:2:ddddddddddddddddddddddddddd29:3:ddddddddddddddddddddddddddd29:4:ddddddddddddddddddddddddddd29:5:ddddddddddddddddddddddddddd29:6:ddddddddddddddddddddddddddd29:7:ddddddddddddddddddddddddddd29:8:ddddddddddddddddddddddddddd29:9:ddddddddddddddddddddddddddd29:10:dddddddddddddddddddddddddd29:11:dddddddddddddddddddddddddd29:12:dddddddddddddddddddddddddd29:13:dddddddddddddddddddddddddd29:14:dddddddddddddddddddddddddd29:15:dddddddddddddddddddddddddd29:16:dddddddddddddddddddddddddd29:17:dddddddddddddddddddddddddd29:18:dddddddddddddddddddddddddd29:19:dddddddddddddddddddddddddd29:20:dddddddddddddddddddddddddd29:21:dddddddddddddddddddddddddd29:22:dddddddddddddddddddddddddd29:23:dddddddddddddddddddddddddd29:24:dddddddddddddddddddddddddd29:25:dddddddddddddddddddddddddd30:1:eeeeeeeeeeeeeeeeeeeeeeeeeee30:2:eeeeeeeeeeeeeeeeeeeeeeeeeee30:3:eeeeeeeeeeeeeeeeeeeeeeeeeee30:4:eeeeeeeeeeeeeeeeeeeeeeeeeee30:5:eeeeeeeeeeeeeeeeeeeeeeeeeee30:6:eeeeeeeeeeeeeeeeeeeeeeeeeee30:7:eeeeeeeeeeeeeeeeeeeeeeeeeee30:8:eeeeeeeeeeeeeeeeeeeeeeeeeee30:9:eeeeeeeeeeeeeeeeeeeeeeeeeee30:10:eeeeeeeeeeeeeeeeeeeeeeeeee30:11:eeeeeeeeeeeeeeeeeeeeeeeeee30:12:eeeeeeeeeeeeeeeeeeeeeeeeee30:13:eeeeeeeeeeeeeeeeeeeeeeeeee30:14:eeeeeeeeeeeeeeeeeeeeeeeeee30:15:eeeeeeeeeeeeeeeeeeeeeeeeee30:16:eeeeeeeeeeeeeeeeeeeeeeeeee30:17:eeeeeeeeeeeeeeeeeeeeeeeeee30:18:eeeeeeeeeeeeeeeeeeeeeeeeee30:19:eeeeeeeeeeeeeeeeeeeeeeeeee30:20:eeeeeeeeeeeeeeeeeeeeeeeeee30:21:eeeeeeeeeeeeeeeeeeeeeeeeee30:22:eeeeeeeeeeeeeeeeeeeeeeeeee30:23:eeeeeeeeeeeeeeeeeeeeeeeeee30:24:eeeeeeeeeeeeeeeeeeeeeeeeee30:25:eeeeeeeeeeeeeeeeeeeeeeeeee31:1:fffffffffffffffffffffffffff31:2:fffffffffffffffffffffffffff31:3:fffffffffffffffffffffffffff31:4:fffffffffffffffffffffffffff31:5:fffffffffffffffffffffffffff31:6:fffffffffffffffffffffffffff31:7:fffffffffffffffffffffffffff31:8:fffffffffffffffffffffffffff31:9:fffffffffffffffffffffffffff31:10:ffffffffffffffffffffffffff31:11:ffffffffffffffffffffffffff31:12:ffffffffffffffffffffffffff31:13:ffffffffffffffffffffffffff31:14:ffffffffffffffffffffffffff31:15:ffffffffffffffffffffffffff31:16:ffffffffffffffffffffffffff31:17:ffffffffffffffffffffffffff31:18:ffffffffffffffffffffffffff31:19:ffffffffffffffffffffffffff31:20:ffffffffffffffffffffffffff31:21:ffffffffffffffffffffffffff31:22:ffffffffffffffffffffffffff31:23:ffffffffffffffffffffffffff31:24:ffffffffffffffffffffffffff31:25:ffffffffffffffffffffffffff32:1:ggggggggggggggggggggggggggg32:2:ggggggggggggggggggggggggggg32:3:ggggggggggggggggggggggggggg32:4:ggggggggggggggggggggggggggg32:5:ggggggggggggggggggggggggggg32:6:ggggggggggggggggggggggggggg32:7:ggggggggggggggggggggggggggg32:8:ggggggggggggggggggggggggggg32:9:ggggggggggggggggggggggggggg32:10:gggggggggggggggggggggggggg32:11:gggggggggggggggggggggggggg32:12:gggggggggggggggggggggggggg32:13:gggggggggggggggggggggggggg32:14:gggggggggggggggggggggggggg32:15:gggggggggggggggggggggggggg32:16:gggggggggggggggggggggggggg32:17:gggggggggggggggggggggggggg32:18:gggggggggggggggggggggggggg32:19:gggggggggggggggggggggggggg32:20:gggggggggggggggggggggggggg32:21:gggggggggggggggggggggggggg32:22:gggggggggggggggggggggggggg32:23:gggggggggggggggggggggggggg32:24:gggggggggggggggggggggggggg32:25:gggggggggggggggggggggggggg33:1:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:2:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:3:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:4:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:5:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:6:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:7:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:8:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:9:hhhhhhhhhhhhhhhhhhhhhhhhhhh33:10:hhhhhhhhhhhhhhhhhhhhhhhhhh33:11:hhhhhhhhhhhhhhhhhhhhhhhhhh33:12:hhhhhhhhhhhhhhhhhhhhhhhhhh33:13:hhhhhhhhhhhhhhhhhhhhhhhhhh33:14:hhhhhhhhhhhhhhhhhhhhhhhhhh33:15:hhhhhhhhhhhhhhhhhhhhhhhhhh33:16:hhhhhhhhhhhhhhhhhhhhhhhhhh33:17:hhhhhhhhhhhhhhhhhhhhhhhhhh33:18:hhhhhhhhhhhhhhhhhhhhhhhhhh33:19:hhhhhhhhhhhhhhhhhhhhhhhhhh33:20:hhhhhhhhhhhhhhhhhhhhhhhhhh33:21:hhhhhhhhhhhhhhhhhhhhhhhhhh33:22:hhhhhhhhhhhhhhhhhhhhhhhhhh33:23:hhhhhhhhhhhhhhhhhhhhhhhhhh33:24:hhhhhhhhhhhhhhhhhhhhhhhhhh33:25:hhhhhhhhhhhhhhhhhhhhhhhhhh34:1:iiiiiiiiiiiiiiiiiiiiiiiiiii34:2:iiiiiiiiiiiiiiiiiiiiiiiiiii34:3:iiiiiiiiiiiiiiiiiiiiiiiiiii34:4:iiiiiiiiiiiiiiiiiiiiiiiiiii34:5:iiiiiiiiiiiiiiiiiiiiiiiiiii34:6:iiiiiiiiiiiiiiiiiiiiiiiiiii34:7:iiiiiiiiiiiiiiiiiiiiiiiiiii34:8:iiiiiiiiiiiiiiiiiiiiiiiiiii34:9:iiiiiiiiiiiiiiiiiiiiiiiiiii34:10:iiiiiiiiiiiiiiiiiiiiiiiiii34:11:iiiiiiiiiiiiiiiiiiiiiiiiii34:12:iiiiiiiiiiiiiiiiiiiiiiiiii34:13:iiiiiiiiiiiiiiiiiiiiiiiiii34:14:iiiiiiiiiiiiiiiiiiiiiiiiii34:15:iiiiiiiiiiiiiiiiiiiiiiiiii34:16:iiiiiiiiiiiiiiiiiiiiiiiiii34:17:iiiiiiiiiiiiiiiiiiiiiiiiii34:18:iiiiiiiiiiiiiiiiiiiiiiiiii34:19:iiiiiiiiiiiiiiiiiiiiiiiiii34:20:iiiiiiiiiiiiiiiiiiiiiiiiii34:21:iiiiiiiiiiiiiiiiiiiiiiiiii34:22:iiiiiiiiiiiiiiiiiiiiiiiiii34:23:iiiiiiiiiiiiiiiiiiiiiiiiii34:24:iiiiiiiiiiiiiiiiiiiiiiiiii34:25:iiiiiiiiiiiiiiiiiiiiiiiiii35:1:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:2:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:3:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:4:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:5:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:6:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:7:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:8:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:9:jjjjjjjjjjjjjjjjjjjjjjjjjjj35:10:jjjjjjjjjjjjjjjjjjjjjjjjjj35:11:jjjjjjjjjjjjjjjjjjjjjjjjjj35:12:jjjjjjjjjjjjjjjjjjjjjjjjjj35:13:jjjjjjjjjjjjjjjjjjjjjjjjjj35:14:jjjjjjjjjjjjjjjjjjjjjjjjjj35:15:jjjjjjjjjjjjjjjjjjjjjjjjjj35:16:jjjjjjjjjjjjjjjjjjjjjjjjjj35:17:jjjjjjjjjjjjjjjjjjjjjjjjjj35:18:jjjjjjjjjjjjjjjjjjjjjjjjjj35:19:jjjjjjjjjjjjjjjjjjjjjjjjjj35:20:jjjjjjjjjjjjjjjjjjjjjjjjjj35:21:jjjjjjjjjjjjjjjjjjjjjjjjjj35:22:jjjjjjjjjjjjjjjjjjjjjjjjjj35:23:jjjjjjjjjjjjjjjjjjjjjjjjjj35:24:jjjjjjjjjjjjjjjjjjjjjjjjjj35:25:jjjjjjjjjjjjjjjjjjjjjjjjjj36:1:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:2:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:3:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:4:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:5:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:6:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:7:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:8:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:9:kkkkkkkkkkkkkkkkkkkkkkkkkkk36:10:kkkkkkkkkkkkkkkkkkkkkkkkkk36:11:kkkkkkkkkkkkkkkkkkkkkkkkkk36:12:kkkkkkkkkkkkkkkkkkkkkkkkkk36:13:kkkkkkkkkkkkkkkkkkkkkkkkkk36:14:kkkkkkkkkkkkkkkkkkkkkkkkkk36:15:kkkkkkkkkkkkkkkkkkkkkkkkkk36:16:kkkkkkkkkkkkkkkkkkkkkkkkkk36:17:kkkkkkkkkkkkkkkkkkkkkkkkkk36:18:kkkkkkkkkkkkkkkkkkkkkkkkkk36:19:kkkkkkkkkkkkkkkkkkkkkkkkkk36:20:kkkkkkkkkkkkkkkkkkkkkkkkkk36:21:kkkkkkkkkkkkkkkkkkkkkkkkkk36:22:kkkkkkkkkkkkkkkkkkkkkkkkkk36:23:kkkkkkkkkkkkkkkkkkkkkkkkkk36:24:kkkkkkkkkkkkkkkkkkkkkkkkkk36:25:kkkkkkkkkkkkkkkkkkkkkkkkkk37:1:lllllllllllllllllllllllllll37:2:lllllllllllllllllllllllllll37:3:lllllllllllllllllllllllllll37:4:lllllllllllllllllllllllllll37:5:lllllllllllllllllllllllllll37:6:lllllllllllllllllllllllllll37:7:lllllllllllllllllllllllllll37:8:lllllllllllllllllllllllllll37:9:lllllllllllllllllllllllllll37:10:llllllllllllllllllllllllll37:11:llllllllllllllllllllllllll37:12:llllllllllllllllllllllllll37:13:llllllllllllllllllllllllll37:14:llllllllllllllllllllllllll37:15:llllllllllllllllllllllllll37:16:llllllllllllllllllllllllll37:17:llllllllllllllllllllllllll37:18:llllllllllllllllllllllllll37:19:llllllllllllllllllllllllll37:20:llllllllllllllllllllllllll37:21:llllllllllllllllllllllllll37:22:llllllllllllllllllllllllll37:23:llllllllllllllllllllllllll37:24:llllllllllllllllllllllllll37:25:llllllllllllllllllllllllll38:1:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:2:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:3:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:4:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:5:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:6:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:7:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:8:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:9:mmmmmmmmmmmmmmmmmmmmmmmmmmm38:10:mmmmmmmmmmmmmmmmmmmmmmmmmm38:11:mmmmmmmmmmmmmmmmmmmmmmmmmm38:12:mmmmmmmmmmmmmmmmmmmmmmmmmm38:13:mmmmmmmmmmmmmmmmmmmmmmmmmm38:14:mmmmmmmmmmmmmmmmmmmmmmmmmm38:15:mmmmmmmmmmmmmmmmmmmmmmmmmm38:16:mmmmmmmmmmmmmmmmmmmmmmmmmm38:17:mmmmmmmmmmmmmmmmmmmmmmmmmm38:18:mmmmmmmmmmmmmmmmmmmmmmmmmm38:19:mmmmmmmmmmmmmmmmmmmmmmmmmm38:20:mmmmmmmmmmmmmmmmmmmmmmmmmm38:21:mmmmmmmmmmmmmmmmmmmmmmmmmm38:22:mmmmmmmmmmmmmmmmmmmmmmmmmm38:23:mmmmmmmmmmmmmmmmmmmmmmmmmm38:24:mmmmmmmmmmmmmmmmmmmmmmmmmm38:25:mmmmmmmmmmmmmmmmmmmmmmmmmm39:1:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:2:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:3:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:4:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:5:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:6:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:7:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:8:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:9:nnnnnnnnnnnnnnnnnnnnnnnnnnn39:10:nnnnnnnnnnnnnnnnnnnnnnnnnn39:11:nnnnnnnnnnnnnnnnnnnnnnnnnn39:12:nnnnnnnnnnnnnnnnnnnnnnnnnn39:13:nnnnnnnnnnnnnnnnnnnnnnnnnn39:14:nnnnnnnnnnnnnnnnnnnnnnnnnn39:15:nnnnnnnnnnnnnnnnnnnnnnnnnn39:16:nnnnnnnnnnnnnnnnnnnnnnnnnn39:17:nnnnnnnnnnnnnnnnnnnnnnnnnn39:18:nnnnnnnnnnnnnnnnnnnnnnnnnn39:19:nnnnnnnnnnnnnnnnnnnnnnnnnn39:20:nnnnnnnnnnnnnnnnnnnnnnnnnn39:21:nnnnnnnnnnnnnnnnnnnnnnnnnn39:22:nnnnnnnnnnnnnnnnnnnnnnnnnn39:23:nnnnnnnnnnnnnnnnnnnnnnnnnn39:24:nnnnnnnnnnnnnnnnnnnnnnnnnn39:25:nnnnnnnnnnnnnnnnnnnnnnnnnn40:1:ooooooooooooooooooooooooooo40:2:ooooooooooooooooooooooooooo40:3:ooooooooooooooooooooooooooo40:4:ooooooooooooooooooooooooooo40:5:ooooooooooooooooooooooooooo40:6:ooooooooooooooooooooooooooo40:7:ooooooooooooooooooooooooooo40:8:ooooooooooooooooooooooooooo40:9:ooooooooooooooooooooooooooo40:10:oooooooooooooooooooooooooo40:11:oooooooooooooooooooooooooo40:12:oooooooooooooooooooooooooo40:13:oooooooooooooooooooooooooo40:14:oooooooooooooooooooooooooo40:15:oooooooooooooooooooooooooo40:16:oooooooooooooooooooooooooo40:17:oooooooooooooooooooooooooo40:18:oooooooooooooooooooooooooo40:19:oooooooooooooooooooooooooo40:20:oooooooooooooooooooooooooo40:21:oooooooooooooooooooooooooo40:22:oooooooooooooooooooooooooo40:23:oooooooooooooooooooooooooo40:24:oooooooooooooooooooooooooo40:25:oooooooooooooooooooooooooo41:1:ppppppppppppppppppppppppppp41:2:ppppppppppppppppppppppppppp41:3:ppppppppppppppppppppppppppp41:4:ppppppppppppppppppppppppppp41:5:ppppppppppppppppppppppppppp41:6:ppppppppppppppppppppppppppp41:7:ppppppppppppppppppppppppppp41:8:ppppppppppppppppppppppppppp41:9:ppppppppppppppppppppppppppp41:10:pppppppppppppppppppppppppp41:11:pppppppppppppppppppppppppp41:12:pppppppppppppppppppppppppp41:13:pppppppppppppppppppppppppp41:14:pppppppppppppppppppppppppp41:15:pppppppppppppppppppppppppp41:16:pppppppppppppppppppppppppp41:17:pppppppppppppppppppppppppp41:18:pppppppppppppppppppppppppp41:19:pppppppppppppppppppppppppp41:20:pppppppppppppppppppppppppp41:21:pppppppppppppppppppppppppp41:22:pppppppppppppppppppppppppp41:23:pppppppppppppppppppppppppp41:24:pppppppppppppppppppppppppp41:25:pppppppppppppppppppppppppp42:1:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:2:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:3:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:4:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:5:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:6:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:7:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:8:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:9:qqqqqqqqqqqqqqqqqqqqqqqqqqq42:10:qqqqqqqqqqqqqqqqqqqqqqqqqq42:11:qqqqqqqqqqqqqqqqqqqqqqqqqq42:12:qqqqqqqqqqqqqqqqqqqqqqqqqq42:13:qqqqqqqqqqqqqqqqqqqqqqqqqq42:14:qqqqqqqqqqqqqqqqqqqqqqqqqq42:15:qqqqqqqqqqqqqqqqqqqqqqqqqq42:16:qqqqqqqqqqqqqqqqqqqqqqqqqq42:17:qqqqqqqqqqqqqqqqqqqqqqqqqq42:18:qqqqqqqqqqqqqqqqqqqqqqqqqq42:19:qqqqqqqqqqqqqqqqqqqqqqqqqq42:20:qqqqqqqqqqqqqqqqqqqqqqqqqq42:21:qqqqqqqqqqqqqqqqqqqqqqqqqq42:22:qqqqqqqqqqqqqqqqqqqqqqqqqq42:23:qqqqqqqqqqqqqqqqqqqqqqqqqq42:24:qqqqqqqqqqqqqqqqqqqqqqqqqq42:25:qqqqqqqqqqqqqqqqqqqqqqqqqq43:1:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:2:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:3:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:4:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:5:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:6:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:7:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:8:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:9:rrrrrrrrrrrrrrrrrrrrrrrrrrr43:10:rrrrrrrrrrrrrrrrrrrrrrrrrr43:11:rrrrrrrrrrrrrrrrrrrrrrrrrr43:12:rrrrrrrrrrrrrrrrrrrrrrrrrr43:13:rrrrrrrrrrrrrrrrrrrrrrrrrr43:14:rrrrrrrrrrrrrrrrrrrrrrrrrr43:15:rrrrrrrrrrrrrrrrrrrrrrrrrr43:16:rrrrrrrrrrrrrrrrrrrrrrrrrr43:17:rrrrrrrrrrrrrrrrrrrrrrrrrr43:18:rrrrrrrrrrrrrrrrrrrrrrrrrr43:19:rrrrrrrrrrrrrrrrrrrrrrrrrr43:20:rrrrrrrrrrrrrrrrrrrrrrrrrr43:21:rrrrrrrrrrrrrrrrrrrrrrrrrr43:22:rrrrrrrrrrrrrrrrrrrrrrrrrr43:23:rrrrrrrrrrrrrrrrrrrrrrrrrr43:24:rrrrrrrrrrrrrrrrrrrrrrrrrr43:25:rrrrrrrrrrrrrrrrrrrrrrrrrr44:1:sssssssssssssssssssssssssss44:2:sssssssssssssssssssssssssss44:3:sssssssssssssssssssssssssss44:4:sssssssssssssssssssssssssss44:5:sssssssssssssssssssssssssss44:6:sssssssssssssssssssssssssss44:7:sssssssssssssssssssssssssss44:8:sssssssssssssssssssssssssss44:9:sssssssssssssssssssssssssss44:10:ssssssssssssssssssssssssss44:11:ssssssssssssssssssssssssss44:12:ssssssssssssssssssssssssss44:13:ssssssssssssssssssssssssss44:14:ssssssssssssssssssssssssss44:15:ssssssssssssssssssssssssss44:16:ssssssssssssssssssssssssss44:17:ssssssssssssssssssssssssss44:18:ssssssssssssssssssssssssss44:19:ssssssssssssssssssssssssss44:20:ssssssssssssssssssssssssss44:21:ssssssssssssssssssssssssss44:22:ssssssssssssssssssssssssss44:23:ssssssssssssssssssssssssss44:24:ssssssssssssssssssssssssss44:25:ssssssssssssssssssssssssss45:1:ttttttttttttttttttttttttttt45:2:ttttttttttttttttttttttttttt45:3:ttttttttttttttttttttttttttt45:4:ttttttttttttttttttttttttttt45:5:ttttttttttttttttttttttttttt45:6:ttttttttttttttttttttttttttt45:7:ttttttttttttttttttttttttttt45:8:ttttttttttttttttttttttttttt45:9:ttttttttttttttttttttttttttt45:10:tttttttttttttttttttttttttt45:11:tttttttttttttttttttttttttt45:12:tttttttttttttttttttttttttt45:13:tttttttttttttttttttttttttt45:14:tttttttttttttttttttttttttt45:15:tttttttttttttttttttttttttt45:16:tttttttttttttttttttttttttt45:17:tttttttttttttttttttttttttt45:18:tttttttttttttttttttttttttt45:19:tttttttttttttttttttttttttt45:20:tttttttttttttttttttttttttt45:21:tttttttttttttttttttttttttt45:22:tttttttttttttttttttttttttt45:23:tttttttttttttttttttttttttt45:24:tttttttttttttttttttttttttt45:25:tttttttttttttttttttttttttt46:1:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:2:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:3:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:4:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:5:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:6:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:7:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:8:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:9:uuuuuuuuuuuuuuuuuuuuuuuuuuu46:10:uuuuuuuuuuuuuuuuuuuuuuuuuu46:11:uuuuuuuuuuuuuuuuuuuuuuuuuu46:12:uuuuuuuuuuuuuuuuuuuuuuuuuu46:13:uuuuuuuuuuuuuuuuuuuuuuuuuu46:14:uuuuuuuuuuuuuuuuuuuuuuuuuu46:15:uuuuuuuuuuuuuuuuuuuuuuuuuu46:16:uuuuuuuuuuuuuuuuuuuuuuuuuu46:17:uuuuuuuuuuuuuuuuuuuuuuuuuu46:18:uuuuuuuuuuuuuuuuuuuuuuuuuu46:19:uuuuuuuuuuuuuuuuuuuuuuuuuu46:20:uuuuuuuuuuuuuuuuuuuuuuuuuu46:21:uuuuuuuuuuuuuuuuuuuuuuuuuu46:22:uuuuuuuuuuuuuuuuuuuuuuuuuu46:23:uuuuuuuuuuuuuuuuuuuuuuuuuu46:24:uuuuuuuuuuuuuuuuuuuuuuuuuu46:25:uuuuuuuuuuuuuuuuuuuuuuuuuu47:1:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:2:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:3:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:4:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:5:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:6:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:7:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:8:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:9:vvvvvvvvvvvvvvvvvvvvvvvvvvv47:10:vvvvvvvvvvvvvvvvvvvvvvvvvv47:11:vvvvvvvvvvvvvvvvvvvvvvvvvv47:12:vvvvvvvvvvvvvvvvvvvvvvvvvv47:13:vvvvvvvvvvvvvvvvvvvvvvvvvv47:14:vvvvvvvvvvvvvvvvvvvvvvvvvv47:15:vvvvvvvvvvvvvvvvvvvvvvvvvv47:16:vvvvvvvvvvvvvvvvvvvvvvvvvv47:17:vvvvvvvvvvvvvvvvvvvvvvvvvv47:18:vvvvvvvvvvvvvvvvvvvvvvvvvv47:19:vvvvvvvvvvvvvvvvvvvvvvvvvv47:20:vvvvvvvvvvvvvvvvvvvvvvvvvv47:21:vvvvvvvvvvvvvvvvvvvvvvvvvv47:22:vvvvvvvvvvvvvvvvvvvvvvvvvv47:23:vvvvvvvvvvvvvvvvvvvvvvvvvv47:24:vvvvvvvvvvvvvvvvvvvvvvvvvv47:25:vvvvvvvvvvvvvvvvvvvvvvvvvv48:1:wwwwwwwwwwwwwwwwwwwwwwwwwww48:2:wwwwwwwwwwwwwwwwwwwwwwwwwww48:3:wwwwwwwwwwwwwwwwwwwwwwwwwww48:4:wwwwwwwwwwwwwwwwwwwwwwwwwww48:5:wwwwwwwwwwwwwwwwwwwwwwwwwww48:6:wwwwwwwwwwwwwwwwwwwwwwwwwww48:7:wwwwwwwwwwwwwwwwwwwwwwwwwww48:8:wwwwwwwwwwwwwwwwwwwwwwwwwww48:9:wwwwwwwwwwwwwwwwwwwwwwwwwww48:10:wwwwwwwwwwwwwwwwwwwwwwwwww48:11:wwwwwwwwwwwwwwwwwwwwwwwwww48:12:wwwwwwwwwwwwwwwwwwwwwwwwww48:13:wwwwwwwwwwwwwwwwwwwwwwwwww48:14:wwwwwwwwwwwwwwwwwwwwwwwwww48:15:wwwwwwwwwwwwwwwwwwwwwwwwww48:16:wwwwwwwwwwwwwwwwwwwwwwwwww48:17:wwwwwwwwwwwwwwwwwwwwwwwwww48:18:wwwwwwwwwwwwwwwwwwwwwwwwww48:19:wwwwwwwwwwwwwwwwwwwwwwwwww48:20:wwwwwwwwwwwwwwwwwwwwwwwwww48:21:wwwwwwwwwwwwwwwwwwwwwwwwww48:22:wwwwwwwwwwwwwwwwwwwwwwwwww48:23:wwwwwwwwwwwwwwwwwwwwwwwwww48:24:wwwwwwwwwwwwwwwwwwwwwwwwww48:25:wwwwwwwwwwwwwwwwwwwwwwwwww49:1:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:2:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:3:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:4:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:5:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:6:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:7:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:8:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:9:xxxxxxxxxxxxxxxxxxxxxxxxxxx49:10:xxxxxxxxxxxxxxxxxxxxxxxxxx49:11:xxxxxxxxxxxxxxxxxxxxxxxxxx49:12:xxxxxxxxxxxxxxxxxxxxxxxxxx49:13:xxxxxxxxxxxxxxxxxxxxxxxxxx49:14:xxxxxxxxxxxxxxxxxxxxxxxxxx49:15:xxxxxxxxxxxxxxxxxxxxxxxxxx49:16:xxxxxxxxxxxxxxxxxxxxxxxxxx49:17:xxxxxxxxxxxxxxxxxxxxxxxxxx49:18:xxxxxxxxxxxxxxxxxxxxxxxxxx49:19:xxxxxxxxxxxxxxxxxxxxxxxxxx49:20:xxxxxxxxxxxxxxxxxxxxxxxxxx49:21:xxxxxxxxxxxxxxxxxxxxxxxxxx49:22:xxxxxxxxxxxxxxxxxxxxxxxxxx49:23:xxxxxxxxxxxxxxxxxxxxxxxxxx49:24:xxxxxxxxxxxxxxxxxxxxxxxxxx49:25:xxxxxxxxxxxxxxxxxxxxxxxxxx50:1:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:2:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:3:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:4:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:5:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:6:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:7:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:8:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:9:yyyyyyyyyyyyyyyyyyyyyyyyyyy50:10:yyyyyyyyyyyyyyyyyyyyyyyyyy50:11:yyyyyyyyyyyyyyyyyyyyyyyyyy50:12:yyyyyyyyyyyyyyyyyyyyyyyyyy50:13:yyyyyyyyyyyyyyyyyyyyyyyyyy50:14:yyyyyyyyyyyyyyyyyyyyyyyyyy50:15:yyyyyyyyyyyyyyyyyyyyyyyyyy50:16:yyyyyyyyyyyyyyyyyyyyyyyyyy50:17:yyyyyyyyyyyyyyyyyyyyyyyyyy50:18:yyyyyyyyyyyyyyyyyyyyyyyyyy50:19:yyyyyyyyyyyyyyyyyyyyyyyyyy50:20:yyyyyyyyyyyyyyyyyyyyyyyyyy50:21:yyyyyyyyyyyyyyyyyyyyyyyyyy50:22:yyyyyyyyyyyyyyyyyyyyyyyyyy50:23:yyyyyyyyyyyyyyyyyyyyyyyyyy50:24:yyyyyyyyyyyyyyyyyyyyyyyyyy50:25:yyyyyyyyyyyyyyyyyyyyyyyyyy51:1:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:2:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:3:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:4:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:5:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:6:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:7:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:8:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:9:zzzzzzzzzzzzzzzzzzzzzzzzzzz51:10:zzzzzzzzzzzzzzzzzzzzzzzzzz51:11:zzzzzzzzzzzzzzzzzzzzzzzzzz51:12:zzzzzzzzzzzzzzzzzzzzzzzzzz51:13:zzzzzzzzzzzzzzzzzzzzzzzzzz51:14:zzzzzzzzzzzzzzzzzzzzzzzzzz51:15:zzzzzzzzzzzzzzzzzzzzzzzzzz51:16:zzzzzzzzzzzzzzzzzzzzzzzzzz51:17:zzzzzzzzzzzzzzzzzzzzzzzzzz51:18:zzzzzzzzzzzzzzzzzzzzzzzzzz51:19:zzzzzzzzzzzzzzzzzzzzzzzzzz51:20:zzzzzzzzzzzzzzzzzzzzzzzzzz51:21:zzzzzzzzzzzzzzzzzzzzzzzzzz51:22:zzzzzzzzzzzzzzzzzzzzzzzzzz51:23:zzzzzzzzzzzzzzzzzzzzzzzzzz51:24:zzzzzzzzzzzzzzzzzzzzzzzzzz51:25:zzzzzzzzzzzzzzzzzzzzzzzzzz52:1:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:2:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:3:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:4:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:5:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:6:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:7:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:8:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:9:aaaaaaaaaaaaaaaaaaaaaaaaaaa52:10:aaaaaaaaaaaaaaaaaaaaaaaaaa52:11:aaaaaaaaaaaaaaaaaaaaaaaaaa52:12:aaaaaaaaaaaaaaaaaaaaaaaaaa52:13:aaaaaaaaaaaaaaaaaaaaaaaaaa52:14:aaaaaaaaaaaaaaaaaaaaaaaaaa52:15:aaaaaaaaaaaaaaaaaaaaaaaaaa52:16:aaaaaaaaaaaaaaaaaaaaaaaaaa52:17:aaaaaaaaaaaaaaaaaaaaaaaaaa52:18:aaaaaaaaaaaaaaaaaaaaaaaaaa52:19:aaaaaaaaaaaaaaaaaaaaaaaaaa52:20:aaaaaaaaaaaaaaaaaaaaaaaaaa52:21:aaaaaaaaaaaaaaaaaaaaaaaaaa52:22:aaaaaaaaaaaaaaaaaaaaaaaaaa52:23:aaaaaaaaaaaaaaaaaaaaaaaaaa52:24:aaaaaaaaaaaaaaaaaaaaaaaaaa52:25:aaaaaaaaaaaaaaaaaaaaaaaaaa53:1:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:2:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:3:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:4:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:5:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:6:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:7:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:8:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:9:bbbbbbbbbbbbbbbbbbbbbbbbbbb53:10:bbbbbbbbbbbbbbbbbbbbbbbbbb53:11:bbbbbbbbbbbbbbbbbbbbbbbbbb53:12:bbbbbbbbbbbbbbbbbbbbbbbbbb53:13:bbbbbbbbbbbbbbbbbbbbbbbbbb53:14:bbbbbbbbbbbbbbbbbbbbbbbbbb53:15:bbbbbbbbbbbbbbbbbbbbbbbbbb53:16:bbbbbbbbbbbbbbbbbbbbbbbbbb53:17:bbbbbbbbbbbbbbbbbbbbbbbbbb53:18:bbbbbbbbbbbbbbbbbbbbbbbbbb53:19:bbbbbbbbbbbbbbbbbbbbbbbbbb53:20:bbbbbbbbbbbbbbbbbbbbbbbbbb53:21:bbbbbbbbbbbbbbbbbbbbbbbbbb53:22:bbbbbbbbbbbbbbbbbbbbbbbbbb53:23:bbbbbbbbbbbbbbbbbbbbbbbbbb53:24:bbbbbbbbbbbbbbbbbbbbbbbbbb53:25:bbbbbbbbbbbbbbbbbbbbbbbbbb54:1:ccccccccccccccccccccccccccc54:2:ccccccccccccccccccccccccccc54:3:ccccccccccccccccccccccccccc54:4:ccccccccccccccccccccccccccc54:5:ccccccccccccccccccccccccccc54:6:ccccccccccccccccccccccccccc54:7:ccccccccccccccccccccccccccc54:8:ccccccccccccccccccccccccccc54:9:ccccccccccccccccccccccccccc54:10:cccccccccccccccccccccccccc54:11:cccccccccccccccccccccccccc54:12:cccccccccccccccccccccccccc54:13:cccccccccccccccccccccccccc54:14:cccccccccccccccccccccccccc54:15:cccccccccccccccccccccccccc54:16:cccccccccccccccccccccccccc54:17:cccccccccccccccccccccccccc54:18:cccccccccccccccccccccccccc54:19:cccccccccccccccccccccccccc54:20:cccccccccccccccccccccccccc54:21:cccccccccccccccccccccccccc54:22:cccccccccccccccccccccccccc54:23:cccccccccccccccccccccccccc54:24:cccccccccccccccccccccccccc54:25:cccccccccccccccccccccccccc55:1:ddddddddddddddddddddddddddd55:2:ddddddddddddddddddddddddddd55:3:ddddddddddddddddddddddddddd55:4:ddddddddddddddddddddddddddd55:5:ddddddddddddddddddddddddddd55:6:ddddddddddddddddddddddddddd55:7:ddddddddddddddddddddddddddd55:8:ddddddddddddddddddddddddddd55:9:ddddddddddddddddddddddddddd55:10:dddddddddddddddddddddddddd55:11:dddddddddddddddddddddddddd55:12:dddddddddddddddddddddddddd55:13:dddddddddddddddddddddddddd55:14:dddddddddddddddddddddddddd55:15:dddddddddddddddddddddddddd55:16:dddddddddddddddddddddddddd55:17:dddddddddddddddddddddddddd55:18:dddddddddddddddddddddddddd55:19:dddddddddddddddddddddddddd55:20:dddddddddddddddddddddddddd55:21:dddddddddddddddddddddddddd55:22:dddddddddddddddddddddddddd55:23:dddddddddddddddddddddddddd55:24:dddddddddddddddddddddddddd55:25:dddddddddddddddddddddddddd56:1:eeeeeeeeeeeeeeeeeeeeeeeeeee56:2:eeeeeeeeeeeeeeeeeeeeeeeeeee56:3:eeeeeeeeeeeeeeeeeeeeeeeeeee56:4:eeeeeeeeeeeeeeeeeeeeeeeeeee56:5:eeeeeeeeeeeeeeeeeeeeeeeeeee56:6:eeeeeeeeeeeeeeeeeeeeeeeeeee56:7:eeeeeeeeeeeeeeeeeeeeeeeeeee56:8:eeeeeeeeeeeeeeeeeeeeeeeeeee56:9:eeeeeeeeeeeeeeeeeeeeeeeeeee56:10:eeeeeeeeeeeeeeeeeeeeeeeeee56:11:eeeeeeeeeeeeeeeeeeeeeeeeee56:12:eeeeeeeeeeeeeeeeeeeeeeeeee56:13:eeeeeeeeeeeeeeeeeeeeeeeeee56:14:eeeeeeeeeeeeeeeeeeeeeeeeee56:15:eeeeeeeeeeeeeeeeeeeeeeeeee56:16:eeeeeeeeeeeeeeeeeeeeeeeeee56:17:eeeeeeeeeeeeeeeeeeeeeeeeee56:18:eeeeeeeeeeeeeeeeeeeeeeeeee56:19:eeeeeeeeeeeeeeeeeeeeeeeeee56:20:eeeeeeeeeeeeeeeeeeeeeeeeee56:21:eeeeeeeeeeeeeeeeeeeeeeeeee56:22:eeeeeeeeeeeeeeeeeeeeeeeeee56:23:eeeeeeeeeeeeeeeeeeeeeeeeee56:24:eeeeeeeeeeeeeeeeeeeeeeeeee56:25:eeeeeeeeeeeeeeeeeeeeeeeeee57:1:fffffffffffffffffffffffffff57:2:fffffffffffffffffffffffffff57:3:fffffffffffffffffffffffffff57:4:fffffffffffffffffffffffffff57:5:fffffffffffffffffffffffffff57:6:fffffffffffffffffffffffffff57:7:fffffffffffffffffffffffffff57:8:fffffffffffffffffffffffffff57:9:fffffffffffffffffffffffffff57:10:ffffffffffffffffffffffffff57:11:ffffffffffffffffffffffffff57:12:ffffffffffffffffffffffffff57:13:ffffffffffffffffffffffffff57:14:ffffffffffffffffffffffffff57:15:ffffffffffffffffffffffffff57:16:ffffffffffffffffffffffffff57:17:ffffffffffffffffffffffffff57:18:ffffffffffffffffffffffffff57:19:ffffffffffffffffffffffffff57:20:ffffffffffffffffffffffffff57:21:ffffffffffffffffffffffffff57:22:ffffffffffffffffffffffffff57:23:ffffffffffffffffffffffffff57:24:ffffffffffffffffffffffffff57:25:ffffffffffffffffffffffffff58:1:ggggggggggggggggggggggggggg58:2:ggggggggggggggggggggggggggg58:3:ggggggggggggggggggggggggggg58:4:ggggggggggggggggggggggggggg58:5:ggggggggggggggggggggggggggg58:6:ggggggggggggggggggggggggggg58:7:ggggggggggggggggggggggggggg58:8:ggggggggggggggggggggggggggg58:9:ggggggggggggggggggggggggggg58:10:gggggggggggggggggggggggggg58:11:gggggggggggggggggggggggggg58:12:gggggggggggggggggggggggggg58:13:gggggggggggggggggggggggggg58:14:gggggggggggggggggggggggggg58:15:gggggggggggggggggggggggggg58:16:gggggggggggggggggggggggggg58:17:gggggggggggggggggggggggggg58:18:gggggggggggggggggggggggggg58:19:gggggggggggggggggggggggggg58:20:gggggggggggggggggggggggggg58:21:gggggggggggggggggggggggggg58:22:gggggggggggggggggggggggggg58:23:gggggggggggggggggggggggggg58:24:gggggggggggggggggggggggggg58:25:gggggggggggggggggggggggggg59:1:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:2:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:3:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:4:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:5:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:6:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:7:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:8:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:9:hhhhhhhhhhhhhhhhhhhhhhhhhhh59:10:hhhhhhhhhhhhhhhhhhhhhhhhhh59:11:hhhhhhhhhhhhhhhhhhhhhhhhhh59:12:hhhhhhhhhhhhhhhhhhhhhhhhhh59:13:hhhhhhhhhhhhhhhhhhhhhhhhhh59:14:hhhhhhhhhhhhhhhhhhhhhhhhhh59:15:hhhhhhhhhhhhhhhhhhhhhhhhhh59:16:hhhhhhhhhhhhhhhhhhhhhhhhhh59:17:hhhhhhhhhhhhhhhhhhhhhhhhhh59:18:hhhhhhhhhhhhhhhhhhhhhhhhhh59:19:hhhhhhhhhhhhhhhhhhhhhhhhhh59:20:hhhhhhhhhhhhhhhhhhhhhhhhhh59:21:hhhhhhhhhhhhhhhhhhhhhhhhhh59:22:hhhhhhhhhhhhhhhhhhhhhhhhhh59:23:hhhhhhhhhhhhhhhhhhhhhhhhhh59:24:hhhhhhhhhhhhhhhhhhhhhhhhhh59:25:hhhhhhhhhhhhhhhhhhhhhhhhhh60:1:iiiiiiiiiiiiiiiiiiiiiiiiiii60:2:iiiiiiiiiiiiiiiiiiiiiiiiiii60:3:iiiiiiiiiiiiiiiiiiiiiiiiiii60:4:iiiiiiiiiiiiiiiiiiiiiiiiiii60:5:iiiiiiiiiiiiiiiiiiiiiiiiiii60:6:iiiiiiiiiiiiiiiiiiiiiiiiiii60:7:iiiiiiiiiiiiiiiiiiiiiiiiiii60:8:iiiiiiiiiiiiiiiiiiiiiiiiiii60:9:iiiiiiiiiiiiiiiiiiiiiiiiiii60:10:iiiiiiiiiiiiiiiiiiiiiiiiii60:11:iiiiiiiiiiiiiiiiiiiiiiiiii60:12:iiiiiiiiiiiiiiiiiiiiiiiiii60:13:iiiiiiiiiiiiiiiiiiiiiiiiii60:14:iiiiiiiiiiiiiiiiiiiiiiiiii60:15:iiiiiiiiiiiiiiiiiiiiiiiiii60:16:iiiiiiiiiiiiiiiiiiiiiiiiii60:17:iiiiiiiiiiiiiiiiiiiiiiiiii60:18:iiiiiiiiiiiiiiiiiiiiiiiiii60:19:iiiiiiiiiiiiiiiiiiiiiiiiii60:20:iiiiiiiiiiiiiiiiiiiiiiiiii60:21:iiiiiiiiiiiiiiiiiiiiiiiiii60:22:iiiiiiiiiiiiiiiiiiiiiiiiii60:23:iiiiiiiiiiiiiiiiiiiiiiiiii60:24:iiiiiiiiiiiiiiiiiiiiiiiiii60:25:iiiiiiiiiiiiiiiiiiiiiiiiii61:1:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:2:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:3:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:4:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:5:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:6:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:7:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:8:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:9:jjjjjjjjjjjjjjjjjjjjjjjjjjj61:10:jjjjjjjjjjjjjjjjjjjjjjjjjj61:11:jjjjjjjjjjjjjjjjjjjjjjjjjj61:12:jjjjjjjjjjjjjjjjjjjjjjjjjj61:13:jjjjjjjjjjjjjjjjjjjjjjjjjj61:14:jjjjjjjjjjjjjjjjjjjjjjjjjj61:15:jjjjjjjjjjjjjjjjjjjjjjjjjj61:16:jjjjjjjjjjjjjjjjjjjjjjjjjj61:17:jjjjjjjjjjjjjjjjjjjjjjjjjj61:18:jjjjjjjjjjjjjjjjjjjjjjjjjj61:19:jjjjjjjjjjjjjjjjjjjjjjjjjj61:20:jjjjjjjjjjjjjjjjjjjjjjjjjj61:21:jjjjjjjjjjjjjjjjjjjjjjjjjj61:22:jjjjjjjjjjjjjjjjjjjjjjjjjj61:23:jjjjjjjjjjjjjjjjjjjjjjjjjj61:24:jjjjjjjjjjjjjjjjjjjjjjjjjj61:25:jjjjjjjjjjjjjjjjjjjjjjjjjj62:1:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:2:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:3:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:4:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:5:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:6:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:7:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:8:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:9:kkkkkkkkkkkkkkkkkkkkkkkkkkk62:10:kkkkkkkkkkkkkkkkkkkkkkkkkk62:11:kkkkkkkkkkkkkkkkkkkkkkkkkk62:12:kkkkkkkkkkkkkkkkkkkkkkkkkk62:13:kkkkkkkkkkkkkkkkkkkkkkkkkk62:14:kkkkkkkkkkkkkkkkkkkkkkkkkk62:15:kkkkkkkkkkkkkkkkkkkkkkkkkk62:16:kkkkkkkkkkkkkkkkkkkkkkkkkk62:17:kkkkkkkkkkkkkkkkkkkkkkkkkk62:18:kkkkkkkkkkkkkkkkkkkkkkkkkk62:19:kkkkkkkkkkkkkkkkkkkkkkkkkk62:20:kkkkkkkkkkkkkkkkkkkkkkkkkk62:21:kkkkkkkkkkkkkkkkkkkkkkkkkk62:22:kkkkkkkkkkkkkkkkkkkkkkkkkk62:23:kkkkkkkkkkkkkkkkkkkkkkkkkk62:24:kkkkkkkkkkkkkkkkkkkkkkkkkk62:25:kkkkkkkkkkkkkkkkkkkkkkkkkk63:1:lllllllllllllllllllllllllll63:2:lllllllllllllllllllllllllll63:3:lllllllllllllllllllllllllll63:4:lllllllllllllllllllllllllll63:5:lllllllllllllllllllllllllll63:6:lllllllllllllllllllllllllll63:7:lllllllllllllllllllllllllll63:8:lllllllllllllllllllllllllll63:9:lllllllllllllllllllllllllll63:10:llllllllllllllllllllllllll63:11:llllllllllllllllllllllllll63:12:llllllllllllllllllllllllll63:13:llllllllllllllllllllllllll63:14:llllllllllllllllllllllllll63:15:llllllllllllllllllllllllll63:16:llllllllllllllllllllllllll63:17:llllllllllllllllllllllllll63:18:llllllllllllllllllllllllll63:19:llllllllllllllllllllllllll63:20:llllllllllllllllllllllllll63:21:llllllllllllllllllllllllll63:22:llllllllllllllllllllllllll63:23:llllllllllllllllllllllllll63:24:llllllllllllllllllllllllll63:25:llllllllllllllllllllllllll64:1:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:2:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:3:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:4:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:5:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:6:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:7:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:8:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:9:mmmmmmmmmmmmmmmmmmmmmmmmmmm64:10:mmmmmmmmmmmmmmmmmmmmmmmmmm64:11:mmmmmmmmmmmmmmmmmmmmmmmmmm64:12:mmmmmmmmmmmmmmmmmmmmmmmmmm64:13:mmmmmmmmmmmmmmmmmmmmmmmmmm64:14:mmmmmmmmmmmmmmmmmmmmmmmmmm64:15:mmmmmmmmmmmmmmmmmmmmmmmmmm64:16:mmmmmmmmmmmmmmmmmmmmmmmmmm64:17:mmmmmmmmmmmmmmmmmmmmmmmmmm64:18:mmmmmmmmmmmmmmmmmmmmmmmmmm64:19:mmmmmmmmmmmmmmmmmmmmmmmmmm64:20:mmmmmmmmmmmmmmmmmmmmmmmmmm64:21:mmmmmmmmmmmmmmmmmmmmmmmmmm64:22:mmmmmmmmmmmmmmmmmmmmmmmmmm64:23:mmmmmmmmmmmmmmmmmmmmmmmmmm64:24:mmmmmmmmmmmmmmmmmmmmmmmmmm64:25:mmmmmmmmmmmmmmmmmmmmmmmmmm65:1:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:2:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:3:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:4:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:5:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:6:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:7:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:8:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:9:nnnnnnnnnnnnnnnnnnnnnnnnnnn65:10:nnnnnnnnnnnnnnnnnnnnnnnnnn65:11:nnnnnnnnnnnnnnnnnnnnnnnnnn65:12:nnnnnnnnnnnnnnnnnnnnnnnnnn65:13:nnnnnnnnnnnnnnnnnnnnnnnnnn65:14:nnnnnnnnnnnnnnnnnnnnnnnnnn65:15:nnnnnnnnnnnnnnnnnnnnnnnnnn65:16:nnnnnnnnnnnnnnnnnnnnnnnnnn65:17:nnnnnnnnnnnnnnnnnnnnnnnnnn65:18:nnnnnnnnnnnnnnnnnnnnnnnnnn65:19:nnnnnnnnnnnnnnnnnnnnnnnnnn65:20:nnnnnnnnnnnnnnnnnnnnnnnnnn65:21:nnnnnnnnnnnnnnnnnnnnnnnnnn65:22:nnnnnnnnnnnnnnnnnnnnnnnnnn65:23:nnnnnnnnnnnnnnnnnnnnnnnnnn65:24:nnnnnnnnnnnnnnnnnnnnnnnnnn65:25:nnnnnnnnnnnnnnnnnnnnnnnnnn66:1:ooooooooooooooooooooooooooo66:2:ooooooooooooooooooooooooooo66:3:ooooooooooooooooooooooooooo66:4:ooooooooooooooooooooooooooo66:5:ooooooooooooooooooooooooooo66:6:ooooooooooooooooooooooooooo66:7:ooooooooooooooooooooooooooo66:8:ooooooooooooooooooooooooooo66:9:ooooooooooooooooooooooooooo66:10:oooooooooooooooooooooooooo66:11:oooooooooooooooooooooooooo66:12:oooooooooooooooooooooooooo66:13:oooooooooooooooooooooooooo66:14:oooooooooooooooooooooooooo66:15:oooooooooooooooooooooooooo66:16:oooooooooooooooooooooooooo66:17:oooooooooooooooooooooooooo66:18:oooooooooooooooooooooooooo66:19:oooooooooooooooooooooooooo66:20:oooooooooooooooooooooooooo66:21:oooooooooooooooooooooooooo66:22:oooooooooooooooooooooooooo66:23:oooooooooooooooooooooooooo66:24:oooooooooooooooooooooooooo66:25:oooooooooooooooooooooooooo67:1:ppppppppppppppppppppppppppp67:2:ppppppppppppppppppppppppppp67:3:ppppppppppppppppppppppppppp67:4:ppppppppppppppppppppppppppp67:5:ppppppppppppppppppppppppppp67:6:ppppppppppppppppppppppppppp67:7:ppppppppppppppppppppppppppp67:8:ppppppppppppppppppppppppppp67:9:ppppppppppppppppppppppppppp67:10:pppppppppppppppppppppppppp67:11:pppppppppppppppppppppppppp67:12:pppppppppppppppppppppppppp67:13:pppppppppppppppppppppppppp67:14:pppppppppppppppppppppppppp67:15:pppppppppppppppppppppppppp67:16:pppppppppppppppppppppppppp67:17:pppppppppppppppppppppppppp67:18:pppppppppppppppppppppppppp67:19:pppppppppppppppppppppppppp67:20:pppppppppppppppppppppppppp67:21:pppppppppppppppppppppppppp67:22:pppppppppppppppppppppppppp67:23:pppppppppppppppppppppppppp67:24:pppppppppppppppppppppppppp67:25:pppppppppppppppppppppppppp68:1:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:2:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:3:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:4:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:5:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:6:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:7:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:8:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:9:qqqqqqqqqqqqqqqqqqqqqqqqqqq68:10:qqqqqqqqqqqqqqqqqqqqqqqqqq68:11:qqqqqqqqqqqqqqqqqqqqqqqqqq68:12:qqqqqqqqqqqqqqqqqqqqqqqqqq68:13:qqqqqqqqqqqqqqqqqqqqqqqqqq68:14:qqqqqqqqqqqqqqqqqqqqqqqqqq68:15:qqqqqqqqqqqqqqqqqqqqqqqqqq68:16:qqqqqqqqqqqqqqqqqqqqqqqqqq68:17:qqqqqqqqqqqqqqqqqqqqqqqqqq68:18:qqqqqqqqqqqqqqqqqqqqqqqqqq68:19:qqqqqqqqqqqqqqqqqqqqqqqqqq68:20:qqqqqqqqqqqqqqqqqqqqqqqqqq68:21:qqqqqqqqqqqqqqqqqqqqqqqqqq68:22:qqqqqqqqqqqqqqqqqqqqqqqqqq68:23:qqqqqqqqqqqqqqqqqqqqqqqqqq68:24:qqqqqqqqqqqqqqqqqqqqqqqqqq68:25:qqqqqqqqqqqqqqqqqqqqqqqqqq69:1:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:2:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:3:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:4:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:5:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:6:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:7:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:8:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:9:rrrrrrrrrrrrrrrrrrrrrrrrrrr69:10:rrrrrrrrrrrrrrrrrrrrrrrrrr69:11:rrrrrrrrrrrrrrrrrrrrrrrrrr69:12:rrrrrrrrrrrrrrrrrrrrrrrrrr69:13:rrrrrrrrrrrrrrrrrrrrrrrrrr69:14:rrrrrrrrrrrrrrrrrrrrrrrrrr69:15:rrrrrrrrrrrrrrrrrrrrrrrrrr69:16:rrrrrrrrrrrrrrrrrrrrrrrrrr69:17:rrrrrrrrrrrrrrrrrrrrrrrrrr69:18:rrrrrrrrrrrrrrrrrrrrrrrrrr69:19:rrrrrrrrrrrrrrrrrrrrrrrrrr69:20:rrrrrrrrrrrrrrrrrrrrrrrrrr69:21:rrrrrrrrrrrrrrrrrrrrrrrrrr69:22:rrrrrrrrrrrrrrrrrrrrrrrrrr69:23:rrrrrrrrrrrrrrrrrrrrrrrrrr69:24:rrrrrrrrrrrrrrrrrrrrrrrrrr69:25:rrrrrrrrrrrrrrrrrrrrrrrrrr70:1:sssssssssssssssssssssssssss70:2:sssssssssssssssssssssssssss70:3:sssssssssssssssssssssssssss70:4:sssssssssssssssssssssssssss70:5:sssssssssssssssssssssssssss70:6:sssssssssssssssssssssssssss70:7:sssssssssssssssssssssssssss70:8:sssssssssssssssssssssssssss70:9:sssssssssssssssssssssssssss70:10:ssssssssssssssssssssssssss70:11:ssssssssssssssssssssssssss70:12:ssssssssssssssssssssssssss70:13:ssssssssssssssssssssssssss70:14:ssssssssssssssssssssssssss70:15:ssssssssssssssssssssssssss70:16:ssssssssssssssssssssssssss70:17:ssssssssssssssssssssssssss70:18:ssssssssssssssssssssssssss70:19:ssssssssssssssssssssssssss70:20:ssssssssssssssssssssssssss70:21:ssssssssssssssssssssssssss70:22:ssssssssssssssssssssssssss70:23:ssssssssssssssssssssssssss70:24:ssssssssssssssssssssssssss70:25:ssssssssssssssssssssssssss71:1:ttttttttttttttttttttttttttt71:2:ttttttttttttttttttttttttttt71:3:ttttttttttttttttttttttttttt71:4:ttttttttttttttttttttttttttt71:5:ttttttttttttttttttttttttttt71:6:ttttttttttttttttttttttttttt71:7:ttttttttttttttttttttttttttt71:8:ttttttttttttttttttttttttttt71:9:ttttttttttttttttttttttttttt71:10:tttttttttttttttttttttttttt71:11:tttttttttttttttttttttttttt71:12:tttttttttttttttttttttttttt71:13:tttttttttttttttttttttttttt71:14:tttttttttttttttttttttttttt71:15:tttttttttttttttttttttttttt71:16:tttttttttttttttttttttttttt71:17:tttttttttttttttttttttttttt71:18:tttttttttttttttttttttttttt71:19:tttttttttttttttttttttttttt71:20:tttttttttttttttttttttttttt71:21:tttttttttttttttttttttttttt71:22:tttttttttttttttttttttttttt71:23:tttttttttttttttttttttttttt71:24:tttttttttttttttttttttttttt71:25:tttttttttttttttttttttttttt72:1:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:2:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:3:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:4:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:5:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:6:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:7:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:8:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:9:uuuuuuuuuuuuuuuuuuuuuuuuuuu72:10:uuuuuuuuuuuuuuuuuuuuuuuuuu72:11:uuuuuuuuuuuuuuuuuuuuuuuuuu72:12:uuuuuuuuuuuuuuuuuuuuuuuuuu72:13:uuuuuuuuuuuuuuuuuuuuuuuuuu72:14:uuuuuuuuuuuuuuuuuuuuuuuuuu72:15:uuuuuuuuuuuuuuuuuuuuuuuuuu72:16:uuuuuuuuuuuuuuuuuuuuuuuuuu72:17:uuuuuuuuuuuuuuuuuuuuuuuuuu72:18:uuuuuuuuuuuuuuuuuuuuuuuuuu72:19:uuuuuuuuuuuuuuuuuuuuuuuuuu72:20:uuuuuuuuuuuuuuuuuuuuuuuuuu72:21:uuuuuuuuuuuuuuuuuuuuuuuuuu72:22:uuuuuuuuuuuuuuuuuuuuuuuuuu72:23:uuuuuuuuuuuuuuuuuuuuuuuuuu72:24:uuuuuuuuuuuuuuuuuuuuuuuuuu72:25:uuuuuuuuuuuuuuuuuuuuuuuuuu73:1:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:2:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:3:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:4:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:5:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:6:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:7:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:8:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:9:vvvvvvvvvvvvvvvvvvvvvvvvvvv73:10:vvvvvvvvvvvvvvvvvvvvvvvvvv73:11:vvvvvvvvvvvvvvvvvvvvvvvvvv73:12:vvvvvvvvvvvvvvvvvvvvvvvvvv73:13:vvvvvvvvvvvvvvvvvvvvvvvvvv73:14:vvvvvvvvvvvvvvvvvvvvvvvvvv73:15:vvvvvvvvvvvvvvvvvvvvvvvvvv73:16:vvvvvvvvvvvvvvvvvvvvvvvvvv73:17:vvvvvvvvvvvvvvvvvvvvvvvvvv73:18:vvvvvvvvvvvvvvvvvvvvvvvvvv73:19:vvvvvvvvvvvvvvvvvvvvvvvvvv73:20:vvvvvvvvvvvvvvvvvvvvvvvvvv73:21:vvvvvvvvvvvvvvvvvvvvvvvvvv73:22:vvvvvvvvvvvvvvvvvvvvvvvvvv73:23:vvvvvvvvvvvvvvvvvvvvvvvvvv73:24:vvvvvvvvvvvvvvvvvvvvvvvvvv73:25:vvvvvvvvvvvvvvvvvvvvvvvvvv74:1:wwwwwwwwwwwwwwwwwwwwwwwwwww74:2:wwwwwwwwwwwwwwwwwwwwwwwwwww74:3:wwwwwwwwwwwwwwwwwwwwwwwwwww74:4:wwwwwwwwwwwwwwwwwwwwwwwwwww74:5:wwwwwwwwwwwwwwwwwwwwwwwwwww74:6:wwwwwwwwwwwwwwwwwwwwwwwwwww74:7:wwwwwwwwwwwwwwwwwwwwwwwwwww74:8:wwwwwwwwwwwwwwwwwwwwwwwwwww74:9:wwwwwwwwwwwwwwwwwwwwwwwwwww74:10:wwwwwwwwwwwwwwwwwwwwwwwwww74:11:wwwwwwwwwwwwwwwwwwwwwwwwww74:12:wwwwwwwwwwwwwwwwwwwwwwwwww74:13:wwwwwwwwwwwwwwwwwwwwwwwwww74:14:wwwwwwwwwwwwwwwwwwwwwwwwww74:15:wwwwwwwwwwwwwwwwwwwwwwwwww74:16:wwwwwwwwwwwwwwwwwwwwwwwwww74:17:wwwwwwwwwwwwwwwwwwwwwwwwww74:18:wwwwwwwwwwwwwwwwwwwwwwwwww74:19:wwwwwwwwwwwwwwwwwwwwwwwwww74:20:wwwwwwwwwwwwwwwwwwwwwwwwww74:21:wwwwwwwwwwwwwwwwwwwwwwwwww74:22:wwwwwwwwwwwwwwwwwwwwwwwwww74:23:wwwwwwwwwwwwwwwwwwwwwwwwww74:24:wwwwwwwwwwwwwwwwwwwwwwwwww74:25:wwwwwwwwwwwwwwwwwwwwwwwwww75:1:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:2:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:3:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:4:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:5:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:6:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:7:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:8:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:9:xxxxxxxxxxxxxxxxxxxxxxxxxxx75:10:xxxxxxxxxxxxxxxxxxxxxxxxxx75:11:xxxxxxxxxxxxxxxxxxxxxxxxxx75:12:xxxxxxxxxxxxxxxxxxxxxxxxxx75:13:xxxxxxxxxxxxxxxxxxxxxxxxxx75:14:xxxxxxxxxxxxxxxxxxxxxxxxxx75:15:xxxxxxxxxxxxxxxxxxxxxxxxxx75:16:xxxxxxxxxxxxxxxxxxxxxxxxxx75:17:xxxxxxxxxxxxxxxxxxxxxxxxxx75:18:xxxxxxxxxxxxxxxxxxxxxxxxxx75:19:xxxxxxxxxxxxxxxxxxxxxxxxxx75:20:xxxxxxxxxxxxxxxxxxxxxxxxxx75:21:xxxxxxxxxxxxxxxxxxxxxxxxxx75:22:xxxxxxxxxxxxxxxxxxxxxxxxxx75:23:xxxxxxxxxxxxxxxxxxxxxxxxxx75:24:xxxxxxxxxxxxxxxxxxxxxxxxxx75:25:xxxxxxxxxxxxxxxxxxxxxxxxxx76:1:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:2:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:3:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:4:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:5:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:6:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:7:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:8:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:9:yyyyyyyyyyyyyyyyyyyyyyyyyyy76:10:yyyyyyyyyyyyyyyyyyyyyyyyyy76:11:yyyyyyyyyyyyyyyyyyyyyyyyyy76:12:yyyyyyyyyyyyyyyyyyyyyyyyyy76:13:yyyyyyyyyyyyyyyyyyyyyyyyyy76:14:yyyyyyyyyyyyyyyyyyyyyyyyyy76:15:yyyyyyyyyyyyyyyyyyyyyyyyyy76:16:yyyyyyyyyyyyyyyyyyyyyyyyyy76:17:yyyyyyyyyyyyyyyyyyyyyyyyyy76:18:yyyyyyyyyyyyyyyyyyyyyyyyyy76:19:yyyyyyyyyyyyyyyyyyyyyyyyyy76:20:yyyyyyyyyyyyyyyyyyyyyyyyyy76:21:yyyyyyyyyyyyyyyyyyyyyyyyyy76:22:yyyyyyyyyyyyyyyyyyyyyyyyyy76:23:yyyyyyyyyyyyyyyyyyyyyyyyyy76:24:yyyyyyyyyyyyyyyyyyyyyyyyyy76:25:yyyyyyyyyyyyyyyyyyyyyyyyyy77:1:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:2:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:3:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:4:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:5:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:6:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:7:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:8:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:9:zzzzzzzzzzzzzzzzzzzzzzzzzzz77:10:zzzzzzzzzzzzzzzzzzzzzzzzzz77:11:zzzzzzzzzzzzzzzzzzzzzzzzzz77:12:zzzzzzzzzzzzzzzzzzzzzzzzzz77:13:zzzzzzzzzzzzzzzzzzzzzzzzzz77:14:zzzzzzzzzzzzzzzzzzzzzzzzzz77:15:zzzzzzzzzzzzzzzzzzzzzzzzzz77:16:zzzzzzzzzzzzzzzzzzzzzzzzzz77:17:zzzzzzzzzzzzzzzzzzzzzzzzzz77:18:zzzzzzzzzzzzzzzzzzzzzzzzzz77:19:zzzzzzzzzzzzzzzzzzzzzzzzzz77:20:zzzzzzzzzzzzzzzzzzzzzzzzzz77:21:zzzzzzzzzzzzzzzzzzzzzzzzzz77:22:zzzzzzzzzzzzzzzzzzzzzzzzzz77:23:zzzzzzzzzzzzzzzzzzzzzzzzzz77:24:zzzzzzzzzzzzzzzzzzzzzzzzzz77:25:zzzzzzzzzzzzzzzzzzzzzzzzzz78:1:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:2:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:3:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:4:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:5:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:6:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:7:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:8:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:9:aaaaaaaaaaaaaaaaaaaaaaaaaaa78:10:aaaaaaaaaaaaaaaaaaaaaaaaaa78:11:aaaaaaaaaaaaaaaaaaaaaaaaaa78:12:aaaaaaaaaaaaaaaaaaaaaaaaaa78:13:aaaaaaaaaaaaaaaaaaaaaaaaaa78:14:aaaaaaaaaaaaaaaaaaaaaaaaaa78:15:aaaaaaaaaaaaaaaaaaaaaaaaaa78:16:aaaaaaaaaaaaaaaaaaaaaaaaaa78:17:aaaaaaaaaaaaaaaaaaaaaaaaaa78:18:aaaaaaaaaaaaaaaaaaaaaaaaaa78:19:aaaaaaaaaaaaaaaaaaaaaaaaaa78:20:aaaaaaaaaaaaaaaaaaaaaaaaaa78:21:aaaaaaaaaaaaaaaaaaaaaaaaaa78:22:aaaaaaaaaaaaaaaaaaaaaaaaaa78:23:aaaaaaaaaaaaaaaaaaaaaaaaaa78:24:aaaaaaaaaaaaaaaaaaaaaaaaaa78:25:aaaaaaaaaaaaaaaaaaaaaaaaaa79:1:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:2:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:3:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:4:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:5:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:6:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:7:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:8:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:9:bbbbbbbbbbbbbbbbbbbbbbbbbbb79:10:bbbbbbbbbbbbbbbbbbbbbbbbbb79:11:bbbbbbbbbbbbbbbbbbbbbbbbbb79:12:bbbbbbbbbbbbbbbbbbbbbbbbbb79:13:bbbbbbbbbbbbbbbbbbbbbbbbbb79:14:bbbbbbbbbbbbbbbbbbbbbbbbbb79:15:bbbbbbbbbbbbbbbbbbbbbbbbbb79:16:bbbbbbbbbbbbbbbbbbbbbbbbbb79:17:bbbbbbbbbbbbbbbbbbbbbbbbbb79:18:bbbbbbbbbbbbbbbbbbbbbbbbbb79:19:bbbbbbbbbbbbbbbbbbbbbbbbbb79:20:bbbbbbbbbbbbbbbbbbbbbbbbbb79:21:bbbbbbbbbbbbbbbbbbbbbbbbbb79:22:bbbbbbbbbbbbbbbbbbbbbbbbbb79:23:bbbbbbbbbbbbbbbbbbbbbbbbbb79:24:bbbbbbbbbbbbbbbbbbbbbbbbbb79:25:bbbbbbbbbbbbbbbbbbbbbbbbbb80:1:ccccccccccccccccccccccccccc80:2:ccccccccccccccccccccccccccc80:3:ccccccccccccccccccccccccccc80:4:ccccccccccccccccccccccccccc80:5:ccccccccccccccccccccccccccc80:6:ccccccccccccccccccccccccccc80:7:ccccccccccccccccccccccccccc80:8:ccccccccccccccccccccccccccc80:9:ccccccccccccccccccccccccccc80:10:cccccccccccccccccccccccccc80:11:cccccccccccccccccccccccccc80:12:cccccccccccccccccccccccccc80:13:cccccccccccccccccccccccccc80:14:cccccccccccccccccccccccccc80:15:cccccccccccccccccccccccccc80:16:cccccccccccccccccccccccccc80:17:cccccccccccccccccccccccccc80:18:cccccccccccccccccccccccccc80:19:cccccccccccccccccccccccccc80:20:cccccccccccccccccccccccccc80:21:cccccccccccccccccccccccccc80:22:cccccccccccccccccccccccccc80:23:cccccccccccccccccccccccccc80:24:cccccccccccccccccccccccccc80:25:cccccccccccccccccccccccccc81:1:ddddddddddddddddddddddddddd81:2:ddddddddddddddddddddddddddd81:3:ddddddddddddddddddddddddddd81:4:ddddddddddddddddddddddddddd81:5:ddddddddddddddddddddddddddd81:6:ddddddddddddddddddddddddddd81:7:ddddddddddddddddddddddddddd81:8:ddddddddddddddddddddddddddd81:9:ddddddddddddddddddddddddddd81:10:dddddddddddddddddddddddddd81:11:dddddddddddddddddddddddddd81:12:dddddddddddddddddddddddddd81:13:dddddddddddddddddddddddddd81:14:dddddddddddddddddddddddddd81:15:dddddddddddddddddddddddddd81:16:dddddddddddddddddddddddddd81:17:dddddddddddddddddddddddddd81:18:dddddddddddddddddddddddddd81:19:dddddddddddddddddddddddddd81:20:dddddddddddddddddddddddddd81:21:dddddddddddddddddddddddddd81:22:dddddddddddddddddddddddddd81:23:dddddddddddddddddddddddddd81:24:dddddddddddddddddddddddddd81:25:dddddddddddddddddddddddddd82:1:eeeeeeeeeeeeeeeeeeeeeeeeeee82:2:eeeeeeeeeeeeeeeeeeeeeeeeeee82:3:eeeeeeeeeeeeeeeeeeeeeeeeeee82:4:eeeeeeeeeeeeeeeeeeeeeeeeeee82:5:eeeeeeeeeeeeeeeeeeeeeeeeeee82:6:eeeeeeeeeeeeeeeeeeeeeeeeeee82:7:eeeeeeeeeeeeeeeeeeeeeeeeeee82:8:eeeeeeeeeeeeeeeeeeeeeeeeeee82:9:eeeeeeeeeeeeeeeeeeeeeeeeeee82:10:eeeeeeeeeeeeeeeeeeeeeeeeee82:11:eeeeeeeeeeeeeeeeeeeeeeeeee82:12:eeeeeeeeeeeeeeeeeeeeeeeeee82:13:eeeeeeeeeeeeeeeeeeeeeeeeee82:14:eeeeeeeeeeeeeeeeeeeeeeeeee82:15:eeeeeeeeeeeeeeeeeeeeeeeeee82:16:eeeeeeeeeeeeeeeeeeeeeeeeee82:17:eeeeeeeeeeeeeeeeeeeeeeeeee82:18:eeeeeeeeeeeeeeeeeeeeeeeeee82:19:eeeeeeeeeeeeeeeeeeeeeeeeee82:20:eeeeeeeeeeeeeeeeeeeeeeeeee82:21:eeeeeeeeeeeeeeeeeeeeeeeeee82:22:eeeeeeeeeeeeeeeeeeeeeeeeee82:23:eeeeeeeeeeeeeeeeeeeeeeeeee82:24:eeeeeeeeeeeeeeeeeeeeeeeeee82:25:eeeeeeeeeeeeeeeeeeeeeeeeee83:1:fffffffffffffffffffffffffff83:2:fffffffffffffffffffffffffff83:3:fffffffffffffffffffffffffff83:4:fffffffffffffffffffffffffff83:5:fffffffffffffffffffffffffff83:6:fffffffffffffffffffffffffff83:7:fffffffffffffffffffffffffff83:8:fffffffffffffffffffffffffff83:9:fffffffffffffffffffffffffff83:10:ffffffffffffffffffffffffff83:11:ffffffffffffffffffffffffff83:12:ffffffffffffffffffffffffff83:13:ffffffffffffffffffffffffff83:14:ffffffffffffffffffffffffff83:15:ffffffffffffffffffffffffff83:16:ffffffffffffffffffffffffff83:17:ffffffffffffffffffffffffff83:18:ffffffffffffffffffffffffff83:19:ffffffffffffffffffffffffff83:20:ffffffffffffffffffffffffff83:21:ffffffffffffffffffffffffff83:22:ffffffffffffffffffffffffff83:23:ffffffffffffffffffffffffff83:24:ffffffffffffffffffffffffff83:25:ffffffffffffffffffffffffff84:1:ggggggggggggggggggggggggggg84:2:ggggggggggggggggggggggggggg84:3:ggggggggggggggggggggggggggg84:4:ggggggggggggggggggggggggggg84:5:ggggggggggggggggggggggggggg84:6:ggggggggggggggggggggggggggg84:7:ggggggggggggggggggggggggggg84:8:ggggggggggggggggggggggggggg84:9:ggggggggggggggggggggggggggg84:10:gggggggggggggggggggggggggg84:11:gggggggggggggggggggggggggg84:12:gggggggggggggggggggggggggg84:13:gggggggggggggggggggggggggg84:14:gggggggggggggggggggggggggg84:15:gggggggggggggggggggggggggg84:16:gggggggggggggggggggggggggg84:17:gggggggggggggggggggggggggg84:18:gggggggggggggggggggggggggg84:19:gggggggggggggggggggggggggg84:20:gggggggggggggggggggggggggg84:21:gggggggggggggggggggggggggg84:22:gggggggggggggggggggggggggg84:23:gggggggggggggggggggggggggg84:24:gggggggggggggggggggggggggg84:25:gggggggggggggggggggggggggg85:1:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:2:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:3:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:4:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:5:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:6:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:7:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:8:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:9:hhhhhhhhhhhhhhhhhhhhhhhhhhh85:10:hhhhhhhhhhhhhhhhhhhhhhhhhh85:11:hhhhhhhhhhhhhhhhhhhhhhhhhh85:12:hhhhhhhhhhhhhhhhhhhhhhhhhh85:13:hhhhhhhhhhhhhhhhhhhhhhhhhh85:14:hhhhhhhhhhhhhhhhhhhhhhhhhh85:15:hhhhhhhhhhhhhhhhhhhhhhhhhh85:16:hhhhhhhhhhhhhhhhhhhhhhhhhh85:17:hhhhhhhhhhhhhhhhhhhhhhhhhh85:18:hhhhhhhhhhhhhhhhhhhhhhhhhh85:19:hhhhhhhhhhhhhhhhhhhhhhhhhh85:20:hhhhhhhhhhhhhhhhhhhhhhhhhh85:21:hhhhhhhhhhhhhhhhhhhhhhhhhh85:22:hhhhhhhhhhhhhhhhhhhhhhhhhh85:23:hhhhhhhhhhhhhhhhhhhhhhhhhh85:24:hhhhhhhhhhhhhhhhhhhhhhhhhh85:25:hhhhhhhhhhhhhhhhhhhhhhhhhh86:1:iiiiiiiiiiiiiiiiiiiiiiiiiii86:2:iiiiiiiiiiiiiiiiiiiiiiiiiii86:3:iiiiiiiiiiiiiiiiiiiiiiiiiii86:4:iiiiiiiiiiiiiiiiiiiiiiiiiii86:5:iiiiiiiiiiiiiiiiiiiiiiiiiii86:6:iiiiiiiiiiiiiiiiiiiiiiiiiii86:7:iiiiiiiiiiiiiiiiiiiiiiiiiii86:8:iiiiiiiiiiiiiiiiiiiiiiiiiii86:9:iiiiiiiiiiiiiiiiiiiiiiiiiii86:10:iiiiiiiiiiiiiiiiiiiiiiiiii86:11:iiiiiiiiiiiiiiiiiiiiiiiiii86:12:iiiiiiiiiiiiiiiiiiiiiiiiii86:13:iiiiiiiiiiiiiiiiiiiiiiiiii86:14:iiiiiiiiiiiiiiiiiiiiiiiiii86:15:iiiiiiiiiiiiiiiiiiiiiiiiii86:16:iiiiiiiiiiiiiiiiiiiiiiiiii86:17:iiiiiiiiiiiiiiiiiiiiiiiiii86:18:iiiiiiiiiiiiiiiiiiiiiiiiii86:19:iiiiiiiiiiiiiiiiiiiiiiiiii86:20:iiiiiiiiiiiiiiiiiiiiiiiiii86:21:iiiiiiiiiiiiiiiiiiiiiiiiii86:22:iiiiiiiiiiiiiiiiiiiiiiiiii86:23:iiiiiiiiiiiiiiiiiiiiiiiiii86:24:iiiiiiiiiiiiiiiiiiiiiiiiii86:25:iiiiiiiiiiiiiiiiiiiiiiiiii87:1:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:2:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:3:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:4:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:5:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:6:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:7:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:8:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:9:jjjjjjjjjjjjjjjjjjjjjjjjjjj87:10:jjjjjjjjjjjjjjjjjjjjjjjjjj87:11:jjjjjjjjjjjjjjjjjjjjjjjjjj87:12:jjjjjjjjjjjjjjjjjjjjjjjjjj87:13:jjjjjjjjjjjjjjjjjjjjjjjjjj87:14:jjjjjjjjjjjjjjjjjjjjjjjjjj87:15:jjjjjjjjjjjjjjjjjjjjjjjjjj87:16:jjjjjjjjjjjjjjjjjjjjjjjjjj87:17:jjjjjjjjjjjjjjjjjjjjjjjjjj87:18:jjjjjjjjjjjjjjjjjjjjjjjjjj87:19:jjjjjjjjjjjjjjjjjjjjjjjjjj87:20:jjjjjjjjjjjjjjjjjjjjjjjjjj87:21:jjjjjjjjjjjjjjjjjjjjjjjjjj87:22:jjjjjjjjjjjjjjjjjjjjjjjjjj87:23:jjjjjjjjjjjjjjjjjjjjjjjjjj87:24:jjjjjjjjjjjjjjjjjjjjjjjjjj87:25:jjjjjjjjjjjjjjjjjjjjjjjjjj88:1:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:2:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:3:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:4:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:5:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:6:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:7:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:8:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:9:kkkkkkkkkkkkkkkkkkkkkkkkkkk88:10:kkkkkkkkkkkkkkkkkkkkkkkkkk88:11:kkkkkkkkkkkkkkkkkkkkkkkkkk88:12:kkkkkkkkkkkkkkkkkkkkkkkkkk88:13:kkkkkkkkkkkkkkkkkkkkkkkkkk88:14:kkkkkkkkkkkkkkkkkkkkkkkkkk88:15:kkkkkkkkkkkkkkkkkkkkkkkkkk88:16:kkkkkkkkkkkkkkkkkkkkkkkkkk88:17:kkkkkkkkkkkkkkkkkkkkkkkkkk88:18:kkkkkkkkkkkkkkkkkkkkkkkkkk88:19:kkkkkkkkkkkkkkkkkkkkkkkkkk88:20:kkkkkkkkkkkkkkkkkkkkkkkkkk88:21:kkkkkkkkkkkkkkkkkkkkkkkkkk88:22:kkkkkkkkkkkkkkkkkkkkkkkkkk88:23:kkkkkkkkkkkkkkkkkkkkkkkkkk88:24:kkkkkkkkkkkkkkkkkkkkkkkkkk88:25:kkkkkkkkkkkkkkkkkkkkkkkkkk89:1:lllllllllllllllllllllllllll89:2:lllllllllllllllllllllllllll89:3:lllllllllllllllllllllllllll89:4:lllllllllllllllllllllllllll89:5:lllllllllllllllllllllllllll89:6:lllllllllllllllllllllllllll89:7:lllllllllllllllllllllllllll89:8:lllllllllllllllllllllllllll89:9:lllllllllllllllllllllllllll89:10:llllllllllllllllllllllllll89:11:llllllllllllllllllllllllll89:12:llllllllllllllllllllllllll89:13:llllllllllllllllllllllllll89:14:llllllllllllllllllllllllll89:15:llllllllllllllllllllllllll89:16:llllllllllllllllllllllllll89:17:llllllllllllllllllllllllll89:18:llllllllllllllllllllllllll89:19:llllllllllllllllllllllllll89:20:llllllllllllllllllllllllll89:21:llllllllllllllllllllllllll89:22:llllllllllllllllllllllllll89:23:llllllllllllllllllllllllll89:24:llllllllllllllllllllllllll89:25:llllllllllllllllllllllllll90:1:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:2:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:3:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:4:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:5:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:6:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:7:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:8:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:9:mmmmmmmmmmmmmmmmmmmmmmmmmmm90:10:mmmmmmmmmmmmmmmmmmmmmmmmmm90:11:mmmmmmmmmmmmmmmmmmmmmmmmmm90:12:mmmmmmmmmmmmmmmmmmmmmmmmmm90:13:mmmmmmmmmmmmmmmmmmmmmmmmmm90:14:mmmmmmmmmmmmmmmmmmmmmmmmmm90:15:mmmmmmmmmmmmmmmmmmmmmmmmmm90:16:mmmmmmmmmmmmmmmmmmmmmmmmmm90:17:mmmmmmmmmmmmmmmmmmmmmmmmmm90:18:mmmmmmmmmmmmmmmmmmmmmmmmmm90:19:mmmmmmmmmmmmmmmmmmmmmmmmmm90:20:mmmmmmmmmmmmmmmmmmmmmmmmmm90:21:mmmmmmmmmmmmmmmmmmmmmmmmmm90:22:mmmmmmmmmmmmmmmmmmmmmmmmmm90:23:mmmmmmmmmmmmmmmmmmmmmmmmmm90:24:mmmmmmmmmmmmmmmmmmmmmmmmmm90:25:mmmmmmmmmmmmmmmmmmmmmmmmmm91:1:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:2:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:3:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:4:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:5:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:6:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:7:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:8:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:9:nnnnnnnnnnnnnnnnnnnnnnnnnnn91:10:nnnnnnnnnnnnnnnnnnnnnnnnnn91:11:nnnnnnnnnnnnnnnnnnnnnnnnnn91:12:nnnnnnnnnnnnnnnnnnnnnnnnnn91:13:nnnnnnnnnnnnnnnnnnnnnnnnnn91:14:nnnnnnnnnnnnnnnnnnnnnnnnnn91:15:nnnnnnnnnnnnnnnnnnnnnnnnnn91:16:nnnnnnnnnnnnnnnnnnnnnnnnnn91:17:nnnnnnnnnnnnnnnnnnnnnnnnnn91:18:nnnnnnnnnnnnnnnnnnnnnnnnnn91:19:nnnnnnnnnnnnnnnnnnnnnnnnnn91:20:nnnnnnnnnnnnnnnnnnnnnnnnnn91:21:nnnnnnnnnnnnnnnnnnnnnnnnnn91:22:nnnnnnnnnnnnnnnnnnnnnnnnnn91:23:nnnnnnnnnnnnnnnnnnnnnnnnnn91:24:nnnnnnnnnnnnnnnnnnnnnnnnnn91:25:nnnnnnnnnnnnnnnnnnnnnnnnnn92:1:ooooooooooooooooooooooooooo92:2:ooooooooooooooooooooooooooo92:3:ooooooooooooooooooooooooooo92:4:ooooooooooooooooooooooooooo92:5:ooooooooooooooooooooooooooo92:6:ooooooooooooooooooooooooooo92:7:ooooooooooooooooooooooooooo92:8:ooooooooooooooooooooooooooo92:9:ooooooooooooooooooooooooooo92:10:oooooooooooooooooooooooooo92:11:oooooooooooooooooooooooooo92:12:oooooooooooooooooooooooooo92:13:oooooooooooooooooooooooooo92:14:oooooooooooooooooooooooooo92:15:oooooooooooooooooooooooooo92:16:oooooooooooooooooooooooooo92:17:oooooooooooooooooooooooooo92:18:oooooooooooooooooooooooooo92:19:oooooooooooooooooooooooooo92:20:oooooooooooooooooooooooooo92:21:oooooooooooooooooooooooooo92:22:oooooooooooooooooooooooooo92:23:oooooooooooooooooooooooooo92:24:oooooooooooooooooooooooooo92:25:oooooooooooooooooooooooooo93:1:ppppppppppppppppppppppppppp93:2:ppppppppppppppppppppppppppp93:3:ppppppppppppppppppppppppppp93:4:ppppppppppppppppppppppppppp93:5:ppppppppppppppppppppppppppp93:6:ppppppppppppppppppppppppppp93:7:ppppppppppppppppppppppppppp93:8:ppppppppppppppppppppppppppp93:9:ppppppppppppppppppppppppppp93:10:pppppppppppppppppppppppppp93:11:pppppppppppppppppppppppppp93:12:pppppppppppppppppppppppppp93:13:pppppppppppppppppppppppppp93:14:pppppppppppppppppppppppppp93:15:pppppppppppppppppppppppppp93:16:pppppppppppppppppppppppppp93:17:pppppppppppppppppppppppppp93:18:pppppppppppppppppppppppppp93:19:pppppppppppppppppppppppppp93:20:pppppppppppppppppppppppppp93:21:pppppppppppppppppppppppppp93:22:pppppppppppppppppppppppppp93:23:pppppppppppppppppppppppppp93:24:pppppppppppppppppppppppppp93:25:pppppppppppppppppppppppppp94:1:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:2:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:3:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:4:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:5:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:6:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:7:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:8:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:9:qqqqqqqqqqqqqqqqqqqqqqqqqqq94:10:qqqqqqqqqqqqqqqqqqqqqqqqqq94:11:qqqqqqqqqqqqqqqqqqqqqqqqqq94:12:qqqqqqqqqqqqqqqqqqqqqqqqqq94:13:qqqqqqqqqqqqqqqqqqqqqqqqqq94:14:qqqqqqqqqqqqqqqqqqqqqqqqqq94:15:qqqqqqqqqqqqqqqqqqqqqqqqqq94:16:qqqqqqqqqqqqqqqqqqqqqqqqqq94:17:qqqqqqqqqqqqqqqqqqqqqqqqqq94:18:qqqqqqqqqqqqqqqqqqqqqqqqqq94:19:qqqqqqqqqqqqqqqqqqqqqqqqqq94:20:qqqqqqqqqqqqqqqqqqqqqqqqqq94:21:qqqqqqqqqqqqqqqqqqqqqqqqqq94:22:qqqqqqqqqqqqqqqqqqqqqqqqqq94:23:qqqqqqqqqqqqqqqqqqqqqqqqqq94:24:qqqqqqqqqqqqqqqqqqqqqqqqqq94:25:qqqqqqqqqqqqqqqqqqqqqqqqqq95:1:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:2:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:3:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:4:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:5:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:6:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:7:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:8:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:9:rrrrrrrrrrrrrrrrrrrrrrrrrrr95:10:rrrrrrrrrrrrrrrrrrrrrrrrrr95:11:rrrrrrrrrrrrrrrrrrrrrrrrrr95:12:rrrrrrrrrrrrrrrrrrrrrrrrrr95:13:rrrrrrrrrrrrrrrrrrrrrrrrrr95:14:rrrrrrrrrrrrrrrrrrrrrrrrrr95:15:rrrrrrrrrrrrrrrrrrrrrrrrrr95:16:rrrrrrrrrrrrrrrrrrrrrrrrrr95:17:rrrrrrrrrrrrrrrrrrrrrrrrrr95:18:rrrrrrrrrrrrrrrrrrrrrrrrrr95:19:rrrrrrrrrrrrrrrrrrrrrrrrrr95:20:rrrrrrrrrrrrrrrrrrrrrrrrrr95:21:rrrrrrrrrrrrrrrrrrrrrrrrrr95:22:rrrrrrrrrrrrrrrrrrrrrrrrrr95:23:rrrrrrrrrrrrrrrrrrrrrrrrrr95:24:rrrrrrrrrrrrrrrrrrrrrrrrrr95:25:rrrrrrrrrrrrrrrrrrrrrrrrrr96:1:sssssssssssssssssssssssssss96:2:sssssssssssssssssssssssssss96:3:sssssssssssssssssssssssssss96:4:sssssssssssssssssssssssssss96:5:sssssssssssssssssssssssssss96:6:sssssssssssssssssssssssssss96:7:sssssssssssssssssssssssssss96:8:sssssssssssssssssssssssssss96:9:sssssssssssssssssssssssssss96:10:ssssssssssssssssssssssssss96:11:ssssssssssssssssssssssssss96:12:ssssssssssssssssssssssssss96:13:ssssssssssssssssssssssssss96:14:ssssssssssssssssssssssssss96:15:ssssssssssssssssssssssssss96:16:ssssssssssssssssssssssssss96:17:ssssssssssssssssssssssssss96:18:ssssssssssssssssssssssssss96:19:ssssssssssssssssssssssssss96:20:ssssssssssssssssssssssssss96:21:ssssssssssssssssssssssssss96:22:ssssssssssssssssssssssssss96:23:ssssssssssssssssssssssssss96:24:ssssssssssssssssssssssssss96:25:ssssssssssssssssssssssssss97:1:ttttttttttttttttttttttttttt97:2:ttttttttttttttttttttttttttt97:3:ttttttttttttttttttttttttttt97:4:ttttttttttttttttttttttttttt97:5:ttttttttttttttttttttttttttt97:6:ttttttttttttttttttttttttttt97:7:ttttttttttttttttttttttttttt97:8:ttttttttttttttttttttttttttt97:9:ttttttttttttttttttttttttttt97:10:tttttttttttttttttttttttttt97:11:tttttttttttttttttttttttttt97:12:tttttttttttttttttttttttttt97:13:tttttttttttttttttttttttttt97:14:tttttttttttttttttttttttttt97:15:tttttttttttttttttttttttttt97:16:tttttttttttttttttttttttttt97:17:tttttttttttttttttttttttttt97:18:tttttttttttttttttttttttttt97:19:tttttttttttttttttttttttttt97:20:tttttttttttttttttttttttttt97:21:tttttttttttttttttttttttttt97:22:tttttttttttttttttttttttttt97:23:tttttttttttttttttttttttttt97:24:tttttttttttttttttttttttttt97:25:tttttttttttttttttttttttttt98:1:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:2:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:3:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:4:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:5:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:6:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:7:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:8:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:9:uuuuuuuuuuuuuuuuuuuuuuuuuuu98:10:uuuuuuuuuuuuuuuuuuuuuuuuuu98:11:uuuuuuuuuuuuuuuuuuuuuuuuuu98:12:uuuuuuuuuuuuuuuuuuuuuuuuuu98:13:uuuuuuuuuuuuuuuuuuuuuuuuuu98:14:uuuuuuuuuuuuuuuuuuuuuuuuuu98:15:uuuuuuuuuuuuuuuuuuuuuuuuuu98:16:uuuuuuuuuuuuuuuuuuuuuuuuuu98:17:uuuuuuuuuuuuuuuuuuuuuuuuuu98:18:uuuuuuuuuuuuuuuuuuuuuuuuuu98:19:uuuuuuuuuuuuuuuuuuuuuuuuuu98:20:uuuuuuuuuuuuuuuuuuuuuuuuuu98:21:uuuuuuuuuuuuuuuuuuuuuuuuuu98:22:uuuuuuuuuuuuuuuuuuuuuuuuuu98:23:uuuuuuuuuuuuuuuuuuuuuuuuuu98:24:uuuuuuuuuuuuuuuuuuuuuuuuuu98:25:uuuuuuuuuuuuuuuuuuuuuuuuuu99:1:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:2:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:3:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:4:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:5:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:6:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:7:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:8:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:9:vvvvvvvvvvvvvvvvvvvvvvvvvvv99:10:vvvvvvvvvvvvvvvvvvvvvvvvvv99:11:vvvvvvvvvvvvvvvvvvvvvvvvvv99:12:vvvvvvvvvvvvvvvvvvvvvvvvvv99:13:vvvvvvvvvvvvvvvvvvvvvvvvvv99:14:vvvvvvvvvvvvvvvvvvvvvvvvvv99:15:vvvvvvvvvvvvvvvvvvvvvvvvvv99:16:vvvvvvvvvvvvvvvvvvvvvvvvvv99:17:vvvvvvvvvvvvvvvvvvvvvvvvvv99:18:vvvvvvvvvvvvvvvvvvvvvvvvvv99:19:vvvvvvvvvvvvvvvvvvvvvvvvvv99:20:vvvvvvvvvvvvvvvvvvvvvvvvvv99:21:vvvvvvvvvvvvvvvvvvvvvvvvvv99:22:vvvvvvvvvvvvvvvvvvvvvvvvvv99:23:vvvvvvvvvvvvvvvvvvvvvvvvvv99:24:vvvvvvvvvvvvvvvvvvvvvvvvvv99:25:vvvvvvvvvvvvvvvvvvvvvvvvvv"
+        }
+      ],
+      "receiptLatencyMs": {
+        "samples": 2000,
+        "p50": 3.453921999782324,
+        "p95": 10.724449999630451,
+        "p99": 21.542229000478983,
+        "max": 56.80189299955964
+      },
+      "remoteApplyLatencyMs": {
+        "samples": 198000,
+        "p50": 11.241871001198888,
+        "p95": 23.100221998989582,
+        "p99": 36.93659500032663,
+        "max": 95.42312300018966
+      },
+      "crossNodeApplyLatencyMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "crossNodeFromScheduleMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "scheduleDelayMs": {
+        "samples": 2000,
+        "p50": 0.790047999471426,
+        "p95": 4.242298999801278,
+        "p99": 7.1713449992239475,
+        "max": 33.66266999952495
+      },
+      "durableNotificationLatencyMs": {
+        "samples": 2000,
+        "p50": 505.51332899928093,
+        "p95": 987.7790520004928,
+        "p99": 1034.648791000247,
+        "max": 1087.9506939984858
+      },
+      "minuteWindows": [
+        {
+          "fromSecond": 0,
+          "toSecond": 20,
+          "sent": 2000,
+          "accepted": 2000,
+          "receiptMs": {
+            "samples": 2000,
+            "p50": 3.453921999782324,
+            "p95": 10.724449999630451,
+            "p99": 21.542229000478983,
+            "max": 56.80189299955964
+          },
+          "remoteApplyMs": {
+            "samples": 198000,
+            "p50": 11.241871001198888,
+            "p95": 23.100221998989582,
+            "p99": 36.93659500032663,
+            "max": 95.42312300018966
+          },
+          "durableMs": {
+            "samples": 2000,
+            "p50": 505.51332899928093,
+            "p95": 987.7790520004928,
+            "p99": 1034.648791000247,
+            "max": 1087.9506939984858
+          },
+          "scheduleDelayMs": {
+            "samples": 2000,
+            "p50": 0.790047999471426,
+            "p95": 4.242298999801278,
+            "p99": 7.1713449992239475,
+            "max": 33.66266999952495
+          }
+        }
+      ],
+      "workers": [
+        {
+          "worker": 0,
+          "pid": 349,
+          "cpuCores": 0.4427946423548689,
+          "eventLoopUtilization": 0.4402510645976867,
+          "eventLoopDelayP95Ms": 12.951551,
+          "rssMiB": 120.1796875,
+          "measurementStartAt": 9815460.493838,
+          "measurementEndAt": 9835460.374489,
+          "measurementStartLateMs": 0.32422199845314026,
+          "measurementEndLateMs": 0.2048729993402958,
+          "scheduleDelayMs": {
+            "samples": 1000,
+            "p50": 0.7618069984018803,
+            "p95": 4.128652999177575,
+            "p99": 7.156437998637557,
+            "max": 24.324291000142694
+          },
+          "verifiedClientDocuments": 50
+        },
+        {
+          "worker": 1,
+          "pid": 350,
+          "cpuCores": 0.43805475116975573,
+          "eventLoopUtilization": 0.4354990545351092,
+          "eventLoopDelayP95Ms": 12.894207,
+          "rssMiB": 124.8203125,
+          "measurementStartAt": 9815460.469822,
+          "measurementEndAt": 9835461.654552,
+          "measurementStartLateMs": 0.30020599998533726,
+          "measurementEndLateMs": 1.484935998916626,
+          "scheduleDelayMs": {
+            "samples": 1000,
+            "p50": 0.808415999636054,
+            "p95": 4.243138998746872,
+            "p99": 7.1713449992239475,
+            "max": 33.66266999952495
+          },
+          "verifiedClientDocuments": 50
+        }
+      ],
+      "generator": {
+        "eventLoopUtilization": 0.4402510645976867,
+        "cpuCores": 0.8808493935246247,
+        "rssMiB": 245,
+        "eventLoopDelayP95Ms": 12.951551,
+        "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+      },
+      "generatorWholeCaseCpuCores": 0.9366022368031808,
+      "clientApply": {
+        "calls": 250000,
+        "totalMs": 12080.703762035817,
+        "meanMs": 0.048322815048143265
+      },
+      "rawEvidence": {
+        "directory": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-e41d89bb-b232-46/0-hot100-100-sharded",
+        "byteOrder": "native little-endian (Linux only)",
+        "clock": "same-host process.hrtime.bigint in ms; coordinator IPC brackets verified before/after",
+        "sampleIndex": "global slot; receiver offset k maps to slot k*documents + documentOrdinal",
+        "exactSeriesDirectory": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-e41d89bb-b232-46/0-hot100-100-sharded/exact-series"
+      },
+      "drainSeconds": 0.04557334099896252,
+      "elapsedUntilSendingStoppedSeconds": 25.001484935998917,
+      "metricSampleErrors": 0,
+      "router": {
+        "routing": "affinity",
+        "transport": "resolver-direct-v1",
+        "slots": 4096,
+        "alive": [
+          true,
+          true
+        ],
+        "routed": [
+          100,
+          0
+        ],
+        "active": [
+          0,
+          0
+        ],
+        "routes": {
+          "10": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "cpuCores": 0.011855517222967652,
+        "eventLoopDelayP95Ms": 10.895359,
+        "rssMiB": 61.88671875
+      },
+      "workerCleanup": {
+        "completed": true
+      },
+      "finishedAt": "2026-10-20T16:39:19.225Z"
+    }
+  ],
+  "limitations": [
+    "Test-tool candidate; application unchanged. Same-host real collaboration processes, controlled ticket/mock Core, no UI/production gateway/MQ claim.",
+    "Each receiver owns and validates a real Y.Doc; all APPLIED frames retained, with baseline per-turn socket corking.",
+    "Global fixed arrival slots and unique writer identities; no per-update IPC. Same-host hrtime clock brackets checked before and after.",
+    "Receiver send-time attribution is checked strictly after merge; raw receiver and sender observations retained.",
+    "Exact raw-sample external-sort quantiles; never average worker percentiles. Any missing worker, route or invalid worker invalidates whole case.",
+    "Per-process old-space caps do not bound native RSS. All workers/controller MUST remain in the external total-tree supervisor budget.",
+    "PROGRESS durable notification latency is not direct PostgreSQL commit latency. Java fixture must independently validate PG rows/snapshot/text.",
+    "Driver-invalid cases are OVERLOADED_OR_INVALID even when client checks pass; they are not capacity evidence."
+  ],
+  "finishedAt": "2026-10-20T16:39:21.235Z",
+  "workerCleanup": {
+    "completed": true
+  }
+}

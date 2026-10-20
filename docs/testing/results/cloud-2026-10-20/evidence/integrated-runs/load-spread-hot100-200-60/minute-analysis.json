@@ -1,0 +1,1499 @@
+{
+  "run_directory": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/load-spread-hot100-200-60",
+  "report": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/load-spread-hot100-200-60/raw-load/report.json",
+  "outer_result": {
+    "status": "COMMAND_FAILED",
+    "reason": null,
+    "exit_code": 99,
+    "command_return_code": 99,
+    "elapsed_seconds": 95.233,
+    "peak_tree_rss_bytes": 2000723968,
+    "minimum_mem_available_bytes": 7560744960,
+    "minimum_disk_free_bytes": 27086241792,
+    "cleanup_verified": true,
+    "sample_interval_seconds": 1,
+    "hard_memory_limit": false
+  },
+  "lifecycle_status": "ABORTED",
+  "resource_stop_lines_respected": false,
+  "outer_and_lifecycle_cleanup_verified": false,
+  "caveats": [
+    "This is a read-only descriptive summary, not a new correctness/capacity/SLO gate.",
+    "Metric minutes start after generator warmup; report.minuteWindows is copied unchanged.",
+    "minuteWindows accepted counts include eventual completions, not necessarily completion within that minute.",
+    "Archive/shared store gauges are duplicated across nodes: retain per-node series or use the worst-node envelope, never sum.",
+    "Delivery lag is server cursor lag, not browser APPLIED lag. Durable archive lag is distinct from derived snapshot lag.",
+    "Store snapshot/cleanup gauges normally refresh every 30 seconds despite 1-second scraping; inspect sample age/success.",
+    "Gauge p95 is across sampled gauge values, not operation latency; repeated stale values are not independent observations.",
+    "GC distributions describe counter increments between scrapes, not individual pause durations or pause p95.",
+    "GC increments are assigned to the interval-ending minute; a boundary scrape may span two minutes. Counter resets are flagged.",
+    "Supervisor/lifecycle resource minutes have their own startup origins and are NOT aligned to load minutes; the original evidence has no exact measured-start wall timestamp.",
+    "The lifecycle log scan also includes older target-directory logs. Largest monitored log is not necessarily produced by this run."
+  ],
+  "cases": [
+    {
+      "name": "hot100-200",
+      "status": "PASSED",
+      "seconds": 60,
+      "warmup_seconds": 5,
+      "metrics_file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/load-spread-hot100-200-60/raw-load/0-hot100-200-metrics.json",
+      "metrics_file_bytes": 4006545,
+      "metric_sample_errors": 0,
+      "drain_seconds": 0.3284371809999866,
+      "reported_errors": {},
+      "offered_updates": 12000,
+      "accepted_within_entire_measured_window": 11998,
+      "eventual_receipts": 12000,
+      "not_sent": 0,
+      "unacknowledged": 0,
+      "minute_slo_review": {
+        "thresholds": {
+          "remote_apply_p95_ms": 100,
+          "remote_apply_p99_ms": 250,
+          "durable_notification_p95_ms": 2000,
+          "final_drain_seconds": 60
+        },
+        "minutes": [
+          {
+            "from_second": 0,
+            "to_second": 60,
+            "expected_arrivals": 12000,
+            "sent": 12000,
+            "eventually_accepted": 12000,
+            "remote_apply_p95_ms": 36.96925800000099,
+            "remote_apply_p99_ms": 61.17194400000153,
+            "durable_notification_p95_ms": 993.2533679999979,
+            "evidence_complete": true,
+            "send_and_eventual_accept_counts_pass": true,
+            "slo_thresholds_pass": true
+          }
+        ],
+        "all_minute_numeric_checks_pass": true,
+        "final_drain_seconds": 0.3284371809999866,
+        "final_drain_le_60_seconds": true,
+        "backlog_trend_review_still_required": true,
+        "interpretation": "Necessary numeric checks only. Review backlog growth, freshness, driver validity, correctness and cleanup before progressing."
+      },
+      "reported_minute_windows_unchanged": [
+        {
+          "fromSecond": 0,
+          "toSecond": 60,
+          "sent": 12000,
+          "accepted": 12000,
+          "receiptMs": {
+            "samples": 12000,
+            "p50": 5.7169729999950505,
+            "p95": 20.073319999999512,
+            "p99": 37.01903999999922,
+            "max": 85.08301299999584
+          },
+          "remoteApplyMs": {
+            "samples": 1188000,
+            "p50": 14.368394000004628,
+            "p95": 36.96925800000099,
+            "p99": 61.17194400000153,
+            "max": 177.40965599999618
+          },
+          "durableMs": {
+            "samples": 12000,
+            "p50": 527.7292039999957,
+            "p95": 993.2533679999979,
+            "p99": 1038.1022830000002,
+            "max": 1112.0544360000058
+          },
+          "scheduleDelayMs": {
+            "samples": 12000,
+            "p50": 2.4193630000008852,
+            "p95": 13.15515000000596,
+            "p99": 24.762377000000924,
+            "max": 85.60809900000459
+          }
+        }
+      ],
+      "metric_minute_summaries": [
+        {
+          "period": 0,
+          "from_second": 0,
+          "to_second": 60,
+          "scrapes": 60,
+          "first_scrape_second": 0.1685108529999999,
+          "last_scrape_second": 59.348877078,
+          "maximum_scrape_gap_seconds": 1.1027176959999991,
+          "nodes": [
+            {
+              "node_index": 0,
+              "node_pid": 593,
+              "gauges": {
+                "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 6.0,
+                  "p95": 187.0,
+                  "max": 202.0,
+                  "last": 27.0
+                },
+                "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 5.0,
+                  "max": 6.0,
+                  "last": 2.0
+                },
+                "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"cancelled\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"degraded\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"failed\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"pending\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"rebuilding\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"resolved\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_sample_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.273963797,
+                  "p95": 28.258027543,
+                  "max": 29.385046234,
+                  "last": 14.403018754
+                },
+                "ccw_document_store_sample_success{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 1.0,
+                  "p95": 1.0,
+                  "max": 1.0,
+                  "last": 1.0
+                },
+                "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 1723.0,
+                  "max": 1723.0,
+                  "last": 1496.0
+                },
+                "ccw_document_watermark_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.000132976,
+                  "p95": 0.016854897,
+                  "max": 0.035331294,
+                  "last": 0.002901599
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"presence\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"sync\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 1.0,
+                  "max": 1.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"write\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 1.0,
+                  "last": 0.0
+                },
+                "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 129.0,
+                  "max": 172.0,
+                  "last": 0.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Eden Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 31457280.0,
+                  "max": 33554432.0,
+                  "last": 19922944.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Old Gen\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 51242224.0,
+                  "p95": 53403096.0,
+                  "max": 53901456.0,
+                  "last": 53347592.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Survivor Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 66672.0,
+                  "p95": 679728.0,
+                  "max": 2266920.0,
+                  "last": 165640.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"CodeCache\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 13580032.0,
+                  "p95": 17373440.0,
+                  "max": 17726720.0,
+                  "last": 17726720.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Compressed Class Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 11011016.0,
+                  "p95": 11023688.0,
+                  "max": 11023688.0,
+                  "last": 11023688.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Metaspace\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 86073088.0,
+                  "p95": 87358672.0,
+                  "max": 87397168.0,
+                  "last": 87397168.0
+                }
+              },
+              "gc_counters": {
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 166,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 2.0,
+                    "p95": 3.0,
+                    "max": 4.0,
+                    "last": 3.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.478,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0020000000000000018,
+                    "p95": 0.015,
+                    "max": 0.020000000000000004,
+                    "last": 0.015999999999999903
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                }
+              }
+            },
+            {
+              "node_index": 1,
+              "node_pid": 671,
+              "gauges": {
+                "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 1.0,
+                  "p95": 188.0,
+                  "max": 205.0,
+                  "last": 26.0
+                },
+                "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 5.0,
+                  "max": 8.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"cancelled\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"degraded\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"failed\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"pending\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"rebuilding\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"resolved\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_sample_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.079527329,
+                  "p95": 28.089291211,
+                  "max": 29.995879733,
+                  "last": 9.101975172
+                },
+                "ccw_document_store_sample_success{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 1.0,
+                  "p95": 1.0,
+                  "max": 1.0,
+                  "last": 1.0
+                },
+                "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 873.0,
+                  "max": 873.0,
+                  "last": 428.0
+                },
+                "ccw_document_watermark_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.000307204,
+                  "p95": 0.023387592,
+                  "max": 0.042097258,
+                  "last": 0.008742666
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"presence\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"sync\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 1.0,
+                  "max": 1.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"write\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 1.0,
+                  "last": 0.0
+                },
+                "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 0.0,
+                  "p95": 129.0,
+                  "max": 172.0,
+                  "last": 0.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Eden Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 1048576.0,
+                  "p95": 31457280.0,
+                  "max": 33554432.0,
+                  "last": 1048576.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Old Gen\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 51433216.0,
+                  "p95": 53062776.0,
+                  "max": 53112312.0,
+                  "last": 53112312.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Survivor Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 35312.0,
+                  "p95": 791824.0,
+                  "max": 1871176.0,
+                  "last": 445048.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"CodeCache\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 13495424.0,
+                  "p95": 16818816.0,
+                  "max": 17523072.0,
+                  "last": 16940800.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Compressed Class Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 10987480.0,
+                  "p95": 11024368.0,
+                  "max": 11024368.0,
+                  "last": 11024368.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Metaspace\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 60,
+                  "min": 85982768.0,
+                  "p95": 87322256.0,
+                  "max": 87371560.0,
+                  "last": 87371560.0
+                }
+              },
+              "gc_counters": {
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 164,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 2.0,
+                    "p95": 3.0,
+                    "max": 4.0,
+                    "last": 2.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 2,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 1.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.497,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0030000000000000027,
+                    "p95": 0.014999999999999986,
+                    "max": 0.016999999999999987,
+                    "last": 0.008000000000000007
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.004999999999999999,
+                  "scrape_increment_distribution": {
+                    "samples": 60,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.002999999999999999,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                }
+              }
+            }
+          ],
+          "worst_node_per_scrape": {
+            "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 6.0,
+              "p95": 189.0,
+              "max": 205.0,
+              "last": 27.0
+            },
+            "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 6.0,
+              "max": 8.0,
+              "last": 2.0
+            },
+            "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"cancelled\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"degraded\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"failed\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"pending\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"rebuilding\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"resolved\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_sample_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 5.379547156,
+              "p95": 29.077818861,
+              "max": 29.995879733,
+              "last": 14.403018754
+            },
+            "ccw_document_store_sample_success{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 1.0,
+              "p95": 1.0,
+              "max": 1.0,
+              "last": 1.0
+            },
+            "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 1723.0,
+              "max": 1723.0,
+              "last": 1496.0
+            },
+            "ccw_document_watermark_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 0.001815883,
+              "p95": 0.025607454,
+              "max": 0.042097258,
+              "last": 0.008742666
+            },
+            "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"presence\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"sync\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 1.0,
+              "max": 1.0,
+              "last": 0.0
+            },
+            "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"write\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 1.0,
+              "max": 1.0,
+              "last": 0.0
+            },
+            "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 0.0,
+              "p95": 129.0,
+              "max": 172.0,
+              "last": 0.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Eden Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 1048576.0,
+              "p95": 32505856.0,
+              "max": 33554432.0,
+              "last": 19922944.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Old Gen\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 51433216.0,
+              "p95": 53403096.0,
+              "max": 53901456.0,
+              "last": 53347592.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Survivor Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 66672.0,
+              "p95": 817976.0,
+              "max": 2266920.0,
+              "last": 445048.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"CodeCache\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 13705216.0,
+              "p95": 17499648.0,
+              "max": 17726720.0,
+              "last": 17726720.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Compressed Class Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 11011016.0,
+              "p95": 11024368.0,
+              "max": 11024368.0,
+              "last": 11024368.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Metaspace\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 60,
+              "min": 86073088.0,
+              "p95": 87358672.0,
+              "max": 87397168.0,
+              "last": 87397168.0
+            }
+          }
+        },
+        {
+          "period": "drain",
+          "from_second": 60,
+          "to_second": 60.74314545700001,
+          "scrapes": 2,
+          "first_scrape_second": 60.71938429000001,
+          "last_scrape_second": 60.74314545700001,
+          "maximum_scrape_gap_seconds": 0.023761167000003525,
+          "nodes": [
+            {
+              "node_index": 0,
+              "node_pid": 593,
+              "gauges": {
+                "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"cancelled\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"degraded\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"failed\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"pending\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"rebuilding\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"resolved\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_sample_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 15.40290293,
+                  "p95": 15.813692612,
+                  "max": 15.813692612,
+                  "last": 15.813692612
+                },
+                "ccw_document_store_sample_success{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 1.0,
+                  "p95": 1.0,
+                  "max": 1.0,
+                  "last": 1.0
+                },
+                "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 1496.0,
+                  "p95": 1496.0,
+                  "max": 1496.0,
+                  "last": 1496.0
+                },
+                "ccw_document_watermark_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.04529672,
+                  "p95": 0.055486242,
+                  "max": 0.055486242,
+                  "last": 0.055486242
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"presence\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"sync\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"write\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Eden Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 16777216.0,
+                  "p95": 18874368.0,
+                  "max": 18874368.0,
+                  "last": 18874368.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Old Gen\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 53351720.0,
+                  "p95": 53351720.0,
+                  "max": 53351720.0,
+                  "last": 53351720.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Survivor Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 85352.0,
+                  "p95": 85352.0,
+                  "max": 85352.0,
+                  "last": 85352.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"CodeCache\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 17799040.0,
+                  "p95": 17808128.0,
+                  "max": 17808128.0,
+                  "last": 17808128.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Compressed Class Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 11023688.0,
+                  "p95": 11023688.0,
+                  "max": 11023688.0,
+                  "last": 11023688.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Metaspace\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 87399408.0,
+                  "p95": 87399408.0,
+                  "max": 87399408.0,
+                  "last": 87399408.0
+                }
+              },
+              "gc_counters": {
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 2,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 2.0,
+                    "max": 2.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0050000000000000044,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0050000000000000044,
+                    "max": 0.0050000000000000044,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                }
+              }
+            },
+            {
+              "node_index": 1,
+              "node_pid": 671,
+              "gauges": {
+                "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"cancelled\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"degraded\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"failed\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"pending\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"rebuilding\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"resolved\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_store_sample_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 10.100624911,
+                  "p95": 10.51196318,
+                  "max": 10.51196318,
+                  "last": 10.51196318
+                },
+                "ccw_document_store_sample_success{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 1.0,
+                  "p95": 1.0,
+                  "max": 1.0,
+                  "last": 1.0
+                },
+                "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 428.0,
+                  "p95": 428.0,
+                  "max": 428.0,
+                  "last": 428.0
+                },
+                "ccw_document_watermark_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.025397179,
+                  "p95": 0.035953965,
+                  "max": 0.035953965,
+                  "last": 0.035953965
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"presence\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"sync\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"write\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0,
+                  "last": 0.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Eden Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 17825792.0,
+                  "p95": 18874368.0,
+                  "max": 18874368.0,
+                  "last": 18874368.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Old Gen\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 53112312.0,
+                  "p95": 53112312.0,
+                  "max": 53112312.0,
+                  "last": 53112312.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Survivor Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 457344.0,
+                  "p95": 457344.0,
+                  "max": 457344.0,
+                  "last": 457344.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"CodeCache\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 16798336.0,
+                  "p95": 16800640.0,
+                  "max": 16800640.0,
+                  "last": 16800640.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Compressed Class Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 11024368.0,
+                  "p95": 11024368.0,
+                  "max": 11024368.0,
+                  "last": 11024368.0
+                },
+                "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Metaspace\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "samples": 2,
+                  "min": 87371560.0,
+                  "p95": 87371560.0,
+                  "max": 87371560.0,
+                  "last": 87371560.0
+                }
+              },
+              "gc_counters": {
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 1,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 1.0,
+                    "max": 1.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_count{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"CodeCache GC Threshold\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Evacuation Pause\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0020000000000000018,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0020000000000000018,
+                    "max": 0.0020000000000000018,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                },
+                "jvm_gc_pause_seconds_sum{action=\"end of minor GC\",application=\"collaboration-service\",cause=\"G1 Humongous Allocation\",gc=\"G1 Young Generation\",scope=\"it-e05fe16a-5cac-42\"}": {
+                  "total_observed_increment": 0.0,
+                  "scrape_increment_distribution": {
+                    "samples": 2,
+                    "min": 0.0,
+                    "p95": 0.0,
+                    "max": 0.0,
+                    "last": 0.0
+                  },
+                  "counter_resets": 0
+                }
+              }
+            }
+          ],
+          "worst_node_per_scrape": {
+            "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"cancelled\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"degraded\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"failed\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"pending\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"rebuilding\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",status=\"resolved\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_store_sample_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 15.40290293,
+              "p95": 15.813692612,
+              "max": 15.813692612,
+              "last": 15.813692612
+            },
+            "ccw_document_store_sample_success{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 1.0,
+              "p95": 1.0,
+              "max": 1.0,
+              "last": 1.0
+            },
+            "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 1496.0,
+              "p95": 1496.0,
+              "max": 1496.0,
+              "last": 1496.0
+            },
+            "ccw_document_watermark_age_seconds{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 0.04529672,
+              "p95": 0.055486242,
+              "max": 0.055486242,
+              "last": 0.055486242
+            },
+            "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"presence\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"sync\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_worker_queued{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\",worker=\"write\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 0.0,
+              "p95": 0.0,
+              "max": 0.0,
+              "last": 0.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Eden Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 17825792.0,
+              "p95": 18874368.0,
+              "max": 18874368.0,
+              "last": 18874368.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Old Gen\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 53351720.0,
+              "p95": 53351720.0,
+              "max": 53351720.0,
+              "last": 53351720.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"heap\",id=\"G1 Survivor Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 457344.0,
+              "p95": 457344.0,
+              "max": 457344.0,
+              "last": 457344.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"CodeCache\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 17799040.0,
+              "p95": 17808128.0,
+              "max": 17808128.0,
+              "last": 17808128.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Compressed Class Space\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 11024368.0,
+              "p95": 11024368.0,
+              "max": 11024368.0,
+              "last": 11024368.0
+            },
+            "jvm_memory_used_bytes{application=\"collaboration-service\",area=\"nonheap\",id=\"Metaspace\",scope=\"it-e05fe16a-5cac-42\"}": {
+              "samples": 2,
+              "min": 87399408.0,
+              "p95": 87399408.0,
+              "max": 87399408.0,
+              "last": 87399408.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "resource_minutes_from_supervisor_start": [
+    {
+      "from_supervisor_second": 0,
+      "to_supervisor_second": 60,
+      "sample_first_second": 0.002,
+      "sample_last_second": 59.139,
+      "samples": 60,
+      "tree_rss_mib": {
+        "samples": 60,
+        "min": 0.125,
+        "p95": 1745.31640625,
+        "max": 1757.19140625,
+        "last": 1757.19140625
+      },
+      "minimum_host_available_gib": 7.213050842285156,
+      "minimum_disk_free_gib": 25.257366180419922,
+      "maximum_tracked_processes": 33
+    },
+    {
+      "from_supervisor_second": 60,
+      "to_supervisor_second": 120,
+      "sample_first_second": 60.141,
+      "sample_last_second": 95.233,
+      "samples": 36,
+      "tree_rss_mib": {
+        "samples": 36,
+        "min": 0.0,
+        "p95": 1883.1953125,
+        "max": 1908.0390625,
+        "last": 0.0
+      },
+      "minimum_host_available_gib": 7.041492462158203,
+      "minimum_disk_free_gib": 25.226028442382812,
+      "maximum_tracked_processes": 33
+    }
+  ],
+  "data_minutes_from_lifecycle_start": [
+    {
+      "from_lifecycle_second": 0,
+      "to_lifecycle_second": 60,
+      "samples": 69,
+      "maximum_data_and_temp_mib": 54.58504772186279,
+      "largest_monitored_log_mib": 1.0711641311645508
+    },
+    {
+      "from_lifecycle_second": 60,
+      "to_lifecycle_second": 120,
+      "samples": 35,
+      "maximum_data_and_temp_mib": 76.38423538208008,
+      "largest_monitored_log_mib": 1.0711641311645508
+    }
+  ]
+}

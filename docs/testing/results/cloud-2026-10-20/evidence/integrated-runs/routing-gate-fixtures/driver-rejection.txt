@@ -1,0 +1,10 @@
+(node:56) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/scripts/cluster-load.mjs:14
+  throw new Error('Requested routing requires verified router readiness; refusing direct fallback');
+        ^
+
+Error: Requested routing requires verified router readiness; refusing direct fallback
+    at file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/scripts/cluster-load.mjs:14:9
+
+Node.js v22.23.3

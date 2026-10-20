@@ -1,0 +1,23 @@
+{
+  "status" : "FAILED",
+  "startedAt" : "2026-10-20T15:09:41.693680507Z",
+  "scope" : "it-038d1b1b-7c53-49",
+  "parentPid" : 134,
+  "environment" : {
+    "os" : "Linux",
+    "java" : "21.0.12.1"
+  },
+  "scenario" : {
+    "coldDocumentInitialEditsPerWriter" : 5,
+    "childHeapMiB" : 384,
+    "childActiveProcessorCount" : 2,
+    "hotDocumentInitialEditsPerWriter" : 20,
+    "editsPerWriter" : 40,
+    "documents" : 4,
+    "initialConnections" : 8
+  },
+  "limitations" : [ "Separate application JVMs on one host; real shared Redis/PG/codec", "Controlled ticket/Core authorization; no gateway/Nacos/MQ or browser rendering load", "Closed-loop traffic; per-document delivery timings are diagnostic, not a capacity/SLA result", "Only the owned application child is killed; no Redis/PG/codec crash or storage HA claim", "Retry covers an accepted update replay, not an arbitrary network write with unknown acceptance" ],
+  "failureType" : "AssertionFailedError",
+  "cleanupCompleted" : true,
+  "finishedAt" : "2026-10-20T15:10:06.719197192Z"
+}

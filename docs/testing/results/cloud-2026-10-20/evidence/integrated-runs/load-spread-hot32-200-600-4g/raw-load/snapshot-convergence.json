@@ -1,0 +1,26 @@
+{
+  "status" : "PASSED",
+  "scope" : "it-b74048ec-330f-40",
+  "startedAt" : "2026-10-20T16:53:30.331709129Z",
+  "maximumSeconds" : 60,
+  "loadReportFinishedAt" : "2026-10-20T16:53:30.118Z",
+  "expectedUpdatesIncludingWarmup" : {
+    "10" : 121000
+  },
+  "observations" : [ {
+    "at" : "2026-10-20T16:53:30.348062241Z",
+    "elapsedSeconds" : 0.016434192,
+    "documents" : [ {
+      "documentId" : 10,
+      "snapshotSeq" : 121000,
+      "archivedSeq" : 121000,
+      "deleted" : false,
+      "recoveryId" : "0",
+      "nextSnapshotAt" : "2026-10-20T16:53:35.309070Z"
+    } ]
+  } ],
+  "nodePids" : [ 167, 245 ],
+  "method" : "Read-only PostgreSQL metadata; no forced compaction or deadline reset",
+  "finishedAt" : "2026-10-20T16:53:30.352792456Z",
+  "elapsedSeconds" : 0.021138048
+}

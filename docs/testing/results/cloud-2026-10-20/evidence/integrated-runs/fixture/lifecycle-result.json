@@ -1,0 +1,87 @@
+{
+  "status": "PASS",
+  "phase": "fixture",
+  "reason": null,
+  "cleanup_errors": [],
+  "injected_dependency_exit": null,
+  "expected_fixture_abort_observed": false,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 47628260,
+  "maximum_log_bytes": {
+    "redis.log": 1102,
+    "redis-health.log": 71,
+    "redis-identity.log": 700,
+    "initdb.log": 1090,
+    "postgres.log": 409,
+    "postgres-health.log": 70,
+    "postgres-identity.log": 115,
+    "createdb.log": 0,
+    "postgres-database.log": 25,
+    "codec.log": 700
+  },
+  "elapsed_seconds": 12.95,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 12,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 13,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-health",
+      "pid": 17,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 18,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 19,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 32,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-health",
+      "pid": 33,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 43,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 45,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 47,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 49,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 51,
+      "exit_code": 0
+    }
+  ]
+}

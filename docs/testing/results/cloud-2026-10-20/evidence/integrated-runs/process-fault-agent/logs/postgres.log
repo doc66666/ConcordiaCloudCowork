@@ -1,0 +1,11 @@
+2026-10-20 08:11:40.603 PDT [33] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-20 08:11:40.603 PDT [33] LOG:  listening on IPv4 address "127.0.0.1", port 15433
+2026-10-20 08:11:40.605 PDT [40] LOG:  database system was shut down at 2026-10-20 08:11:40 PDT
+2026-10-20 08:11:40.607 PDT [33] LOG:  database system is ready to accept connections
+2026-10-20 08:12:08.266 PDT [33] LOG:  received fast shutdown request
+2026-10-20 08:12:08.267 PDT [33] LOG:  aborting any active transactions
+2026-10-20 08:12:08.268 PDT [33] LOG:  background worker "logical replication launcher" (PID 43) exited with exit code 1
+2026-10-20 08:12:08.268 PDT [38] LOG:  shutting down
+2026-10-20 08:12:08.270 PDT [38] LOG:  checkpoint starting: shutdown immediate
+2026-10-20 08:12:08.402 PDT [38] LOG:  checkpoint complete: wrote 953 buffers (5.8%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.122 s, total=0.134 s; sync files=322, longest=0.002 s, average=0.001 s; distance=4504 kB, estimate=4504 kB; lsn=0/1B6C1D0, redo lsn=0/1B6C1D0
+2026-10-20 08:12:08.407 PDT [33] LOG:  database system is shut down

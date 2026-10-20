@@ -1,0 +1,1 @@
+{"pid":1098,"port":45173,"scope":"it-db2fa271-648d-43","configuration":{"archiveBatchSize":32,"writeQueueCapacity":64,"injectedFirstCodecDelayMs":0,"wakeupEnabled":true,"codecTransport":"apache-httpclient5","syncWorkers":4,"pollIntervalMs":100,"writeWorkers":4,"archiveMaxBatchBytes":1048576},"managementPort":39489}

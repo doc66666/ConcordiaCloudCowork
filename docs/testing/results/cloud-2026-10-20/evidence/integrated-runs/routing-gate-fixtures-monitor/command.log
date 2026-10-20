@@ -1,0 +1,5 @@
+valid PASS 0
+missing-router PASS 1
+missing-placement PASS 1
+wrong-placement PASS 1
+driver refuses missing router PASS

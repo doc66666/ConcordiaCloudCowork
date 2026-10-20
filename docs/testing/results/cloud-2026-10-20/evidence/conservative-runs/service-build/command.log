@@ -1,0 +1,509 @@
+RUN ['curl', '-fL', '--retry', '1', '--max-time', '240', 'https://download.redis.io/releases/redis-8.10.1.tar.gz', '-o', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-downloads/redis-8.10.1.tar.gz']
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0 99 20.5M   99 20.3M    0     0  4377k      0  0:00:04  0:00:04 --:--:-- 4376k100 20.5M  100 20.5M    0     0  4375k      0  0:00:04  0:00:04 --:--:-- 5529k
+RUN ['tar', '--no-same-owner', '-xf', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-downloads/redis-8.10.1.tar.gz', '--strip-components=1', '-C', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1']
+RUN ['curl', '-fL', '--retry', '1', '--max-time', '240', 'https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2', '-o', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-downloads/postgresql-18.6.tar.bz2']
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0100 21.5M  100 21.5M    0     0  4299k      0  0:00:05  0:00:05 --:--:-- 5346k
+RUN ['curl', '-fL', '--retry', '1', '--max-time', '240', 'https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2.sha256', '-o', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-downloads/postgresql-18.6.tar.bz2.sha256']
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0100    90  100    90    0     0     19      0  0:00:04  0:00:04 --:--:--    25
+RUN ['tar', '--no-same-owner', '-xf', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-downloads/postgresql-18.6.tar.bz2', '--strip-components=1', '-C', '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/postgresql-18.6']
+RUN ['make', '-j1', 'MALLOC=libc', 'BUILD_TLS=no', 'OPTIMIZATION=-O2', 'REDIS_CFLAGS=', 'REDIS_LDFLAGS=']
+==> Building main Redis (src/)
+make[1]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/src'
+    [34mCC[0m [33mMakefile.dep[0m
+rm -rf redis-server redis-sentinel redis-cli redis-benchmark redis-check-rdb redis-check-aof *.o *.gcda *.gcno *.gcov redis.info lcov-html Makefile.dep *.so
+rm -f threads_mngr.d memory_prefetch.d adlist.d quicklist.d ae.d anet.d dict.d ebuckets.d eventnotifier.d iothread.d mstr.d entry.d kvstore.d fwtree.d estore.d server.d sds.d zmalloc.d lzf_c.d lzf_d.d pqsort.d zipmap.d sha1.d ziplist.d release.d networking.d util.d object.d db.d replication.d rdb.d t_string.d t_list.d t_set.d t_zset.d t_hash.d t_array.d sparsearray.d config.d aof.d pubsub.d multi.d debug.d sort.d intset.d syncio.d cluster.d cluster_asm.d cluster_legacy.d cluster_slot_stats.d crc16.d endianconv.d slowlog.d eval.d bio.d rio.d rand.d memtest.d syscheck.d crcspeed.d crccombine.d crc64.d bitops.d sentinel.d notify.d setproctitle.d blocked.d hyperloglog.d latency.d sparkline.d redis-check-rdb.d redis-check-aof.d geo.d lazyfree.d module.d evict.d expire.d geohash.d geohash_helper.d childinfo.d defrag.d siphash.d rax.d t_stream.d listpack.d localtime.d lolwut.d lolwut5.d lolwut6.d lolwut8.d acl.d tracking.d socket.d tls.d sha256.d timeout.d setcpuaffinity.d monotonic.d mt19937-64.d resp_parser.d call_reply.d script_lua.d script.d functions.d function_lua.d commands.d strl.d connection.d unix.d logreqres.d keymeta.d chk.d hotkeys.d gcra.d vector.d fast_float_strtod.d client_comp.d hnsw.d vset.d vset_config.d anet.d adlist.d dict.d redis-cli.d zmalloc.d release.d ae.d redisassert.d crcspeed.d crccombine.d crc64.d siphash.d crc16.d monotonic.d cli_common.d mt19937-64.d strl.d cli_commands.d ae.d anet.d redis-benchmark.d adlist.d dict.d zmalloc.d redisassert.d release.d crcspeed.d crccombine.d crc64.d siphash.d crc16.d monotonic.d cli_common.d mt19937-64.d strl.d
+(cd ../tests/modules && make clean)
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/tests/modules'
+rm -f commandfilter.so basics.so testrdb.so fork.so infotest.so propagate.so misc.so hooks.so blockonkeys.so blockonbackground.so scan.so datatype.so datatype2.so auth.so keyspace_events.so blockedclient.so getkeys.so getchannels.so test_lazyfree.so timer.so defragtest.so keyspecs.so hash.so zset.so stream.so mallocsize.so aclcheck.so list.so subcommands.so reply.so cmdintrospection.so eventloop.so moduleconfigs.so moduleconfigstwo.so publish.so usercall.so postnotifications.so moduleauthtwo.so rdbloadsave.so crash.so internalsecret.so configaccess.so test_keymeta.so keymeta_notify.so postnotifications_perkey_metadata.so atomicslotmigration.so cluster_topology.so commandfilter.xo basics.xo testrdb.xo fork.xo infotest.xo propagate.xo misc.xo hooks.xo blockonkeys.xo blockonbackground.xo scan.xo datatype.xo datatype2.xo auth.xo keyspace_events.xo blockedclient.xo getkeys.xo getchannels.xo test_lazyfree.xo timer.xo defragtest.xo keyspecs.xo hash.xo zset.xo stream.xo mallocsize.xo aclcheck.xo list.xo subcommands.xo reply.xo cmdintrospection.xo eventloop.xo moduleconfigs.xo moduleconfigstwo.xo publish.xo usercall.xo postnotifications.xo moduleauthtwo.xo rdbloadsave.xo crash.xo internalsecret.xo configaccess.xo test_keymeta.xo keymeta_notify.xo postnotifications_perkey_metadata.xo atomicslotmigration.xo cluster_topology.xo
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/tests/modules'
+(cd ../deps && make distclean)
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps'
+(cd hiredis && make clean) > /dev/null || true
+(cd linenoise && make clean) > /dev/null || true
+(cd lua && make clean) > /dev/null || true
+(cd jemalloc && [ -f Makefile ] && make distclean) > /dev/null || true
+(cd hdr_histogram && make clean) > /dev/null || true
+(cd fpconv && make clean) > /dev/null || true
+(cd tre && make clean) > /dev/null || true
+(cd xxhash && make clean) > /dev/null || true
+(rm -f .make-*)
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps'
+(cd modules && make clean)
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/src/modules'
+rm -rf *.xo *.so
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/src/modules'
+(cd ../tests/modules && make clean)
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/tests/modules'
+rm -f commandfilter.so basics.so testrdb.so fork.so infotest.so propagate.so misc.so hooks.so blockonkeys.so blockonbackground.so scan.so datatype.so datatype2.so auth.so keyspace_events.so blockedclient.so getkeys.so getchannels.so test_lazyfree.so timer.so defragtest.so keyspecs.so hash.so zset.so stream.so mallocsize.so aclcheck.so list.so subcommands.so reply.so cmdintrospection.so eventloop.so moduleconfigs.so moduleconfigstwo.so publish.so usercall.so postnotifications.so moduleauthtwo.so rdbloadsave.so crash.so internalsecret.so configaccess.so test_keymeta.so keymeta_notify.so postnotifications_perkey_metadata.so atomicslotmigration.so cluster_topology.so commandfilter.xo basics.xo testrdb.xo fork.xo infotest.xo propagate.xo misc.xo hooks.xo blockonkeys.xo blockonbackground.xo scan.xo datatype.xo datatype2.xo auth.xo keyspace_events.xo blockedclient.xo getkeys.xo getchannels.xo test_lazyfree.xo timer.xo defragtest.xo keyspecs.xo hash.xo zset.xo stream.xo mallocsize.xo aclcheck.xo list.xo subcommands.xo reply.xo cmdintrospection.xo eventloop.xo moduleconfigs.xo moduleconfigstwo.xo publish.xo usercall.xo postnotifications.xo moduleauthtwo.xo rdbloadsave.xo crash.xo internalsecret.xo configaccess.xo test_keymeta.xo keymeta_notify.xo postnotifications_perkey_metadata.xo atomicslotmigration.xo cluster_topology.xo
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/tests/modules'
+(rm -f .make-*)
+echo STD=-pedantic -DREDIS_STATIC='' -std=gnu11 >> .make-settings
+echo WARN=-Wall -W -Wno-missing-field-initializers -Werror=deprecated-declarations -Wstrict-prototypes >> .make-settings
+echo OPT=-O2 >> .make-settings
+echo MALLOC=libc >> .make-settings
+echo BUILD_TLS=no >> .make-settings
+echo BUILD_COMPRESSION= >> .make-settings
+echo USE_SYSTEMD= >> .make-settings
+echo CFLAGS= >> .make-settings
+echo LDFLAGS= >> .make-settings
+echo REDIS_CFLAGS= >> .make-settings
+echo REDIS_LDFLAGS= >> .make-settings
+echo PREV_FINAL_CFLAGS=-pedantic -DREDIS_STATIC='' -std=gnu11 -Wall -W -Wno-missing-field-initializers -Werror=deprecated-declarations -Wstrict-prototypes -O2 -g -ggdb   -I../deps/hiredis -I../deps/linenoise -I../deps/lua/src -I../deps/hdr_histogram -I../deps/fpconv -I../deps/xxhash -DINCLUDE_VEC_SETS=1 >> .make-settings
+echo PREV_FINAL_LDFLAGS= -O2  -g -ggdb -rdynamic >> .make-settings
+(cd ../deps && make hiredis linenoise lua hdr_histogram fpconv xxhash tre ENABLE_LTO="")
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps'
+(cd hiredis && make clean) > /dev/null || true
+(cd linenoise && make clean) > /dev/null || true
+(cd lua && make clean) > /dev/null || true
+(cd jemalloc && [ -f Makefile ] && make distclean) > /dev/null || true
+(cd hdr_histogram && make clean) > /dev/null || true
+(cd fpconv && make clean) > /dev/null || true
+(cd tre && make clean) > /dev/null || true
+(cd xxhash && make clean) > /dev/null || true
+(rm -f .make-*)
+(echo "" > .make-cflags)
+(echo "" > .make-ldflags)
+[32;1mMAKE[0m [37;1mhiredis[0m
+cd hiredis && make static  HIREDIS_CFLAGS="" HIREDIS_LDFLAGS=""
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/hiredis'
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic alloc.c
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic net.c
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic hiredis.c
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic sds.c
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic async.c
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic read.c
+cc -std=c99 -c -O2 -fPIC   -Wall -Wextra -Werror -Wstrict-prototypes -Wwrite-strings -Wno-missing-field-initializers -g -ggdb   -pedantic sockcompat.c
+ar rcs libhiredis.a alloc.o net.o hiredis.o sds.o async.o read.o sockcompat.o
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/hiredis'
+[32;1mMAKE[0m [37;1mlinenoise[0m
+cd linenoise && make CFLAGS="" LDFLAGS=""
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/linenoise'
+cc  -Wall -Os -g  -c linenoise.c
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/linenoise'
+[32;1mMAKE[0m [37;1mlua[0m
+cd lua/src && make all CFLAGS="-Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2 " MYLDFLAGS="" AR="ar rc"
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/lua/src'
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lapi.o lapi.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lcode.o lcode.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ldebug.o ldebug.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ldo.o ldo.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ldump.o ldump.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lfunc.o lfunc.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lgc.o lgc.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o llex.o llex.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lmem.o lmem.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lobject.o lobject.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lopcodes.o lopcodes.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lparser.o lparser.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lstate.o lstate.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lstring.o lstring.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ltable.o ltable.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ltm.o ltm.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lundump.o lundump.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lvm.o lvm.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lzio.o lzio.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o strbuf.o strbuf.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o fpconv.o fpconv.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lauxlib.o lauxlib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lbaselib.o lbaselib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ldblib.o ldblib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o liolib.o liolib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lmathlib.o lmathlib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o loslib.o loslib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o ltablib.o ltablib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lstrlib.o lstrlib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o loadlib.o loadlib.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o linit.o linit.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lua_cjson.o lua_cjson.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lua_struct.o lua_struct.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lua_cmsgpack.o lua_cmsgpack.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lua_bit.o lua_bit.c
+ar rc liblua.a lapi.o lcode.o ldebug.o ldo.o ldump.o lfunc.o lgc.o llex.o lmem.o lobject.o lopcodes.o lparser.o lstate.o lstring.o ltable.o ltm.o lundump.o lvm.o lzio.o strbuf.o fpconv.o lauxlib.o lbaselib.o ldblib.o liolib.o lmathlib.o loslib.o ltablib.o lstrlib.o loadlib.o linit.o lua_cjson.o lua_struct.o lua_cmsgpack.o lua_bit.o	# DLL needs all object files
+ranlib liblua.a
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o lua.o lua.c
+cc -o lua  lua.o liblua.a -lm 
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o luac.o luac.c
+cc -Wall -DLUA_ANSI -DENABLE_CJSON_GLOBAL -DREDIS_STATIC='' -DLUA_USE_MKSTEMP  -O2    -c -o print.o print.c
+cc -o luac  luac.o print.o liblua.a -lm 
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/lua/src'
+[32;1mMAKE[0m [37;1mhdr_histogram[0m
+cd hdr_histogram && make CFLAGS="" LDFLAGS=""
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/hdr_histogram'
+cc -std=c99 -Wall -Os -g  -DHDR_MALLOC_INCLUDE=\"hdr_redis_malloc.h\" -c  hdr_histogram.c 
+ar rcs libhdrhistogram.a hdr_histogram.o
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/hdr_histogram'
+[32;1mMAKE[0m [37;1mfpconv[0m
+cd fpconv && make CFLAGS="" LDFLAGS=""
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/fpconv'
+cc  -Wall -Os -g  -c  fpconv_dtoa.c 
+ar rcs libfpconv.a fpconv_dtoa.o
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/fpconv'
+[32;1mMAKE[0m [37;1mxxhash[0m
+cd xxhash && make lib CFLAGS="-fPIC " LDFLAGS=""
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/xxhash'
+CC cachedObjs/cee95438bb00e2e4aa839cc218a8a515/xxhash.o
+AR cachedObjs/cee95438bb00e2e4aa839cc218a8a515/libxxhash.a
+CC cachedObjs/7ec56b87b019ae6787084253027bf7f8/xxhash.o
+LD cachedObjs/7ec56b87b019ae6787084253027bf7f8/libxxhash.so.0.8.3
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/xxhash'
+[32;1mMAKE[0m [37;1mtre[0m
+cd tre && make CFLAGS="" LDFLAGS=""
+make[3]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/tre'
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/regcomp.o lib/regcomp.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/regerror.o lib/regerror.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/regexec.o lib/regexec.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-ast.o lib/tre-ast.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-compile.o lib/tre-compile.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-filter.o lib/tre-filter.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-match-backtrack.o lib/tre-match-backtrack.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-match-parallel.o lib/tre-match-parallel.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-mem.o lib/tre-mem.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-parse.o lib/tre-parse.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/tre-stack.o lib/tre-stack.c
+cc -std=c99 -Wall -Os -g  -DTRE_REGEX_T_FIELD=value -Ilocal_includes -Ilib -c -o lib/xmalloc.o lib/xmalloc.c
+ar rcs libtre.a lib/regcomp.o lib/regerror.o lib/regexec.o lib/tre-ast.o lib/tre-compile.o lib/tre-filter.o lib/tre-match-backtrack.o lib/tre-match-parallel.o lib/tre-mem.o lib/tre-parse.o lib/tre-stack.o lib/xmalloc.o
+make[3]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps/tre'
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/deps'
+    [34mCC[0m [33mthreads_mngr.o[0m
+    [34mCC[0m [33mmemory_prefetch.o[0m
+    [34mCC[0m [33madlist.o[0m
+    [34mCC[0m [33mquicklist.o[0m
+    [34mCC[0m [33mae.o[0m
+    [34mCC[0m [33manet.o[0m
+    [34mCC[0m [33mdict.o[0m
+    [34mCC[0m [33mebuckets.o[0m
+    [34mCC[0m [33meventnotifier.o[0m
+    [34mCC[0m [33miothread.o[0m
+    [34mCC[0m [33mmstr.o[0m
+    [34mCC[0m [33mentry.o[0m
+    [34mCC[0m [33mkvstore.o[0m
+    [34mCC[0m [33mfwtree.o[0m
+    [34mCC[0m [33mestore.o[0m
+    [34mCC[0m [33mserver.o[0m
+    [34mCC[0m [33msds.o[0m
+    [34mCC[0m [33mzmalloc.o[0m
+    [34mCC[0m [33mlzf_c.o[0m
+    [34mCC[0m [33mlzf_d.o[0m
+    [34mCC[0m [33mpqsort.o[0m
+    [34mCC[0m [33mzipmap.o[0m
+    [34mCC[0m [33msha1.o[0m
+    [34mCC[0m [33mziplist.o[0m
+    [34mCC[0m [33mrelease.o[0m
+    [34mCC[0m [33mnetworking.o[0m
+    [34mCC[0m [33mutil.o[0m
+    [34mCC[0m [33mobject.o[0m
+    [34mCC[0m [33mdb.o[0m
+    [34mCC[0m [33mreplication.o[0m
+    [34mCC[0m [33mrdb.o[0m
+    [34mCC[0m [33mt_string.o[0m
+    [34mCC[0m [33mt_list.o[0m
+    [34mCC[0m [33mt_set.o[0m
+    [34mCC[0m [33mt_zset.o[0m
+    [34mCC[0m [33mt_hash.o[0m
+    [34mCC[0m [33mt_array.o[0m
+    [34mCC[0m [33msparsearray.o[0m
+    [34mCC[0m [33mconfig.o[0m
+    [34mCC[0m [33maof.o[0m
+    [34mCC[0m [33mpubsub.o[0m
+    [34mCC[0m [33mmulti.o[0m
+    [34mCC[0m [33mdebug.o[0m
+    [34mCC[0m [33msort.o[0m
+    [34mCC[0m [33mintset.o[0m
+    [34mCC[0m [33msyncio.o[0m
+    [34mCC[0m [33mcluster.o[0m
+    [34mCC[0m [33mcluster_asm.o[0m
+    [34mCC[0m [33mcluster_legacy.o[0m
+    [34mCC[0m [33mcluster_slot_stats.o[0m
+    [34mCC[0m [33mcrc16.o[0m
+    [34mCC[0m [33mendianconv.o[0m
+    [34mCC[0m [33mslowlog.o[0m
+    [34mCC[0m [33meval.o[0m
+    [34mCC[0m [33mbio.o[0m
+    [34mCC[0m [33mrio.o[0m
+    [34mCC[0m [33mrand.o[0m
+    [34mCC[0m [33mmemtest.o[0m
+    [34mCC[0m [33msyscheck.o[0m
+    [34mCC[0m [33mcrcspeed.o[0m
+    [34mCC[0m [33mcrccombine.o[0m
+    [34mCC[0m [33mcrc64.o[0m
+    [34mCC[0m [33mbitops.o[0m
+    [34mCC[0m [33msentinel.o[0m
+    [34mCC[0m [33mnotify.o[0m
+    [34mCC[0m [33msetproctitle.o[0m
+    [34mCC[0m [33mblocked.o[0m
+    [34mCC[0m [33mhyperloglog.o[0m
+    [34mCC[0m [33mlatency.o[0m
+    [34mCC[0m [33msparkline.o[0m
+    [34mCC[0m [33mredis-check-rdb.o[0m
+    [34mCC[0m [33mredis-check-aof.o[0m
+    [34mCC[0m [33mgeo.o[0m
+    [34mCC[0m [33mlazyfree.o[0m
+    [34mCC[0m [33mmodule.o[0m
+    [34mCC[0m [33mevict.o[0m
+    [34mCC[0m [33mexpire.o[0m
+    [34mCC[0m [33mgeohash.o[0m
+    [34mCC[0m [33mgeohash_helper.o[0m
+    [34mCC[0m [33mchildinfo.o[0m
+    [34mCC[0m [33mdefrag.o[0m
+    [34mCC[0m [33msiphash.o[0m
+    [34mCC[0m [33mrax.o[0m
+    [34mCC[0m [33mt_stream.o[0m
+    [34mCC[0m [33mlistpack.o[0m
+    [34mCC[0m [33mlocaltime.o[0m
+    [34mCC[0m [33mlolwut.o[0m
+    [34mCC[0m [33mlolwut5.o[0m
+    [34mCC[0m [33mlolwut6.o[0m
+    [34mCC[0m [33mlolwut8.o[0m
+    [34mCC[0m [33macl.o[0m
+    [34mCC[0m [33mtracking.o[0m
+    [34mCC[0m [33msocket.o[0m
+    [34mCC[0m [33mtls.o[0m
+    [34mCC[0m [33msha256.o[0m
+    [34mCC[0m [33mtimeout.o[0m
+    [34mCC[0m [33msetcpuaffinity.o[0m
+    [34mCC[0m [33mmonotonic.o[0m
+    [34mCC[0m [33mmt19937-64.o[0m
+    [34mCC[0m [33mresp_parser.o[0m
+    [34mCC[0m [33mcall_reply.o[0m
+    [34mCC[0m [33mscript_lua.o[0m
+    [34mCC[0m [33mscript.o[0m
+    [34mCC[0m [33mfunctions.o[0m
+    [34mCC[0m [33mfunction_lua.o[0m
+    [34mCC[0m [33mcommands.o[0m
+    [34mCC[0m [33mstrl.o[0m
+    [34mCC[0m [33mconnection.o[0m
+    [34mCC[0m [33munix.o[0m
+    [34mCC[0m [33mlogreqres.o[0m
+    [34mCC[0m [33mkeymeta.o[0m
+    [34mCC[0m [33mchk.o[0m
+    [34mCC[0m [33mhotkeys.o[0m
+    [34mCC[0m [33mgcra.o[0m
+    [34mCC[0m [33mvector.o[0m
+    [34mCC[0m [33mfast_float_strtod.o[0m
+    [34mCC[0m [33mclient_comp.o[0m
+    [34mCC[0m [33mhnsw.o[0m
+    [34mCC[0m [33mvset.o[0m
+    [34mCC[0m [33mvset_config.o[0m
+    [34;1mLINK[0m [37;1mredis-server[0m
+    [34;1mINSTALL[0m [37;1mredis-sentinel[0m
+    [34mCC[0m [33mredis-cli.o[0m
+    [34mCC[0m [33mredisassert.o[0m
+    [34mCC[0m [33mcli_common.o[0m
+    [34mCC[0m [33mcli_commands.o[0m
+    [34;1mLINK[0m [37;1mredis-cli[0m
+    [34mCC[0m [33mredis-benchmark.o[0m
+    [34;1mLINK[0m [37;1mredis-benchmark[0m
+    [34;1mINSTALL[0m [37;1mredis-check-rdb[0m
+    [34;1mINSTALL[0m [37;1mredis-check-aof[0m
+make -C ../tests/modules
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/tests/modules'
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c commandfilter.c -o commandfilter.xo
+gcc -o commandfilter.so commandfilter.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c basics.c -o basics.xo
+gcc -o basics.so basics.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c testrdb.c -o testrdb.xo
+gcc -o testrdb.so testrdb.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c fork.c -o fork.xo
+gcc -o fork.so fork.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c infotest.c -o infotest.xo
+gcc -o infotest.so infotest.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c propagate.c -o propagate.xo
+gcc -o propagate.so propagate.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c misc.c -o misc.xo
+gcc -o misc.so misc.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c hooks.c -o hooks.xo
+gcc -o hooks.so hooks.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c blockonkeys.c -o blockonkeys.xo
+gcc -o blockonkeys.so blockonkeys.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c blockonbackground.c -o blockonbackground.xo
+gcc -o blockonbackground.so blockonbackground.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c scan.c -o scan.xo
+gcc -o scan.so scan.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c datatype.c -o datatype.xo
+gcc -o datatype.so datatype.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c datatype2.c -o datatype2.xo
+gcc -o datatype2.so datatype2.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c auth.c -o auth.xo
+gcc -o auth.so auth.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c keyspace_events.c -o keyspace_events.xo
+gcc -o keyspace_events.so keyspace_events.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c blockedclient.c -o blockedclient.xo
+gcc -o blockedclient.so blockedclient.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c getkeys.c -o getkeys.xo
+gcc -o getkeys.so getkeys.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c getchannels.c -o getchannels.xo
+gcc -o getchannels.so getchannels.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c test_lazyfree.c -o test_lazyfree.xo
+gcc -o test_lazyfree.so test_lazyfree.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c timer.c -o timer.xo
+gcc -o timer.so timer.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c defragtest.c -o defragtest.xo
+gcc -o defragtest.so defragtest.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c keyspecs.c -o keyspecs.xo
+gcc -o keyspecs.so keyspecs.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c hash.c -o hash.xo
+gcc -o hash.so hash.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c zset.c -o zset.xo
+gcc -o zset.so zset.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c stream.c -o stream.xo
+gcc -o stream.so stream.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c mallocsize.c -o mallocsize.xo
+gcc -o mallocsize.so mallocsize.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c aclcheck.c -o aclcheck.xo
+gcc -o aclcheck.so aclcheck.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c list.c -o list.xo
+gcc -o list.so list.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c subcommands.c -o subcommands.xo
+gcc -o subcommands.so subcommands.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c reply.c -o reply.xo
+gcc -o reply.so reply.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c cmdintrospection.c -o cmdintrospection.xo
+gcc -o cmdintrospection.so cmdintrospection.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c eventloop.c -o eventloop.xo
+gcc -o eventloop.so eventloop.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c moduleconfigs.c -o moduleconfigs.xo
+gcc -o moduleconfigs.so moduleconfigs.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c moduleconfigstwo.c -o moduleconfigstwo.xo
+gcc -o moduleconfigstwo.so moduleconfigstwo.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c publish.c -o publish.xo
+gcc -o publish.so publish.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c usercall.c -o usercall.xo
+gcc -o usercall.so usercall.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c postnotifications.c -o postnotifications.xo
+gcc -o postnotifications.so postnotifications.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c moduleauthtwo.c -o moduleauthtwo.xo
+gcc -o moduleauthtwo.so moduleauthtwo.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c rdbloadsave.c -o rdbloadsave.xo
+gcc -o rdbloadsave.so rdbloadsave.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c crash.c -o crash.xo
+gcc -o crash.so crash.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c internalsecret.c -o internalsecret.xo
+gcc -o internalsecret.so internalsecret.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c configaccess.c -o configaccess.xo
+gcc -o configaccess.so configaccess.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c test_keymeta.c -o test_keymeta.xo
+gcc -o test_keymeta.so test_keymeta.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c keymeta_notify.c -o keymeta_notify.xo
+gcc -o keymeta_notify.so keymeta_notify.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c postnotifications_perkey_metadata.c -o postnotifications_perkey_metadata.xo
+gcc -o postnotifications_perkey_metadata.so postnotifications_perkey_metadata.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c atomicslotmigration.c -o atomicslotmigration.xo
+gcc -o atomicslotmigration.so atomicslotmigration.xo -shared  
+gcc -I../../src  -W -Wall -Wno-missing-field-initializers -fno-common -g -ggdb -std=gnu11 -O2 -fPIC -c cluster_topology.c -o cluster_topology.xo
+gcc -o cluster_topology.so cluster_topology.xo -shared  
+rm auth.xo hooks.xo publish.xo moduleauthtwo.xo aclcheck.xo postnotifications_perkey_metadata.xo internalsecret.xo list.xo hash.xo timer.xo keymeta_notify.xo propagate.xo usercall.xo datatype2.xo getchannels.xo mallocsize.xo crash.xo scan.xo eventloop.xo basics.xo fork.xo cmdintrospection.xo atomicslotmigration.xo misc.xo testrdb.xo blockedclient.xo cluster_topology.xo moduleconfigs.xo rdbloadsave.xo postnotifications.xo defragtest.xo moduleconfigstwo.xo infotest.xo stream.xo keyspace_events.xo test_lazyfree.xo blockonkeys.xo keyspecs.xo commandfilter.xo getkeys.xo test_keymeta.xo zset.xo configaccess.xo reply.xo datatype.xo blockonbackground.xo subcommands.xo
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/tests/modules'
+
+Hint: It's a good idea to run 'make test' ;)
+
+make[1]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/src'
+
+==> Building modules (REDIS_SERVER=/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/src/redis-server):
+   redisbloom redisearch redisjson redistimeseries
+
+==> [module] redisbloom (modules/redisbloom)
+make[1]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom'
+make -C src
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src'
+Building /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src/bin/linux-x64-release/t-digest-c/src/libtdigest_static.a ...
+
+Generating /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src/bin/linux-x64-release/t-digest-c/Makefile ...
+/usr/bin/bash: line 1: cmake: command not found
+make[3]: *** [/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src/deps/readies/mk/cmake.rules:17: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src/bin/linux-x64-release/t-digest-c/Makefile] Error 127
+make[2]: *** [Makefile:237: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src/bin/linux-x64-release/t-digest-c/src/libtdigest_static.a] Error 2
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom/src'
+make[1]: *** [/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/common.mk:80: src/bin/linux-x64-release/redisbloom.so] Error 2
+make[1]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisbloom'
+==> [module] redisbloom: FAILED (continuing with remaining modules)
+
+==> [module] redisearch (modules/redisearch)
+make[1]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisearch'
+make -C src
+Verifying build dependencies...
+
+===== Build Dependencies Checker =====
+
+cmake               [0;31m✗[0m
+make                [0;32m✓[0m
+libssl-dev          [0;31m✗[0m
+cargo               [0;31m✗[0m
+python3             [0;32m✓[0m
+gcc                 [0;32m✓[0m
+g++                 [0;32m✓[0m
+
+[1;33mWARNING: Some dependencies are missing or do not meet the required version. 
+Build may fail without these dependencies.[0m
+
+[0;36mTo install or inspect dependencies, check the following script:[0m
+cd .install && ./install_script.sh sudo
+
+-e [0;31mDependency check failed. You can bypass this check by running:[0m
+-e [0;31m[1mmake IGNORE_MISSING_DEPS=1 ...[0m
+make[2]: *** [Makefile:255: verify-deps] Error 1
+make[1]: *** [/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/common.mk:80: src/bin/linux-x64-release/search-community/redisearch.so] Error 2
+make[1]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisearch'
+==> [module] redisearch: FAILED (continuing with remaining modules)
+
+==> [module] redisjson (modules/redisjson)
+make[1]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisjson'
+make -C src
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisjson/src'
+/usr/bin/bash: line 1: rustc: command not found
+/usr/bin/bash: line 3: cargo: command not found
+make[2]: *** [Makefile:185: build] Error 127
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisjson/src'
+make[1]: *** [/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/common.mk:80: src/bin/linux-x64-release/rejson.so] Error 2
+make[1]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redisjson'
+==> [module] redisjson: FAILED (continuing with remaining modules)
+
+==> [module] redistimeseries (modules/redistimeseries)
+make[1]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries'
+make -C src
+make[2]: Entering directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src'
+Building /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/bin/linux-x64-release/hiredis/libhiredis.a ...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/alloc.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/async.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/dict.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/hiredis.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/net.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/read.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/sds.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/sockcompat.c...
+Compiling /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/hiredis/ssl.c...
+Creating /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/bin/linux-x64-release/hiredis/libhiredis.a...
+Building /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/bin/linux-x64-release/libevent/.libs/libevent.a ...
+./autogen.sh: 18: aclocal: not found
+make[3]: *** [Makefile:45: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/deps/LibMR/deps/libevent/configure] Error 127
+make[2]: *** [Makefile:312: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src/bin/linux-x64-release/libevent/.libs/libevent.a] Error 2
+make[2]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries/src'
+make[1]: *** [/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/common.mk:80: src/bin/linux-x64-release/redistimeseries.so] Error 2
+make[1]: Leaving directory '/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/modules/redistimeseries'
+==> [module] redistimeseries: FAILED (continuing with remaining modules)
+
+==> WARNING: The following module(s) failed to build: redisbloom redisearch redisjson redistimeseries
+
+==> Build complete.
+    redis-server: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/service-src/redis-8.10.1/src/redis-server
+    Module artifacts:
+      redisbloom:          (no .so found)
+      redisearch:          (no .so found)
+      redisjson:           (no .so found)
+      redistimeseries:     (no .so found)
+
+ERROR: make build finished with module failure(s): redisbloom redisearch redisjson redistimeseries
+make: *** [Makefile:109: build] Error 1
+Traceback (most recent call last):
+  File "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/install-services.py", line 20, in <module>
+    run(['make','-j1','MALLOC=libc','BUILD_TLS=no','OPTIMIZATION=-O2','REDIS_CFLAGS=','REDIS_LDFLAGS='],cwd=s)
+  File "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/tools/install-services.py", line 4, in run
+    print('RUN',cmd,flush=True);subprocess.run(cmd,check=True,**kw)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['make', '-j1', 'MALLOC=libc', 'BUILD_TLS=no', 'OPTIMIZATION=-O2', 'REDIS_CFLAGS=', 'REDIS_LDFLAGS=']' returned non-zero exit status 2.
