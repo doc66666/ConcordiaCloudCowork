@@ -25,6 +25,13 @@ class DocumentClusterLoadTest {
     @Test void measureFixedArrivalAcrossIndependentNodes() throws Exception {
         assertFalse(Files.exists(Path.of("target","affinity-pause")), "Experiment paused between runs for driver calibration");
         Files.createDirectories(directory);
+        String driver = System.getProperty("load.driver", "original");
+        if (!Set.of("original", "sharded").contains(driver)) throw new IllegalArgumentException("load.driver must be original or sharded");
+        boolean sharded = "sharded".equals(driver);
+        int shards = Integer.getInteger("load.shards", 2);
+        int workerHeapMiB = Integer.getInteger("load.worker-heap-mib", 256);
+        if (sharded && (!Set.of(2, 4).contains(shards) || !Set.of(256, 384).contains(workerHeapMiB)))
+            throw new IllegalArgumentException("Sharded driver requires 2/4 shards and 256/384 MiB worker heaps");
         int nodes = Integer.getInteger("load.nodes", 2);
         if (nodes < 1 || nodes > 4) throw new IllegalArgumentException("load.nodes must be 1..4");
         int snapshotConvergenceSeconds = Integer.parseInt(System.getProperty("load.snapshot-convergence-seconds", "0"));
@@ -62,12 +69,16 @@ class DocumentClusterLoadTest {
             settings.put("nodes",addresses); settings.put("cases",cases);settings.put("routing",routing);
             settings.put("wakeup",Boolean.getBoolean("load.wakeup"));
             settings.put("trace",Boolean.getBoolean("load.trace"));
+            if (sharded) settings.put("sharding", Map.of("workers", shards, "workerHeapMiB", workerHeapMiB));
             if(router!=null) settings.put("router",router);
             Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(settings));
             var generatorArgs=new ArrayList<String>();generatorArgs.add(System.getProperty("benchmark.node","node"));
-            generatorArgs.add(Boolean.getBoolean("cloud.conservative-jvm") ? "--max-old-space-size=256" : "--max-old-space-size=1024");
+            generatorArgs.add(sharded ? "--max-old-space-size=256" :
+                    (Boolean.getBoolean("cloud.conservative-jvm") ? "--max-old-space-size=256" : "--max-old-space-size=1024"));
             if(Boolean.getBoolean("load.profile")) {generatorArgs.add("--cpu-prof");generatorArgs.add("--cpu-prof-dir="+directory);}
-            generatorArgs.add("../yjs-codec/scripts/cluster-load.mjs");generatorArgs.add(config.toString());
+            generatorArgs.add(sharded ? System.getProperty("load.sharded-script", "../yjs-codec/scripts/sharded/cluster-load-sharded.mjs")
+                    : System.getProperty("load.original-script", "../yjs-codec/scripts/cluster-load.mjs"));
+            generatorArgs.add(config.toString());
             Process generator = new ProcessBuilder(generatorArgs)
                     .redirectErrorStream(true).redirectOutput(directory.resolve("generator.log").toFile()).start();
             children.add(generator);
@@ -92,6 +103,19 @@ class DocumentClusterLoadTest {
             assertEquals(0, generator.exitValue(), "Inspect generator.log");
             JsonNode report = JSON.readTree(Files.readString(directory.resolve("report.json")));
             assertEquals(cases.size(), report.path("cases").size());
+            if (sharded) {
+                assertTrue(report.path("workerCleanup").path("completed").asBoolean(), "Sharded workers did not all exit");
+                for (var run : report.path("cases")) if ("PASSED".equals(run.path("status").asText())) {
+                    assertTrue(run.path("workerCleanup").path("completed").asBoolean());
+                    assertTrue(run.path("driverValidity").path("passed").asBoolean());
+                    assertEquals(shards, run.path("workerLifecycle").size());
+                    for (var worker : run.path("workerLifecycle")) {
+                        assertTrue(worker.path("exited").asBoolean());
+                        assertEquals(0, worker.path("exitCode").asInt(-1));
+                        assertTrue(worker.path("signal").isNull());
+                    }
+                }
+            }
             if (snapshotConvergenceSeconds > 0) observeSnapshotConvergence(report, snapshotConvergenceSeconds);
             var durableChecks = new ArrayList<Map<String,Object>>();
             for (var run : report.path("cases")) {
@@ -295,7 +319,7 @@ class DocumentClusterLoadTest {
         Files.writeString(config,JSON.writeValueAsString(Map.of("scope",fixture.scope,"nodes",nodes,
                 "routing",routing,"ready",ready.toString(),"tunnel",Boolean.getBoolean("load.tunnel"))));
         Process router=new ProcessBuilder(System.getProperty("benchmark.node","node"),"--max-old-space-size=128",
-                "../yjs-codec/scripts/experiment-router.mjs",config.toString())
+                System.getProperty("load.router-script", "../yjs-codec/scripts/experiment-router.mjs"),config.toString())
                 .redirectErrorStream(true).redirectOutput(directory.resolve("router.log").toFile()).start();
         children.add(router);
         long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);

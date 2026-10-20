@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-BASE=$(cd -- "$(dirname -- "$0")/.." && pwd -P)
+BASE=${INTEGRATED_BASE:?INTEGRATED_BASE must be supplied by the lifecycle}
+FROZEN=${INTEGRATED_FROZEN_TOOLS:?INTEGRATED_FROZEN_TOOLS must be supplied by the lifecycle}
 REPO="$BASE/repo"
 export JAVA_HOME="$BASE/tools/jdk21"
 export PATH="$JAVA_HOME/bin:$BASE/tools/maven/bin:$BASE/tools/node22/bin:$PATH"
@@ -43,12 +44,16 @@ case "$1" in
    if [[ ${INTEGRATED_ORIGINAL_HEAPS:-false} == true ]]; then conservative_jvm=false; fi
    snapshot_seconds=${INTEGRATED_SNAPSHOT_CONVERGENCE_SECONDS:-0}
    [[ $snapshot_seconds =~ ^[0-9]+$ ]] && (( snapshot_seconds <= 60 )) || exit 2
+   driver=${INTEGRATED_LOAD_DRIVER:-original}; shards=${INTEGRATED_LOAD_SHARDS:-2}; worker_heap=${INTEGRATED_WORKER_HEAP_MIB:-256}
+   [[ $driver == original || $driver == sharded ]] || exit 2
+   [[ $shards == 2 || $shards == 4 ]] || exit 2
+   [[ $worker_heap == 256 || $worker_heap == 384 ]] || exit 2
    export COLLAB_LOAD_TEST=true
    cd "$REPO/backend/services/collaboration-service"
    touch "$INTEGRATED_RUN_DIR/load-start.marker"
-   mvn "${mvn_args[@]}" "${test_args[@]}" "-Dcloud.conservative-jvm=$conservative_jvm" "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentClusterLoadTest "-Dload.snapshot-convergence-seconds=$snapshot_seconds" -Dload.nodes=2 -Dload.processors=2 -Dload.external-container-sampling=true "-Dload.routing=$routing" "-Dload.cases=$scenario" "-Dload.seconds=$seconds" -Dload.warmup-seconds=5 -Dload.wakeup=true test
-   node ../yjs-codec/scripts/check-cloud-result.mjs target/cluster-load "$INTEGRATED_RUN_DIR/load-start.marker" | tee "$INTEGRATED_RUN_DIR/load-validity.json"
-   node "$BASE/tools/check-integrated-slo.mjs" "$INTEGRATED_RUN_DIR/load-validity.json" | tee "$INTEGRATED_RUN_DIR/load-slo.json"
+   mvn "${mvn_args[@]}" "${test_args[@]}" "-Dcloud.conservative-jvm=$conservative_jvm" "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentClusterLoadTest "-Dload.snapshot-convergence-seconds=$snapshot_seconds" "-Dload.driver=$driver" "-Dload.shards=$shards" "-Dload.worker-heap-mib=$worker_heap" "-Dload.original-script=$FROZEN/cluster-load.mjs" "-Dload.router-script=$FROZEN/experiment-router.mjs" "-Dload.sharded-script=$FROZEN/sharded/cluster-load-sharded.mjs" -Dload.nodes=2 -Dload.processors=2 -Dload.external-container-sampling=true "-Dload.routing=$routing" "-Dload.cases=$scenario" "-Dload.seconds=$seconds" -Dload.warmup-seconds=5 -Dload.wakeup=true test
+   node "$FROZEN/check-cloud-result.mjs" target/cluster-load "$INTEGRATED_RUN_DIR/load-start.marker" | tee "$INTEGRATED_RUN_DIR/load-validity.json"
+   node "$FROZEN/check-integrated-slo.mjs" "$INTEGRATED_RUN_DIR/load-validity.json" | tee "$INTEGRATED_RUN_DIR/load-slo.json"
    ;;
  *) echo 'Unsupported phase'; exit 2;;
 esac

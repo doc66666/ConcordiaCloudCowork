@@ -4,7 +4,7 @@
 Usage: run-integrated-lifecycle.py BASE RUN_DIR PHASE
 PHASE=fixture starts the dependencies, checks them, idles for ten seconds, and exits.
 PHASE=fixture-abort deliberately kills its PostgreSQL leader after readiness to test cleanup.
-Other phases invoke BASE/tools/integrated-phase.sh PHASE as another owned child.
+Other phases invoke a per-run frozen copy of integrated-phase.sh as an owned child.
 The outer supervisor enforces total tree RSS, host memory/disk, and the final timeout.
 """
 import json
@@ -20,6 +20,8 @@ import sys
 import time
 import urllib.request
 import uuid
+
+from freeze_integrated_tools import freeze_tools, verify_tools
 
 MIB = 1024 ** 2
 PORTS = (16380, 15433, 18090)
@@ -47,6 +49,8 @@ class Lifecycle:
         self.maximum_logs = {}
         self.cleanup_errors = []
         self.injected_dependency_exit = None
+        self.frozen_tools = None
+        self.tool_integrity_error = None
         blocked_prefixes = ("SPRING_", "NACOS_", "APP_", "DOCUMENT_", "YJS_", "REDIS_",
                             "POSTGRES_", "COLLAB_", "PERMISSION_MQ_", "ROCKETMQ_", "REAL_CORE_FLOW_")
         self.env = {key: value for key, value in os.environ.items()
@@ -97,6 +101,7 @@ class Lifecycle:
             self.directory / "lifecycle-events.jsonl",
             self.directory / "lifecycle-resources.jsonl",
             self.directory / "lifecycle-result.json",
+            self.directory / "frozen-tools",
         )
         if any(path.exists() or path.is_symlink() for path in reserved):
             raise LifecycleError("Run directory contains prior lifecycle artifacts; use a fresh run")
@@ -114,6 +119,7 @@ class Lifecycle:
             "PGCONNECT_TIMEOUT": "3",
             "INTEGRATED_RUN_DIR": str(self.directory),
             "INTEGRATED_BASE": str(self.base),
+            "SHARDED_CODEC_ROOT": str(self.repo / "backend/services/yjs-codec"),
             "NO_PROXY": "127.0.0.1,localhost",
             "no_proxy": "127.0.0.1,localhost",
         })
@@ -123,6 +129,10 @@ class Lifecycle:
             signal.pidfd_send_signal(fd, 0)
         finally:
             os.close(fd)
+        self.frozen_tools = freeze_tools(self.base, self.directory)
+        self.env["INTEGRATED_FROZEN_TOOLS"] = str(self.directory / "frozen-tools")
+        self.event("tools_frozen", directory=self.env["INTEGRATED_FROZEN_TOOLS"],
+                   manifest_sha256=self.frozen_tools["manifest_sha256"])
         self.event("prepared", phase=self.phase, pgid=os.getpgrp(),
                    data_limit_bytes=1024 ** 3, log_limit_bytes=32 * MIB)
 
@@ -159,6 +169,12 @@ class Lifecycle:
         if not force and now < self.next_sample:
             return
         self.next_sample = now + 1
+        if self.frozen_tools is not None:
+            try:
+                verify_tools(self.frozen_tools)
+            except Exception as error:
+                self.tool_integrity_error = repr(error)
+                raise LifecycleError("TOOL_SOURCE_CHANGED_OR_UNVERIFIABLE: " + repr(error)) from error
         for name, child in self.services.items():
             code = self.poll(child)
             if code is not None:
@@ -453,7 +469,7 @@ class Lifecycle:
                 raise LifecycleError("Phase timeout must be between 1 and 1700 seconds")
             self.capture_dependency_counters("before")
             try:
-                self.command("phase", ["/bin/bash", self.tools / "integrated-phase.sh", self.phase],
+                self.command("phase", ["/bin/bash", self.directory / "frozen-tools/integrated-phase.sh", self.phase],
                              seconds=timeout)
             finally:
                 # Never postpone a protective shutdown for optional telemetry.
@@ -540,10 +556,22 @@ class Lifecycle:
                     self.cleanup()
                 except Exception as error:
                     self.cleanup_errors.append("Cleanup failed: " + repr(error))
+            if self.frozen_tools is not None:
+                try:
+                    verify_tools(self.frozen_tools)
+                except Exception as error:
+                    self.tool_integrity_error = repr(error)
+                    if problem is None:
+                        problem = "Final tool integrity verification failed: " + repr(error)
         result = {
             "status": "PASS" if problem is None and not self.cleanup_errors else "ABORTED",
             "phase": self.phase, "reason": problem,
             "cleanup_errors": self.cleanup_errors,
+            "tool_integrity_verified": (self.frozen_tools is not None
+                                       and self.tool_integrity_error is None),
+            "tool_integrity_error": self.tool_integrity_error,
+            "frozen_tools_manifest_sha256": (self.frozen_tools["manifest_sha256"]
+                                             if self.frozen_tools is not None else None),
             "injected_dependency_exit": self.injected_dependency_exit,
             "expected_fixture_abort_observed": (
                 self.phase == "fixture-abort"
