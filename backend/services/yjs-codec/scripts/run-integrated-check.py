@@ -123,13 +123,13 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--cwd", required=True)
     ap.add_argument("--timeout", type=float, default=1200)
-    # Lower budgets exist only for benign watcher verification, not bypass.
+    # Default remains the original conservative budget; explicit expansion to at most 4096 MiB was user-authorized.
     ap.add_argument("--rss-limit-mib", type=int, default=2048)
     ap.add_argument("command", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     command = a.command[1:] if a.command[:1] == ["--"] else a.command
-    if not command or not (0 < a.timeout <= 1800) or not (0 < a.rss_limit_mib <= 2048):
-        ap.error("Require command, timeout <=1800s, and RSS limit <=2048 MiB")
+    if not command or not (0 < a.timeout <= 1800) or not (0 < a.rss_limit_mib <= 4096):
+        ap.error("Require command, timeout <=1800s, and RSS limit <=4096 MiB")
     output = pathlib.Path(a.output)
     output.mkdir(parents=True, exist_ok=False)
     baseline_available, baseline_disk = resources(a.cwd)
@@ -193,7 +193,9 @@ def main():
                     "processes": [{"pid": pid, **table[pid]} for pid in sorted(alive)],
                     "clock_ticks_per_second": os.sysconf("SC_CLK_TCK")
                 }) + "\n")
-                if interrupted:
+                if (output / "cancel.request").exists():
+                    reason = "USER_CANCELLED"
+                elif interrupted:
                     reason = "INTERRUPTED"
                 elif available < 3 * GIB:
                     reason = "MEMAVAILABLE_LT_3GIB"
