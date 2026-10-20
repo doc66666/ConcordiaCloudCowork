@@ -133,6 +133,7 @@ class DocumentClusterLoadTest {
         Path ready = directory.resolve("node-" + index + "-ready.json"), args = directory.resolve("node-" + index + ".args");
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
         Files.writeString(args, String.join(System.lineSeparator(), (Boolean.getBoolean("cloud.conservative-jvm") ? "-Xmx256m" : "-Xmx384m"),
+                (System.getProperty("cloud.mockito-agent", "").isBlank() ? "" : "-javaagent:" + quote(System.getProperty("cloud.mockito-agent"))),
                 (Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxDirectMemorySize=64m" : "-XX:MaxDirectMemorySize=128m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxMetaspaceSize=160m" : "-XX:MaxMetaspaceSize=192m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:ReservedCodeCacheSize=48m" : "-XX:ReservedCodeCacheSize=64m"),
                 "-XX:+ExitOnOutOfMemoryError","-XX:ActiveProcessorCount="+Integer.getInteger("load.processors",4),
                 "-Dload.wakeup="+Boolean.getBoolean("load.wakeup"),

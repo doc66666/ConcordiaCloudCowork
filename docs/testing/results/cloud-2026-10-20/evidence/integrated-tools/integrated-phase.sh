@@ -32,7 +32,7 @@ case "$1" in
  storage) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=DocumentArchiveBatchIntegrationTest,DocumentSnapshotIntegrationTest,DocumentStoreMetricsIntegrationTest test;;
  content) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=DocumentContentClusterTest,DocumentRecoveryIntegrationTest,DocumentDeletionIntegrationTest,DocumentPresenceIntegrationTest test;;
  real-core) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=RealCoreDocumentFlowTest test;;
- process-fault) export COLLAB_PROCESS_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true -Dtest=DocumentProcessClusterTest test;;
- affinity-fault) export COLLAB_AFFINITY_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true -Dtest=DocumentAffinityFailureTest test;;
+ process-fault) export COLLAB_PROCESS_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentProcessClusterTest test;;
+ affinity-fault) export COLLAB_AFFINITY_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentAffinityFailureTest test;;
  *) echo 'Unsupported phase'; exit 2;;
 esac
