@@ -1,0 +1,14 @@
+Tue Oct 20 14:18:33 UTC 2026
+https://github.com/doc66666/ConcordiaCloudCowork.git
+aa93985c918b68183487286a78fee82a4f71925a
+false
+37
+backend/testing-cloud-concurrency
+aa93985_ancestor_exit=0
+f8c6dda_ancestor_exit=0
+aa93985 docs(testing): hand off cloud validation through GitHub checkout
+f8c6dda test(collaboration): prepare guarded 8 GiB Linux cloud validation
+1024ca5 perf(collaboration): coalesce wakeups and avoid redundant delivery polling
+18df315 merge: adopt document affinity experiment into backend development
+a2211cd docs(architecture): replace single-writer draft with accepted collaboration design
+backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentReadCoalescingTest.java

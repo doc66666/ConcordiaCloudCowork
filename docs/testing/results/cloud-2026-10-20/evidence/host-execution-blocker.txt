@@ -1,0 +1,5 @@
+Read-only elevated host prerequisite inspection failed during bwrap initialization on a read-only filesystem before the command could execute.
+This does not prove the actual cloud host lacks systemd or cgroup v2.
+Current permitted sandbox: uid 1000; sudo absent; systemctl offline; cgroup.controllers not visible.
+Guarded deps command exited 2 at its root prerequisite; no workload ran.
+No sandbox security settings or resource limits were changed.

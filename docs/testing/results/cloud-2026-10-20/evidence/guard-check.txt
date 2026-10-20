@@ -1,0 +1,5 @@
+bash_syntax_exit=0
+node24_check_gate_exit=0
+node24_summarizer_exit=0
+Run in the dedicated cloud checkout using sudo -E bash; root is needed for systemd limits.
+guard_deps_exit=2

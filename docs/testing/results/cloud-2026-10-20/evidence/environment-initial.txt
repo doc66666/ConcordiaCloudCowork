@@ -1,0 +1,52 @@
+Tue Oct 20 14:03:47 UTC 2026
+Linux b8bae24f3e23 6.18.55 #1 SMP Wed Oct 14 19:45:18 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.6
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+               total        used        free      shared  buff/cache   available
+Mem:           9.7Gi       860Mi       7.9Gi       3.5Mi       1.3Gi       8.9Gi
+Swap:             0B          0B          0B
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          32G  1.2G   29G   4% /workspace
+
+CPU visibility
+9
+lscpu: failed to determine number of CPUs: /sys/devices/system/cpu/possible: No such file or directory
+
+Tools
+openjdk version "21.0.12.1" 2026-08-18
+OpenJDK Runtime Environment (build 21.0.12.1+1-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.12.1+1-1-deb13u1-Debian, mixed mode, sharing)
+/bin/bash: line 1: javac: command not found
+/bin/bash: line 1: mvn: command not found
+v24.19.0
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm.
+11.9.0
+/usr/bin/systemctl
+/usr/bin/systemd-run
+
+Execution namespace
+    PID COMMAND
+      1 codex
+offline
+stat: cannot read file system information for '/sys/fs/cgroup': No such file or directory
+
+Visible listeners
+Cannot open netlink socket: Operation not permitted
+Cannot open netlink socket: Operation not permitted
+Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+tcp   LISTEN 0      0          127.0.0.1:44889      0.0.0.0:*          
+tcp   LISTEN 0      0          127.0.0.1:41091      0.0.0.0:*          
+
+Visible process names
+    PID    PPID USER     COMMAND           RSS
+      1       0 agent    codex           14840
+      2       1 agent    bash             2004
+     50       2 agent    ps               2544
