@@ -8,6 +8,8 @@
 
 当前正式设计请先读 [总体架构](03-architecture.md)，具体升级与配置看 [collaboration-service README](../backend/services/collaboration-service/README.md)。早期调研中的严格 Single Writer、owner epoch 和逐更新 SQL 写入等设想已经被本次决策替代，不再是当前开发要求。历史路线图与启动教学保留供回顾。
 
+下一次外部验收使用 [8 GiB 云端并发测试交接 prompt](testing/cloud-concurrency-handoff.md)：包含环境准备、受限容器、资源保护脚本和分级测试要求。本地不启动服务或压测。
+
 ## 建议阅读顺序
 
 1. [从空目录到第一次启动](10-day-1-bootstrap.md)：分五关搭起 Windows IDEA + WSL Docker 开发底座，每关单独验收。

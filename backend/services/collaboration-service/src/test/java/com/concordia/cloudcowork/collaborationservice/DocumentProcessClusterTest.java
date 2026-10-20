@@ -50,8 +50,8 @@ class DocumentProcessClusterTest {
         report.put("environment",Map.of("os",System.getProperty("os.name"),"java",System.getProperty("java.version")));
         report.put("scenario",Map.of("documents",4,"initialConnections",8,"editsPerWriter",EDITS,
                 "hotDocumentInitialEditsPerWriter",20,"coldDocumentInitialEditsPerWriter",5,
-                "childHeapMiB",384,"childActiveProcessorCount",4));
-        report.put("limitations",List.of("Separate application JVMs on one Windows host; real shared Redis/PG/codec",
+                "childHeapMiB",384,"childActiveProcessorCount",2));
+        report.put("limitations",List.of("Separate application JVMs on one host; real shared Redis/PG/codec",
                 "Controlled ticket/Core authorization; no gateway/Nacos/MQ or browser rendering load",
                 "Closed-loop traffic; per-document delivery timings are diagnostic, not a capacity/SLA result",
                 "Only the owned application child is killed; no Redis/PG/codec crash or storage HA claim",
@@ -177,7 +177,8 @@ class DocumentProcessClusterTest {
         var child=new Child();child.ready=directory.resolve(name+"-ready.json");child.log=directory.resolve(name+".log");
         Path args=directory.resolve(name+".args");
         String classpath=System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"));
-        Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=4","-cp",
+        Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=2",
+                "-XX:MaxDirectMemorySize=128m","-XX:MaxMetaspaceSize=192m","-XX:ReservedCodeCacheSize=64m","-XX:+ExitOnOutOfMemoryError","-cp",
                 quote(classpath),ProcessCollaborationNode.class.getName(),fixture.scope,quote(child.ready.toString())));
         String java=Path.of(System.getProperty("java.home"),"bin",System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString();
         child.process=new ProcessBuilder(java,"@"+args).redirectErrorStream(true).redirectOutput(child.log.toFile()).start();

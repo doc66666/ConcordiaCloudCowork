@@ -97,10 +97,12 @@ class DocumentAffinityFailureTest {
     }
     Node startNode(String name,int port) throws Exception {
         Path args=directory.resolve(name+".args"),ready=directory.resolve(name+"-ready.json");
-        Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=4",
+        Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=2",
+                "-XX:MaxDirectMemorySize=128m","-XX:MaxMetaspaceSize=192m","-XX:ReservedCodeCacheSize=64m","-XX:+ExitOnOutOfMemoryError",
                 "-Dload.wakeup=true","-Dload.archive-interval-ms=60000","-Dload.port="+port,"-cp",quote(System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"))),
                 ProcessCollaborationNode.class.getName(),fixture.scope,quote(ready.toString())));
-        Process p=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin","java.exe").toString(),"@"+args)
+        Process p=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin",
+                System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString(),"@"+args)
                 .redirectErrorStream(true).redirectOutput(directory.resolve(name+".log").toFile()).start();processes.add(p);
         waitUntil(()->{assertTrue(p.isAlive());return Files.exists(ready);},60);
         return new Node(p,JSON.readTree(Files.readString(ready)).path("port").asInt());

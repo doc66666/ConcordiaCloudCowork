@@ -27,10 +27,13 @@ public final class ProcessCollaborationNode {
         try(var context=new SpringApplicationBuilder(CollaborationServiceApplication.class, ControlledIdentity.class)
                 .web(load ? WebApplicationType.SERVLET : WebApplicationType.NONE).run(
                         "--spring.profiles.active=" + (load ? "realtime-dev,observability" : "realtime-dev"),
-                        "--server.port=0", "--management.server.port=0", "--app.realtime.port="+Integer.getInteger("load.port",0),
+                        "--server.port=0", "--server.address=127.0.0.1",
+                        "--management.server.port=0", "--management.server.address=127.0.0.1",
+                        "--app.realtime.port="+Integer.getInteger("load.port",0),
                         "--spring.cloud.nacos.discovery.enabled=false", "--app.rocketmq.enabled=false",
                         "--app.document-log.enabled=true", "--app.document-log.scope="+args[0],
                         "--app.document-log.wakeup-enabled="+Boolean.getBoolean("load.wakeup"),
+                        "--app.document-log.wakeup-coalesce-ms="+Long.getLong("load.wakeup-coalesce-ms",10),
                         "--app.document-log.poll-interval-ms=100", "--app.document-log.sync-worker-count=4",
                         "--app.document-log.write-worker-count=4", "--app.document-log.write-queue-capacity="+Integer.getInteger("load.write-queue",64),
                         "--app.document-log.sync-queue-capacity=16", "--app.document-log.sync-max-in-flight=8",

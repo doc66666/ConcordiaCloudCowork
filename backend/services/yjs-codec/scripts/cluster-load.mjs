@@ -15,7 +15,7 @@ await mkdir(output, { recursive: true });
 const report = { startedAt: new Date().toISOString(), scope: config.scope, node: process.version,
   routing:config.routing??'direct',wakeup:config.wakeup??false,router:config.router,
   nodes: config.nodes, cases: [], limitations: [
-    'Separate application JVMs and Node load generator on one Windows host; shared WSL storage/codec',
+    `Separate application JVMs and Node load generator on one ${process.platform} host; shared container storage/codec`,
     'Controlled ticket/Core permissions; test-only loopback router, no production gateway/auth/RPC/MQ load',
     'Receiver timing includes Yjs apply, but no DOM/rendering or IndexedDB',
     'Fixed arrival slots; late slots and aborted workload are reported, never hidden as lower offered rate',
@@ -66,9 +66,13 @@ function parseMetrics(text) {
 async function runCase(plan, index) {
   const { clients, documents, rate } = plan;
   const seconds = plan.seconds ?? 20, warmupSeconds = plan.warmupSeconds ?? 5, chars = plan.chars ?? 32;
-  if (![clients, documents, rate, seconds, warmupSeconds, chars].every(Number.isInteger) || clients < 2 || clients > 128 ||
+  if (![clients, documents, rate, seconds, warmupSeconds, chars].every(Number.isInteger) || clients < 2 || clients > 500 ||
       documents < 1 || documents > 32 || clients % documents || rate < 1 || rate > 2000 || seconds < 5 || seconds > 900 ||
       warmupSeconds < 0 || warmupSeconds > 20 || chars < 16 || chars > 1024) throw new Error('Unsafe load configuration');
+  // Every simulated receiver owns a real Y.Doc. Do not turn 500 connections into an accidental
+  // all-day heap test of the single Node driver. Larger runs require a separate driver design.
+  if (clients > 128 && (seconds > 30 || rate > 25))
+    throw new Error('250/500 connection cases are limited to 30 seconds and 25 total updates/second');
   const result = { ...plan, seconds, warmupSeconds, chars, status: 'RUNNING', startedAt: new Date().toISOString() };
   report.cases.push(result);
   const peers = [], samples = [], byKey = new Map(), errors = {}, examples = [], metrics = [];

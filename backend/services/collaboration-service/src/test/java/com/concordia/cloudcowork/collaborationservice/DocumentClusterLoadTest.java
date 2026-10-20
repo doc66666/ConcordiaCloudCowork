@@ -33,6 +33,8 @@ class DocumentClusterLoadTest {
                 plan("hot32-200", 32, 1, 200), plan("spread32-200", 32, 8, 200),
                 plan("hot100-200", 100, 1, 200), plan("hot100-400", 100, 1, 400),
                 plan("hot50-100", 50, 1, 100),plan("hot100-100",100,1,100),
+                // Connection fan-out cases, NOT 500 concurrent writers at 500 updates/second.
+                plan("hot250-25",250,1,25),plan("hot500-25",500,1,25),
                 plan("spread64-400", 64, 8, 400),
                 // Fresh low-rate sessions on the same JVMs after overload; not an automatic reconnect test.
                 plan("recovery16-50", 16, 1, 50));
@@ -59,6 +61,7 @@ class DocumentClusterLoadTest {
             if(router!=null) settings.put("router",router);
             Files.writeString(config, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(settings));
             var generatorArgs=new ArrayList<String>();generatorArgs.add(System.getProperty("benchmark.node","node"));
+            generatorArgs.add("--max-old-space-size=1024");
             if(Boolean.getBoolean("load.profile")) {generatorArgs.add("--cpu-prof");generatorArgs.add("--cpu-prof-dir="+directory);}
             generatorArgs.add("../yjs-codec/scripts/cluster-load.mjs");generatorArgs.add(config.toString());
             Process generator = new ProcessBuilder(generatorArgs)
@@ -70,11 +73,17 @@ class DocumentClusterLoadTest {
             while (!generator.waitFor(5, TimeUnit.SECONDS)) {
                 assertTrue(System.nanoTime() < deadline, "Load generator timeout");
                 // A read-only container sample, independent of the timed load-generator event loop.
-                Process stats = new ProcessBuilder("wsl", "-d", "FedoraLinux-43", "-u", "root", "--", "docker", "stats", "--no-stream", "--format", "{{json .}}",
-                        "concordia-cloud-cowork-local-document-redis-1", "concordia-cloud-cowork-local-document-postgres-1",
-                        "concordia-cloud-cowork-local-yjs-codec-1")
-                        .redirectErrorStream(true).redirectOutput(directory.resolve("containers-" + sample++ + ".jsonl").toFile()).start();
-                if (!stats.waitFor(5, TimeUnit.SECONDS)) stats.destroyForcibly();
+                if (!Boolean.getBoolean("load.external-container-sampling")) {
+                    var command=new ArrayList<String>();
+                    if(System.getProperty("os.name").startsWith("Windows"))
+                        command.addAll(List.of("wsl","-d","FedoraLinux-43","-u","root","--"));
+                    command.addAll(List.of("docker","stats","--no-stream","--format","{{json .}}"));
+                    String project=System.getProperty("load.compose-project","concordia-cloud-cowork-local");
+                    command.addAll(List.of(project+"-document-redis-1",project+"-document-postgres-1",project+"-yjs-codec-1"));
+                    Process stats = new ProcessBuilder(command).redirectErrorStream(true)
+                            .redirectOutput(directory.resolve("containers-" + sample++ + ".jsonl").toFile()).start();
+                    if (!stats.waitFor(5, TimeUnit.SECONDS)) stats.destroyForcibly();
+                }
             }
             assertEquals(0, generator.exitValue(), "Inspect generator.log");
             JsonNode report = JSON.readTree(Files.readString(directory.resolve("report.json")));
@@ -123,14 +132,18 @@ class DocumentClusterLoadTest {
     private JsonNode startNode(int index) throws Exception {
         Path ready = directory.resolve("node-" + index + "-ready.json"), args = directory.resolve("node-" + index + ".args");
         String classpath = System.getProperty("surefire.test.class.path", System.getProperty("java.class.path"));
-        Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m", "-XX:ActiveProcessorCount=4",
+        Files.writeString(args, String.join(System.lineSeparator(), "-Xmx384m",
+                "-XX:MaxDirectMemorySize=128m","-XX:MaxMetaspaceSize=192m","-XX:ReservedCodeCacheSize=64m",
+                "-XX:+ExitOnOutOfMemoryError","-XX:ActiveProcessorCount="+Integer.getInteger("load.processors",4),
                 "-Dload.wakeup="+Boolean.getBoolean("load.wakeup"),
+                "-Dload.wakeup-coalesce-ms="+Long.getLong("load.wakeup-coalesce-ms",10),
                 "-Dload.trace="+Boolean.getBoolean("load.trace"),
                 "-Dload.write-queue="+Integer.getInteger("load.write-queue",64),
                 "-Dload.codec-first-delay-ms="+Long.getLong("load.codec-first-delay-ms",0),
                 "-Dload.archive-batch-size=" + Integer.getInteger("load.archive-batch-size", 32), "-cp", quote(classpath),
                 ProcessCollaborationNode.class.getName(), fixture.scope, quote(ready.toString()), "load"));
-        Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java.exe").toString(), "@" + args)
+        Process process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin",
+                System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString(), "@" + args)
                 .redirectErrorStream(true).redirectOutput(directory.resolve("node-" + index + ".log").toFile()).start();
         children.add(process);
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
@@ -143,7 +156,7 @@ class DocumentClusterLoadTest {
         Path config=directory.resolve("router-config.json"),ready=directory.resolve("router-ready.json");
         Files.writeString(config,JSON.writeValueAsString(Map.of("scope",fixture.scope,"nodes",nodes,
                 "routing",routing,"ready",ready.toString(),"tunnel",Boolean.getBoolean("load.tunnel"))));
-        Process router=new ProcessBuilder(System.getProperty("benchmark.node","node"),
+        Process router=new ProcessBuilder(System.getProperty("benchmark.node","node"),"--max-old-space-size=128",
                 "../yjs-codec/scripts/experiment-router.mjs",config.toString())
                 .redirectErrorStream(true).redirectOutput(directory.resolve("router.log").toFile()).start();
         children.add(router);
