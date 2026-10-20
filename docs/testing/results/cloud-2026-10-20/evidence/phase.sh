@@ -34,5 +34,6 @@ case "$1" in
  core-compile) cd "$REPO/backend/services/core-service"; exec mvn "${mvn_args[@]}" -DskipTests test-compile;;
  core-unit) cd "$REPO/backend/services/core-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=RealtimeRouteServiceTest,WsTicketServiceTest,WsTicketControllerTest test;;
  core-extra-unit) cd "$REPO/backend/services/core-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=CoreServiceApplicationTests,DocumentControllerTest,DocumentDeleteServiceTest,DocumentMoveServiceTest,DocumentServiceImplTest,InternalDocumentAccessControllerTest,AccessTokenBlacklistServiceTest,AccessTokenBlacklistValidatorTest,JwtServiceTest,RefreshSessionServiceTest,CredentialServiceImplTest,LookupCacheFailureTest,RedissonConfigTest,RocketMqConfigTest,ApiResponseTest,PermissionOutboxDispatcherTest,PermissionOutboxPublisherTest,PermissionOutboxServiceTest,WorkSpaceServiceImplTest,WorkspaceInvitationServiceImplTest,WorkspaceMemberServiceImplTest test;;
+ collaboration-loopback-unit) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=YjsCodecClientTest,RealtimeServerTest test;;
  *) echo 'Only named versions/codec/compile/standalone-unit phases allowed'; exit 2;;
 esac
