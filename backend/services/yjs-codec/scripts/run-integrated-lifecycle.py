@@ -412,6 +412,17 @@ class Lifecycle:
         self.event("real_core_chain_ready", scope=scope, real_core=True, real_ticket=True, mq=False,
                    core_database="core_flow", archive_database="collaboration")
 
+    def capture_dependency_counters(self, label):
+        self.event("counter_snapshot_started", label=label, unix_seconds=time.time())
+        # Read-only counters from this verified, owned Redis. Child stays supervised.
+        self.command("redis-info-" + label, [self.tools / "redis/bin/redis-cli",
+                     "--no-auth-warning", "-h", "127.0.0.1", "-p", "16380",
+                     "-a", PASSWORD, "INFO", "all"], seconds=5)
+        for source in ("stat", "diskstats", "meminfo"):
+            (self.logs / ("host-" + source + "-" + label + ".txt")).write_text(
+                pathlib.Path("/proc", source).read_text())
+        self.event("counter_snapshot_finished", label=label, unix_seconds=time.time())
+
     def execute(self):
         self.start_dependencies()
         if self.phase == "real-core":
@@ -440,8 +451,17 @@ class Lifecycle:
             timeout = int(self.env.get("INTEGRATED_PHASE_TIMEOUT_SECONDS", "1200"))
             if not 1 <= timeout <= 1700:
                 raise LifecycleError("Phase timeout must be between 1 and 1700 seconds")
-            self.command("phase", ["/bin/bash", self.tools / "integrated-phase.sh", self.phase],
-                         seconds=timeout)
+            self.capture_dependency_counters("before")
+            try:
+                self.command("phase", ["/bin/bash", self.tools / "integrated-phase.sh", self.phase],
+                             seconds=timeout)
+            finally:
+                # Never postpone a protective shutdown for optional telemetry.
+                if not self.interrupted and all(self.poll(c) is None for c in self.services.values()):
+                    try:
+                        self.capture_dependency_counters("after")
+                    except Exception as error:
+                        self.event("counter_snapshot_failed", label="after", error=repr(error))
 
     def send_owned(self, child, sig):
         try:
