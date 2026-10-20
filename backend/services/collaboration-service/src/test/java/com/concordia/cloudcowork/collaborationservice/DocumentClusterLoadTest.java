@@ -30,8 +30,8 @@ class DocumentClusterLoadTest {
         boolean sharded = "sharded".equals(driver);
         int shards = Integer.getInteger("load.shards", 2);
         int workerHeapMiB = Integer.getInteger("load.worker-heap-mib", 256);
-        if (sharded && (!Set.of(2, 4).contains(shards) || !Set.of(256, 384).contains(workerHeapMiB)))
-            throw new IllegalArgumentException("Sharded driver requires 2/4 shards and 256/384 MiB worker heaps");
+        if (sharded && (!Set.of(2, 4, 8).contains(shards) || !Set.of(256, 384).contains(workerHeapMiB)))
+            throw new IllegalArgumentException("Sharded driver requires 2/4/8 shards and 256/384 MiB worker heaps");
         int nodes = Integer.getInteger("load.nodes", 2);
         if (nodes < 1 || nodes > 4) throw new IllegalArgumentException("load.nodes must be 1..4");
         int snapshotConvergenceSeconds = Integer.parseInt(System.getProperty("load.snapshot-convergence-seconds", "0"));
@@ -40,7 +40,7 @@ class DocumentClusterLoadTest {
         List<Map<String, Object>> cases = List.of(
                 plan("hot16-50", 16, 1, 50), plan("hot32-75", 32, 1, 75),
                 plan("spread32-100", 32, 8, 100), plan("hot32-100", 32, 1, 100),
-                plan("hot32-125", 32, 1, 125),
+                plan("hot32-125", 32, 1, 125), plan("hot32-300", 32, 1, 300), plan("hot32-400", 32, 1, 400),
                 plan("hot32-200", 32, 1, 200), plan("spread32-200", 32, 8, 200),
                 plan("hot100-200", 100, 1, 200), plan("hot100-400", 100, 1, 400),
                 plan("hot50-100", 50, 1, 100),plan("hot100-100",100,1,100),

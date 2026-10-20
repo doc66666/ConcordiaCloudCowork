@@ -22,7 +22,7 @@ if(!['direct','affinity','spread'].includes(config.routing??'direct'))throw new 
 if(['affinity','spread'].includes(config.routing)&&(!config.router||config.router.routing!==config.routing||
    !Number.isInteger(config.router.port)||config.router.port<1||config.router.port>65535))throw new Error('Requested routing requires verified router; no direct fallback');
 config.sharding={workers:config.sharding?.workers??2,workerHeapMiB:config.sharding?.workerHeapMiB??256};
-if(![2,4].includes(config.sharding.workers)||![256,384].includes(config.sharding.workerHeapMiB))throw new Error('Only 2 or 4 workers with 256 or 384 MiB explicit heaps');
+if(![2,4,8].includes(config.sharding.workers)||![256,384].includes(config.sharding.workerHeapMiB))throw new Error('Only 2, 4 or 8 workers with 256 or 384 MiB explicit heaps');
 const plans=config.cases.map(validatePlan);if(plans.some(p=>p.clients<config.sharding.workers))throw new Error('Each worker must own at least one client');
 const output=path.resolve(config.output);await mkdir(output,{recursive:true});
 const report={startedAt:new Date().toISOString(),scope:config.scope,node:process.version,routing:config.routing??'direct',wakeup:config.wakeup??false,
@@ -40,7 +40,8 @@ let children=[],aborting=false,normalExit=false,activeFatal,rejectFatal;
 async function atomicJSON(file,value){const tmp=`${file}.${process.pid}.${randomUUID()}.tmp`;await writeFile(tmp,JSON.stringify(value,null,2));await rename(tmp,file);}
 function child(directory,worker){
   const log=fs.openSync(path.join(directory,`worker-${worker}.log`),'wx');
-  const proc=fork(path.join(here,'worker.mjs'),[],{execArgv:[`--max-old-space-size=${config.sharding.workerHeapMiB}`,'--v8-pool-size=1'],
+  const profileArgs=process.env.INTEGRATED_WORKER_PROFILE==='true' && worker===0 ? ['--cpu-prof',`--cpu-prof-dir=${directory}`,'--cpu-prof-name=worker-0.cpuprofile','--trace-gc'] : [];
+  const proc=fork(path.join(here,'worker.mjs'),[],{execArgv:[`--max-old-space-size=${config.sharding.workerHeapMiB}`,'--v8-pool-size=1',...profileArgs],
     env:{...process.env,UV_THREADPOOL_SIZE:'1'},stdio:['ignore',log,log,'ipc'],serialization:'json'});fs.closeSync(log);
   let next=0,resolveClosed;const pending=new Map(),state={worker,pid:proc.pid,proc,exitCode:null,signal:null,exited:false};
   state.closed=new Promise(resolve=>{resolveClosed=resolve;proc.once('exit',(code,signal)=>{
