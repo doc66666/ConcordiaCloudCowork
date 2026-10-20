@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DocumentClusterLoadTest {
     private final DocumentContentClusterTest fixture = new DocumentContentClusterTest();
     private final List<Process> children = new ArrayList<>();
+    private final List<Process> applicationNodes = new ArrayList<>();
     private final Path directory = Path.of("target", "cluster-load", fixture.scope).toAbsolutePath();
 
     @Test void measureFixedArrivalAcrossIndependentNodes() throws Exception {
@@ -26,6 +27,9 @@ class DocumentClusterLoadTest {
         Files.createDirectories(directory);
         int nodes = Integer.getInteger("load.nodes", 2);
         if (nodes < 1 || nodes > 4) throw new IllegalArgumentException("load.nodes must be 1..4");
+        int snapshotConvergenceSeconds = Integer.parseInt(System.getProperty("load.snapshot-convergence-seconds", "0"));
+        if (snapshotConvergenceSeconds < 0 || snapshotConvergenceSeconds > 60)
+            throw new IllegalArgumentException("load.snapshot-convergence-seconds must be 0..60");
         List<Map<String, Object>> cases = List.of(
                 plan("hot16-50", 16, 1, 50), plan("hot32-75", 32, 1, 75),
                 plan("spread32-100", 32, 8, 100), plan("hot32-100", 32, 1, 100),
@@ -88,6 +92,7 @@ class DocumentClusterLoadTest {
             assertEquals(0, generator.exitValue(), "Inspect generator.log");
             JsonNode report = JSON.readTree(Files.readString(directory.resolve("report.json")));
             assertEquals(cases.size(), report.path("cases").size());
+            if (snapshotConvergenceSeconds > 0) observeSnapshotConvergence(report, snapshotConvergenceSeconds);
             var durableChecks = new ArrayList<Map<String,Object>>();
             for (var run : report.path("cases")) {
                 if (!"PASSED".equals(run.path("status").asText())) continue;
@@ -124,6 +129,137 @@ class DocumentClusterLoadTest {
         }
     }
 
+
+    /** Optional read-only idle check, outside generator measurements and its delivery/archive drain. */
+    private void observeSnapshotConvergence(JsonNode report, int seconds) throws Exception {
+        long started = System.nanoTime(), deadline = started + TimeUnit.SECONDS.toNanos(seconds);
+        var expected = new LinkedHashMap<Long, Long>();
+        var generations = new HashMap<Long, String>();
+        var observations = new ArrayList<Map<String, Object>>();
+        var evidence = new LinkedHashMap<String, Object>();
+        evidence.put("status", "RUNNING"); evidence.put("scope", fixture.scope);
+        evidence.put("startedAt", Instant.now().toString()); evidence.put("maximumSeconds", seconds);
+        evidence.put("loadReportFinishedAt", report.path("finishedAt").asText());
+        evidence.put("expectedUpdatesIncludingWarmup", expected); evidence.put("observations", observations);
+        evidence.put("nodePids", applicationNodes.stream().map(Process::pid).toList());
+        evidence.put("method", "Read-only PostgreSQL metadata; no forced compaction or deadline reset");
+        Throwable failure = null;
+        try {
+            for (var run : report.path("cases")) {
+                assertEquals("PASSED", run.path("status").asText(), "Snapshot observation requires a passed load case");
+                assertTrue(run.path("documentChecks").isArray() && !run.path("documentChecks").isEmpty(),
+                        "Snapshot observation requires exact document checks");
+                long total = 0;
+                for (var document : run.path("documentChecks")) {
+                    assertTrue(document.path("id").isIntegralNumber() && document.path("updates").isIntegralNumber(),
+                            "Invalid document ID/update count in load report");
+                    long id = document.path("id").asLong(), updates = document.path("updates").asLong();
+                    assertTrue(id > 0 && updates > 0, "Snapshot target must be a populated test document");
+                    assertNull(expected.put(id, updates), "Duplicate snapshot target");
+                    total = Math.addExact(total, updates);
+                }
+                assertEquals(Math.multiplyExact(run.path("seconds").asLong() + run.path("warmupSeconds").asLong(),
+                        run.path("rate").asLong()), total, "Snapshot targets must include all warmup and measured updates");
+            }
+            assertFalse(expected.isEmpty(), "No snapshot targets");
+            assertEquals(report.path("nodes").size(), applicationNodes.size(), "Application node inventory mismatch");
+            assertSnapshotNodesAlive();
+            writeSnapshotEvidence(evidence);
+            assertTrue(System.nanoTime() < deadline, "Snapshot observation deadline expired before connecting");
+            // This is the fixture's existing loopback database, not a new service or shared connection-pool mutation.
+            // Startup options are connection-local. SELECT only, no long transaction and no FOR UPDATE.
+            var properties = new Properties();
+            properties.setProperty("user", fixture.ds.getUsername());
+            properties.setProperty("password", fixture.ds.getPassword());
+            properties.setProperty("connectTimeout", "1"); properties.setProperty("loginTimeout", "1");
+            properties.setProperty("socketTimeout", "1"); properties.setProperty("cancelSignalTimeout", "1");
+            properties.setProperty("ApplicationName", "snapshot-convergence-observer");
+            properties.setProperty("options", "-c default_transaction_read_only=on -c statement_timeout=750 -c lock_timeout=500");
+            String placeholders = String.join(",", Collections.nCopies(expected.size(), "?"));
+            String sql = "SELECT document_id,snapshot_seq,archived_seq,deleted,recovery_id,next_snapshot_at "
+                    + "FROM collaboration.document_state WHERE scope=? AND document_id IN (" + placeholders + ") ORDER BY document_id";
+            boolean converged = false;
+            try (var connection = java.sql.DriverManager.getConnection(
+                    "jdbc:postgresql://127.0.0.1:15433/collaboration", properties);
+                 var statement = connection.prepareStatement(sql)) {
+                statement.setString(1, fixture.scope);
+                int parameter = 2;
+                for (long id : expected.keySet()) statement.setLong(parameter++, id);
+                while (!converged) {
+                    assertSnapshotNodesAlive();
+                    long remainingMillis = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime());
+                    assertTrue(remainingMillis > 0, "Stored snapshots did not converge within the observation budget");
+                    connection.setNetworkTimeout(Runnable::run, (int) Math.min(1000, remainingMillis));
+                    var rows = new ArrayList<Map<String, Object>>();
+                    var observation = new LinkedHashMap<String, Object>();
+                    observation.put("at", Instant.now().toString());
+                    observation.put("elapsedSeconds", (System.nanoTime() - started) / 1e9);
+                    observation.put("documents", rows); observations.add(observation);
+                    try (var result = statement.executeQuery()) {
+                        while (result.next()) {
+                            var row = new LinkedHashMap<String, Object>();
+                            row.put("documentId", result.getLong("document_id"));
+                            row.put("snapshotSeq", result.getLong("snapshot_seq"));
+                            row.put("archivedSeq", result.getLong("archived_seq"));
+                            row.put("deleted", result.getBoolean("deleted"));
+                            row.put("recoveryId", result.getString("recovery_id"));
+                            row.put("nextSnapshotAt", result.getTimestamp("next_snapshot_at").toInstant().toString());
+                            rows.add(row);
+                        }
+                    }
+                    writeSnapshotEvidence(evidence); // Preserve completed samples even if a later assertion fails.
+                    assertTrue(System.nanoTime() <= deadline, "Snapshot metadata arrived after the observation deadline");
+                    assertSnapshotNodesAlive();
+                    assertEquals(expected.size(), rows.size(), "Snapshot metadata missing for an expected document");
+                    converged = true;
+                    for (var row : rows) {
+                        long id = (Long) row.get("documentId"), snapshot = (Long) row.get("snapshotSeq");
+                        long archived = (Long) row.get("archivedSeq"), target = expected.get(id);
+                        assertEquals(Boolean.FALSE, row.get("deleted"), "Snapshot target was deleted: " + id);
+                        String generation = (String) row.get("recoveryId");
+                        assertNotNull(generation, "Snapshot recovery ID missing: " + id);
+                        generations.putIfAbsent(id, generation);
+                        assertEquals(generations.get(id), generation, "Snapshot recovery generation changed: " + id);
+                        assertTrue(snapshot >= 0 && snapshot <= archived && archived <= target,
+                                "Invalid or unexpected snapshot/archive watermark: " + id);
+                        converged &= snapshot == target && archived == target;
+                    }
+                    if (!converged) {
+                        long remainingNanos = deadline - System.nanoTime();
+                        assertTrue(remainingNanos > 0, "Stored snapshots did not converge within the observation budget");
+                        TimeUnit.NANOSECONDS.sleep(Math.min(TimeUnit.SECONDS.toNanos(1), remainingNanos));
+                    }
+                }
+            }
+            assertTrue(System.nanoTime() <= deadline, "Snapshot observation exceeded its deadline");
+            assertSnapshotNodesAlive();
+            evidence.put("status", "PASSED");
+        } catch (Exception | AssertionError error) {
+            failure = error;
+            evidence.put("status", "FAILED");
+            evidence.put("error", error.getClass().getSimpleName() + ": " + error.getMessage());
+            throw error;
+        } finally {
+            evidence.put("finishedAt", Instant.now().toString());
+            evidence.put("elapsedSeconds", (System.nanoTime() - started) / 1e9);
+            try { writeSnapshotEvidence(evidence); }
+            catch (Exception writeError) {
+                if (failure != null) failure.addSuppressed(writeError); else throw writeError;
+            }
+        }
+    }
+    private void assertSnapshotNodesAlive() {
+        assertFalse(applicationNodes.isEmpty(), "No application nodes retained for snapshot observation");
+        for (var node : applicationNodes)
+            assertTrue(node.isAlive(), "Application node exited during snapshot observation: " + node.pid());
+    }
+    private void writeSnapshotEvidence(Map<String, Object> evidence) throws java.io.IOException {
+        Path destination = directory.resolve("snapshot-convergence.json");
+        Path temporary = directory.resolve("snapshot-convergence.json.tmp");
+        Files.writeString(temporary, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(evidence));
+        Files.move(temporary, destination, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+    }
+
     private Map<String, Object> plan(String name, int clients, int documents, int rate) {
         return Map.of("name", name, "clients", clients, "documents", documents, "rate", rate,
                 "mixed", Boolean.getBoolean("load.mixed"),
@@ -147,6 +283,7 @@ class DocumentClusterLoadTest {
                 System.getProperty("os.name").startsWith("Windows")?"java.exe":"java").toString(), "@" + args)
                 .redirectErrorStream(true).redirectOutput(directory.resolve("node-" + index + ".log").toFile()).start();
         children.add(process);
+        applicationNodes.add(process);
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
         while (!Files.exists(ready) && process.isAlive() && System.nanoTime() < deadline) Thread.sleep(100);
         assertTrue(process.isAlive() && Files.exists(ready), "Node startup failed; inspect " + directory);
