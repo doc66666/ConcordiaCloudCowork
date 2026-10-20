@@ -54,6 +54,8 @@ public class DocumentStoreMetrics {
                 .description("Shared pending notifications; ChatService delivery is not implemented").register(registry);
         Gauge.builder("ccw.document.store.cleanup.pending", this, self -> self.value("cleanup"))
                 .description("Shared document cleanup tasks not completed").register(registry);
+        Gauge.builder("ccw.document.store.snapshot.lag",this,self->self.value("snapshotLag"))
+                .description("Shared durable minus snapshot sequences; use max across nodes, not sum").register(registry);
         Gauge.builder("ccw.document.store.sample.success", this, self -> self.latestSampleSucceeded ? 1 : 0)
                 .description("Whether the most recent sample succeeded; zero before first success").register(registry);
         Gauge.builder("ccw.document.store.sample.age.seconds", this, self -> self.lastSuccessNanos == 0
@@ -73,7 +75,7 @@ public class DocumentStoreMetrics {
         try {
             Map<String, Double> next = new HashMap<>();
             for (var status : DocumentRecoveryStatus.values()) next.put(status.name(), 0d);
-            next.put("oldest", 0d); next.put("notifications", 0d); next.put("cleanup", 0d);
+            next.put("oldest", 0d); next.put("notifications", 0d); next.put("cleanup", 0d);next.put("snapshotLag",0d);
             jdbc.query("""
                     SELECT status, count(*) AS total,
                         COALESCE(max(EXTRACT(EPOCH FROM (now()-created_at)))
@@ -83,15 +85,19 @@ public class DocumentStoreMetrics {
                     UNION ALL
                     SELECT 'CLEANUP',count(*),0,0 FROM collaboration.document_state
                     WHERE scope=? AND deleted AND NOT cleanup_completed
+                    UNION ALL
+                    SELECT 'SNAPSHOT',COALESCE(sum(archived_seq-snapshot_seq),0),0,0
+                    FROM collaboration.document_state WHERE scope=? AND NOT deleted
                     """, (RowCallbackHandler) row -> {
                 String status = row.getString("status");
                 if ("CLEANUP".equals(status)) next.put("cleanup", row.getDouble("total"));
+                else if ("SNAPSHOT".equals(status)) next.put("snapshotLag",row.getDouble("total"));
                 else {
                     next.put(status, row.getDouble("total"));
                     next.put("oldest", Math.max(next.get("oldest"), row.getDouble("oldest")));
                     next.put("notifications", next.get("notifications") + row.getDouble("notifications"));
                 }
-            }, scope, scope);
+            }, scope, scope,scope);
             sample = Map.copyOf(next);
             lastSuccessNanos = System.nanoTime();
             latestSampleSucceeded = true;

@@ -17,6 +17,12 @@ parentPort.on("message", job => { try {
   if (path === "/validate") {
     decode(body.update, 1024 * 1024);
     parentPort.postMessage({ ok: true });
+  } else if (path === "/merge-snapshots") {
+    // 独立内部端点：合并后的 delta 本身可能超过单条客户端更新的 1 MiB 上限。
+    // 不放宽 /validate 或 /merge 的单条更新限制。旧版服务器对新路径返回 404，不能静默忽略 delta。
+    const merged = Y.mergeUpdates([decode(body.snapshot, 8 * 1024 * 1024), decode(body.delta, 8 * 1024 * 1024)]);
+    if (merged.length > 8 * 1024 * 1024) throw new Error("Snapshot exceeds 8 MiB limit");
+    parentPort.postMessage({ snapshot: Buffer.from(merged).toString("base64") });
   } else {
     const snapshot = decode(body.snapshot, 8 * 1024 * 1024);
     if (!Array.isArray(body.updates) || body.updates.length > 64) throw new Error("Invalid batch");

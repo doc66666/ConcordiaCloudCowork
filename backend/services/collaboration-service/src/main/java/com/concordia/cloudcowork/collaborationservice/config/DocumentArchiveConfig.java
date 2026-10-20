@@ -22,7 +22,7 @@ public class DocumentArchiveConfig {
             @Value("${app.document-log.postgres.password}") String password) {
         var ds = new HikariDataSource();
         ds.setJdbcUrl(url); ds.setUsername(username); ds.setPassword(password);
-        // 无生成键/RETURNING 的增量批写合并成多 VALUES INSERT；快照与增量仍同事务提交。
+        // 增量批写合并成多 VALUES INSERT；增量与 durable 水位同事务，快照另行合并。
         ds.addDataSourceProperty("reWriteBatchedInserts", "true");
         ds.setMaximumPoolSize(4); ds.setConnectionTimeout(3000); ds.setPoolName("document-archive");
         // 首次部署的幂等 V1 建表；显式连接级锁避免多个实例同时创建 schema/table。
