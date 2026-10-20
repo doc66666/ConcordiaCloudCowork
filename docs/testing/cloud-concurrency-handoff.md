@@ -8,23 +8,26 @@
 
 先读 `docs/03-architecture.md` 和本文，再读取对应测试源码。工作顺序是：环境和资源保护 → 编译与回归 → 故障验证 → 短测 → 长测 → 报告。每个阶段不过就停在该阶段诊断，不跳过失败去跑更大的负载。不要做浏览器页面联调。
 
-## 先确认拿到正确源码
+## 从 GitHub 获取并核对源码
 
-正式开发分支是 `backend/development`，不是仍处于起步版本的 `main`。本地交接版本可能尚未推送 GitHub，不能只 clone 远端后就测旧代码。
+直接从 GitHub 仓库 [doc66666/ConcordiaCloudCowork](https://github.com/doc66666/ConcordiaCloudCowork) 拉取代码。正式开发分支是 `backend/development`，不是仍处于起步版本的 `main`；不需要传输或导入源码包。
 
-优先使用项目所有者提供的 `concordia-cloud-handoff.bundle` 和 SHA256 校验值。它包含 Git 历史及开发分支，不包含数据库、node_modules 或本地运行环境。在新的专用目录导入：
+在**尚不存在的新专用目录**克隆完整分支历史，不使用浅克隆。Git/证书若尚未安装，先按下文环境准备安装；若仓库需要认证，使用云端已有授权，不能把访问令牌写进 URL、日志或报告。
 
 ```bash
-git clone /实际收到的路径/concordia-cloud-handoff.bundle /opt/ccw-cloud-test
+git clone --branch backend/development --single-branch \
+  https://github.com/doc66666/ConcordiaCloudCowork.git /opt/ccw-cloud-test
 cd /opt/ccw-cloud-test
-git switch backend/development
+git merge-base --is-ancestor f8c6dda81b1c6338857bb5270820fbe08484d267 HEAD \
+  || { echo '当前版本不包含本轮并发优化与云端测试工具，停止测试'; exit 1; }
+git rev-parse HEAD
 git log -5 --oneline
 git status --short
 ```
 
-若从 GitHub 获取，先核对所有者给出的提交 SHA，且必须存在 `DocumentReadCoalescingTest.java`、`run-cloud-check.sh`、`deploy/compose/cloud-benchmark/compose.yml`。不能把“远端没有这份代码”当成业务故障。
+上面的 `f8c6dda` 是本轮代码与测试工具必须包含的提交，不要求 HEAD 恰好等于它，后续交接文档提交也应保留。确认存在 `DocumentReadCoalescingTest.java`、`run-cloud-check.sh`、`deploy/compose/cloud-benchmark/compose.yml`，然后阅读这份 checkout 中的本文。若已有专用 checkout，先核对 origin、所在分支和未提交改动；仅在干净的 `backend/development` 上使用 `git pull --ff-only origin backend/development`，再执行版本核验。出现分叉或本地改动就停止处理，不 reset、不强制覆盖。
 
-记录实际 SHA、干净程度、机器规格、镜像 digest、JDK/Node/Maven 版本。在新分支 `backend/testing-cloud-concurrency` 记录测试修复和结果；保留原有提交历史，不 squash，不改写旧分支。若已有同名分支，先查看其来源，不覆盖。
+记录实际 SHA、干净程度、机器规格、镜像 digest、JDK/Node/Maven 版本。核验完成后，从该版本执行 `git switch -c backend/testing-cloud-concurrency`，在测试分支记录修复和结果；整轮测试期间不再 pull 改变源码基线。保留原有提交历史，不 squash，不改写旧分支。若已有同名测试分支，先查看其来源，不覆盖。
 
 当前实现包含：软亲和新连接选路，跨节点 Redis 日志兜底，PG 原始增量耐久与周期快照分离，以及本轮的原子水位读取、空闲轮次减负、有限唤醒合并。数据库新增 `snapshot_seq`，**禁止新旧 collaboration 版本混跑或对旧库直接做不兼容回滚**。只使用新建的专用测试数据卷。
 
