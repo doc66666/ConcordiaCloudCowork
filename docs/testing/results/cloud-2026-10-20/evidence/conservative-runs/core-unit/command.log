@@ -1,0 +1,169 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.concordia.cloudcowork:core-service >---------------
+[INFO] Building core-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core-service ---
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO] Copying 8 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core-service ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/core-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.concordia.cloudcowork.core.document.WsTicketServiceTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.184 s -- in com.concordia.cloudcowork.core.document.WsTicketServiceTest
+[INFO] Running com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest
+[ERROR] Tests run: 3, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 0.142 s <<< FAILURE! -- in com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest
+[ERROR] com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.fixedDoesNotRequireDiscoveryAndSpreadStaysInsideEligibleCandidates -- Time elapsed: 0.040 s <<< ERROR!
+org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+
+Unfinished stubbing detected here:
+-> at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.fixedDoesNotRequireDiscoveryAndSpreadStaysInsideEligibleCandidates(RealtimeRouteServiceTest.java:59)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.node(RealtimeRouteServiceTest.java:24)
+	at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.fixedDoesNotRequireDiscoveryAndSpreadStaysInsideEligibleCandidates(RealtimeRouteServiceTest.java:59)
+
+[ERROR] com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.affinityIsStableAcrossCoreNodesAndDiscoveryOrderButExclusionFallsBack -- Time elapsed: 0.016 s <<< ERROR!
+org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+
+Unfinished stubbing detected here:
+-> at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.affinityIsStableAcrossCoreNodesAndDiscoveryOrderButExclusionFallsBack(RealtimeRouteServiceTest.java:37)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.node(RealtimeRouteServiceTest.java:24)
+	at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.affinityIsStableAcrossCoreNodesAndDiscoveryOrderButExclusionFallsBack(RealtimeRouteServiceTest.java:37)
+
+[ERROR] com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.invalidAndNonRealtimeInstancesAreNotReturnedAndExhaustionFailsClosed -- Time elapsed: 0.002 s <<< ERROR!
+org.mockito.exceptions.misusing.UnfinishedStubbingException: 
+
+Unfinished stubbing detected here:
+-> at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.invalidAndNonRealtimeInstancesAreNotReturnedAndExhaustionFailsClosed(RealtimeRouteServiceTest.java:47)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+	at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.node(RealtimeRouteServiceTest.java:24)
+	at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.invalidAndNonRealtimeInstancesAreNotReturnedAndExhaustionFailsClosed(RealtimeRouteServiceTest.java:48)
+
+[INFO] Running com.concordia.cloudcowork.core.document.WsTicketControllerTest
+07:41:42.482 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.0.1.Final
+07:41:43.083 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+07:41:43.084 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+07:41:43.085 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+07:41:43.214 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+07:41:43.215 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+07:41:43.215 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+07:41:43.405 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+07:41:43.405 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+07:41:43.406 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+07:41:43.522 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+07:41:43.522 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+07:41:43.523 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.684 s -- in com.concordia.cloudcowork.core.document.WsTicketControllerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   RealtimeRouteServiceTest.affinityIsStableAcrossCoreNodesAndDiscoveryOrderButExclusionFallsBack:37->node:24 UnfinishedStubbing 
+Unfinished stubbing detected here:
+-> at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.affinityIsStableAcrossCoreNodesAndDiscoveryOrderButExclusionFallsBack(RealtimeRouteServiceTest.java:37)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+[ERROR]   RealtimeRouteServiceTest.fixedDoesNotRequireDiscoveryAndSpreadStaysInsideEligibleCandidates:59->node:24 UnfinishedStubbing 
+Unfinished stubbing detected here:
+-> at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.fixedDoesNotRequireDiscoveryAndSpreadStaysInsideEligibleCandidates(RealtimeRouteServiceTest.java:59)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+[ERROR]   RealtimeRouteServiceTest.invalidAndNonRealtimeInstancesAreNotReturnedAndExhaustionFailsClosed:48->node:24 UnfinishedStubbing 
+Unfinished stubbing detected here:
+-> at com.concordia.cloudcowork.core.document.RealtimeRouteServiceTest.invalidAndNonRealtimeInstancesAreNotReturnedAndExhaustionFailsClosed(RealtimeRouteServiceTest.java:47)
+
+E.g. thenReturn() may be missing.
+Examples of correct stubbing:
+    when(mock.isOk()).thenReturn(true);
+    when(mock.isOk()).thenThrow(exception);
+    doThrow(exception).when(mock).someVoidMethod();
+Hints:
+ 1. missing thenReturn()
+ 2. you are trying to stub a final method, which is not supported
+ 3. you are stubbing the behaviour of another mock inside before 'thenReturn' instruction is completed, possibly on another thread
+
+[INFO] 
+[ERROR] Tests run: 16, Failures: 0, Errors: 3, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.136 s
+[INFO] Finished at: 2026-10-20T07:41:43-07:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project core-service: 
+[ERROR] 
+[ERROR] See /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/core-service/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

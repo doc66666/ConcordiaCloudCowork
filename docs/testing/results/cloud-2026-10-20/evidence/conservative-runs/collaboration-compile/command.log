@@ -1,0 +1,35 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------< com.concordia.cloudcowork:collaboration-service >-----------
+[INFO] Building collaboration-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ collaboration-service ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ collaboration-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 69 source files with javac [debug parameters release 21] to target/classes
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentAccessClient.java: Some input files use or override a deprecated API.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentAccessClient.java: Recompile with -Xlint:deprecation for details.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java: /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java uses unchecked or unsafe operations.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ collaboration-service ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ collaboration-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 39 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java: Some input files use or override a deprecated API.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  56.674 s
+[INFO] Finished at: 2026-10-20T07:37:03-07:00
+[INFO] ------------------------------------------------------------------------
