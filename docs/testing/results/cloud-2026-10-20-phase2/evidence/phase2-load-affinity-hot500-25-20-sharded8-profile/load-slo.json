@@ -1,0 +1,37 @@
+{
+  "name": "hot500-25",
+  "clients": 500,
+  "rate": 25,
+  "seconds": 20,
+  "status": "PASSED",
+  "remoteApplyLatencyMs": {
+    "samples": 249500,
+    "p50": 26.24617199972272,
+    "p95": 60.56470999866724,
+    "p99": 97.14254999905825,
+    "max": 183.47284199856222
+  },
+  "durableNotificationLatencyMs": {
+    "samples": 500,
+    "p50": 563.2499019987881,
+    "p95": 1032.9686329998076,
+    "p99": 1083.686295999214,
+    "max": 1132.7876880001277
+  },
+  "generator": {
+    "eventLoopUtilization": 0.8116040560459196,
+    "cpuCores": 4.11127031623077,
+    "rssMiB": 1029.35546875,
+    "eventLoopDelayP95Ms": 28.229631,
+    "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+  },
+  "scheduleDelayMs": {
+    "samples": 500,
+    "p50": 0.9746530000120401,
+    "p95": 18.53006099909544,
+    "p99": 28.595273999497294,
+    "max": 37.0713500007987
+  },
+  "source": "target/cluster-load/it-0e3c2f07-e6dc-49/report.json",
+  "sloPassed": true
+}
