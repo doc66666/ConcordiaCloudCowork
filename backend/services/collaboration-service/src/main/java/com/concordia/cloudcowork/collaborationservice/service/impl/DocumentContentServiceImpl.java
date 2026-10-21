@@ -8,6 +8,7 @@ import com.concordia.cloudcowork.collaborationservice.service.*;
 import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
 import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Operation.APPEND;
 import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Outcome.*;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Stage.*;
 import com.concordia.cloudcowork.collaborationservice.model.enums.DocumentUpdateAppendStatus;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -35,8 +36,8 @@ public class DocumentContentServiceImpl implements DocumentContentService {
     public DocumentUpdateAppendResultDto append(ClientUpdateDto update) {
         long started = System.nanoTime();
         try {
-            codec.validate(update.getPayload());
-            var result = logs.append(update);
+            metrics.measure(CODEC_VALIDATE, () -> { codec.validate(update.getPayload()); return null; });
+            var result = metrics.measure(REDIS_APPEND, () -> logs.append(update));
             boolean duplicate = result.getStatus() == DocumentUpdateAppendStatus.DUPLICATE;
             metrics.finish(APPEND, duplicate ? DUPLICATE : SUCCESS, started);
             if (!duplicate) metrics.appendedBytes(update.getPayload().length);

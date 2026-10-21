@@ -217,7 +217,7 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
                             room.progressAt=now;
                         }
                     }
-                    if(notify) for(Channel channel:channels(room)) dispatch(channel,h->h.contentProgress(
+                    if(notify) for(Channel channel:channels(room)) dispatch(channel,true,h->h.contentProgress(
                             channel.pipeline().context(h),watermarks.getHead(),watermarks.getArchived(),room.generation));
                     return next;
                 });
@@ -260,9 +260,19 @@ public class DocumentRealtimeServiceImpl implements DocumentRealtimeService {
     }
     private List<Channel> channels(Room room) { synchronized(room){return List.copyOf(room.channels.values());} }
     private void dispatch(Channel channel,java.util.function.Consumer<RealtimeTextHandler> action) {
+        dispatch(channel, false, action);
+    }
+    private void dispatch(Channel channel,boolean progress,java.util.function.Consumer<RealtimeTextHandler> action) {
+        long submitted = System.nanoTime();
         try { channel.eventLoop().execute(()->{
+            if(progress) metrics.stageDuration(DocumentMetrics.Stage.PROGRESS_QUEUE,
+                    DocumentMetrics.Outcome.SUCCESS, System.nanoTime()-submitted);
             var h=channel.pipeline().get(RealtimeTextHandler.class);
             if(h!=null && channel.isActive()) action.accept(h);
-        }); } catch(RejectedExecutionException e) { channel.close(); }
+        }); } catch(RejectedExecutionException e) {
+            if(progress) metrics.stageDuration(DocumentMetrics.Stage.PROGRESS_QUEUE,
+                    DocumentMetrics.Outcome.REJECTED, System.nanoTime()-submitted);
+            channel.close();
+        }
     }
 }

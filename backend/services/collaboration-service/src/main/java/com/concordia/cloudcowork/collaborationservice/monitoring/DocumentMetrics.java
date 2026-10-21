@@ -18,10 +18,16 @@ public class DocumentMetrics {
     public enum Outcome { SUCCESS, DUPLICATE, FAILURE, REJECTED }
     public enum Worker { SYNC, WRITE, PRESENCE }
     public enum WriteRejection { BYTE_BUDGET, QUEUE_DEADLINE }
+    public enum Stage {
+        CODEC_VALIDATE, REDIS_APPEND, ARCHIVE_DUE_DELAY, ARCHIVE_READ,
+        ARCHIVE_TRANSACTION, ARCHIVE_COMMIT, WATERMARK_PUBLISH_TRANSACTION,
+        BROADCAST_QUEUE, BROADCAST_WRITE, PROGRESS_QUEUE
+    }
     public static final DocumentMetrics NOOP = new DocumentMetrics(null);
 
     private final MeterRegistry registry;
     private final EnumMap<Operation, EnumMap<Outcome, Timer>> operations = new EnumMap<>(Operation.class);
+    private final EnumMap<Stage, EnumMap<Outcome, Timer>> stages = new EnumMap<>(Stage.class);
     private final Counter appendedBytes;
     private final Counter archivedUpdates;
     private final Counter archiveFallbacks;
@@ -41,6 +47,17 @@ public class DocumentMetrics {
                         Duration.ofMillis(250),Duration.ofMillis(500)).register(registry);
         for(var reason:WriteRejection.values()) writeRejections.put(reason,
                 Counter.builder("ccw.document.write.admission.rejected").tag("reason",label(reason)).register(registry));
+        for (Stage stage : Stage.values()) {
+            var outcomes = new EnumMap<Outcome, Timer>(Outcome.class);
+            for (Outcome outcome : Outcome.values()) outcomes.put(outcome,
+                    Timer.builder("ccw.document.stage")
+                            .description("Local stage timing; commit includes transaction-manager completion, not browser latency")
+                            .tags("stage", label(stage), "outcome", label(outcome))
+                            .serviceLevelObjectives(Duration.ofMillis(1), Duration.ofMillis(5), Duration.ofMillis(20),
+                                    Duration.ofMillis(100), Duration.ofMillis(500), Duration.ofSeconds(1), Duration.ofSeconds(2))
+                            .register(registry));
+            stages.put(stage, outcomes);
+        }
         for (Operation operation : Operation.values()) {
             var outcomes = new EnumMap<Outcome, Timer>(Outcome.class);
             for (Outcome outcome : Outcome.values()) {
@@ -65,6 +82,15 @@ public class DocumentMetrics {
     public void finish(Operation operation, Outcome outcome, long startedNanos) {
         if (registry != null) operations.get(operation).get(outcome)
                 .record(Math.max(0, System.nanoTime() - startedNanos), TimeUnit.NANOSECONDS);
+    }
+    public void stageDuration(Stage stage, Outcome outcome, long elapsedNanos) {
+        if (registry != null) stages.get(stage).get(outcome).record(Math.max(0, elapsedNanos), TimeUnit.NANOSECONDS);
+    }
+    public <T> T measure(Stage stage, java.util.function.Supplier<T> action) {
+        long started = System.nanoTime();
+        Outcome outcome = Outcome.FAILURE;
+        try { T value = action.get(); outcome = Outcome.SUCCESS; return value; }
+        finally { stageDuration(stage, outcome, System.nanoTime() - started); }
     }
     public void appendedBytes(int bytes) { if (registry != null) appendedBytes.increment(bytes); }
     public void archivedUpdates(int count) { if (registry != null) archivedUpdates.increment(count); }

@@ -44,7 +44,11 @@ class DocumentMetricsTest {
             verify(logs, times(3)).append(update);
             verifyNoMoreInteractions(logs); verifyNoInteractions(archive);
             assertTrue(registry.getMeters().stream().allMatch(m -> m.getId().getTags().stream()
-                    .allMatch(t -> Set.of("operation", "outcome", "reason", "le").contains(t.getKey()))));
+                    .allMatch(t -> Set.of("operation", "outcome", "reason", "stage", "le").contains(t.getKey()))));
+            var stageNames = java.util.Arrays.stream(DocumentMetrics.Stage.values())
+                    .map(s -> s.name().toLowerCase(java.util.Locale.ROOT)).collect(java.util.stream.Collectors.toSet());
+            assertTrue(registry.getMeters().stream().flatMap(m -> m.getId().getTags().stream())
+                    .filter(t -> t.getKey().equals("stage")).allMatch(t -> stageNames.contains(t.getValue())));
         } finally { registry.close(); }
     }
 

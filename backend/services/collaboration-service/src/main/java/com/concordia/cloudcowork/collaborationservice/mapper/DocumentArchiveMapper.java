@@ -2,6 +2,9 @@ package com.concordia.cloudcowork.collaborationservice.mapper;
 
 import com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot;
 import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
+import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Stage.ARCHIVE_DUE_DELAY;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Outcome.SUCCESS;
 import org.springframework.beans.factory.annotation.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,6 +15,10 @@ import java.util.*;
 @Repository
 @ConditionalOnProperty(prefix = "app.document-log", name = "enabled", havingValue = "true")
 public class DocumentArchiveMapper {
+    private DocumentMetrics metrics = DocumentMetrics.NOOP;
+    @Autowired public void setMetrics(DocumentMetrics metrics) {
+        this.metrics = metrics;
+    }
     private final JdbcTemplate jdbc;
     private final String scope;
     public DocumentArchiveMapper(@Qualifier("documentArchiveJdbc") JdbcTemplate jdbc,
@@ -35,14 +42,20 @@ public class DocumentArchiveMapper {
         return rows.isEmpty() ? null : rows.getFirst();
     }
     public List<Long> due() {
-        return jdbc.queryForList("""
-            SELECT s.document_id FROM collaboration.document_state s
+        return jdbc.query("""
+            SELECT s.document_id, EXTRACT(EPOCH FROM (clock_timestamp()-s.next_archive_at)) AS due_delay_seconds
+            FROM collaboration.document_state s
             WHERE s.scope=? AND NOT s.deleted AND s.next_archive_at<=now()
               AND NOT EXISTS (SELECT 1 FROM collaboration.document_recovery r
                   WHERE r.scope=s.scope AND r.document_id=s.document_id
                     AND r.status IN ('PENDING','REBUILDING','FAILED'))
             ORDER BY s.next_archive_at LIMIT 32
-            """, Long.class, scope);
+            """, (rs, row) -> {
+                // 复用已有调度查询，以数据库时钟测量到期滞后；不是每条更新从接收到落库的等待。
+                metrics.stageDuration(ARCHIVE_DUE_DELAY, SUCCESS,
+                        (long) (Math.max(0, rs.getDouble("due_delay_seconds")) * 1_000_000_000));
+                return rs.getLong("document_id");
+            }, scope);
     }
     public void defer(long id,long delayMs) {
         jdbc.update("UPDATE collaboration.document_state SET next_archive_at=clock_timestamp()+(? * interval '1 millisecond') WHERE scope=? AND document_id=?", delayMs, scope, id);

@@ -5,6 +5,9 @@ import com.concordia.cloudcowork.collaborationservice.model.dto.ServerUpdateDto;
 import com.concordia.cloudcowork.collaborationservice.protocol.RealtimeBinaryCodec;
 import com.concordia.cloudcowork.collaborationservice.service.DocumentSessionService;
 import com.concordia.cloudcowork.collaborationservice.service.DocumentUpdateBroadcastService;
+import com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Stage.*;
+import static com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.Outcome.*;
 import io.netty.channel.Channel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -21,6 +24,9 @@ import java.util.concurrent.TimeoutException;
 public class DocumentUpdateBroadcastServiceImpl implements DocumentUpdateBroadcastService {
     private final DocumentSessionService sessions;
     private final long sendTimeoutMs;
+    private DocumentMetrics metrics = DocumentMetrics.NOOP;
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setMetrics(DocumentMetrics metrics) { this.metrics = metrics; }
 
     public DocumentUpdateBroadcastServiceImpl(DocumentSessionService sessions,
                                               @Value("${app.document-log.delivery-timeout-ms:5000}") long sendTimeoutMs) {
@@ -51,8 +57,14 @@ public class DocumentUpdateBroadcastServiceImpl implements DocumentUpdateBroadca
      */
     private CompletableFuture<Void> sendToChannel(Channel channel, long documentId, byte[] packet, String generation) {
         var completion = new CompletableFuture<Void>();
+        long submitted = System.nanoTime();
         try {
             channel.eventLoop().execute(() -> {
+                long started = System.nanoTime();
+                metrics.stageDuration(BROADCAST_QUEUE, SUCCESS, started - submitted);
+                // 包含状态复核/编码后写出/超时；ChannelFuture 完成不等于浏览器已应用。
+                completion.whenComplete((ignored, error) -> metrics.stageDuration(
+                        BROADCAST_WRITE, error == null ? SUCCESS : FAILURE, System.nanoTime() - started));
                 if (!channel.isActive()) {
                     completion.complete(null);
                     return;
@@ -77,6 +89,7 @@ public class DocumentUpdateBroadcastServiceImpl implements DocumentUpdateBroadca
                 }
             });
         } catch (RuntimeException e) {
+            metrics.stageDuration(BROADCAST_QUEUE, REJECTED, System.nanoTime() - submitted);
             channel.close();
             completion.completeExceptionally(e);
         }
