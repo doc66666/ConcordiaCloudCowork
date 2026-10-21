@@ -1,0 +1,23 @@
+[377:0xa48c000]      149 ms: Scavenge 6.4 (6.9) -> 6.0 (7.9) MB, pooled: 0 MB, 1.31 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      178 ms: Scavenge 6.9 (8.4) -> 6.7 (9.1) MB, pooled: 0 MB, 3.02 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+(node:377) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[377:0xa48c000]      236 ms: Scavenge 8.4 (9.9) -> 8.0 (12.4) MB, pooled: 0 MB, 1.39 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      303 ms: Scavenge 10.8 (13.4) -> 9.8 (13.9) MB, pooled: 0 MB, 1.16 / 0.00 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      329 ms: Scavenge 11.4 (13.9) -> 10.5 (18.4) MB, pooled: 0 MB, 1.58 / 0.00 ms  (average mu = 1.000, current mu = 1.000) task; 
+[377:0xa48c000]      400 ms: Scavenge 14.3 (18.9) -> 11.0 (19.4) MB, pooled: 0 MB, 2.04 / 0.09 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      428 ms: Scavenge 14.8 (19.4) -> 11.1 (19.7) MB, pooled: 0 MB, 1.47 / 0.10 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      469 ms: Scavenge 15.0 (19.7) -> 11.2 (19.7) MB, pooled: 0 MB, 0.91 / 0.27 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      499 ms: Scavenge 15.1 (19.7) -> 11.3 (19.9) MB, pooled: 0 MB, 1.08 / 0.47 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      521 ms: Scavenge 15.1 (19.9) -> 11.4 (19.9) MB, pooled: 0 MB, 1.00 / 0.51 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      555 ms: Scavenge 15.2 (19.9) -> 11.5 (19.9) MB, pooled: 0 MB, 2.04 / 0.33 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      603 ms: Scavenge 15.3 (19.9) -> 11.6 (19.9) MB, pooled: 0 MB, 1.07 / 0.12 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      629 ms: Scavenge 15.4 (19.9) -> 11.7 (20.4) MB, pooled: 0 MB, 1.11 / 0.57 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      650 ms: Scavenge 15.5 (20.4) -> 11.8 (20.4) MB, pooled: 0 MB, 0.84 / 0.22 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      682 ms: Scavenge 15.6 (20.4) -> 11.8 (20.4) MB, pooled: 0 MB, 1.41 / 0.13 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      709 ms: Scavenge 15.7 (20.4) -> 11.9 (20.4) MB, pooled: 0 MB, 0.97 / 0.12 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      728 ms: Scavenge 15.8 (20.4) -> 12.0 (20.7) MB, pooled: 0 MB, 1.16 / 0.53 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]      753 ms: Scavenge 15.9 (20.9) -> 12.1 (20.9) MB, pooled: 0 MB, 1.27 / 0.16 ms  (average mu = 1.000, current mu = 1.000) allocation failure; 
+[377:0xa48c000]     1007 ms: Mark-Compact 13.9 (21.2) -> 11.5 (21.2) MB, pooled: 0 MB, 2.94 / 0.83 ms  (+ 7.2 ms in 0 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 36 ms) (average mu = 0.990, current mu = 0.990) finalize incremental marking via task; GC in old space requested
+[377:0xa48c000]     4363 ms: Scavenge 15.8 (21.9) -> 12.9 (29.9) MB, pooled: 0 MB, 2.54 / 0.02 ms  (average mu = 0.990, current mu = 0.990) task; 
+[377:0xa48c000]     8201 ms: Scavenge 19.2 (29.9) -> 13.4 (29.9) MB, pooled: 0 MB, 2.51 / 0.05 ms  (average mu = 0.990, current mu = 0.990) task; 

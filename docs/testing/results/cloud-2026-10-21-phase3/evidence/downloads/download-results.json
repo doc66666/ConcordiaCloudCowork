@@ -1,0 +1,99 @@
+{
+  "downloads": [
+    {
+      "file": "jdk21.tar.gz",
+      "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jdk_x64_linux_hotspot_21.0.12.1_1.tar.gz",
+      "exit": 0,
+      "reason": null,
+      "bytes": 207473347
+    },
+    {
+      "file": "node-SHASUMS256.txt",
+      "url": "https://nodejs.org/dist/v22.23.3/SHASUMS256.txt",
+      "exit": 0,
+      "reason": null,
+      "bytes": 3981
+    },
+    {
+      "file": "node22.tar.xz",
+      "url": "https://nodejs.org/dist/v22.23.3/node-v22.23.3-linux-x64.tar.xz",
+      "exit": 0,
+      "reason": null,
+      "bytes": 31001304
+    },
+    {
+      "file": "maven.sha512",
+      "url": "https://dlcdn.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.tar.gz.sha512",
+      "exit": 0,
+      "reason": null,
+      "bytes": 128
+    },
+    {
+      "file": "maven.tar.gz",
+      "url": "https://dlcdn.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.tar.gz",
+      "exit": 0,
+      "reason": null,
+      "bytes": 9278065
+    },
+    {
+      "file": "postgresql.sha256",
+      "url": "https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2.sha256",
+      "exit": 0,
+      "reason": null,
+      "bytes": 90
+    },
+    {
+      "file": "postgresql.tar.bz2",
+      "url": "https://ftp.postgresql.org/pub/source/v18.6/postgresql-18.6.tar.bz2",
+      "exit": 0,
+      "reason": null,
+      "bytes": 22632314
+    },
+    {
+      "file": "redis-hashes.txt",
+      "url": "https://raw.githubusercontent.com/redis/redis-hashes/master/README",
+      "exit": 0,
+      "reason": null,
+      "bytes": 35102
+    },
+    {
+      "file": "redis.tar.gz",
+      "url": "https://download.redis.io/releases/redis-8.10.1.tar.gz",
+      "exit": 0,
+      "reason": null,
+      "bytes": 21568866
+    }
+  ],
+  "checksums": {
+    "jdk21.tar.gz": {
+      "algorithm": "sha256",
+      "expected": "ce79869e1307ed8ee1e2baa86a412b1eb5b75d10a01006d788a6f968bcfaee94",
+      "actual": "ce79869e1307ed8ee1e2baa86a412b1eb5b75d10a01006d788a6f968bcfaee94",
+      "verified": true
+    },
+    "node22.tar.xz": {
+      "algorithm": "sha256",
+      "expected": "df450af89261115ef9f9e3830c3eeb2cc9213b63c720b1af623cb5dcbe2e02de",
+      "actual": "df450af89261115ef9f9e3830c3eeb2cc9213b63c720b1af623cb5dcbe2e02de",
+      "verified": true
+    },
+    "maven.tar.gz": {
+      "algorithm": "sha512",
+      "expected": "831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6",
+      "actual": "831a8591fe20c8243b1dbe7d71e3244f31d1665b0804b2e825e38cbbe5ce0cafb8338851f90780735568773e0a6cd07bbec107cda0b896b008b861075358b6f6",
+      "verified": true
+    },
+    "postgresql.tar.bz2": {
+      "algorithm": "sha256",
+      "expected": "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f",
+      "actual": "555610c24d53e4316da5b7d3fc25c279d96856d5e0e23ee308c328c5fa881d9f",
+      "verified": true
+    },
+    "redis.tar.gz": {
+      "algorithm": "sha256",
+      "expected": "60166c95ab7aedaa9dfe516de685be0a4dd87be95ded59ba429df14c13f1b663",
+      "actual": "60166c95ab7aedaa9dfe516de685be0a4dd87be95ded59ba429df14c13f1b663",
+      "verified": true
+    }
+  }
+}

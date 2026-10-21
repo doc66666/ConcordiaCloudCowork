@@ -1,0 +1,17 @@
+{
+  "command": [
+    "python3",
+    "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/scripts/run-integrated-lifecycle.py",
+    "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z",
+    "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/phase3-load-affinity-hot500-50-60-sharded16",
+    "load-affinity-hot500-50-60"
+  ],
+  "cwd": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo",
+  "timeout_seconds": 600.0,
+  "rss_limit_bytes": 4294967296,
+  "minimum_available_bytes": 1610612736,
+  "minimum_disk_bytes": 10737418240,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "purpose": "approved integrated lifecycle: all dependency and test descendants in one invocation"
+}

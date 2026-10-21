@@ -1,0 +1,1 @@
+Agent-requested preparation restart only: preserve objects and resume PostgreSQL compilation with 3 bounded make jobs under same 4GiB monitor; not a load/test failure.

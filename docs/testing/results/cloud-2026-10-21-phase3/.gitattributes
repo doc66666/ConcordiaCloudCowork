@@ -1,0 +1,2 @@
+# Preserve original logs and binary evidence byte-for-byte across platforms.
+evidence/** -text

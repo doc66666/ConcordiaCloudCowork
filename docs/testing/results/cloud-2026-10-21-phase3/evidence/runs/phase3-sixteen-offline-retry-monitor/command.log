@@ -1,0 +1,150 @@
+(node:9) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:41) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:57) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:65) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:72) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: external nearest-rank sort is exact across many bounded chunks and ties
+ok 1 - external nearest-rank sort is exact across many bounded chunks and ties
+  ---
+  duration_ms: 6.191647
+  type: 'test'
+  ...
+# Subtest: empty exact series and invalid latency fail closed
+ok 2 - empty exact series and invalid latency fail closed
+  ---
+  duration_ms: 0.756722
+  type: 'test'
+  ...
+# Subtest: global deterministic payloads and real Yjs materialization are shard independent
+ok 3 - global deterministic payloads and real Yjs materialization are shard independent
+  ---
+  duration_ms: 31.037652
+  type: 'test'
+  ...
+# Subtest: frame identity, CRC and payload validation retained
+ok 4 - frame identity, CRC and payload validation retained
+  ---
+  duration_ms: 3.337952
+  type: 'test'
+  ...
+# Subtest: serialized actual placement rejects fallback/mismatched resolver
+ok 5 - serialized actual placement rejects fallback/mismatched resolver
+  ---
+  duration_ms: 0.529516
+  type: 'test'
+  ...
+# Subtest: global merge retains exact measured/warmup/remote/cross/own durable counts
+ok 6 - global merge retains exact measured/warmup/remote/cross/own durable counts
+  ---
+  duration_ms: 6.978467
+  type: 'test'
+  ...
+# Subtest: slowest worker ELU invalidates whole case, never averaged away
+ok 7 - slowest worker ELU invalidates whole case, never averaged away
+  ---
+  duration_ms: 3.570313
+  type: 'test'
+  ...
+# Subtest: missing worker schedule percentile invalidates despite valid merged percentile
+ok 8 - missing worker schedule percentile invalidates despite valid merged percentile
+  ---
+  duration_ms: 3.128802
+  type: 'test'
+  ...
+# Subtest: missing receiver rejects rather than normalizing counts
+ok 9 - missing receiver rejects rather than normalizing counts
+  ---
+  duration_ms: 2.206703
+  type: 'test'
+  ...
+# Subtest: receipt/delivery server sequence mismatch rejects
+ok 10 - receipt/delivery server sequence mismatch rejects
+  ---
+  duration_ms: 2.641964
+  type: 'test'
+  ...
+# Subtest: receive before actual sender timestamp rejects
+ok 11 - receive before actual sender timestamp rejects
+  ---
+  duration_ms: 1.839364
+  type: 'test'
+  ...
+# Subtest: durable must be first covering watermark on own connection
+ok 12 - durable must be first covering watermark on own connection
+  ---
+  duration_ms: 2.143235
+  type: 'test'
+  ...
+# Subtest: multiple documents and uneven four-shard measured slots preserve exact attribution
+ok 13 - multiple documents and uneven four-shard measured slots preserve exact attribution
+  ---
+  duration_ms: 3.912158
+  type: 'test'
+  ...
+# Subtest: sixteen shards preserve uneven global slots
+ok 14 - sixteen shards preserve uneven global slots
+  ---
+  duration_ms: 6.147838
+  type: 'test'
+  ...
+# Subtest: sixteenth worker overload invalidates global result
+ok 15 - sixteenth worker overload invalidates global result
+  ---
+  duration_ms: 9.565434
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 439.664401
+(node:80) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:87) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two workers share monotonic brackets and exit cleanly after owned shutdown
+ok 1 - two workers share monotonic brackets and exit cleanly after owned shutdown
+  ---
+  duration_ms: 236.810563
+  type: 'test'
+  ...
+# Subtest: lost coordinator IPC exits worker nonzero, no orphan
+ok 2 - lost coordinator IPC exits worker nonzero, no orphan
+  ---
+  duration_ms: 210.46179
+  type: 'test'
+  ...
+# Subtest: initialized failure emits fatal and preserves incomplete raw diagnostics without services
+ok 3 - initialized failure emits fatal and preserves incomplete raw diagnostics without services
+  ---
+  duration_ms: 222.880882
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 929.486565

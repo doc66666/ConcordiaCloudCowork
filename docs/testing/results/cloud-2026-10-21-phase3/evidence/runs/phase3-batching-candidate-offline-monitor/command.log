@@ -1,0 +1,122 @@
+(node:9) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:40) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all payloads and ordered ACKs complete only after outer cleanup
+ok 1 - all payloads and ordered ACKs complete only after outer cleanup
+  ---
+  duration_ms: 3.326071
+  type: 'test'
+  ...
+# Subtest: max eight frames flush immediately without waiting for a ninth or a timer
+ok 2 - max eight frames flush immediately without waiting for a ninth or a timer
+  ---
+  duration_ms: 0.752692
+  type: 'test'
+  ...
+# Subtest: byte cap flushes existing frames and never expands the bounded peer queue
+ok 3 - byte cap flushes existing frames and never expands the bounded peer queue
+  ---
+  duration_ms: 0.596754
+  type: 'test'
+  ...
+# Subtest: pending duplicate identity is rejected before any false completion
+ok 4 - pending duplicate identity is rejected before any false completion
+  ---
+  duration_ms: 0.201706
+  type: 'test'
+  ...
+# Subtest: gaps and committed duplicates invalidate rather than being normalized
+ok 5 - gaps and committed duplicates invalidate rather than being normalized
+  ---
+  duration_ms: 0.288499
+  type: 'test'
+  ...
+# Subtest: worker-wide sequence reservation catches conflicting not-yet-applied receivers
+ok 6 - worker-wide sequence reservation catches conflicting not-yet-applied receivers
+  ---
+  duration_ms: 0.24341
+  type: 'test'
+  ...
+# Subtest: server FIFO is retained even when global slot order differs
+ok 7 - server FIFO is retained even when global slot order differs
+  ---
+  duration_ms: 0.239566
+  type: 'test'
+  ...
+# Subtest: next-turn scheduling yields between bounded peer transactions
+ok 8 - next-turn scheduling yields between bounded peer transactions
+  ---
+  duration_ms: 0.189338
+  type: 'test'
+  ...
+# Subtest: forced peer/all flushes cancel callbacks and preserve local-work ordering
+ok 9 - forced peer/all flushes cancel callbacks and preserve local-work ordering
+  ---
+  duration_ms: 0.393382
+  type: 'test'
+  ...
+# Subtest: failure on second apply never commits or retries the partially mutated document
+ok 10 - failure on second apply never commits or retries the partially mutated document
+  ---
+  duration_ms: 0.479779
+  type: 'test'
+  ...
+# Subtest: outer cleanup failure is terminal and cannot be timed as a successful apply
+ok 11 - outer cleanup failure is terminal and cannot be timed as a successful apply
+  ---
+  duration_ms: 0.233844
+  type: 'test'
+  ...
+# Subtest: close cancels callbacks; even a retained stale callback cannot mutate or ACK
+ok 12 - close cancels callbacks; even a retained stale callback cannot mutate or ACK
+  ---
+  duration_ms: 0.465724
+  type: 'test'
+  ...
+# Subtest: asynchronous and reentrant transactions fail closed
+ok 13 - asynchronous and reentrant transactions fail closed
+  ---
+  duration_ms: 0.262576
+  type: 'test'
+  ...
+# Subtest: closing from transaction or commit prevents later commits and negative queue accounting
+ok 14 - closing from transaction or commit prevents later commits and negative queue accounting
+  ---
+  duration_ms: 0.307169
+  type: 'test'
+  ...
+# Subtest: real Yjs mixed multi-writer histories, sender preapply/echo and relative positions match eager
+ok 15 - real Yjs mixed multi-writer histories, sender preapply/echo and relative positions match eager
+  ---
+  duration_ms: 17.865998
+  type: 'test'
+  ...
+# Subtest: existing exact payload/CRC validation still rejects corruption before admission
+ok 16 - existing exact payload/CRC validation still rejects corruption before admission
+  ---
+  duration_ms: 2.058472
+  type: 'test'
+  ...
+# Subtest: candidate worker wiring keeps latency, frame validation and fail-closed boundaries explicit
+ok 17 - candidate worker wiring keeps latency, frame validation and fail-closed boundaries explicit
+  ---
+  duration_ms: 0.46026
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 380.625642

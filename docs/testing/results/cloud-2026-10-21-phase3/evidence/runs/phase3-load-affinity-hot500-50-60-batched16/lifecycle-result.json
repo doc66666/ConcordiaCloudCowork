@@ -1,0 +1,184 @@
+{
+  "status": "ABORTED",
+  "phase": "load-affinity-hot500-50-60",
+  "reason": "LifecycleError('phase failed: exit 1; see phase.log')",
+  "cleanup_errors": [],
+  "tool_integrity_verified": true,
+  "tool_integrity_error": null,
+  "frozen_tools_manifest_sha256": "8ae8600eaa3347c16a3e5ba18e3c56f9989ab9e55bce50ecb2534675a25be57f",
+  "injected_dependency_exit": null,
+  "expected_fixture_abort_observed": false,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 49003630,
+  "maximum_log_bytes": {
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/generator.log": 513,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/node-1.log": 6909,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/node-0.log": 6908,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/generator.log": 273,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/node-1.log": 13477,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/node-0.log": 15303,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/generator.log": 275,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/node-1.log": 10277,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/node-0.log": 6909,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/generator.log": 276,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/node-1.log": 6909,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/node-0.log": 6908,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-3.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-6.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-2.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-7.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-5.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-0.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-1.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-abf353aa-df24-40/0-hot500-50-sharded/worker-4.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-3.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-6.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-7.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-5.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-0.log": 3656,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-1.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-4.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-3.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-6.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-2.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-7.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-5.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-0.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-1.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-059949cd-d1aa-43/0-hot500-50-sharded/worker-4.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-14.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-3.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-6.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-2.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-8.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-15.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-10.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-12.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-11.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-7.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-9.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-13.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-5.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-0.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-1.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-4.log": 176,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/redis-health.log": 71,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/redis.log": 1090,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/redis-identity.log": 697,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/initdb.log": 1162,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/postgres-health.log": 70,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/postgres.log": 409,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/postgres-identity.log": 151,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/createdb.log": 0,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/postgres-database.log": 25,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/codec.log": 700,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/redis-info-before.log": 7162,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/phase.log": 4824,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/node-0.log": 6908,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/node-1.log": 6909,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/generator.log": 276,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-3.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-6.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-2.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-8.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-7.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-5.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-0.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-1.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-4.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-14.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-15.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-10.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-12.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-11.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-9.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-089bff43-6ac7-40/0-hot500-50-sharded/worker-13.log": 176,
+    "integrated-runs/phase3-load-affinity-hot500-50-60-batched16/logs/redis-info-after.log": 11936
+  },
+  "elapsed_seconds": 59.075,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 6,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 7,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-health",
+      "pid": 11,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 12,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 13,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 26,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-health",
+      "pid": 27,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 37,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 39,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 41,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 43,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 45,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-before",
+      "pid": 67,
+      "exit_code": 0
+    },
+    {
+      "name": "phase",
+      "pid": 68,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-info-after",
+      "pid": 494,
+      "exit_code": 0
+    }
+  ]
+}

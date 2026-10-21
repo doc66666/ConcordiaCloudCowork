@@ -1,0 +1,991 @@
+{
+  "worker": 2,
+  "pid": 379,
+  "files": {
+    "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/sentAt.f64",
+    "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiptAt.f64",
+    "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiptSeq.u32",
+    "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/observedSeq.u32",
+    "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/durableAt.f64"
+  },
+  "receivers": [
+    {
+      "index": 2,
+      "client": "c434f46e-145e-440f-b433-035e1ef6a07b",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-2.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3585544.546418
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 10,
+      "client": "8aab98a9-06cb-41b3-a241-4fd7174a0fa9",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-10.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3585947.162153
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 18,
+      "client": "1a6f7794-8bfe-40d0-9221-4b19f5b319dc",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-18.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3586151.34461
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 26,
+      "client": "4e71f30e-d8f3-4db0-811a-77bd473c3a54",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-26.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3586346.242173
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 34,
+      "client": "f976bda8-473c-4b67-9026-6c5bbb61ece6",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-34.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3586552.784093
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 42,
+      "client": "660d1287-7aab-443a-ab6b-e4d6d7ce11d8",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-42.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3586752.768245
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 50,
+      "client": "5d804cd2-d281-4d93-bea2-55009bb6037a",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-50.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3586953.919318
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 58,
+      "client": "46438ad3-d032-46df-9bf8-9bead5172d9a",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-58.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3587150.058352
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 66,
+      "client": "35db5f43-a164-48f0-8b04-559846d589c2",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-66.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3587351.125264
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 74,
+      "client": "5a5aafbc-e8c4-4511-9361-68f984144ab9",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-74.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3587552.41161
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 82,
+      "client": "296bbda5-fa53-4a87-95c3-9f293569ff1d",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-82.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3587751.767907
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 90,
+      "client": "0577d514-b58a-4b06-8b7f-01ee27d492e2",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-90.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3587955.214413
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 98,
+      "client": "5c0289cb-dd0b-46d0-b7db-0e8d4f3be32e",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-98.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3588155.571039
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 106,
+      "client": "206371c0-d37a-40ea-b068-19f3edbea65b",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-106.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3588356.735761
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 114,
+      "client": "34348df1-fe28-4554-8614-7bc5da76e329",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-114.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3588657.431635
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 122,
+      "client": "0e863ffc-6b6f-4e5f-b714-3f6063e96bf6",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-122.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3588858.11864
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 130,
+      "client": "e9c56fab-6a07-4ca7-a60f-0b5dd074de19",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-130.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3589056.199975
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 138,
+      "client": "976bcd36-bf7b-4c65-8d6e-ba124525bf86",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-138.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3589256.740143
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 146,
+      "client": "ead7cac0-7861-47c8-9c9a-cd316a748d49",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-146.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3589357.950177
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 154,
+      "client": "1d3ac1fa-72a6-426c-8289-5fe4d3b4b8b0",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-154.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3589557.261449
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 162,
+      "client": "8800fbe5-804e-4cfa-a30e-2f6ca98f5d5e",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-162.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3589762.234215
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 170,
+      "client": "7ff6835b-89e1-4b86-ad71-ba33847a1053",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-170.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3589957.489937
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 178,
+      "client": "cd03b57f-d163-4a64-869d-db137b9d84e0",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-178.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3590160.295967
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 186,
+      "client": "a2cc265f-54b6-4b62-8fc6-ce6606e2a7d4",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-186.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3590257.894178
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 194,
+      "client": "a71c4737-7291-4106-83a2-6ce6c320c2ff",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-194.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3590558.536856
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 202,
+      "client": "dece8df1-54cf-4dbf-be49-ea82a26a7bba",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-202.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3590658.768253
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 210,
+      "client": "f919bb12-29ce-4116-90b6-233188d1012e",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-210.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3590861.292229
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 218,
+      "client": "911bee2a-ea79-4bb0-ab5e-98b0ee83d771",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-218.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3591060.775085
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 226,
+      "client": "39318fe1-312d-4949-8417-607b29ca0ef6",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-226.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3591264.739041
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 234,
+      "client": "a4cd5352-5ea6-4d9a-97df-daf33b76e72c",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-234.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3591468.722164
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 242,
+      "client": "51cd76bb-ece7-46e1-9158-2efb3c915787",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-242.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3591668.608219
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 250,
+      "client": "70f5d448-a854-4521-9ea6-f427bcce6e46",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-250.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 3592337.393857
+        }
+      ],
+      "verifiedText": false
+    },
+    {
+      "index": 258,
+      "client": "b359c5fe-1491-4c99-b99c-a620715c05ba",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-258.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 266,
+      "client": "affdf6b2-2632-4842-9a2f-468d5a6bd048",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-266.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 274,
+      "client": "3e49b190-9ef1-43b0-96f3-6e5f95f71b24",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-274.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 282,
+      "client": "e0c0c570-8774-49ce-8b6f-d68351dde51b",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-282.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 290,
+      "client": "55871bb1-5205-4ac6-bd07-c75889ee0c41",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-290.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 298,
+      "client": "f8771835-ada7-4a3d-8673-3add4fa6d6cd",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-298.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 306,
+      "client": "2cc883a9-d74b-4245-801f-b45693b7e45a",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-306.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 314,
+      "client": "c988fa9f-537f-49da-ae95-243bba8e02d0",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-314.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 322,
+      "client": "72728f54-cc74-45ce-b78a-1cc9a1b03523",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-322.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 330,
+      "client": "37a7138d-e663-4cd0-9ecc-81a517962f84",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-330.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 338,
+      "client": "03d025f3-dc81-4527-8f53-6a34efc8003b",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-338.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 346,
+      "client": "7a053ce4-4a4e-4679-8fc4-b3d7af62dcb5",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-346.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 354,
+      "client": "30a75556-ebe3-4823-bf0a-b735aeba3bd9",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-354.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 362,
+      "client": "48c02e55-f2e6-45d7-97a8-31f36e5ffb2d",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-362.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 370,
+      "client": "35ac6755-2224-4457-8150-da535411c42c",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-370.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 378,
+      "client": "1bf24a40-7467-45ef-9b42-a9ddede7e1b6",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-378.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 386,
+      "client": "21d42eea-ff17-451b-8204-e20a969db51b",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-386.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 394,
+      "client": "7cc20707-1a7d-46ef-b3a1-ed9ec4323a4a",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-394.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 402,
+      "client": "64938179-7ada-4456-8b78-700c645236c7",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-402.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 410,
+      "client": "86ee1fb4-cf83-4b57-8185-edc99ece79ee",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-410.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 418,
+      "client": "3b433e57-c281-47f0-8fbd-59ef4ebd2424",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-418.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 426,
+      "client": "409b67f6-f189-40bc-bded-291579689a0c",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-426.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 434,
+      "client": "e540bab4-a912-43d8-9c78-02a0c93ab70a",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-434.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 442,
+      "client": "f867f2db-8d71-4d12-8c9d-06a04d0573ee",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-442.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 450,
+      "client": "e58d31d3-ecba-4cbf-9dbc-9057af71988b",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-450.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 458,
+      "client": "a38f6181-2e3b-46b1-ab26-6dcdb80e6083",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-458.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 466,
+      "client": "d1a932af-670f-431e-8db3-554c14cdfb35",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-466.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 474,
+      "client": "9afd5d92-d6cc-43c0-943c-cc6e4f05418d",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-474.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 482,
+      "client": "e4024b64-62bb-42dc-a895-fdce953b6a6c",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-482.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 490,
+      "client": "3ae172b2-1640-4ffa-a8a9-bbcaef65c31e",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-490.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    },
+    {
+      "index": 498,
+      "client": "6d9c825a-1f1b-4ac9-9412-7e126fcfe02c",
+      "document": 10,
+      "nodeIndex": null,
+      "file": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-a1c8cecf-01e4-41/0-hot500-50-sharded/worker-2/receiver-498.f64",
+      "received": 0,
+      "applied": 0,
+      "lastSeq": 0,
+      "progress": [],
+      "verifiedText": false
+    }
+  ],
+  "documentChecks": [],
+  "errors": {},
+  "errorExamples": [],
+  "counts": {
+    "totalSentIncludingWarmup": 0,
+    "totalAcceptedIncludingWarmup": 0,
+    "offeredUpdates": 378,
+    "sentUpdates": 0,
+    "receipts": 0,
+    "notSent": 378,
+    "unacknowledged": 0
+  },
+  "evidenceComplete": false,
+  "unexpectedCloses": 0,
+  "scheduleDelayMs": {
+    "samples": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null
+  },
+  "verifiedClientDocuments": 0,
+  "clientApply": {
+    "calls": 0,
+    "totalMs": 0,
+    "meanMs": null,
+    "semantics": "outer-transaction elapsed, amortized per original payload"
+  },
+  "receiveBatching": {
+    "batches": 0,
+    "payloads": 0,
+    "totalMs": 0,
+    "batchSizes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxPeerPending": 0,
+    "maxPeerQueuedBytes": 0,
+    "maxPending": 0,
+    "maxPendingBytes": 0,
+    "queueWaitTotalMs": 0,
+    "queueWaitMaxMs": 0,
+    "discardedOnClose": 0,
+    "maxBatch": 8,
+    "maxPeerBytes": 65536,
+    "turnBudgetMs": 2,
+    "pending": 0,
+    "pendingBytes": 0,
+    "inFlight": false,
+    "closed": true,
+    "failed": false,
+    "mode": "next-turn-already-arrived",
+    "meanPayloadMs": null,
+    "meanQueueWaitMs": null
+  }
+}

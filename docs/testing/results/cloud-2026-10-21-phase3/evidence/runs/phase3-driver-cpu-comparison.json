@@ -1,0 +1,28 @@
+[
+  {
+    "run": "sharded8",
+    "peak5s": {
+      "elapsedFrom": 55.165,
+      "elapsedTo": 60.192,
+      "treeCpuCores": 7.974935349114779,
+      "workerCpuCores": 6.433260393873085,
+      "workerRssMiB": 1190.984375
+    },
+    "sentUpdates": 315,
+    "status": "FAILED",
+    "error": "Error: Worker 4 fatal GENERATOR_LATE: Global arrival schedule more than one second late"
+  },
+  {
+    "run": "sharded16",
+    "peak5s": {
+      "elapsedFrom": 49.254,
+      "elapsedTo": 54.282,
+      "treeCpuCores": 7.509944311853621,
+      "workerCpuCores": 5.159108989657917,
+      "workerRssMiB": 1556.4765625
+    },
+    "sentUpdates": 107,
+    "status": "FAILED",
+    "error": "Error: Worker 8 fatal GENERATOR_LATE: Global arrival schedule more than one second late"
+  }
+]

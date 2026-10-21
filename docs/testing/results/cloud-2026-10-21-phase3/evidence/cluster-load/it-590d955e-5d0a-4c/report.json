@@ -1,0 +1,1833 @@
+{
+  "startedAt": "2026-10-21T01:15:20.757Z",
+  "scope": "it-590d955e-5d0a-4c",
+  "node": "v22.23.3",
+  "routing": "affinity",
+  "wakeup": true,
+  "router": {
+    "port": 40979,
+    "pid": 316,
+    "routing": "affinity",
+    "transport": "resolver-direct-v1",
+    "tunnel": false
+  },
+  "nodes": [
+    {
+      "pid": 160,
+      "port": 40533,
+      "scope": "it-590d955e-5d0a-4c",
+      "configuration": {
+        "archiveBatchSize": 32,
+        "archiveMaxBatchBytes": 1048576,
+        "writeWorkers": 4,
+        "pollIntervalMs": 100,
+        "syncWorkers": 4,
+        "codecTransport": "apache-httpclient5",
+        "wakeupEnabled": true,
+        "injectedFirstCodecDelayMs": 0,
+        "writeQueueCapacity": 64
+      },
+      "managementPort": 44401
+    },
+    {
+      "pid": 238,
+      "port": 42491,
+      "scope": "it-590d955e-5d0a-4c",
+      "configuration": {
+        "codecTransport": "apache-httpclient5",
+        "wakeupEnabled": true,
+        "injectedFirstCodecDelayMs": 0,
+        "writeQueueCapacity": 64,
+        "archiveBatchSize": 32,
+        "archiveMaxBatchBytes": 1048576,
+        "writeWorkers": 4,
+        "pollIntervalMs": 100,
+        "syncWorkers": 4
+      },
+      "managementPort": 45983
+    }
+  ],
+  "sharding": {
+    "workers": 16,
+    "workerHeapMiB": 128
+  },
+  "cases": [
+    {
+      "clients": 500,
+      "seconds": 60,
+      "rate": 50,
+      "documents": 1,
+      "mixed": false,
+      "name": "hot500-50",
+      "warmupSeconds": 5,
+      "chars": 32,
+      "status": "FAILED",
+      "startedAt": "2026-10-21T01:15:20.758Z",
+      "placement": {
+        "10": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "clockEvidence": [
+        {
+          "stage": "before",
+          "worker": 0,
+          "pid": 344,
+          "brackets": [
+            {
+              "beforeNs": "3476686593467",
+              "workerNs": "3476686749662",
+              "afterNs": "3476686924972",
+              "roundTripMs": 0.331505
+            },
+            {
+              "beforeNs": "3476686952797",
+              "workerNs": "3476687134039",
+              "afterNs": "3476687210316",
+              "roundTripMs": 0.257519
+            },
+            {
+              "beforeNs": "3476687217480",
+              "workerNs": "3476687270999",
+              "afterNs": "3476687422826",
+              "roundTripMs": 0.205346
+            },
+            {
+              "beforeNs": "3476687428273",
+              "workerNs": "3476687473572",
+              "afterNs": "3476687507715",
+              "roundTripMs": 0.079442
+            },
+            {
+              "beforeNs": "3476687511595",
+              "workerNs": "3476687544463",
+              "afterNs": "3476687578751",
+              "roundTripMs": 0.067156
+            },
+            {
+              "beforeNs": "3476687584795",
+              "workerNs": "3476687613564",
+              "afterNs": "3476687645766",
+              "roundTripMs": 0.060971
+            },
+            {
+              "beforeNs": "3476687649223",
+              "workerNs": "3476687678095",
+              "afterNs": "3476687710240",
+              "roundTripMs": 0.061017
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 1,
+          "pid": 345,
+          "brackets": [
+            {
+              "beforeNs": "3476687721827",
+              "workerNs": "3476687840334",
+              "afterNs": "3476687893124",
+              "roundTripMs": 0.171297
+            },
+            {
+              "beforeNs": "3476687896709",
+              "workerNs": "3476687946257",
+              "afterNs": "3476687980293",
+              "roundTripMs": 0.083584
+            },
+            {
+              "beforeNs": "3476687983522",
+              "workerNs": "3476688108977",
+              "afterNs": "3476688165003",
+              "roundTripMs": 0.181481
+            },
+            {
+              "beforeNs": "3476688170052",
+              "workerNs": "3476688214741",
+              "afterNs": "3476688248379",
+              "roundTripMs": 0.078327
+            },
+            {
+              "beforeNs": "3476688251782",
+              "workerNs": "3476688283000",
+              "afterNs": "3476688315107",
+              "roundTripMs": 0.063325
+            },
+            {
+              "beforeNs": "3476688318390",
+              "workerNs": "3476688346365",
+              "afterNs": "3476688377270",
+              "roundTripMs": 0.05888
+            },
+            {
+              "beforeNs": "3476688380488",
+              "workerNs": "3476688407289",
+              "afterNs": "3476688438889",
+              "roundTripMs": 0.058401
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 2,
+          "pid": 346,
+          "brackets": [
+            {
+              "beforeNs": "3476688517251",
+              "workerNs": "3476688639861",
+              "afterNs": "3476688697326",
+              "roundTripMs": 0.180075
+            },
+            {
+              "beforeNs": "3476688709904",
+              "workerNs": "3476688760783",
+              "afterNs": "3476688796575",
+              "roundTripMs": 0.086671
+            },
+            {
+              "beforeNs": "3476688803761",
+              "workerNs": "3476688843994",
+              "afterNs": "3476688924869",
+              "roundTripMs": 0.121108
+            },
+            {
+              "beforeNs": "3476688926579",
+              "workerNs": "3476688969174",
+              "afterNs": "3476689001455",
+              "roundTripMs": 0.074876
+            },
+            {
+              "beforeNs": "3476689002763",
+              "workerNs": "3476689032471",
+              "afterNs": "3476689098779",
+              "roundTripMs": 0.096016
+            },
+            {
+              "beforeNs": "3476689100351",
+              "workerNs": "3476689140398",
+              "afterNs": "3476689172109",
+              "roundTripMs": 0.071758
+            },
+            {
+              "beforeNs": "3476689173365",
+              "workerNs": "3476689201211",
+              "afterNs": "3476689231391",
+              "roundTripMs": 0.058026
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 3,
+          "pid": 347,
+          "brackets": [
+            {
+              "beforeNs": "3476689238545",
+              "workerNs": "3476689336246",
+              "afterNs": "3476689381922",
+              "roundTripMs": 0.143377
+            },
+            {
+              "beforeNs": "3476689383282",
+              "workerNs": "3476689443316",
+              "afterNs": "3476689478354",
+              "roundTripMs": 0.095072
+            },
+            {
+              "beforeNs": "3476689479613",
+              "workerNs": "3476689519193",
+              "afterNs": "3476689550215",
+              "roundTripMs": 0.070602
+            },
+            {
+              "beforeNs": "3476689551379",
+              "workerNs": "3476689591855",
+              "afterNs": "3476689622657",
+              "roundTripMs": 0.071278
+            },
+            {
+              "beforeNs": "3476689623925",
+              "workerNs": "3476689650984",
+              "afterNs": "3476689681255",
+              "roundTripMs": 0.05733
+            },
+            {
+              "beforeNs": "3476689682448",
+              "workerNs": "3476689711861",
+              "afterNs": "3476689741848",
+              "roundTripMs": 0.0594
+            },
+            {
+              "beforeNs": "3476689742992",
+              "workerNs": "3476689787526",
+              "afterNs": "3476689817332",
+              "roundTripMs": 0.07434
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 4,
+          "pid": 350,
+          "brackets": [
+            {
+              "beforeNs": "3476689821293",
+              "workerNs": "3476689934092",
+              "afterNs": "3476689982832",
+              "roundTripMs": 0.161539
+            },
+            {
+              "beforeNs": "3476689984115",
+              "workerNs": "3476690030257",
+              "afterNs": "3476690094375",
+              "roundTripMs": 0.11026
+            },
+            {
+              "beforeNs": "3476690096197",
+              "workerNs": "3476690145072",
+              "afterNs": "3476690186510",
+              "roundTripMs": 0.090313
+            },
+            {
+              "beforeNs": "3476690188340",
+              "workerNs": "3476690274758",
+              "afterNs": "3476690316496",
+              "roundTripMs": 0.128156
+            },
+            {
+              "beforeNs": "3476690318443",
+              "workerNs": "3476690364845",
+              "afterNs": "3476690403671",
+              "roundTripMs": 0.085228
+            },
+            {
+              "beforeNs": "3476690405358",
+              "workerNs": "3476690437048",
+              "afterNs": "3476690478703",
+              "roundTripMs": 0.073345
+            },
+            {
+              "beforeNs": "3476690480814",
+              "workerNs": "3476690523766",
+              "afterNs": "3476690564430",
+              "roundTripMs": 0.083616
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 5,
+          "pid": 356,
+          "brackets": [
+            {
+              "beforeNs": "3476690566928",
+              "workerNs": "3476690913001",
+              "afterNs": "3476691027984",
+              "roundTripMs": 0.461056
+            },
+            {
+              "beforeNs": "3476691031180",
+              "workerNs": "3476691125772",
+              "afterNs": "3476691183195",
+              "roundTripMs": 0.152015
+            },
+            {
+              "beforeNs": "3476691185643",
+              "workerNs": "3476691244253",
+              "afterNs": "3476691289807",
+              "roundTripMs": 0.104164
+            },
+            {
+              "beforeNs": "3476691291804",
+              "workerNs": "3476691347878",
+              "afterNs": "3476691391073",
+              "roundTripMs": 0.099269
+            },
+            {
+              "beforeNs": "3476691392961",
+              "workerNs": "3476691432176",
+              "afterNs": "3476691477439",
+              "roundTripMs": 0.084478
+            },
+            {
+              "beforeNs": "3476691479368",
+              "workerNs": "3476691538016",
+              "afterNs": "3476691965420",
+              "roundTripMs": 0.486052
+            },
+            {
+              "beforeNs": "3476691969452",
+              "workerNs": "3476692207609",
+              "afterNs": "3476692282333",
+              "roundTripMs": 0.312881
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 6,
+          "pid": 359,
+          "brackets": [
+            {
+              "beforeNs": "3476692286996",
+              "workerNs": "3476692532189",
+              "afterNs": "3476692623265",
+              "roundTripMs": 0.336269
+            },
+            {
+              "beforeNs": "3476692626146",
+              "workerNs": "3476692683072",
+              "afterNs": "3476692719830",
+              "roundTripMs": 0.093684
+            },
+            {
+              "beforeNs": "3476692721454",
+              "workerNs": "3476692762340",
+              "afterNs": "3476692795287",
+              "roundTripMs": 0.073833
+            },
+            {
+              "beforeNs": "3476692796636",
+              "workerNs": "3476692840766",
+              "afterNs": "3476692872381",
+              "roundTripMs": 0.075745
+            },
+            {
+              "beforeNs": "3476692873626",
+              "workerNs": "3476692910706",
+              "afterNs": "3476692947356",
+              "roundTripMs": 0.07373
+            },
+            {
+              "beforeNs": "3476692948610",
+              "workerNs": "3476692997884",
+              "afterNs": "3476693033265",
+              "roundTripMs": 0.084655
+            },
+            {
+              "beforeNs": "3476693034644",
+              "workerNs": "3476693177165",
+              "afterNs": "3476693330295",
+              "roundTripMs": 0.295651
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 7,
+          "pid": 363,
+          "brackets": [
+            {
+              "beforeNs": "3476693332630",
+              "workerNs": "3476693514819",
+              "afterNs": "3476694618338",
+              "roundTripMs": 1.285708
+            },
+            {
+              "beforeNs": "3476694621196",
+              "workerNs": "3476694695392",
+              "afterNs": "3476694735026",
+              "roundTripMs": 0.11383
+            },
+            {
+              "beforeNs": "3476694736627",
+              "workerNs": "3476694770624",
+              "afterNs": "3476694802444",
+              "roundTripMs": 0.065817
+            },
+            {
+              "beforeNs": "3476694803703",
+              "workerNs": "3476694832086",
+              "afterNs": "3476694862639",
+              "roundTripMs": 0.058936
+            },
+            {
+              "beforeNs": "3476694863898",
+              "workerNs": "3476694891756",
+              "afterNs": "3476694922256",
+              "roundTripMs": 0.058358
+            },
+            {
+              "beforeNs": "3476694923486",
+              "workerNs": "3476694951366",
+              "afterNs": "3476694981912",
+              "roundTripMs": 0.058426
+            },
+            {
+              "beforeNs": "3476694983173",
+              "workerNs": "3476695010086",
+              "afterNs": "3476695039947",
+              "roundTripMs": 0.056774
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 8,
+          "pid": 364,
+          "brackets": [
+            {
+              "beforeNs": "3476695041644",
+              "workerNs": "3476695207601",
+              "afterNs": "3476695341853",
+              "roundTripMs": 0.300209
+            },
+            {
+              "beforeNs": "3476695343692",
+              "workerNs": "3476695412950",
+              "afterNs": "3476695472746",
+              "roundTripMs": 0.129054
+            },
+            {
+              "beforeNs": "3476695474456",
+              "workerNs": "3476695529189",
+              "afterNs": "3476695563880",
+              "roundTripMs": 0.089424
+            },
+            {
+              "beforeNs": "3476695565179",
+              "workerNs": "3476695594893",
+              "afterNs": "3476695626465",
+              "roundTripMs": 0.061286
+            },
+            {
+              "beforeNs": "3476695627733",
+              "workerNs": "3476695656116",
+              "afterNs": "3476695691831",
+              "roundTripMs": 0.064098
+            },
+            {
+              "beforeNs": "3476695693070",
+              "workerNs": "3476695720162",
+              "afterNs": "3476695750821",
+              "roundTripMs": 0.057751
+            },
+            {
+              "beforeNs": "3476695751988",
+              "workerNs": "3476695778745",
+              "afterNs": "3476695885327",
+              "roundTripMs": 0.133339
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 9,
+          "pid": 368,
+          "brackets": [
+            {
+              "beforeNs": "3476695887420",
+              "workerNs": "3476696059389",
+              "afterNs": "3476696279679",
+              "roundTripMs": 0.392259
+            },
+            {
+              "beforeNs": "3476696282198",
+              "workerNs": "3476696355943",
+              "afterNs": "3476696406067",
+              "roundTripMs": 0.123869
+            },
+            {
+              "beforeNs": "3476696408256",
+              "workerNs": "3476696449263",
+              "afterNs": "3476696581344",
+              "roundTripMs": 0.173088
+            },
+            {
+              "beforeNs": "3476696583562",
+              "workerNs": "3476696627044",
+              "afterNs": "3476696668438",
+              "roundTripMs": 0.084876
+            },
+            {
+              "beforeNs": "3476696670144",
+              "workerNs": "3476696709059",
+              "afterNs": "3476696748338",
+              "roundTripMs": 0.078194
+            },
+            {
+              "beforeNs": "3476696750054",
+              "workerNs": "3476696786127",
+              "afterNs": "3476696826502",
+              "roundTripMs": 0.076448
+            },
+            {
+              "beforeNs": "3476696828058",
+              "workerNs": "3476696864871",
+              "afterNs": "3476696904603",
+              "roundTripMs": 0.076545
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 10,
+          "pid": 377,
+          "brackets": [
+            {
+              "beforeNs": "3476696906939",
+              "workerNs": "3476697087591",
+              "afterNs": "3476697220233",
+              "roundTripMs": 0.313294
+            },
+            {
+              "beforeNs": "3476697223139",
+              "workerNs": "3476697460094",
+              "afterNs": "3476697514296",
+              "roundTripMs": 0.291157
+            },
+            {
+              "beforeNs": "3476697515852",
+              "workerNs": "3476697560064",
+              "afterNs": "3476697592555",
+              "roundTripMs": 0.076703
+            },
+            {
+              "beforeNs": "3476697593822",
+              "workerNs": "3476697638204",
+              "afterNs": "3476697669426",
+              "roundTripMs": 0.075604
+            },
+            {
+              "beforeNs": "3476697670662",
+              "workerNs": "3476697708640",
+              "afterNs": "3476697738762",
+              "roundTripMs": 0.0681
+            },
+            {
+              "beforeNs": "3476697739974",
+              "workerNs": "3476697767085",
+              "afterNs": "3476697796921",
+              "roundTripMs": 0.056947
+            },
+            {
+              "beforeNs": "3476697798037",
+              "workerNs": "3476697824583",
+              "afterNs": "3476697854354",
+              "roundTripMs": 0.056317
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 11,
+          "pid": 379,
+          "brackets": [
+            {
+              "beforeNs": "3476697856021",
+              "workerNs": "3476697979479",
+              "afterNs": "3476698040784",
+              "roundTripMs": 0.184763
+            },
+            {
+              "beforeNs": "3476698042135",
+              "workerNs": "3476698114981",
+              "afterNs": "3476698148507",
+              "roundTripMs": 0.106372
+            },
+            {
+              "beforeNs": "3476698149709",
+              "workerNs": "3476698189644",
+              "afterNs": "3476698220487",
+              "roundTripMs": 0.070778
+            },
+            {
+              "beforeNs": "3476698221584",
+              "workerNs": "3476698254384",
+              "afterNs": "3476698284315",
+              "roundTripMs": 0.062731
+            },
+            {
+              "beforeNs": "3476698285411",
+              "workerNs": "3476698516895",
+              "afterNs": "3476698557564",
+              "roundTripMs": 0.272153
+            },
+            {
+              "beforeNs": "3476698559440",
+              "workerNs": "3476698589256",
+              "afterNs": "3476698620418",
+              "roundTripMs": 0.060978
+            },
+            {
+              "beforeNs": "3476698621724",
+              "workerNs": "3476698650596",
+              "afterNs": "3476698681834",
+              "roundTripMs": 0.06011
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 12,
+          "pid": 381,
+          "brackets": [
+            {
+              "beforeNs": "3476698683418",
+              "workerNs": "3476698783880",
+              "afterNs": "3476698834198",
+              "roundTripMs": 0.15078
+            },
+            {
+              "beforeNs": "3476698835473",
+              "workerNs": "3476698882686",
+              "afterNs": "3476698914555",
+              "roundTripMs": 0.079082
+            },
+            {
+              "beforeNs": "3476698915713",
+              "workerNs": "3476698955319",
+              "afterNs": "3476698986140",
+              "roundTripMs": 0.070427
+            },
+            {
+              "beforeNs": "3476698987297",
+              "workerNs": "3476699022999",
+              "afterNs": "3476699058491",
+              "roundTripMs": 0.071194
+            },
+            {
+              "beforeNs": "3476699059671",
+              "workerNs": "3476699128051",
+              "afterNs": "3476699159756",
+              "roundTripMs": 0.100085
+            },
+            {
+              "beforeNs": "3476699160998",
+              "workerNs": "3476699188272",
+              "afterNs": "3476699218846",
+              "roundTripMs": 0.057848
+            },
+            {
+              "beforeNs": "3476699219974",
+              "workerNs": "3476699246226",
+              "afterNs": "3476699275949",
+              "roundTripMs": 0.055975
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 13,
+          "pid": 382,
+          "brackets": [
+            {
+              "beforeNs": "3476699277470",
+              "workerNs": "3476699438098",
+              "afterNs": "3476699493884",
+              "roundTripMs": 0.216414
+            },
+            {
+              "beforeNs": "3476699495028",
+              "workerNs": "3476699647313",
+              "afterNs": "3476699684791",
+              "roundTripMs": 0.189763
+            },
+            {
+              "beforeNs": "3476699685958",
+              "workerNs": "3476699731400",
+              "afterNs": "3476699762716",
+              "roundTripMs": 0.076758
+            },
+            {
+              "beforeNs": "3476699763868",
+              "workerNs": "3476699792046",
+              "afterNs": "3476699821807",
+              "roundTripMs": 0.057939
+            },
+            {
+              "beforeNs": "3476699822935",
+              "workerNs": "3476699849611",
+              "afterNs": "3476699969390",
+              "roundTripMs": 0.146455
+            },
+            {
+              "beforeNs": "3476699970496",
+              "workerNs": "3476700049748",
+              "afterNs": "3476700132588",
+              "roundTripMs": 0.162092
+            },
+            {
+              "beforeNs": "3476700134446",
+              "workerNs": "3476700191009",
+              "afterNs": "3476700223439",
+              "roundTripMs": 0.088993
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 14,
+          "pid": 386,
+          "brackets": [
+            {
+              "beforeNs": "3476700225215",
+              "workerNs": "3476700343994",
+              "afterNs": "3476700389290",
+              "roundTripMs": 0.164075
+            },
+            {
+              "beforeNs": "3476700390454",
+              "workerNs": "3476700473147",
+              "afterNs": "3476700505333",
+              "roundTripMs": 0.114879
+            },
+            {
+              "beforeNs": "3476700506422",
+              "workerNs": "3476700536669",
+              "afterNs": "3476700566956",
+              "roundTripMs": 0.060534
+            },
+            {
+              "beforeNs": "3476700568009",
+              "workerNs": "3476700594342",
+              "afterNs": "3476700623656",
+              "roundTripMs": 0.055647
+            },
+            {
+              "beforeNs": "3476700624736",
+              "workerNs": "3476700652822",
+              "afterNs": "3476700682108",
+              "roundTripMs": 0.057372
+            },
+            {
+              "beforeNs": "3476700683241",
+              "workerNs": "3476700708509",
+              "afterNs": "3476700738309",
+              "roundTripMs": 0.055068
+            },
+            {
+              "beforeNs": "3476700739371",
+              "workerNs": "3476700765509",
+              "afterNs": "3476700794509",
+              "roundTripMs": 0.055138
+            }
+          ]
+        },
+        {
+          "stage": "before",
+          "worker": 15,
+          "pid": 394,
+          "brackets": [
+            {
+              "beforeNs": "3476700796008",
+              "workerNs": "3476700877217",
+              "afterNs": "3476701002909",
+              "roundTripMs": 0.206901
+            },
+            {
+              "beforeNs": "3476701004688",
+              "workerNs": "3476701036111",
+              "afterNs": "3476701108346",
+              "roundTripMs": 0.103658
+            },
+            {
+              "beforeNs": "3476701110028",
+              "workerNs": "3476701132533",
+              "afterNs": "3476701165999",
+              "roundTripMs": 0.055971
+            },
+            {
+              "beforeNs": "3476701167349",
+              "workerNs": "3476701184886",
+              "afterNs": "3476701212466",
+              "roundTripMs": 0.045117
+            },
+            {
+              "beforeNs": "3476701213565",
+              "workerNs": "3476701228959",
+              "afterNs": "3476701253928",
+              "roundTripMs": 0.040363
+            },
+            {
+              "beforeNs": "3476701254964",
+              "workerNs": "3476701273249",
+              "afterNs": "3476701402776",
+              "roundTripMs": 0.147812
+            },
+            {
+              "beforeNs": "3476701404551",
+              "workerNs": "3476701426847",
+              "afterNs": "3476701458212",
+              "roundTripMs": 0.053661
+            }
+          ]
+        }
+      ],
+      "commonClock": {
+        "startMs": 3478452.672556,
+        "measurementStartMs": 3483452.672556,
+        "measurementEndMs": 3543452.672556
+      },
+      "error": "Error: Worker 8 fatal GENERATOR_LATE: Global arrival schedule more than one second late\n    at ChildProcess.<anonymous> (file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/phase3-load-affinity-hot500-50-60-sharded16/frozen-tools/sharded/cluster-load-sharded.mjs:51:60)\n    at ChildProcess.emit (node:events:519:28)\n    at emit (node:internal/child_process:949:14)\n    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)",
+      "diagnosticWorkers": [
+        {
+          "worker": 0,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 24,
+            "offeredUpdates": 192,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 184,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-0/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-0/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-0/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-0/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-0/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 1,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 24,
+            "offeredUpdates": 192,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 184,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-1/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-1/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-1/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-1/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-1/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 2,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 24,
+            "offeredUpdates": 192,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 184,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-2/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-2/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-2/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-2/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-2/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 3,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 192,
+            "sentUpdates": 8,
+            "receipts": 7,
+            "notSent": 184,
+            "unacknowledged": 1
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-3/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-3/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-3/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-3/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-3/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 4,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 7,
+            "notSent": 178,
+            "unacknowledged": 1
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-4/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-4/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-4/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-4/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-4/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 5,
+          "counts": {
+            "totalSentIncludingWarmup": 19,
+            "totalAcceptedIncludingWarmup": 19,
+            "offeredUpdates": 186,
+            "sentUpdates": 3,
+            "receipts": 3,
+            "notSent": 183,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-5/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-5/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-5/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-5/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-5/durableAt.f64"
+          },
+          "errors": {
+            "GENERATOR_LATE": 1
+          }
+        },
+        {
+          "worker": 6,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 7,
+            "notSent": 178,
+            "unacknowledged": 1
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-6/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-6/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-6/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-6/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-6/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 7,
+          "counts": {
+            "totalSentIncludingWarmup": 24,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 7,
+            "notSent": 178,
+            "unacknowledged": 1
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-7/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-7/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-7/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-7/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-7/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 8,
+          "counts": {
+            "totalSentIncludingWarmup": 17,
+            "totalAcceptedIncludingWarmup": 17,
+            "offeredUpdates": 186,
+            "sentUpdates": 1,
+            "receipts": 1,
+            "notSent": 185,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-8/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-8/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-8/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-8/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-8/durableAt.f64"
+          },
+          "errors": {
+            "GENERATOR_LATE": 1
+          }
+        },
+        {
+          "worker": 9,
+          "counts": {
+            "totalSentIncludingWarmup": 23,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 7,
+            "receipts": 7,
+            "notSent": 179,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-9/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-9/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-9/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-9/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-9/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 10,
+          "counts": {
+            "totalSentIncludingWarmup": 15,
+            "totalAcceptedIncludingWarmup": 15,
+            "offeredUpdates": 186,
+            "sentUpdates": 0,
+            "receipts": 0,
+            "notSent": 186,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-10/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-10/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-10/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-10/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-10/durableAt.f64"
+          },
+          "errors": {
+            "GENERATOR_LATE": 1
+          }
+        },
+        {
+          "worker": 11,
+          "counts": {
+            "totalSentIncludingWarmup": 23,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 178,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-11/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-11/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-11/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-11/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-11/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 12,
+          "counts": {
+            "totalSentIncludingWarmup": 23,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 178,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-12/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-12/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-12/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-12/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-12/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 13,
+          "counts": {
+            "totalSentIncludingWarmup": 23,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 178,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-13/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-13/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-13/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-13/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-13/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 14,
+          "counts": {
+            "totalSentIncludingWarmup": 23,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 178,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-14/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-14/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-14/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-14/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-14/durableAt.f64"
+          },
+          "errors": {}
+        },
+        {
+          "worker": 15,
+          "counts": {
+            "totalSentIncludingWarmup": 23,
+            "totalAcceptedIncludingWarmup": 23,
+            "offeredUpdates": 186,
+            "sentUpdates": 8,
+            "receipts": 8,
+            "notSent": 178,
+            "unacknowledged": 0
+          },
+          "files": {
+            "sentAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-15/sentAt.f64",
+            "receiptAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-15/receiptAt.f64",
+            "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-15/receiptSeq.u32",
+            "observedSeq": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-15/observedSeq.u32",
+            "durableAt": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-590d955e-5d0a-4c/0-hot500-50-sharded/worker-15/durableAt.f64"
+          },
+          "errors": {}
+        }
+      ],
+      "countsComplete": true,
+      "offeredUpdates": 3000,
+      "sentUpdates": 107,
+      "receipts": 103,
+      "notSent": 2893,
+      "unacknowledged": 4,
+      "totalSentIncludingWarmup": 357,
+      "totalAcceptedIncludingWarmup": 353,
+      "workerCleanup": {
+        "completed": true
+      },
+      "workerLifecycle": [
+        {
+          "worker": 0,
+          "pid": 344,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 1,
+          "pid": 345,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 2,
+          "pid": 346,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 3,
+          "pid": 347,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 4,
+          "pid": 350,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 5,
+          "pid": 356,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 6,
+          "pid": 359,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 7,
+          "pid": 363,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 8,
+          "pid": 364,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 9,
+          "pid": 368,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 10,
+          "pid": 377,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 11,
+          "pid": 379,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 12,
+          "pid": 381,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 13,
+          "pid": 382,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 14,
+          "pid": 386,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        },
+        {
+          "worker": 15,
+          "pid": 394,
+          "exitCode": 0,
+          "signal": null,
+          "exited": true
+        }
+      ],
+      "metricSampleErrors": 0,
+      "finishedAt": "2026-10-21T01:15:48.782Z"
+    }
+  ],
+  "limitations": [
+    "Test-tool candidate; application unchanged. Same-host real collaboration processes, controlled ticket/mock Core, no UI/production gateway/MQ claim.",
+    "Each receiver owns and validates a real Y.Doc; all APPLIED frames retained, with baseline per-turn socket corking.",
+    "Global fixed arrival slots and unique writer identities; no per-update IPC. Same-host hrtime clock brackets checked before and after.",
+    "Receiver send-time attribution is checked strictly after merge; raw receiver and sender observations retained.",
+    "Exact raw-sample external-sort quantiles; never average worker percentiles. Any missing worker, route or invalid worker invalidates whole case.",
+    "Per-process old-space caps do not bound native RSS. All workers/controller MUST remain in the external total-tree supervisor budget.",
+    "PROGRESS durable notification latency is not direct PostgreSQL commit latency. Java fixture must independently validate PG rows/snapshot/text.",
+    "Driver-invalid cases are OVERLOADED_OR_INVALID even when client checks pass; they are not capacity evidence."
+  ],
+  "finishedAt": "2026-10-21T01:15:48.784Z",
+  "workerCleanup": {
+    "completed": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": "ABORTED",
+  "reason": "USER_CANCELLED",
+  "exit_code": 99,
+  "command_return_code": -15,
+  "elapsed_seconds": 223.94,
+  "peak_tree_rss_bytes": 134856704,
+  "minimum_mem_available_bytes": 9041031168,
+  "minimum_disk_free_bytes": 29031809024,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false
+}

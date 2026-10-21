@@ -1,0 +1,25 @@
+Wed Oct 21 01:07:42 UTC 2026
+Linux 59dd4ea30e03 6.18.55 #1 SMP Wed Oct 14 19:45:18 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.6
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+               total        used        free      shared  buff/cache   available
+Mem:     10451435520  2532769792  4528943104    32399360  3773874176  7918665728
+Swap:              0           0           0
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+overlay        33770192896 3456380928 28579049472  11% /workspace/scratch/3c22ec760083
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      0          127.0.0.1:36029      0.0.0.0:*   
+LISTEN 0      0          127.0.0.1:41019      0.0.0.0:*   
+
+Inspection limitations: lscpu CPU sysfs unavailable; ss netlink socket denied. Dedicated-port availability/cleanup is verified by lifecycle socket bind checks in the actual test session, not by this separate inspection.
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+9
+Cpus_allowed_list:	0-8

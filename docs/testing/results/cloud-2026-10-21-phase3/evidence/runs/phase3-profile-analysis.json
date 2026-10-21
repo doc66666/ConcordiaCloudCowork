@@ -1,0 +1,132 @@
+{
+  "profile": "concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/collaboration-service/target/cluster-load/it-0a87da39-cf2a-47/0-hot500-50-sharded/worker-0.cpuprofile",
+  "measurementWindowMs": [
+    3955190.817906,
+    3975190.817906
+  ],
+  "sampledWallSeconds": 20.0,
+  "samplingCaution": "Single worker; weighted sample wall time not exact CPU, profiler overhead present; startup/join excluded.",
+  "topSelf": [
+    {
+      "function": "",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/yjs/dist/yjs.cjs",
+      "lineZeroBased": 2849,
+      "sampledWallSeconds": 7.799972
+    },
+    {
+      "function": "(idle)",
+      "url": "",
+      "lineZeroBased": -1,
+      "sampledWallSeconds": 3.228771
+    },
+    {
+      "function": "integrate",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/yjs/dist/yjs.cjs",
+      "lineZeroBased": 9946,
+      "sampledWallSeconds": 2.200684
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "lineZeroBased": -1,
+      "sampledWallSeconds": 0.73317
+    },
+    {
+      "function": "cleanupTransactions",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/yjs/dist/yjs.cjs",
+      "lineZeroBased": 3281,
+      "sampledWallSeconds": 0.679059
+    },
+    {
+      "function": "writev",
+      "url": "",
+      "lineZeroBased": -1,
+      "sampledWallSeconds": 0.514354
+    },
+    {
+      "function": "sampleForPacket",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/phase3-diagnostic-affinity-hot500-50-20-batched8-profile/frozen-tools/sharded/shared.mjs",
+      "lineZeroBased": 70,
+      "sampledWallSeconds": 0.313029
+    },
+    {
+      "function": "",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/yjs/dist/yjs.cjs",
+      "lineZeroBased": 3354,
+      "sampledWallSeconds": 0.299631
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "lineZeroBased": -1,
+      "sampledWallSeconds": 0.293726
+    },
+    {
+      "function": "send",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/ws/lib/sender.js",
+      "lineZeroBased": 350,
+      "sampledWallSeconds": 0.290624
+    },
+    {
+      "function": "getStateVector",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/yjs/dist/yjs.cjs",
+      "lineZeroBased": 2847,
+      "sampledWallSeconds": 0.286496
+    },
+    {
+      "function": "",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/phase3-diagnostic-affinity-hot500-50-20-batched8-profile/frozen-tools/sharded/worker.mjs",
+      "lineZeroBased": 56,
+      "sampledWallSeconds": 0.273241
+    },
+    {
+      "function": "control",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/integrated-runs/phase3-diagnostic-affinity-hot500-50-20-batched8-profile/frozen-tools/sharded/worker.mjs",
+      "lineZeroBased": 16,
+      "sampledWallSeconds": 0.238895
+    },
+    {
+      "function": "emit",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/lib0/dist/observable.cjs",
+      "lineZeroBased": 83,
+      "sampledWallSeconds": 0.218771
+    },
+    {
+      "function": "integrateStructs",
+      "url": "file:///workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/node_modules/yjs/dist/yjs.cjs",
+      "lineZeroBased": 1532,
+      "sampledWallSeconds": 0.204024
+    }
+  ],
+  "status": "OVERLOADED_OR_INVALID",
+  "generator": {
+    "eventLoopUtilization": 0.9492102578992335,
+    "cpuCores": 5.951122709042649,
+    "rssMiB": 1227.93359375,
+    "eventLoopDelayP95Ms": 18.989055,
+    "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+  },
+  "schedule": {
+    "samples": 1000,
+    "p50": 1.8129199999384582,
+    "p95": 58.31266499962658,
+    "p99": 161.126826999709,
+    "max": 328.3315299996175
+  },
+  "remoteApply": {
+    "samples": 499000,
+    "p50": 50.72444599959999,
+    "p95": 251.95289199985564,
+    "p99": 402.38700200011954,
+    "max": 798.4905119999312
+  },
+  "durableNotification": {
+    "samples": 1000,
+    "p50": 573.4881270001642,
+    "p95": 1080.2055580001324,
+    "p99": 1169.6646250002086,
+    "max": 1367.5878530000336
+  },
+  "sent": 1000,
+  "deliveries": 625000
+}

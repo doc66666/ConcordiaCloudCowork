@@ -1,0 +1,1 @@
+{"pid":163,"port":33097,"scope":"it-abf353aa-df24-40","configuration":{"archiveBatchSize":32,"writeQueueCapacity":64,"injectedFirstCodecDelayMs":0,"wakeupEnabled":true,"codecTransport":"apache-httpclient5","syncWorkers":4,"pollIntervalMs":100,"writeWorkers":4,"archiveMaxBatchBytes":1048576},"managementPort":41133}

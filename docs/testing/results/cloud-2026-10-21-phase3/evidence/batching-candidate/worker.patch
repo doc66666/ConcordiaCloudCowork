@@ -1,0 +1,109 @@
+--- a/backend/services/yjs-codec/scripts/sharded/worker.mjs
++++ b/backend/services/yjs-codec/scripts/sharded/worker.mjs
+@@ -3,21 +3,23 @@
+ import path from 'node:path';
+ import { performance, monitorEventLoopDelay } from 'node:perf_hooks';
+ import { Y,WebSocket,now,sleepUntil,waitUntil,distribution,generateSamples,crc,frame,sampleForPacket,expectedCount } from './shared.mjs';
++import { createReceiveBatcher } from './receive-batcher.mjs';
++let receiverBatcher;
+ let config,plan,manifest,samples,worker,index,directory,peers=[],byClient,owned=new Map();
+ let sentAt,receiptAt,receiptSeq,observedSeq,durableAt,errors={},examples=[],stop=false,closing=false,heartbeat;
+ let normalShutdown=false;
+ let applyMs=0,applyCount=0,unexpectedCloses=0,generator,caseStart,measuredEnded,caseCpuStart,wholeCpu;
+ const loop=monitorEventLoopDelay({resolution:10});
+ function error(code,detail){
+-  const first=!stop;errors[code]=(errors[code]??0)+1;if(examples.length<10)examples.push(String(detail));stop=true;
++  const first=!stop;errors[code]=(errors[code]??0)+1;if(examples.length<10)examples.push(String(detail));stop=true;receiverBatcher?.close();
+   if(first&&process.connected)process.send({type:'fatal',worker,pid:process.pid,code,detail:String(detail)});
+ }
+ function control(peer,type,data){
+-  if(peer.ws.readyState!==WebSocket.OPEN)return;
++  if(peer.ws.readyState!==WebSocket.OPEN)return false;
+   if(!peer.corked){const socket=peer.ws._socket;socket.cork();peer.corked=true;setImmediate(()=>{peer.corked=false;socket.uncork();});}
+-  peer.ws.send(JSON.stringify({v:'0.1',type,requestId:randomUUID(),data}));
++  peer.ws.send(JSON.stringify({v:'0.1',type,requestId:randomUUID(),data}));return true;
+ }
+-function terminate(){closing=true;stop=true;clearInterval(heartbeat);loop.disable();for(const p of peers){p.ws?.terminate();p.doc.destroy();}}
++function terminate(){closing=true;stop=true;receiverBatcher?.close();clearInterval(heartbeat);loop.disable();for(const p of peers){p.ws?.terminate();p.doc.destroy();}}
+ process.on('disconnect',()=>{terminate();process.exit(normalShutdown?0:1);});
+ for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{terminate();process.exit(1);});
+ process.on('uncaughtException',e=>{error('WORKER_UNCAUGHT',e.stack);terminate();process.exitCode=1;process.disconnect?.();});
+@@ -26,6 +28,12 @@
+   byClient=new Map(manifest.map(p=>[p.client,p]));samples=generateSamples(plan,manifest);
+   const total=samples.length;sentAt=new Float64Array(total);receiptAt=new Float64Array(total);
+   receiptSeq=new Uint32Array(total);observedSeq=new Uint32Array(total);durableAt=new Float64Array(total);
++  receiverBatcher=createReceiveBatcher({reservedSeq:new Uint32Array(total),clock:now,
++    applyBatch:(peer,batch)=>Y.transact(peer.doc,()=>{for(const item of batch)Y.applyUpdate(peer.doc,item.payload);},null,false),
++    commit:(peer,item,at)=>{
++      peer.receives[item.offset]=at;observedSeq[item.slot]=item.sequence;peer.lastSeq=item.sequence;peer.received++;
++      if(!control(peer,'APPLIED',{serverSeq:String(item.sequence)}))throw new Error('Receiver socket closed before APPLIED enqueue');peer.applied++;
++    },onFailure:e=>error('RECEIVE_BATCH_FAILURE',e.stack??e.message)});
+   for(const p of manifest.filter(p=>p.index%config.sharding.workers===worker)){
+     const peer={...p,doc:new Y.Doc(),lastSeq:0,chunks:[],progress:[],ready:false,received:0,applied:0,closed:false,
+       receives:new Float64Array(expectedCount(plan,p.document,index))};peers.push(peer);owned.set(p.index,peer);
+@@ -47,16 +55,13 @@
+   peer.ws.on('error',e=>{if(!closing)error('SOCKET_ERROR',e.message);});
+   peer.ws.on('close',(code,reason)=>{peer.closed=true;if(!closing){unexpectedCloses++;error(`CLOSE_${code}`,reason);}});
+   peer.ws.on('message',(data,binary)=>{
+-    if(closing)return;
++    if(closing||stop)return;
+     try{
+       if(binary){
+         const packet=Buffer.from(data),s=sampleForPacket(packet,peer,byClient,samples,plan);
+         const sequence=Number(packet.readBigUInt64BE(24)),offset=Math.floor(s.slot/plan.documents);
+-        if(sequence!==peer.lastSeq+1||peer.receives[offset]||
+-           (observedSeq[s.slot]&&observedSeq[s.slot]!==sequence))throw new Error('Duplicate/non-contiguous/inconsistent server sequence');
+-        const applying=now();Y.applyUpdate(peer.doc,packet.subarray(64));const at=now();applyMs+=at-applying;applyCount++;
+-        peer.receives[offset]=at;observedSeq[s.slot]=sequence;peer.lastSeq=sequence;peer.received++;
+-        control(peer,'APPLIED',{serverSeq:String(sequence)});peer.applied++;return;
++        // CRC, exact payload identity and document checks remain above, before admission.
++        receiverBatcher.enqueue(peer,{slot:s.slot,offset,sequence,payload:packet.subarray(64)});return;
+       }
+       const message=JSON.parse(data.toString()),d=message.data??{},at=now();
+       if(message.type==='HELLO')control(peer,'JOIN',{documentId:String(peer.document),clientInstanceId:peer.client,
+@@ -91,7 +96,7 @@
+   const begin=()=>{if(measureStart!==undefined)return;measureStart=now();cpuStart=process.cpuUsage();eluStart=performance.eventLoopUtilization();loop.reset();};
+   const timer=setTimeout(begin,Math.max(0,measureAt-now()));loop.enable();
+   await sleepUntil(start);caseCpuStart=process.cpuUsage();
+-  heartbeat=setInterval(()=>{for(const p of peers){control(p,'PING',{});
++  heartbeat=setInterval(()=>{if(stop||closing)return;for(const p of peers){receiverBatcher.flushPeer(p);if(stop)return;control(p,'PING',{});
+     const position=Buffer.from(Y.encodeRelativePosition(Y.createRelativePositionFromTypeIndex(p.doc.getText('content'),0))).toString('base64');
+     control(p,'PRESENCE_UPDATE',{anchor:position,head:position});}},3000);
+   try{
+@@ -99,6 +104,7 @@
+       if(s.clientIndex%config.sharding.workers!==worker)continue;if(stop)break;
+       const due=start+s.slot*1000/plan.rate;await sleepUntil(due);if(stop)break;
+       if(s.measured&&measureStart===undefined)begin();const peer=owned.get(s.clientIndex);
++      receiverBatcher.flushPeer(peer);if(stop)break; // Charge flush delay to schedule/lateness, before sentAt.
+       if(peer.ws.readyState!==WebSocket.OPEN||peer.ws.bufferedAmount>262144){error('GENERATOR_BACKPRESSURE','Socket not writable');break;}
+       if(now()-due>1000){error('GENERATOR_LATE','Global arrival schedule more than one second late');break;}
+       sentAt[s.slot]=now();Y.applyUpdate(peer.doc,s.payload);peer.ws.send(frame(peer,s));
+@@ -114,13 +120,17 @@
+   }finally{clearTimeout(timer);loop.disable();}
+ }
+ async function drain(deadline){
+-  await waitUntil(()=>stop || samples.every(s=>s.clientIndex%config.sharding.workers!==worker||receiptAt[s.slot])&&
++  await waitUntil(()=>{if(stop)return true;receiverBatcher.flushAll();return samples.every(s=>s.clientIndex%config.sharding.workers!==worker||receiptAt[s.slot])&&
+     peers.every(p=>p.received===p.receives.length&&p.applied===p.receives.length&&p.lastSeq===p.receives.length&&
+-      (p.progress.at(-1)?.seq??0)>=p.receives.length),Math.max(0,deadline-now()),'global delivery/archive drain');
++      (p.progress.at(-1)?.seq??0)>=p.receives.length);},Math.max(0,deadline-now()),'global delivery/archive drain');
++  if(!stop)receiverBatcher.assertIdle();
+   if(stop)throw new Error('Worker invalid before drain');const drainedAt=now();if(drainedAt>deadline)throw new Error('Absolute drain deadline exceeded');return{worker,drainedAt};
+ }
+ async function finalize(validateText=true){
+   // Coordinator calls this only after ALL drains and final metric scrape. Freeze late CLOSE/ERROR now.
++  if(validateText){if(stop)throw new Error('Cannot successfully finalize a stopped worker');receiverBatcher.flushAll();receiverBatcher.assertIdle();}
++  receiverBatcher.close(); // Diagnostics never apply or ACK queued work during asynchronous evidence writes.
++  const receiveBatching=receiverBatcher.snapshot();applyMs=receiveBatching.totalMs;applyCount=receiveBatching.payloads;
+   closing=true;stop=true;clearInterval(heartbeat);loop.disable();
+   const expected=new Map();if(validateText) for(const s of samples){if(!expected.has(s.document))expected.set(s.document,new Y.Doc());Y.applyUpdate(expected.get(s.document),s.payload);}
+   const documentChecks=[];
+@@ -148,7 +158,7 @@
+   counts.notSent=counts.offeredUpdates-counts.sentUpdates;counts.unacknowledged=counts.sentUpdates-counts.receipts;
+   const result={worker,pid:process.pid,files,receivers:receiverReports,documentChecks,errors,errorExamples:examples,counts,evidenceComplete:validateText,
+     unexpectedCloses,generator,scheduleDelayMs:distribution(delays),verifiedClientDocuments:!validateText||errors.TEXT_MISMATCH?0:peers.length,
+-    clientApply:{calls:applyCount,totalMs:applyMs,meanMs:applyCount?applyMs/applyCount:null},generatorWholeCaseCpuCores:wholeCpu};
++    clientApply:{calls:applyCount,totalMs:applyMs,meanMs:applyCount?applyMs/applyCount:null,semantics:'outer-transaction elapsed, amortized per original payload'},receiveBatching,generatorWholeCaseCpuCores:wholeCpu};
+   await writeFile(path.join(directory,'worker-report.json'),JSON.stringify(result,null,2));terminate();return result;
+ }
+ process.on('message',async message=>{

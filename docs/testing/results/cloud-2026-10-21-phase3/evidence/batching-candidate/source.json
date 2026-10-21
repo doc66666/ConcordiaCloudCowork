@@ -1,0 +1,8 @@
+{
+  "workerPath": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo/backend/services/yjs-codec/scripts/sharded/worker.mjs",
+  "originalWorkerSha256": "d324d7ce257b1f3dde5bb7acf69f59a381b6df294a9e86e3e32f97d4d9d62077",
+  "candidateWorkerSha256": "206ddc87f0db618a68e00314cbc9c48267785842dabefb0bdc5f156a326cbfc3",
+  "status": "OPTIONAL, UNEXECUTED, NOT APPLIED",
+  "scope": "test-tool receiver path only; no active repository edits",
+  "fixtureCases": 17
+}

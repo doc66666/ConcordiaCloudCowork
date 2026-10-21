@@ -1,0 +1,17 @@
+{
+  "command": [
+    "bash",
+    "-c",
+    "bash \"$1/tools/check-sharded-offline.sh\"; SHARDED_CODEC_ROOT=\"$1/repo/backend/services/yjs-codec\" \"$1/tools/node22/bin/node\" --max-old-space-size=128 --test \"$1/repo/backend/services/yjs-codec/scripts/sharded/receive-batcher.test.mjs\"",
+    "_",
+    "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z"
+  ],
+  "cwd": "/workspace/scratch/3c22ec760083/concordia-cloud-concurrency-20261020T140113Z/repo",
+  "timeout_seconds": 120.0,
+  "rss_limit_bytes": 4294967296,
+  "minimum_available_bytes": 1610612736,
+  "minimum_disk_bytes": 10737418240,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "purpose": "approved integrated lifecycle: all dependency and test descendants in one invocation"
+}
