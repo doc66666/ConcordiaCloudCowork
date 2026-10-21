@@ -1,0 +1,1638 @@
+{
+  "worker": 0,
+  "pid": 393,
+  "files": {
+    "sentAt": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/sentAt.f64",
+    "receiptAt": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiptAt.f64",
+    "receiptSeq": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiptSeq.u32",
+    "observedSeq": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/observedSeq.u32",
+    "durableAt": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/durableAt.f64"
+  },
+  "receivers": [
+    {
+      "index": 0,
+      "client": "6bbd8f4a-792e-4388-93ce-0e13f895aee4",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-0.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1483788.750995
+        },
+        {
+          "seq": 32,
+          "at": 1486856.336622
+        },
+        {
+          "seq": 57,
+          "at": 1486953.554285
+        },
+        {
+          "seq": 58,
+          "at": 1486972.887163
+        },
+        {
+          "seq": 110,
+          "at": 1487997.948576
+        },
+        {
+          "seq": 142,
+          "at": 1489031.253618
+        },
+        {
+          "seq": 162,
+          "at": 1489051.274854
+        },
+        {
+          "seq": 163,
+          "at": 1489072.497259
+        },
+        {
+          "seq": 195,
+          "at": 1490090.637672
+        },
+        {
+          "seq": 215,
+          "at": 1490110.576997
+        },
+        {
+          "seq": 247,
+          "at": 1491135.691534
+        },
+        {
+          "seq": 267,
+          "at": 1491156.345282
+        },
+        {
+          "seq": 268,
+          "at": 1491175.499116
+        },
+        {
+          "seq": 319,
+          "at": 1492191.54909
+        },
+        {
+          "seq": 370,
+          "at": 1493213.446137
+        },
+        {
+          "seq": 421,
+          "at": 1494228.4615
+        },
+        {
+          "seq": 422,
+          "at": 1494252.30601
+        },
+        {
+          "seq": 474,
+          "at": 1495279.929123
+        },
+        {
+          "seq": 506,
+          "at": 1496294.972423
+        },
+        {
+          "seq": 525,
+          "at": 1496314.49536
+        },
+        {
+          "seq": 557,
+          "at": 1497335.25165
+        },
+        {
+          "seq": 577,
+          "at": 1497356.368269
+        },
+        {
+          "seq": 578,
+          "at": 1497374.542813
+        },
+        {
+          "seq": 610,
+          "at": 1498388.052642
+        },
+        {
+          "seq": 630,
+          "at": 1498418.498988
+        },
+        {
+          "seq": 681,
+          "at": 1499432.916656
+        },
+        {
+          "seq": 682,
+          "at": 1499437.227941
+        },
+        {
+          "seq": 733,
+          "at": 1500472.165904
+        },
+        {
+          "seq": 734,
+          "at": 1500493.420915
+        },
+        {
+          "seq": 786,
+          "at": 1501515.480968
+        },
+        {
+          "seq": 837,
+          "at": 1502541.684246
+        },
+        {
+          "seq": 888,
+          "at": 1503568.941825
+        },
+        {
+          "seq": 920,
+          "at": 1504579.816871
+        },
+        {
+          "seq": 940,
+          "at": 1504606.727709
+        },
+        {
+          "seq": 991,
+          "at": 1505613.748548
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.648036
+        },
+        {
+          "seq": 1042,
+          "at": 1506651.0714
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.58243
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.641236
+        },
+        {
+          "seq": 1145,
+          "at": 1508695.028997
+        },
+        {
+          "seq": 1177,
+          "at": 1509714.067749
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.286011
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.295798
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.113866
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.560801
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 2,
+      "client": "5879e7aa-6e18-4bf2-b40b-b3197d641f26",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-2.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1483894.31805
+        },
+        {
+          "seq": 32,
+          "at": 1486857.211946
+        },
+        {
+          "seq": 57,
+          "at": 1486953.291625
+        },
+        {
+          "seq": 58,
+          "at": 1486972.80647
+        },
+        {
+          "seq": 110,
+          "at": 1487997.793199
+        },
+        {
+          "seq": 142,
+          "at": 1489030.687673
+        },
+        {
+          "seq": 162,
+          "at": 1489051.134313
+        },
+        {
+          "seq": 163,
+          "at": 1489072.434405
+        },
+        {
+          "seq": 195,
+          "at": 1490091.360949
+        },
+        {
+          "seq": 215,
+          "at": 1490111.217309
+        },
+        {
+          "seq": 247,
+          "at": 1491135.582227
+        },
+        {
+          "seq": 267,
+          "at": 1491156.21621
+        },
+        {
+          "seq": 268,
+          "at": 1491175.325351
+        },
+        {
+          "seq": 319,
+          "at": 1492191.439693
+        },
+        {
+          "seq": 370,
+          "at": 1493214.275853
+        },
+        {
+          "seq": 421,
+          "at": 1494228.376129
+        },
+        {
+          "seq": 422,
+          "at": 1494252.116421
+        },
+        {
+          "seq": 474,
+          "at": 1495279.898556
+        },
+        {
+          "seq": 506,
+          "at": 1496294.953745
+        },
+        {
+          "seq": 525,
+          "at": 1496314.435408
+        },
+        {
+          "seq": 557,
+          "at": 1497335.758814
+        },
+        {
+          "seq": 577,
+          "at": 1497356.261746
+        },
+        {
+          "seq": 578,
+          "at": 1497375.794052
+        },
+        {
+          "seq": 610,
+          "at": 1498388.111089
+        },
+        {
+          "seq": 630,
+          "at": 1498418.452528
+        },
+        {
+          "seq": 681,
+          "at": 1499432.227462
+        },
+        {
+          "seq": 682,
+          "at": 1499436.796747
+        },
+        {
+          "seq": 733,
+          "at": 1500472.18352
+        },
+        {
+          "seq": 734,
+          "at": 1500493.252843
+        },
+        {
+          "seq": 786,
+          "at": 1501515.40256
+        },
+        {
+          "seq": 837,
+          "at": 1502542.117167
+        },
+        {
+          "seq": 888,
+          "at": 1503568.959772
+        },
+        {
+          "seq": 920,
+          "at": 1504579.337991
+        },
+        {
+          "seq": 940,
+          "at": 1504606.82865
+        },
+        {
+          "seq": 991,
+          "at": 1505613.70349
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.59106
+        },
+        {
+          "seq": 1042,
+          "at": 1506650.840833
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.566386
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.687956
+        },
+        {
+          "seq": 1145,
+          "at": 1508694.986683
+        },
+        {
+          "seq": 1177,
+          "at": 1509714.040177
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.231139
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.224892
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.073536
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.516845
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 4,
+      "client": "b4554098-ce2f-456b-b513-5da17ee7ab88",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-4.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1483894.159919
+        },
+        {
+          "seq": 32,
+          "at": 1486856.096776
+        },
+        {
+          "seq": 57,
+          "at": 1486953.524169
+        },
+        {
+          "seq": 58,
+          "at": 1486972.876006
+        },
+        {
+          "seq": 110,
+          "at": 1487997.990219
+        },
+        {
+          "seq": 142,
+          "at": 1489031.361961
+        },
+        {
+          "seq": 162,
+          "at": 1489051.25204
+        },
+        {
+          "seq": 163,
+          "at": 1489072.507705
+        },
+        {
+          "seq": 195,
+          "at": 1490091.447229
+        },
+        {
+          "seq": 215,
+          "at": 1490110.555865
+        },
+        {
+          "seq": 247,
+          "at": 1491135.662539
+        },
+        {
+          "seq": 267,
+          "at": 1491156.339984
+        },
+        {
+          "seq": 268,
+          "at": 1491175.3966
+        },
+        {
+          "seq": 319,
+          "at": 1492191.648412
+        },
+        {
+          "seq": 370,
+          "at": 1493214.2872
+        },
+        {
+          "seq": 421,
+          "at": 1494228.479046
+        },
+        {
+          "seq": 422,
+          "at": 1494252.141138
+        },
+        {
+          "seq": 474,
+          "at": 1495279.91429
+        },
+        {
+          "seq": 506,
+          "at": 1496294.975979
+        },
+        {
+          "seq": 525,
+          "at": 1496314.469681
+        },
+        {
+          "seq": 557,
+          "at": 1497335.727196
+        },
+        {
+          "seq": 577,
+          "at": 1497356.276339
+        },
+        {
+          "seq": 578,
+          "at": 1497375.806121
+        },
+        {
+          "seq": 610,
+          "at": 1498388.239513
+        },
+        {
+          "seq": 630,
+          "at": 1498418.477465
+        },
+        {
+          "seq": 681,
+          "at": 1499432.280964
+        },
+        {
+          "seq": 682,
+          "at": 1499437.240315
+        },
+        {
+          "seq": 733,
+          "at": 1500472.193114
+        },
+        {
+          "seq": 734,
+          "at": 1500493.408707
+        },
+        {
+          "seq": 786,
+          "at": 1501515.424383
+        },
+        {
+          "seq": 837,
+          "at": 1502542.129836
+        },
+        {
+          "seq": 888,
+          "at": 1503568.947363
+        },
+        {
+          "seq": 920,
+          "at": 1504578.959341
+        },
+        {
+          "seq": 940,
+          "at": 1504606.838565
+        },
+        {
+          "seq": 991,
+          "at": 1505613.759094
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.636298
+        },
+        {
+          "seq": 1042,
+          "at": 1506650.873762
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.59602
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.721856
+        },
+        {
+          "seq": 1145,
+          "at": 1508695.00429
+        },
+        {
+          "seq": 1177,
+          "at": 1509714.109471
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.268716
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.238883
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.100677
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.56721
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 6,
+      "client": "eb331490-6ef8-4d37-9837-62a73bdcb075",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-6.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1483894.539182
+        },
+        {
+          "seq": 32,
+          "at": 1486855.938635
+        },
+        {
+          "seq": 57,
+          "at": 1486953.421703
+        },
+        {
+          "seq": 58,
+          "at": 1486972.830517
+        },
+        {
+          "seq": 110,
+          "at": 1487997.861834
+        },
+        {
+          "seq": 142,
+          "at": 1489030.737938
+        },
+        {
+          "seq": 162,
+          "at": 1489051.198549
+        },
+        {
+          "seq": 163,
+          "at": 1489072.469638
+        },
+        {
+          "seq": 195,
+          "at": 1490091.379457
+        },
+        {
+          "seq": 215,
+          "at": 1490110.490707
+        },
+        {
+          "seq": 247,
+          "at": 1491135.621376
+        },
+        {
+          "seq": 267,
+          "at": 1491156.317429
+        },
+        {
+          "seq": 268,
+          "at": 1491175.376039
+        },
+        {
+          "seq": 319,
+          "at": 1492191.60171
+        },
+        {
+          "seq": 370,
+          "at": 1493214.282994
+        },
+        {
+          "seq": 421,
+          "at": 1494228.413536
+        },
+        {
+          "seq": 422,
+          "at": 1494252.123922
+        },
+        {
+          "seq": 474,
+          "at": 1495279.907339
+        },
+        {
+          "seq": 506,
+          "at": 1496294.960365
+        },
+        {
+          "seq": 525,
+          "at": 1496314.445273
+        },
+        {
+          "seq": 557,
+          "at": 1497335.715017
+        },
+        {
+          "seq": 577,
+          "at": 1497356.271541
+        },
+        {
+          "seq": 578,
+          "at": 1497375.801744
+        },
+        {
+          "seq": 610,
+          "at": 1498388.116347
+        },
+        {
+          "seq": 630,
+          "at": 1498418.459628
+        },
+        {
+          "seq": 681,
+          "at": 1499432.258488
+        },
+        {
+          "seq": 682,
+          "at": 1499437.20184
+        },
+        {
+          "seq": 733,
+          "at": 1500472.187837
+        },
+        {
+          "seq": 734,
+          "at": 1500493.25761
+        },
+        {
+          "seq": 786,
+          "at": 1501515.383632
+        },
+        {
+          "seq": 837,
+          "at": 1502542.12553
+        },
+        {
+          "seq": 888,
+          "at": 1503568.928956
+        },
+        {
+          "seq": 920,
+          "at": 1504578.946903
+        },
+        {
+          "seq": 940,
+          "at": 1504606.834209
+        },
+        {
+          "seq": 991,
+          "at": 1505613.723821
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.602387
+        },
+        {
+          "seq": 1042,
+          "at": 1506650.861464
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.586606
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.704751
+        },
+        {
+          "seq": 1145,
+          "at": 1508694.849909
+        },
+        {
+          "seq": 1177,
+          "at": 1509713.809703
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.21776
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.232693
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.089911
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.540801
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 8,
+      "client": "dd2359d2-d2d7-4304-91c9-65c81e694d3b",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-8.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1483994.269996
+        },
+        {
+          "seq": 32,
+          "at": 1486856.172181
+        },
+        {
+          "seq": 57,
+          "at": 1486953.58372
+        },
+        {
+          "seq": 58,
+          "at": 1486972.908626
+        },
+        {
+          "seq": 110,
+          "at": 1487998.10887
+        },
+        {
+          "seq": 142,
+          "at": 1489031.557905
+        },
+        {
+          "seq": 162,
+          "at": 1489051.377849
+        },
+        {
+          "seq": 163,
+          "at": 1489072.538441
+        },
+        {
+          "seq": 195,
+          "at": 1490091.459367
+        },
+        {
+          "seq": 215,
+          "at": 1490110.595044
+        },
+        {
+          "seq": 247,
+          "at": 1491135.677142
+        },
+        {
+          "seq": 267,
+          "at": 1491156.349869
+        },
+        {
+          "seq": 268,
+          "at": 1491175.516353
+        },
+        {
+          "seq": 319,
+          "at": 1492191.672579
+        },
+        {
+          "seq": 370,
+          "at": 1493214.291617
+        },
+        {
+          "seq": 421,
+          "at": 1494228.518827
+        },
+        {
+          "seq": 422,
+          "at": 1494252.290326
+        },
+        {
+          "seq": 474,
+          "at": 1495279.925147
+        },
+        {
+          "seq": 506,
+          "at": 1496294.983951
+        },
+        {
+          "seq": 525,
+          "at": 1496314.507368
+        },
+        {
+          "seq": 557,
+          "at": 1497335.753316
+        },
+        {
+          "seq": 577,
+          "at": 1497356.281286
+        },
+        {
+          "seq": 578,
+          "at": 1497375.809977
+        },
+        {
+          "seq": 610,
+          "at": 1498388.247885
+        },
+        {
+          "seq": 630,
+          "at": 1498418.511707
+        },
+        {
+          "seq": 681,
+          "at": 1499432.377196
+        },
+        {
+          "seq": 682,
+          "at": 1499437.250337
+        },
+        {
+          "seq": 733,
+          "at": 1500472.19706
+        },
+        {
+          "seq": 734,
+          "at": 1500493.413354
+        },
+        {
+          "seq": 786,
+          "at": 1501515.443372
+        },
+        {
+          "seq": 837,
+          "at": 1502542.133201
+        },
+        {
+          "seq": 888,
+          "at": 1503568.956487
+        },
+        {
+          "seq": 920,
+          "at": 1504578.990799
+        },
+        {
+          "seq": 940,
+          "at": 1504606.84862
+        },
+        {
+          "seq": 991,
+          "at": 1505613.791372
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.659663
+        },
+        {
+          "seq": 1042,
+          "at": 1506650.885921
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.605134
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.740564
+        },
+        {
+          "seq": 1145,
+          "at": 1508695.040914
+        },
+        {
+          "seq": 1177,
+          "at": 1509714.166095
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.331389
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.242789
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.120907
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.586449
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 10,
+      "client": "16fb89ff-746f-48fe-90a9-79fd6bcc078a",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-10.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1483994.524104
+        },
+        {
+          "seq": 32,
+          "at": 1486856.434241
+        },
+        {
+          "seq": 57,
+          "at": 1486953.610551
+        },
+        {
+          "seq": 58,
+          "at": 1486972.89808
+        },
+        {
+          "seq": 110,
+          "at": 1487998.033826
+        },
+        {
+          "seq": 142,
+          "at": 1489031.465927
+        },
+        {
+          "seq": 162,
+          "at": 1489051.328024
+        },
+        {
+          "seq": 163,
+          "at": 1489072.51784
+        },
+        {
+          "seq": 195,
+          "at": 1490090.656049
+        },
+        {
+          "seq": 215,
+          "at": 1490110.611288
+        },
+        {
+          "seq": 247,
+          "at": 1491135.705685
+        },
+        {
+          "seq": 267,
+          "at": 1491156.35701
+        },
+        {
+          "seq": 268,
+          "at": 1491175.530955
+        },
+        {
+          "seq": 319,
+          "at": 1492191.576001
+        },
+        {
+          "seq": 370,
+          "at": 1493213.476453
+        },
+        {
+          "seq": 421,
+          "at": 1494228.496323
+        },
+        {
+          "seq": 422,
+          "at": 1494252.317457
+        },
+        {
+          "seq": 474,
+          "at": 1495279.933139
+        },
+        {
+          "seq": 506,
+          "at": 1496294.980546
+        },
+        {
+          "seq": 525,
+          "at": 1496314.522551
+        },
+        {
+          "seq": 557,
+          "at": 1497335.288717
+        },
+        {
+          "seq": 577,
+          "at": 1497356.373467
+        },
+        {
+          "seq": 578,
+          "at": 1497374.874699
+        },
+        {
+          "seq": 610,
+          "at": 1498388.056828
+        },
+        {
+          "seq": 630,
+          "at": 1498418.521612
+        },
+        {
+          "seq": 681,
+          "at": 1499432.925016
+        },
+        {
+          "seq": 682,
+          "at": 1499437.235449
+        },
+        {
+          "seq": 733,
+          "at": 1500472.173215
+        },
+        {
+          "seq": 734,
+          "at": 1500493.402488
+        },
+        {
+          "seq": 786,
+          "at": 1501515.497473
+        },
+        {
+          "seq": 837,
+          "at": 1502541.690315
+        },
+        {
+          "seq": 888,
+          "at": 1503568.952461
+        },
+        {
+          "seq": 920,
+          "at": 1504579.821869
+        },
+        {
+          "seq": 940,
+          "at": 1504606.732095
+        },
+        {
+          "seq": 991,
+          "at": 1505613.771112
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.67115
+        },
+        {
+          "seq": 1042,
+          "at": 1506651.077008
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.591684
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.648327
+        },
+        {
+          "seq": 1145,
+          "at": 1508695.05113
+        },
+        {
+          "seq": 1177,
+          "at": 1509714.1292
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.314895
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.300585
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.127877
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.573971
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 12,
+      "client": "26c885a8-acf8-45cb-937b-f3d864bca2ef",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-12.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1484094.968385
+        },
+        {
+          "seq": 32,
+          "at": 1486856.489255
+        },
+        {
+          "seq": 57,
+          "at": 1486953.637432
+        },
+        {
+          "seq": 58,
+          "at": 1486972.919312
+        },
+        {
+          "seq": 110,
+          "at": 1487998.073697
+        },
+        {
+          "seq": 142,
+          "at": 1489031.526538
+        },
+        {
+          "seq": 162,
+          "at": 1489051.356226
+        },
+        {
+          "seq": 163,
+          "at": 1489072.527685
+        },
+        {
+          "seq": 195,
+          "at": 1490090.672164
+        },
+        {
+          "seq": 215,
+          "at": 1490111.010348
+        },
+        {
+          "seq": 247,
+          "at": 1491135.718795
+        },
+        {
+          "seq": 267,
+          "at": 1491156.361086
+        },
+        {
+          "seq": 268,
+          "at": 1491175.544886
+        },
+        {
+          "seq": 319,
+          "at": 1492191.626038
+        },
+        {
+          "seq": 370,
+          "at": 1493213.489763
+        },
+        {
+          "seq": 421,
+          "at": 1494228.506598
+        },
+        {
+          "seq": 422,
+          "at": 1494252.328063
+        },
+        {
+          "seq": 474,
+          "at": 1495279.937305
+        },
+        {
+          "seq": 506,
+          "at": 1496294.987647
+        },
+        {
+          "seq": 525,
+          "at": 1496314.538095
+        },
+        {
+          "seq": 557,
+          "at": 1497335.369821
+        },
+        {
+          "seq": 577,
+          "at": 1497356.378625
+        },
+        {
+          "seq": 578,
+          "at": 1497374.898686
+        },
+        {
+          "seq": 610,
+          "at": 1498388.061104
+        },
+        {
+          "seq": 630,
+          "at": 1498418.530044
+        },
+        {
+          "seq": 681,
+          "at": 1499432.930533
+        },
+        {
+          "seq": 682,
+          "at": 1499437.245521
+        },
+        {
+          "seq": 733,
+          "at": 1500472.179224
+        },
+        {
+          "seq": 734,
+          "at": 1500493.245572
+        },
+        {
+          "seq": 786,
+          "at": 1501515.513838
+        },
+        {
+          "seq": 837,
+          "at": 1502541.695333
+        },
+        {
+          "seq": 888,
+          "at": 1503568.766141
+        },
+        {
+          "seq": 920,
+          "at": 1504579.828919
+        },
+        {
+          "seq": 940,
+          "at": 1504606.736211
+        },
+        {
+          "seq": 991,
+          "at": 1505613.780837
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.681135
+        },
+        {
+          "seq": 1042,
+          "at": 1506651.082406
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.601188
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.669759
+        },
+        {
+          "seq": 1145,
+          "at": 1508695.061165
+        },
+        {
+          "seq": 1177,
+          "at": 1509714.147768
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.347854
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.305072
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.134357
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.580901
+        }
+      ],
+      "verifiedText": true
+    },
+    {
+      "index": 14,
+      "client": "da679bc7-354b-4eb8-a381-8520b38eafe0",
+      "document": 10,
+      "nodeIndex": 0,
+      "file": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-e5a71875-f8b0-4d/0-hot16-50-sharded/worker-0/receiver-14.f64",
+      "received": 1250,
+      "applied": 1250,
+      "lastSeq": 1250,
+      "progress": [
+        {
+          "seq": 0,
+          "at": 1484094.55813
+        },
+        {
+          "seq": 32,
+          "at": 1486856.238122
+        },
+        {
+          "seq": 57,
+          "at": 1486953.486632
+        },
+        {
+          "seq": 58,
+          "at": 1486972.862716
+        },
+        {
+          "seq": 110,
+          "at": 1487997.907263
+        },
+        {
+          "seq": 142,
+          "at": 1489030.87224
+        },
+        {
+          "seq": 162,
+          "at": 1489051.228785
+        },
+        {
+          "seq": 163,
+          "at": 1489072.4846
+        },
+        {
+          "seq": 195,
+          "at": 1490090.611122
+        },
+        {
+          "seq": 215,
+          "at": 1490110.528223
+        },
+        {
+          "seq": 247,
+          "at": 1491135.642038
+        },
+        {
+          "seq": 267,
+          "at": 1491156.333614
+        },
+        {
+          "seq": 268,
+          "at": 1491175.474178
+        },
+        {
+          "seq": 319,
+          "at": 1492191.515589
+        },
+        {
+          "seq": 370,
+          "at": 1493213.415851
+        },
+        {
+          "seq": 421,
+          "at": 1494228.439536
+        },
+        {
+          "seq": 422,
+          "at": 1494252.163903
+        },
+        {
+          "seq": 474,
+          "at": 1495279.920379
+        },
+        {
+          "seq": 506,
+          "at": 1496294.967266
+        },
+        {
+          "seq": 525,
+          "at": 1496314.484213
+        },
+        {
+          "seq": 557,
+          "at": 1497335.199961
+        },
+        {
+          "seq": 577,
+          "at": 1497356.36279
+        },
+        {
+          "seq": 578,
+          "at": 1497374.525877
+        },
+        {
+          "seq": 610,
+          "at": 1498388.043878
+        },
+        {
+          "seq": 630,
+          "at": 1498418.488933
+        },
+        {
+          "seq": 681,
+          "at": 1499432.803324
+        },
+        {
+          "seq": 682,
+          "at": 1499437.221773
+        },
+        {
+          "seq": 733,
+          "at": 1500472.155929
+        },
+        {
+          "seq": 734,
+          "at": 1500493.41713
+        },
+        {
+          "seq": 786,
+          "at": 1501515.46225
+        },
+        {
+          "seq": 837,
+          "at": 1502541.674161
+        },
+        {
+          "seq": 888,
+          "at": 1503568.936086
+        },
+        {
+          "seq": 920,
+          "at": 1504579.807377
+        },
+        {
+          "seq": 940,
+          "at": 1504606.719456
+        },
+        {
+          "seq": 991,
+          "at": 1505613.73644
+        },
+        {
+          "seq": 1023,
+          "at": 1506633.62413
+        },
+        {
+          "seq": 1042,
+          "at": 1506651.064469
+        },
+        {
+          "seq": 1093,
+          "at": 1507669.57597
+        },
+        {
+          "seq": 1094,
+          "at": 1507688.631492
+        },
+        {
+          "seq": 1145,
+          "at": 1508695.017029
+        },
+        {
+          "seq": 1177,
+          "at": 1509713.831756
+        },
+        {
+          "seq": 1196,
+          "at": 1509731.25136
+        },
+        {
+          "seq": 1247,
+          "at": 1510755.291231
+        },
+        {
+          "seq": 1248,
+          "at": 1510762.108538
+        },
+        {
+          "seq": 1250,
+          "at": 1511858.55341
+        }
+      ],
+      "verifiedText": true
+    }
+  ],
+  "documentChecks": [
+    {
+      "id": 10,
+      "updates": 1250,
+      "text": "0:1:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:2:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:3:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:4:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:5:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:6:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:7:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:8:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:9:aaaaaaaaaaaaaaaaaaaaaaaaaaaa0:10:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:11:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:12:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:13:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:14:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:15:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:16:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:17:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:18:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:19:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:20:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:21:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:22:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:23:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:24:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:25:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:26:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:27:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:28:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:29:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:30:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:31:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:32:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:33:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:34:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:35:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:36:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:37:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:38:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:39:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:40:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:41:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:42:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:43:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:44:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:45:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:46:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:47:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:48:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:49:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:50:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:51:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:52:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:53:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:54:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:55:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:56:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:57:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:58:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:59:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:60:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:61:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:62:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:63:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:64:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:65:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:66:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:67:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:68:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:69:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:70:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:71:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:72:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:73:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:74:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:75:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:76:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:77:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:78:aaaaaaaaaaaaaaaaaaaaaaaaaaa0:79:aaaaaaaaaaaaaaaaaaaaaaaaaaa1:1:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:2:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:3:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:4:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:5:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:6:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:7:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:8:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:9:bbbbbbbbbbbbbbbbbbbbbbbbbbbb1:10:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:11:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:12:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:13:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:14:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:15:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:16:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:17:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:18:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:19:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:20:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:21:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:22:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:23:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:24:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:25:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:26:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:27:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:28:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:29:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:30:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:31:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:32:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:33:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:34:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:35:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:36:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:37:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:38:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:39:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:40:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:41:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:42:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:43:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:44:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:45:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:46:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:47:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:48:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:49:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:50:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:51:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:52:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:53:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:54:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:55:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:56:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:57:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:58:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:59:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:60:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:61:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:62:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:63:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:64:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:65:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:66:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:67:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:68:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:69:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:70:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:71:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:72:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:73:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:74:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:75:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:76:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:77:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:78:bbbbbbbbbbbbbbbbbbbbbbbbbbb1:79:bbbbbbbbbbbbbbbbbbbbbbbbbbb2:1:cccccccccccccccccccccccccccc2:2:cccccccccccccccccccccccccccc2:3:cccccccccccccccccccccccccccc2:4:cccccccccccccccccccccccccccc2:5:cccccccccccccccccccccccccccc2:6:cccccccccccccccccccccccccccc2:7:cccccccccccccccccccccccccccc2:8:cccccccccccccccccccccccccccc2:9:cccccccccccccccccccccccccccc2:10:ccccccccccccccccccccccccccc2:11:ccccccccccccccccccccccccccc2:12:ccccccccccccccccccccccccccc2:13:ccccccccccccccccccccccccccc2:14:ccccccccccccccccccccccccccc2:15:ccccccccccccccccccccccccccc2:16:ccccccccccccccccccccccccccc2:17:ccccccccccccccccccccccccccc2:18:ccccccccccccccccccccccccccc2:19:ccccccccccccccccccccccccccc2:20:ccccccccccccccccccccccccccc2:21:ccccccccccccccccccccccccccc2:22:ccccccccccccccccccccccccccc2:23:ccccccccccccccccccccccccccc2:24:ccccccccccccccccccccccccccc2:25:ccccccccccccccccccccccccccc2:26:ccccccccccccccccccccccccccc2:27:ccccccccccccccccccccccccccc2:28:ccccccccccccccccccccccccccc2:29:ccccccccccccccccccccccccccc2:30:ccccccccccccccccccccccccccc2:31:ccccccccccccccccccccccccccc2:32:ccccccccccccccccccccccccccc2:33:ccccccccccccccccccccccccccc2:34:ccccccccccccccccccccccccccc2:35:ccccccccccccccccccccccccccc2:36:ccccccccccccccccccccccccccc2:37:ccccccccccccccccccccccccccc2:38:ccccccccccccccccccccccccccc2:39:ccccccccccccccccccccccccccc2:40:ccccccccccccccccccccccccccc2:41:ccccccccccccccccccccccccccc2:42:ccccccccccccccccccccccccccc2:43:ccccccccccccccccccccccccccc2:44:ccccccccccccccccccccccccccc2:45:ccccccccccccccccccccccccccc2:46:ccccccccccccccccccccccccccc2:47:ccccccccccccccccccccccccccc2:48:ccccccccccccccccccccccccccc2:49:ccccccccccccccccccccccccccc2:50:ccccccccccccccccccccccccccc2:51:ccccccccccccccccccccccccccc2:52:ccccccccccccccccccccccccccc2:53:ccccccccccccccccccccccccccc2:54:ccccccccccccccccccccccccccc2:55:ccccccccccccccccccccccccccc2:56:ccccccccccccccccccccccccccc2:57:ccccccccccccccccccccccccccc2:58:ccccccccccccccccccccccccccc2:59:ccccccccccccccccccccccccccc2:60:ccccccccccccccccccccccccccc2:61:ccccccccccccccccccccccccccc2:62:ccccccccccccccccccccccccccc2:63:ccccccccccccccccccccccccccc2:64:ccccccccccccccccccccccccccc2:65:ccccccccccccccccccccccccccc2:66:ccccccccccccccccccccccccccc2:67:ccccccccccccccccccccccccccc2:68:ccccccccccccccccccccccccccc2:69:ccccccccccccccccccccccccccc2:70:ccccccccccccccccccccccccccc2:71:ccccccccccccccccccccccccccc2:72:ccccccccccccccccccccccccccc2:73:ccccccccccccccccccccccccccc2:74:ccccccccccccccccccccccccccc2:75:ccccccccccccccccccccccccccc2:76:ccccccccccccccccccccccccccc2:77:ccccccccccccccccccccccccccc2:78:ccccccccccccccccccccccccccc3:1:dddddddddddddddddddddddddddd3:2:dddddddddddddddddddddddddddd3:3:dddddddddddddddddddddddddddd3:4:dddddddddddddddddddddddddddd3:5:dddddddddddddddddddddddddddd3:6:dddddddddddddddddddddddddddd3:7:dddddddddddddddddddddddddddd3:8:dddddddddddddddddddddddddddd3:9:dddddddddddddddddddddddddddd3:10:ddddddddddddddddddddddddddd3:11:ddddddddddddddddddddddddddd3:12:ddddddddddddddddddddddddddd3:13:ddddddddddddddddddddddddddd3:14:ddddddddddddddddddddddddddd3:15:ddddddddddddddddddddddddddd3:16:ddddddddddddddddddddddddddd3:17:ddddddddddddddddddddddddddd3:18:ddddddddddddddddddddddddddd3:19:ddddddddddddddddddddddddddd3:20:ddddddddddddddddddddddddddd3:21:ddddddddddddddddddddddddddd3:22:ddddddddddddddddddddddddddd3:23:ddddddddddddddddddddddddddd3:24:ddddddddddddddddddddddddddd3:25:ddddddddddddddddddddddddddd3:26:ddddddddddddddddddddddddddd3:27:ddddddddddddddddddddddddddd3:28:ddddddddddddddddddddddddddd3:29:ddddddddddddddddddddddddddd3:30:ddddddddddddddddddddddddddd3:31:ddddddddddddddddddddddddddd3:32:ddddddddddddddddddddddddddd3:33:ddddddddddddddddddddddddddd3:34:ddddddddddddddddddddddddddd3:35:ddddddddddddddddddddddddddd3:36:ddddddddddddddddddddddddddd3:37:ddddddddddddddddddddddddddd3:38:ddddddddddddddddddddddddddd3:39:ddddddddddddddddddddddddddd3:40:ddddddddddddddddddddddddddd3:41:ddddddddddddddddddddddddddd3:42:ddddddddddddddddddddddddddd3:43:ddddddddddddddddddddddddddd3:44:ddddddddddddddddddddddddddd3:45:ddddddddddddddddddddddddddd3:46:ddddddddddddddddddddddddddd3:47:ddddddddddddddddddddddddddd3:48:ddddddddddddddddddddddddddd3:49:ddddddddddddddddddddddddddd3:50:ddddddddddddddddddddddddddd3:51:ddddddddddddddddddddddddddd3:52:ddddddddddddddddddddddddddd3:53:ddddddddddddddddddddddddddd3:54:ddddddddddddddddddddddddddd3:55:ddddddddddddddddddddddddddd3:56:ddddddddddddddddddddddddddd3:57:ddddddddddddddddddddddddddd3:58:ddddddddddddddddddddddddddd3:59:ddddddddddddddddddddddddddd3:60:ddddddddddddddddddddddddddd3:61:ddddddddddddddddddddddddddd3:62:ddddddddddddddddddddddddddd3:63:ddddddddddddddddddddddddddd3:64:ddddddddddddddddddddddddddd3:65:ddddddddddddddddddddddddddd3:66:ddddddddddddddddddddddddddd3:67:ddddddddddddddddddddddddddd3:68:ddddddddddddddddddddddddddd3:69:ddddddddddddddddddddddddddd3:70:ddddddddddddddddddddddddddd3:71:ddddddddddddddddddddddddddd3:72:ddddddddddddddddddddddddddd3:73:ddddddddddddddddddddddddddd3:74:ddddddddddddddddddddddddddd3:75:ddddddddddddddddddddddddddd3:76:ddddddddddddddddddddddddddd3:77:ddddddddddddddddddddddddddd3:78:ddddddddddddddddddddddddddd4:1:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:2:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:3:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:4:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:5:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:6:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:7:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:8:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:9:eeeeeeeeeeeeeeeeeeeeeeeeeeee4:10:eeeeeeeeeeeeeeeeeeeeeeeeeee4:11:eeeeeeeeeeeeeeeeeeeeeeeeeee4:12:eeeeeeeeeeeeeeeeeeeeeeeeeee4:13:eeeeeeeeeeeeeeeeeeeeeeeeeee4:14:eeeeeeeeeeeeeeeeeeeeeeeeeee4:15:eeeeeeeeeeeeeeeeeeeeeeeeeee4:16:eeeeeeeeeeeeeeeeeeeeeeeeeee4:17:eeeeeeeeeeeeeeeeeeeeeeeeeee4:18:eeeeeeeeeeeeeeeeeeeeeeeeeee4:19:eeeeeeeeeeeeeeeeeeeeeeeeeee4:20:eeeeeeeeeeeeeeeeeeeeeeeeeee4:21:eeeeeeeeeeeeeeeeeeeeeeeeeee4:22:eeeeeeeeeeeeeeeeeeeeeeeeeee4:23:eeeeeeeeeeeeeeeeeeeeeeeeeee4:24:eeeeeeeeeeeeeeeeeeeeeeeeeee4:25:eeeeeeeeeeeeeeeeeeeeeeeeeee4:26:eeeeeeeeeeeeeeeeeeeeeeeeeee4:27:eeeeeeeeeeeeeeeeeeeeeeeeeee4:28:eeeeeeeeeeeeeeeeeeeeeeeeeee4:29:eeeeeeeeeeeeeeeeeeeeeeeeeee4:30:eeeeeeeeeeeeeeeeeeeeeeeeeee4:31:eeeeeeeeeeeeeeeeeeeeeeeeeee4:32:eeeeeeeeeeeeeeeeeeeeeeeeeee4:33:eeeeeeeeeeeeeeeeeeeeeeeeeee4:34:eeeeeeeeeeeeeeeeeeeeeeeeeee4:35:eeeeeeeeeeeeeeeeeeeeeeeeeee4:36:eeeeeeeeeeeeeeeeeeeeeeeeeee4:37:eeeeeeeeeeeeeeeeeeeeeeeeeee4:38:eeeeeeeeeeeeeeeeeeeeeeeeeee4:39:eeeeeeeeeeeeeeeeeeeeeeeeeee4:40:eeeeeeeeeeeeeeeeeeeeeeeeeee4:41:eeeeeeeeeeeeeeeeeeeeeeeeeee4:42:eeeeeeeeeeeeeeeeeeeeeeeeeee4:43:eeeeeeeeeeeeeeeeeeeeeeeeeee4:44:eeeeeeeeeeeeeeeeeeeeeeeeeee4:45:eeeeeeeeeeeeeeeeeeeeeeeeeee4:46:eeeeeeeeeeeeeeeeeeeeeeeeeee4:47:eeeeeeeeeeeeeeeeeeeeeeeeeee4:48:eeeeeeeeeeeeeeeeeeeeeeeeeee4:49:eeeeeeeeeeeeeeeeeeeeeeeeeee4:50:eeeeeeeeeeeeeeeeeeeeeeeeeee4:51:eeeeeeeeeeeeeeeeeeeeeeeeeee4:52:eeeeeeeeeeeeeeeeeeeeeeeeeee4:53:eeeeeeeeeeeeeeeeeeeeeeeeeee4:54:eeeeeeeeeeeeeeeeeeeeeeeeeee4:55:eeeeeeeeeeeeeeeeeeeeeeeeeee4:56:eeeeeeeeeeeeeeeeeeeeeeeeeee4:57:eeeeeeeeeeeeeeeeeeeeeeeeeee4:58:eeeeeeeeeeeeeeeeeeeeeeeeeee4:59:eeeeeeeeeeeeeeeeeeeeeeeeeee4:60:eeeeeeeeeeeeeeeeeeeeeeeeeee4:61:eeeeeeeeeeeeeeeeeeeeeeeeeee4:62:eeeeeeeeeeeeeeeeeeeeeeeeeee4:63:eeeeeeeeeeeeeeeeeeeeeeeeeee4:64:eeeeeeeeeeeeeeeeeeeeeeeeeee4:65:eeeeeeeeeeeeeeeeeeeeeeeeeee4:66:eeeeeeeeeeeeeeeeeeeeeeeeeee4:67:eeeeeeeeeeeeeeeeeeeeeeeeeee4:68:eeeeeeeeeeeeeeeeeeeeeeeeeee4:69:eeeeeeeeeeeeeeeeeeeeeeeeeee4:70:eeeeeeeeeeeeeeeeeeeeeeeeeee4:71:eeeeeeeeeeeeeeeeeeeeeeeeeee4:72:eeeeeeeeeeeeeeeeeeeeeeeeeee4:73:eeeeeeeeeeeeeeeeeeeeeeeeeee4:74:eeeeeeeeeeeeeeeeeeeeeeeeeee4:75:eeeeeeeeeeeeeeeeeeeeeeeeeee4:76:eeeeeeeeeeeeeeeeeeeeeeeeeee4:77:eeeeeeeeeeeeeeeeeeeeeeeeeee4:78:eeeeeeeeeeeeeeeeeeeeeeeeeee5:1:ffffffffffffffffffffffffffff5:2:ffffffffffffffffffffffffffff5:3:ffffffffffffffffffffffffffff5:4:ffffffffffffffffffffffffffff5:5:ffffffffffffffffffffffffffff5:6:ffffffffffffffffffffffffffff5:7:ffffffffffffffffffffffffffff5:8:ffffffffffffffffffffffffffff5:9:ffffffffffffffffffffffffffff5:10:fffffffffffffffffffffffffff5:11:fffffffffffffffffffffffffff5:12:fffffffffffffffffffffffffff5:13:fffffffffffffffffffffffffff5:14:fffffffffffffffffffffffffff5:15:fffffffffffffffffffffffffff5:16:fffffffffffffffffffffffffff5:17:fffffffffffffffffffffffffff5:18:fffffffffffffffffffffffffff5:19:fffffffffffffffffffffffffff5:20:fffffffffffffffffffffffffff5:21:fffffffffffffffffffffffffff5:22:fffffffffffffffffffffffffff5:23:fffffffffffffffffffffffffff5:24:fffffffffffffffffffffffffff5:25:fffffffffffffffffffffffffff5:26:fffffffffffffffffffffffffff5:27:fffffffffffffffffffffffffff5:28:fffffffffffffffffffffffffff5:29:fffffffffffffffffffffffffff5:30:fffffffffffffffffffffffffff5:31:fffffffffffffffffffffffffff5:32:fffffffffffffffffffffffffff5:33:fffffffffffffffffffffffffff5:34:fffffffffffffffffffffffffff5:35:fffffffffffffffffffffffffff5:36:fffffffffffffffffffffffffff5:37:fffffffffffffffffffffffffff5:38:fffffffffffffffffffffffffff5:39:fffffffffffffffffffffffffff5:40:fffffffffffffffffffffffffff5:41:fffffffffffffffffffffffffff5:42:fffffffffffffffffffffffffff5:43:fffffffffffffffffffffffffff5:44:fffffffffffffffffffffffffff5:45:fffffffffffffffffffffffffff5:46:fffffffffffffffffffffffffff5:47:fffffffffffffffffffffffffff5:48:fffffffffffffffffffffffffff5:49:fffffffffffffffffffffffffff5:50:fffffffffffffffffffffffffff5:51:fffffffffffffffffffffffffff5:52:fffffffffffffffffffffffffff5:53:fffffffffffffffffffffffffff5:54:fffffffffffffffffffffffffff5:55:fffffffffffffffffffffffffff5:56:fffffffffffffffffffffffffff5:57:fffffffffffffffffffffffffff5:58:fffffffffffffffffffffffffff5:59:fffffffffffffffffffffffffff5:60:fffffffffffffffffffffffffff5:61:fffffffffffffffffffffffffff5:62:fffffffffffffffffffffffffff5:63:fffffffffffffffffffffffffff5:64:fffffffffffffffffffffffffff5:65:fffffffffffffffffffffffffff5:66:fffffffffffffffffffffffffff5:67:fffffffffffffffffffffffffff5:68:fffffffffffffffffffffffffff5:69:fffffffffffffffffffffffffff5:70:fffffffffffffffffffffffffff5:71:fffffffffffffffffffffffffff5:72:fffffffffffffffffffffffffff5:73:fffffffffffffffffffffffffff5:74:fffffffffffffffffffffffffff5:75:fffffffffffffffffffffffffff5:76:fffffffffffffffffffffffffff5:77:fffffffffffffffffffffffffff5:78:fffffffffffffffffffffffffff6:1:gggggggggggggggggggggggggggg6:2:gggggggggggggggggggggggggggg6:3:gggggggggggggggggggggggggggg6:4:gggggggggggggggggggggggggggg6:5:gggggggggggggggggggggggggggg6:6:gggggggggggggggggggggggggggg6:7:gggggggggggggggggggggggggggg6:8:gggggggggggggggggggggggggggg6:9:gggggggggggggggggggggggggggg6:10:ggggggggggggggggggggggggggg6:11:ggggggggggggggggggggggggggg6:12:ggggggggggggggggggggggggggg6:13:ggggggggggggggggggggggggggg6:14:ggggggggggggggggggggggggggg6:15:ggggggggggggggggggggggggggg6:16:ggggggggggggggggggggggggggg6:17:ggggggggggggggggggggggggggg6:18:ggggggggggggggggggggggggggg6:19:ggggggggggggggggggggggggggg6:20:ggggggggggggggggggggggggggg6:21:ggggggggggggggggggggggggggg6:22:ggggggggggggggggggggggggggg6:23:ggggggggggggggggggggggggggg6:24:ggggggggggggggggggggggggggg6:25:ggggggggggggggggggggggggggg6:26:ggggggggggggggggggggggggggg6:27:ggggggggggggggggggggggggggg6:28:ggggggggggggggggggggggggggg6:29:ggggggggggggggggggggggggggg6:30:ggggggggggggggggggggggggggg6:31:ggggggggggggggggggggggggggg6:32:ggggggggggggggggggggggggggg6:33:ggggggggggggggggggggggggggg6:34:ggggggggggggggggggggggggggg6:35:ggggggggggggggggggggggggggg6:36:ggggggggggggggggggggggggggg6:37:ggggggggggggggggggggggggggg6:38:ggggggggggggggggggggggggggg6:39:ggggggggggggggggggggggggggg6:40:ggggggggggggggggggggggggggg6:41:ggggggggggggggggggggggggggg6:42:ggggggggggggggggggggggggggg6:43:ggggggggggggggggggggggggggg6:44:ggggggggggggggggggggggggggg6:45:ggggggggggggggggggggggggggg6:46:ggggggggggggggggggggggggggg6:47:ggggggggggggggggggggggggggg6:48:ggggggggggggggggggggggggggg6:49:ggggggggggggggggggggggggggg6:50:ggggggggggggggggggggggggggg6:51:ggggggggggggggggggggggggggg6:52:ggggggggggggggggggggggggggg6:53:ggggggggggggggggggggggggggg6:54:ggggggggggggggggggggggggggg6:55:ggggggggggggggggggggggggggg6:56:ggggggggggggggggggggggggggg6:57:ggggggggggggggggggggggggggg6:58:ggggggggggggggggggggggggggg6:59:ggggggggggggggggggggggggggg6:60:ggggggggggggggggggggggggggg6:61:ggggggggggggggggggggggggggg6:62:ggggggggggggggggggggggggggg6:63:ggggggggggggggggggggggggggg6:64:ggggggggggggggggggggggggggg6:65:ggggggggggggggggggggggggggg6:66:ggggggggggggggggggggggggggg6:67:ggggggggggggggggggggggggggg6:68:ggggggggggggggggggggggggggg6:69:ggggggggggggggggggggggggggg6:70:ggggggggggggggggggggggggggg6:71:ggggggggggggggggggggggggggg6:72:ggggggggggggggggggggggggggg6:73:ggggggggggggggggggggggggggg6:74:ggggggggggggggggggggggggggg6:75:ggggggggggggggggggggggggggg6:76:ggggggggggggggggggggggggggg6:77:ggggggggggggggggggggggggggg6:78:ggggggggggggggggggggggggggg7:1:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:2:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:3:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:4:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:5:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:6:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:7:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:8:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:9:hhhhhhhhhhhhhhhhhhhhhhhhhhhh7:10:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:11:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:12:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:13:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:14:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:15:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:16:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:17:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:18:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:19:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:20:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:21:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:22:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:23:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:24:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:25:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:26:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:27:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:28:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:29:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:30:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:31:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:32:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:33:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:34:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:35:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:36:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:37:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:38:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:39:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:40:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:41:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:42:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:43:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:44:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:45:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:46:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:47:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:48:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:49:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:50:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:51:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:52:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:53:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:54:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:55:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:56:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:57:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:58:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:59:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:60:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:61:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:62:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:63:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:64:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:65:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:66:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:67:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:68:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:69:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:70:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:71:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:72:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:73:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:74:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:75:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:76:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:77:hhhhhhhhhhhhhhhhhhhhhhhhhhh7:78:hhhhhhhhhhhhhhhhhhhhhhhhhhh8:1:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:2:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:3:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:4:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:5:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:6:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:7:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:8:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:9:iiiiiiiiiiiiiiiiiiiiiiiiiiii8:10:iiiiiiiiiiiiiiiiiiiiiiiiiii8:11:iiiiiiiiiiiiiiiiiiiiiiiiiii8:12:iiiiiiiiiiiiiiiiiiiiiiiiiii8:13:iiiiiiiiiiiiiiiiiiiiiiiiiii8:14:iiiiiiiiiiiiiiiiiiiiiiiiiii8:15:iiiiiiiiiiiiiiiiiiiiiiiiiii8:16:iiiiiiiiiiiiiiiiiiiiiiiiiii8:17:iiiiiiiiiiiiiiiiiiiiiiiiiii8:18:iiiiiiiiiiiiiiiiiiiiiiiiiii8:19:iiiiiiiiiiiiiiiiiiiiiiiiiii8:20:iiiiiiiiiiiiiiiiiiiiiiiiiii8:21:iiiiiiiiiiiiiiiiiiiiiiiiiii8:22:iiiiiiiiiiiiiiiiiiiiiiiiiii8:23:iiiiiiiiiiiiiiiiiiiiiiiiiii8:24:iiiiiiiiiiiiiiiiiiiiiiiiiii8:25:iiiiiiiiiiiiiiiiiiiiiiiiiii8:26:iiiiiiiiiiiiiiiiiiiiiiiiiii8:27:iiiiiiiiiiiiiiiiiiiiiiiiiii8:28:iiiiiiiiiiiiiiiiiiiiiiiiiii8:29:iiiiiiiiiiiiiiiiiiiiiiiiiii8:30:iiiiiiiiiiiiiiiiiiiiiiiiiii8:31:iiiiiiiiiiiiiiiiiiiiiiiiiii8:32:iiiiiiiiiiiiiiiiiiiiiiiiiii8:33:iiiiiiiiiiiiiiiiiiiiiiiiiii8:34:iiiiiiiiiiiiiiiiiiiiiiiiiii8:35:iiiiiiiiiiiiiiiiiiiiiiiiiii8:36:iiiiiiiiiiiiiiiiiiiiiiiiiii8:37:iiiiiiiiiiiiiiiiiiiiiiiiiii8:38:iiiiiiiiiiiiiiiiiiiiiiiiiii8:39:iiiiiiiiiiiiiiiiiiiiiiiiiii8:40:iiiiiiiiiiiiiiiiiiiiiiiiiii8:41:iiiiiiiiiiiiiiiiiiiiiiiiiii8:42:iiiiiiiiiiiiiiiiiiiiiiiiiii8:43:iiiiiiiiiiiiiiiiiiiiiiiiiii8:44:iiiiiiiiiiiiiiiiiiiiiiiiiii8:45:iiiiiiiiiiiiiiiiiiiiiiiiiii8:46:iiiiiiiiiiiiiiiiiiiiiiiiiii8:47:iiiiiiiiiiiiiiiiiiiiiiiiiii8:48:iiiiiiiiiiiiiiiiiiiiiiiiiii8:49:iiiiiiiiiiiiiiiiiiiiiiiiiii8:50:iiiiiiiiiiiiiiiiiiiiiiiiiii8:51:iiiiiiiiiiiiiiiiiiiiiiiiiii8:52:iiiiiiiiiiiiiiiiiiiiiiiiiii8:53:iiiiiiiiiiiiiiiiiiiiiiiiiii8:54:iiiiiiiiiiiiiiiiiiiiiiiiiii8:55:iiiiiiiiiiiiiiiiiiiiiiiiiii8:56:iiiiiiiiiiiiiiiiiiiiiiiiiii8:57:iiiiiiiiiiiiiiiiiiiiiiiiiii8:58:iiiiiiiiiiiiiiiiiiiiiiiiiii8:59:iiiiiiiiiiiiiiiiiiiiiiiiiii8:60:iiiiiiiiiiiiiiiiiiiiiiiiiii8:61:iiiiiiiiiiiiiiiiiiiiiiiiiii8:62:iiiiiiiiiiiiiiiiiiiiiiiiiii8:63:iiiiiiiiiiiiiiiiiiiiiiiiiii8:64:iiiiiiiiiiiiiiiiiiiiiiiiiii8:65:iiiiiiiiiiiiiiiiiiiiiiiiiii8:66:iiiiiiiiiiiiiiiiiiiiiiiiiii8:67:iiiiiiiiiiiiiiiiiiiiiiiiiii8:68:iiiiiiiiiiiiiiiiiiiiiiiiiii8:69:iiiiiiiiiiiiiiiiiiiiiiiiiii8:70:iiiiiiiiiiiiiiiiiiiiiiiiiii8:71:iiiiiiiiiiiiiiiiiiiiiiiiiii8:72:iiiiiiiiiiiiiiiiiiiiiiiiiii8:73:iiiiiiiiiiiiiiiiiiiiiiiiiii8:74:iiiiiiiiiiiiiiiiiiiiiiiiiii8:75:iiiiiiiiiiiiiiiiiiiiiiiiiii8:76:iiiiiiiiiiiiiiiiiiiiiiiiiii8:77:iiiiiiiiiiiiiiiiiiiiiiiiiii8:78:iiiiiiiiiiiiiiiiiiiiiiiiiii9:1:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:2:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:3:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:4:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:5:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:6:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:7:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:8:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:9:jjjjjjjjjjjjjjjjjjjjjjjjjjjj9:10:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:11:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:12:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:13:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:14:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:15:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:16:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:17:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:18:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:19:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:20:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:21:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:22:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:23:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:24:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:25:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:26:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:27:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:28:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:29:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:30:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:31:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:32:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:33:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:34:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:35:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:36:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:37:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:38:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:39:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:40:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:41:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:42:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:43:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:44:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:45:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:46:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:47:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:48:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:49:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:50:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:51:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:52:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:53:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:54:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:55:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:56:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:57:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:58:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:59:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:60:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:61:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:62:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:63:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:64:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:65:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:66:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:67:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:68:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:69:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:70:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:71:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:72:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:73:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:74:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:75:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:76:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:77:jjjjjjjjjjjjjjjjjjjjjjjjjjj9:78:jjjjjjjjjjjjjjjjjjjjjjjjjjj10:1:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:2:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:3:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:4:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:5:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:6:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:7:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:8:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:9:kkkkkkkkkkkkkkkkkkkkkkkkkkk10:10:kkkkkkkkkkkkkkkkkkkkkkkkkk10:11:kkkkkkkkkkkkkkkkkkkkkkkkkk10:12:kkkkkkkkkkkkkkkkkkkkkkkkkk10:13:kkkkkkkkkkkkkkkkkkkkkkkkkk10:14:kkkkkkkkkkkkkkkkkkkkkkkkkk10:15:kkkkkkkkkkkkkkkkkkkkkkkkkk10:16:kkkkkkkkkkkkkkkkkkkkkkkkkk10:17:kkkkkkkkkkkkkkkkkkkkkkkkkk10:18:kkkkkkkkkkkkkkkkkkkkkkkkkk10:19:kkkkkkkkkkkkkkkkkkkkkkkkkk10:20:kkkkkkkkkkkkkkkkkkkkkkkkkk10:21:kkkkkkkkkkkkkkkkkkkkkkkkkk10:22:kkkkkkkkkkkkkkkkkkkkkkkkkk10:23:kkkkkkkkkkkkkkkkkkkkkkkkkk10:24:kkkkkkkkkkkkkkkkkkkkkkkkkk10:25:kkkkkkkkkkkkkkkkkkkkkkkkkk10:26:kkkkkkkkkkkkkkkkkkkkkkkkkk10:27:kkkkkkkkkkkkkkkkkkkkkkkkkk10:28:kkkkkkkkkkkkkkkkkkkkkkkkkk10:29:kkkkkkkkkkkkkkkkkkkkkkkkkk10:30:kkkkkkkkkkkkkkkkkkkkkkkkkk10:31:kkkkkkkkkkkkkkkkkkkkkkkkkk10:32:kkkkkkkkkkkkkkkkkkkkkkkkkk10:33:kkkkkkkkkkkkkkkkkkkkkkkkkk10:34:kkkkkkkkkkkkkkkkkkkkkkkkkk10:35:kkkkkkkkkkkkkkkkkkkkkkkkkk10:36:kkkkkkkkkkkkkkkkkkkkkkkkkk10:37:kkkkkkkkkkkkkkkkkkkkkkkkkk10:38:kkkkkkkkkkkkkkkkkkkkkkkkkk10:39:kkkkkkkkkkkkkkkkkkkkkkkkkk10:40:kkkkkkkkkkkkkkkkkkkkkkkkkk10:41:kkkkkkkkkkkkkkkkkkkkkkkkkk10:42:kkkkkkkkkkkkkkkkkkkkkkkkkk10:43:kkkkkkkkkkkkkkkkkkkkkkkkkk10:44:kkkkkkkkkkkkkkkkkkkkkkkkkk10:45:kkkkkkkkkkkkkkkkkkkkkkkkkk10:46:kkkkkkkkkkkkkkkkkkkkkkkkkk10:47:kkkkkkkkkkkkkkkkkkkkkkkkkk10:48:kkkkkkkkkkkkkkkkkkkkkkkkkk10:49:kkkkkkkkkkkkkkkkkkkkkkkkkk10:50:kkkkkkkkkkkkkkkkkkkkkkkkkk10:51:kkkkkkkkkkkkkkkkkkkkkkkkkk10:52:kkkkkkkkkkkkkkkkkkkkkkkkkk10:53:kkkkkkkkkkkkkkkkkkkkkkkkkk10:54:kkkkkkkkkkkkkkkkkkkkkkkkkk10:55:kkkkkkkkkkkkkkkkkkkkkkkkkk10:56:kkkkkkkkkkkkkkkkkkkkkkkkkk10:57:kkkkkkkkkkkkkkkkkkkkkkkkkk10:58:kkkkkkkkkkkkkkkkkkkkkkkkkk10:59:kkkkkkkkkkkkkkkkkkkkkkkkkk10:60:kkkkkkkkkkkkkkkkkkkkkkkkkk10:61:kkkkkkkkkkkkkkkkkkkkkkkkkk10:62:kkkkkkkkkkkkkkkkkkkkkkkkkk10:63:kkkkkkkkkkkkkkkkkkkkkkkkkk10:64:kkkkkkkkkkkkkkkkkkkkkkkkkk10:65:kkkkkkkkkkkkkkkkkkkkkkkkkk10:66:kkkkkkkkkkkkkkkkkkkkkkkkkk10:67:kkkkkkkkkkkkkkkkkkkkkkkkkk10:68:kkkkkkkkkkkkkkkkkkkkkkkkkk10:69:kkkkkkkkkkkkkkkkkkkkkkkkkk10:70:kkkkkkkkkkkkkkkkkkkkkkkkkk10:71:kkkkkkkkkkkkkkkkkkkkkkkkkk10:72:kkkkkkkkkkkkkkkkkkkkkkkkkk10:73:kkkkkkkkkkkkkkkkkkkkkkkkkk10:74:kkkkkkkkkkkkkkkkkkkkkkkkkk10:75:kkkkkkkkkkkkkkkkkkkkkkkkkk10:76:kkkkkkkkkkkkkkkkkkkkkkkkkk10:77:kkkkkkkkkkkkkkkkkkkkkkkkkk10:78:kkkkkkkkkkkkkkkkkkkkkkkkkk11:1:lllllllllllllllllllllllllll11:2:lllllllllllllllllllllllllll11:3:lllllllllllllllllllllllllll11:4:lllllllllllllllllllllllllll11:5:lllllllllllllllllllllllllll11:6:lllllllllllllllllllllllllll11:7:lllllllllllllllllllllllllll11:8:lllllllllllllllllllllllllll11:9:lllllllllllllllllllllllllll11:10:llllllllllllllllllllllllll11:11:llllllllllllllllllllllllll11:12:llllllllllllllllllllllllll11:13:llllllllllllllllllllllllll11:14:llllllllllllllllllllllllll11:15:llllllllllllllllllllllllll11:16:llllllllllllllllllllllllll11:17:llllllllllllllllllllllllll11:18:llllllllllllllllllllllllll11:19:llllllllllllllllllllllllll11:20:llllllllllllllllllllllllll11:21:llllllllllllllllllllllllll11:22:llllllllllllllllllllllllll11:23:llllllllllllllllllllllllll11:24:llllllllllllllllllllllllll11:25:llllllllllllllllllllllllll11:26:llllllllllllllllllllllllll11:27:llllllllllllllllllllllllll11:28:llllllllllllllllllllllllll11:29:llllllllllllllllllllllllll11:30:llllllllllllllllllllllllll11:31:llllllllllllllllllllllllll11:32:llllllllllllllllllllllllll11:33:llllllllllllllllllllllllll11:34:llllllllllllllllllllllllll11:35:llllllllllllllllllllllllll11:36:llllllllllllllllllllllllll11:37:llllllllllllllllllllllllll11:38:llllllllllllllllllllllllll11:39:llllllllllllllllllllllllll11:40:llllllllllllllllllllllllll11:41:llllllllllllllllllllllllll11:42:llllllllllllllllllllllllll11:43:llllllllllllllllllllllllll11:44:llllllllllllllllllllllllll11:45:llllllllllllllllllllllllll11:46:llllllllllllllllllllllllll11:47:llllllllllllllllllllllllll11:48:llllllllllllllllllllllllll11:49:llllllllllllllllllllllllll11:50:llllllllllllllllllllllllll11:51:llllllllllllllllllllllllll11:52:llllllllllllllllllllllllll11:53:llllllllllllllllllllllllll11:54:llllllllllllllllllllllllll11:55:llllllllllllllllllllllllll11:56:llllllllllllllllllllllllll11:57:llllllllllllllllllllllllll11:58:llllllllllllllllllllllllll11:59:llllllllllllllllllllllllll11:60:llllllllllllllllllllllllll11:61:llllllllllllllllllllllllll11:62:llllllllllllllllllllllllll11:63:llllllllllllllllllllllllll11:64:llllllllllllllllllllllllll11:65:llllllllllllllllllllllllll11:66:llllllllllllllllllllllllll11:67:llllllllllllllllllllllllll11:68:llllllllllllllllllllllllll11:69:llllllllllllllllllllllllll11:70:llllllllllllllllllllllllll11:71:llllllllllllllllllllllllll11:72:llllllllllllllllllllllllll11:73:llllllllllllllllllllllllll11:74:llllllllllllllllllllllllll11:75:llllllllllllllllllllllllll11:76:llllllllllllllllllllllllll11:77:llllllllllllllllllllllllll11:78:llllllllllllllllllllllllll12:1:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:2:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:3:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:4:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:5:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:6:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:7:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:8:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:9:mmmmmmmmmmmmmmmmmmmmmmmmmmm12:10:mmmmmmmmmmmmmmmmmmmmmmmmmm12:11:mmmmmmmmmmmmmmmmmmmmmmmmmm12:12:mmmmmmmmmmmmmmmmmmmmmmmmmm12:13:mmmmmmmmmmmmmmmmmmmmmmmmmm12:14:mmmmmmmmmmmmmmmmmmmmmmmmmm12:15:mmmmmmmmmmmmmmmmmmmmmmmmmm12:16:mmmmmmmmmmmmmmmmmmmmmmmmmm12:17:mmmmmmmmmmmmmmmmmmmmmmmmmm12:18:mmmmmmmmmmmmmmmmmmmmmmmmmm12:19:mmmmmmmmmmmmmmmmmmmmmmmmmm12:20:mmmmmmmmmmmmmmmmmmmmmmmmmm12:21:mmmmmmmmmmmmmmmmmmmmmmmmmm12:22:mmmmmmmmmmmmmmmmmmmmmmmmmm12:23:mmmmmmmmmmmmmmmmmmmmmmmmmm12:24:mmmmmmmmmmmmmmmmmmmmmmmmmm12:25:mmmmmmmmmmmmmmmmmmmmmmmmmm12:26:mmmmmmmmmmmmmmmmmmmmmmmmmm12:27:mmmmmmmmmmmmmmmmmmmmmmmmmm12:28:mmmmmmmmmmmmmmmmmmmmmmmmmm12:29:mmmmmmmmmmmmmmmmmmmmmmmmmm12:30:mmmmmmmmmmmmmmmmmmmmmmmmmm12:31:mmmmmmmmmmmmmmmmmmmmmmmmmm12:32:mmmmmmmmmmmmmmmmmmmmmmmmmm12:33:mmmmmmmmmmmmmmmmmmmmmmmmmm12:34:mmmmmmmmmmmmmmmmmmmmmmmmmm12:35:mmmmmmmmmmmmmmmmmmmmmmmmmm12:36:mmmmmmmmmmmmmmmmmmmmmmmmmm12:37:mmmmmmmmmmmmmmmmmmmmmmmmmm12:38:mmmmmmmmmmmmmmmmmmmmmmmmmm12:39:mmmmmmmmmmmmmmmmmmmmmmmmmm12:40:mmmmmmmmmmmmmmmmmmmmmmmmmm12:41:mmmmmmmmmmmmmmmmmmmmmmmmmm12:42:mmmmmmmmmmmmmmmmmmmmmmmmmm12:43:mmmmmmmmmmmmmmmmmmmmmmmmmm12:44:mmmmmmmmmmmmmmmmmmmmmmmmmm12:45:mmmmmmmmmmmmmmmmmmmmmmmmmm12:46:mmmmmmmmmmmmmmmmmmmmmmmmmm12:47:mmmmmmmmmmmmmmmmmmmmmmmmmm12:48:mmmmmmmmmmmmmmmmmmmmmmmmmm12:49:mmmmmmmmmmmmmmmmmmmmmmmmmm12:50:mmmmmmmmmmmmmmmmmmmmmmmmmm12:51:mmmmmmmmmmmmmmmmmmmmmmmmmm12:52:mmmmmmmmmmmmmmmmmmmmmmmmmm12:53:mmmmmmmmmmmmmmmmmmmmmmmmmm12:54:mmmmmmmmmmmmmmmmmmmmmmmmmm12:55:mmmmmmmmmmmmmmmmmmmmmmmmmm12:56:mmmmmmmmmmmmmmmmmmmmmmmmmm12:57:mmmmmmmmmmmmmmmmmmmmmmmmmm12:58:mmmmmmmmmmmmmmmmmmmmmmmmmm12:59:mmmmmmmmmmmmmmmmmmmmmmmmmm12:60:mmmmmmmmmmmmmmmmmmmmmmmmmm12:61:mmmmmmmmmmmmmmmmmmmmmmmmmm12:62:mmmmmmmmmmmmmmmmmmmmmmmmmm12:63:mmmmmmmmmmmmmmmmmmmmmmmmmm12:64:mmmmmmmmmmmmmmmmmmmmmmmmmm12:65:mmmmmmmmmmmmmmmmmmmmmmmmmm12:66:mmmmmmmmmmmmmmmmmmmmmmmmmm12:67:mmmmmmmmmmmmmmmmmmmmmmmmmm12:68:mmmmmmmmmmmmmmmmmmmmmmmmmm12:69:mmmmmmmmmmmmmmmmmmmmmmmmmm12:70:mmmmmmmmmmmmmmmmmmmmmmmmmm12:71:mmmmmmmmmmmmmmmmmmmmmmmmmm12:72:mmmmmmmmmmmmmmmmmmmmmmmmmm12:73:mmmmmmmmmmmmmmmmmmmmmmmmmm12:74:mmmmmmmmmmmmmmmmmmmmmmmmmm12:75:mmmmmmmmmmmmmmmmmmmmmmmmmm12:76:mmmmmmmmmmmmmmmmmmmmmmmmmm12:77:mmmmmmmmmmmmmmmmmmmmmmmmmm12:78:mmmmmmmmmmmmmmmmmmmmmmmmmm13:1:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:2:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:3:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:4:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:5:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:6:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:7:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:8:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:9:nnnnnnnnnnnnnnnnnnnnnnnnnnn13:10:nnnnnnnnnnnnnnnnnnnnnnnnnn13:11:nnnnnnnnnnnnnnnnnnnnnnnnnn13:12:nnnnnnnnnnnnnnnnnnnnnnnnnn13:13:nnnnnnnnnnnnnnnnnnnnnnnnnn13:14:nnnnnnnnnnnnnnnnnnnnnnnnnn13:15:nnnnnnnnnnnnnnnnnnnnnnnnnn13:16:nnnnnnnnnnnnnnnnnnnnnnnnnn13:17:nnnnnnnnnnnnnnnnnnnnnnnnnn13:18:nnnnnnnnnnnnnnnnnnnnnnnnnn13:19:nnnnnnnnnnnnnnnnnnnnnnnnnn13:20:nnnnnnnnnnnnnnnnnnnnnnnnnn13:21:nnnnnnnnnnnnnnnnnnnnnnnnnn13:22:nnnnnnnnnnnnnnnnnnnnnnnnnn13:23:nnnnnnnnnnnnnnnnnnnnnnnnnn13:24:nnnnnnnnnnnnnnnnnnnnnnnnnn13:25:nnnnnnnnnnnnnnnnnnnnnnnnnn13:26:nnnnnnnnnnnnnnnnnnnnnnnnnn13:27:nnnnnnnnnnnnnnnnnnnnnnnnnn13:28:nnnnnnnnnnnnnnnnnnnnnnnnnn13:29:nnnnnnnnnnnnnnnnnnnnnnnnnn13:30:nnnnnnnnnnnnnnnnnnnnnnnnnn13:31:nnnnnnnnnnnnnnnnnnnnnnnnnn13:32:nnnnnnnnnnnnnnnnnnnnnnnnnn13:33:nnnnnnnnnnnnnnnnnnnnnnnnnn13:34:nnnnnnnnnnnnnnnnnnnnnnnnnn13:35:nnnnnnnnnnnnnnnnnnnnnnnnnn13:36:nnnnnnnnnnnnnnnnnnnnnnnnnn13:37:nnnnnnnnnnnnnnnnnnnnnnnnnn13:38:nnnnnnnnnnnnnnnnnnnnnnnnnn13:39:nnnnnnnnnnnnnnnnnnnnnnnnnn13:40:nnnnnnnnnnnnnnnnnnnnnnnnnn13:41:nnnnnnnnnnnnnnnnnnnnnnnnnn13:42:nnnnnnnnnnnnnnnnnnnnnnnnnn13:43:nnnnnnnnnnnnnnnnnnnnnnnnnn13:44:nnnnnnnnnnnnnnnnnnnnnnnnnn13:45:nnnnnnnnnnnnnnnnnnnnnnnnnn13:46:nnnnnnnnnnnnnnnnnnnnnnnnnn13:47:nnnnnnnnnnnnnnnnnnnnnnnnnn13:48:nnnnnnnnnnnnnnnnnnnnnnnnnn13:49:nnnnnnnnnnnnnnnnnnnnnnnnnn13:50:nnnnnnnnnnnnnnnnnnnnnnnnnn13:51:nnnnnnnnnnnnnnnnnnnnnnnnnn13:52:nnnnnnnnnnnnnnnnnnnnnnnnnn13:53:nnnnnnnnnnnnnnnnnnnnnnnnnn13:54:nnnnnnnnnnnnnnnnnnnnnnnnnn13:55:nnnnnnnnnnnnnnnnnnnnnnnnnn13:56:nnnnnnnnnnnnnnnnnnnnnnnnnn13:57:nnnnnnnnnnnnnnnnnnnnnnnnnn13:58:nnnnnnnnnnnnnnnnnnnnnnnnnn13:59:nnnnnnnnnnnnnnnnnnnnnnnnnn13:60:nnnnnnnnnnnnnnnnnnnnnnnnnn13:61:nnnnnnnnnnnnnnnnnnnnnnnnnn13:62:nnnnnnnnnnnnnnnnnnnnnnnnnn13:63:nnnnnnnnnnnnnnnnnnnnnnnnnn13:64:nnnnnnnnnnnnnnnnnnnnnnnnnn13:65:nnnnnnnnnnnnnnnnnnnnnnnnnn13:66:nnnnnnnnnnnnnnnnnnnnnnnnnn13:67:nnnnnnnnnnnnnnnnnnnnnnnnnn13:68:nnnnnnnnnnnnnnnnnnnnnnnnnn13:69:nnnnnnnnnnnnnnnnnnnnnnnnnn13:70:nnnnnnnnnnnnnnnnnnnnnnnnnn13:71:nnnnnnnnnnnnnnnnnnnnnnnnnn13:72:nnnnnnnnnnnnnnnnnnnnnnnnnn13:73:nnnnnnnnnnnnnnnnnnnnnnnnnn13:74:nnnnnnnnnnnnnnnnnnnnnnnnnn13:75:nnnnnnnnnnnnnnnnnnnnnnnnnn13:76:nnnnnnnnnnnnnnnnnnnnnnnnnn13:77:nnnnnnnnnnnnnnnnnnnnnnnnnn13:78:nnnnnnnnnnnnnnnnnnnnnnnnnn14:1:ooooooooooooooooooooooooooo14:2:ooooooooooooooooooooooooooo14:3:ooooooooooooooooooooooooooo14:4:ooooooooooooooooooooooooooo14:5:ooooooooooooooooooooooooooo14:6:ooooooooooooooooooooooooooo14:7:ooooooooooooooooooooooooooo14:8:ooooooooooooooooooooooooooo14:9:ooooooooooooooooooooooooooo14:10:oooooooooooooooooooooooooo14:11:oooooooooooooooooooooooooo14:12:oooooooooooooooooooooooooo14:13:oooooooooooooooooooooooooo14:14:oooooooooooooooooooooooooo14:15:oooooooooooooooooooooooooo14:16:oooooooooooooooooooooooooo14:17:oooooooooooooooooooooooooo14:18:oooooooooooooooooooooooooo14:19:oooooooooooooooooooooooooo14:20:oooooooooooooooooooooooooo14:21:oooooooooooooooooooooooooo14:22:oooooooooooooooooooooooooo14:23:oooooooooooooooooooooooooo14:24:oooooooooooooooooooooooooo14:25:oooooooooooooooooooooooooo14:26:oooooooooooooooooooooooooo14:27:oooooooooooooooooooooooooo14:28:oooooooooooooooooooooooooo14:29:oooooooooooooooooooooooooo14:30:oooooooooooooooooooooooooo14:31:oooooooooooooooooooooooooo14:32:oooooooooooooooooooooooooo14:33:oooooooooooooooooooooooooo14:34:oooooooooooooooooooooooooo14:35:oooooooooooooooooooooooooo14:36:oooooooooooooooooooooooooo14:37:oooooooooooooooooooooooooo14:38:oooooooooooooooooooooooooo14:39:oooooooooooooooooooooooooo14:40:oooooooooooooooooooooooooo14:41:oooooooooooooooooooooooooo14:42:oooooooooooooooooooooooooo14:43:oooooooooooooooooooooooooo14:44:oooooooooooooooooooooooooo14:45:oooooooooooooooooooooooooo14:46:oooooooooooooooooooooooooo14:47:oooooooooooooooooooooooooo14:48:oooooooooooooooooooooooooo14:49:oooooooooooooooooooooooooo14:50:oooooooooooooooooooooooooo14:51:oooooooooooooooooooooooooo14:52:oooooooooooooooooooooooooo14:53:oooooooooooooooooooooooooo14:54:oooooooooooooooooooooooooo14:55:oooooooooooooooooooooooooo14:56:oooooooooooooooooooooooooo14:57:oooooooooooooooooooooooooo14:58:oooooooooooooooooooooooooo14:59:oooooooooooooooooooooooooo14:60:oooooooooooooooooooooooooo14:61:oooooooooooooooooooooooooo14:62:oooooooooooooooooooooooooo14:63:oooooooooooooooooooooooooo14:64:oooooooooooooooooooooooooo14:65:oooooooooooooooooooooooooo14:66:oooooooooooooooooooooooooo14:67:oooooooooooooooooooooooooo14:68:oooooooooooooooooooooooooo14:69:oooooooooooooooooooooooooo14:70:oooooooooooooooooooooooooo14:71:oooooooooooooooooooooooooo14:72:oooooooooooooooooooooooooo14:73:oooooooooooooooooooooooooo14:74:oooooooooooooooooooooooooo14:75:oooooooooooooooooooooooooo14:76:oooooooooooooooooooooooooo14:77:oooooooooooooooooooooooooo14:78:oooooooooooooooooooooooooo15:1:ppppppppppppppppppppppppppp15:2:ppppppppppppppppppppppppppp15:3:ppppppppppppppppppppppppppp15:4:ppppppppppppppppppppppppppp15:5:ppppppppppppppppppppppppppp15:6:ppppppppppppppppppppppppppp15:7:ppppppppppppppppppppppppppp15:8:ppppppppppppppppppppppppppp15:9:ppppppppppppppppppppppppppp15:10:pppppppppppppppppppppppppp15:11:pppppppppppppppppppppppppp15:12:pppppppppppppppppppppppppp15:13:pppppppppppppppppppppppppp15:14:pppppppppppppppppppppppppp15:15:pppppppppppppppppppppppppp15:16:pppppppppppppppppppppppppp15:17:pppppppppppppppppppppppppp15:18:pppppppppppppppppppppppppp15:19:pppppppppppppppppppppppppp15:20:pppppppppppppppppppppppppp15:21:pppppppppppppppppppppppppp15:22:pppppppppppppppppppppppppp15:23:pppppppppppppppppppppppppp15:24:pppppppppppppppppppppppppp15:25:pppppppppppppppppppppppppp15:26:pppppppppppppppppppppppppp15:27:pppppppppppppppppppppppppp15:28:pppppppppppppppppppppppppp15:29:pppppppppppppppppppppppppp15:30:pppppppppppppppppppppppppp15:31:pppppppppppppppppppppppppp15:32:pppppppppppppppppppppppppp15:33:pppppppppppppppppppppppppp15:34:pppppppppppppppppppppppppp15:35:pppppppppppppppppppppppppp15:36:pppppppppppppppppppppppppp15:37:pppppppppppppppppppppppppp15:38:pppppppppppppppppppppppppp15:39:pppppppppppppppppppppppppp15:40:pppppppppppppppppppppppppp15:41:pppppppppppppppppppppppppp15:42:pppppppppppppppppppppppppp15:43:pppppppppppppppppppppppppp15:44:pppppppppppppppppppppppppp15:45:pppppppppppppppppppppppppp15:46:pppppppppppppppppppppppppp15:47:pppppppppppppppppppppppppp15:48:pppppppppppppppppppppppppp15:49:pppppppppppppppppppppppppp15:50:pppppppppppppppppppppppppp15:51:pppppppppppppppppppppppppp15:52:pppppppppppppppppppppppppp15:53:pppppppppppppppppppppppppp15:54:pppppppppppppppppppppppppp15:55:pppppppppppppppppppppppppp15:56:pppppppppppppppppppppppppp15:57:pppppppppppppppppppppppppp15:58:pppppppppppppppppppppppppp15:59:pppppppppppppppppppppppppp15:60:pppppppppppppppppppppppppp15:61:pppppppppppppppppppppppppp15:62:pppppppppppppppppppppppppp15:63:pppppppppppppppppppppppppp15:64:pppppppppppppppppppppppppp15:65:pppppppppppppppppppppppppp15:66:pppppppppppppppppppppppppp15:67:pppppppppppppppppppppppppp15:68:pppppppppppppppppppppppppp15:69:pppppppppppppppppppppppppp15:70:pppppppppppppppppppppppppp15:71:pppppppppppppppppppppppppp15:72:pppppppppppppppppppppppppp15:73:pppppppppppppppppppppppppp15:74:pppppppppppppppppppppppppp15:75:pppppppppppppppppppppppppp15:76:pppppppppppppppppppppppppp15:77:pppppppppppppppppppppppppp15:78:pppppppppppppppppppppppppp"
+    }
+  ],
+  "errors": {},
+  "errorExamples": [],
+  "counts": {
+    "totalSentIncludingWarmup": 625,
+    "totalAcceptedIncludingWarmup": 625,
+    "offeredUpdates": 500,
+    "sentUpdates": 500,
+    "receipts": 500,
+    "notSent": 0,
+    "unacknowledged": 0
+  },
+  "evidenceComplete": true,
+  "unexpectedCloses": 0,
+  "generator": {
+    "worker": 0,
+    "pid": 393,
+    "cpuCores": 0.06146047691385396,
+    "eventLoopUtilization": 0.051929586776800166,
+    "eventLoopDelayP95Ms": 10.772479,
+    "rssMiB": 84.265625,
+    "measurementStartAt": 1490802.629118,
+    "measurementEndAt": 1510801.676664,
+    "measurementStartLateMs": 2.079466999974102,
+    "measurementEndLateMs": 1.1270129999611527
+  },
+  "scheduleDelayMs": {
+    "samples": 500,
+    "p50": 0.5090380001347512,
+    "p95": 1.111506000161171,
+    "p99": 2.225607000058517,
+    "max": 5.485639000078663
+  },
+  "verifiedClientDocuments": 8,
+  "clientApply": {
+    "calls": 10000,
+    "totalMs": 322.5114790077787,
+    "meanMs": 0.03225114790077787,
+    "semantics": "outer-transaction elapsed, amortized per original payload"
+  },
+  "receiveBatching": {
+    "batches": 9973,
+    "payloads": 10000,
+    "totalMs": 322.5114790077787,
+    "batchSizes": [
+      0,
+      9946,
+      27,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "maxPeerPending": 2,
+    "maxPeerQueuedBytes": 214,
+    "maxPending": 15,
+    "maxPendingBytes": 1605,
+    "queueWaitTotalMs": 1863.1989830017556,
+    "queueWaitMaxMs": 3.186417000135407,
+    "discardedOnClose": 0,
+    "maxBatch": 8,
+    "maxPeerBytes": 65536,
+    "turnBudgetMs": 2,
+    "pending": 0,
+    "pendingBytes": 0,
+    "inFlight": false,
+    "closed": true,
+    "failed": false,
+    "mode": "next-turn-already-arrived",
+    "meanPayloadMs": 0.03225114790077787,
+    "meanQueueWaitMs": 0.18631989830017556
+  },
+  "generatorWholeCaseCpuCores": 0.07071779741393713
+}

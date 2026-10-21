@@ -1,0 +1,112 @@
+{
+  "status": "PASS",
+  "phase": "smoke-a",
+  "reason": null,
+  "cleanup_errors": [],
+  "tool_integrity_verified": true,
+  "tool_integrity_error": null,
+  "frozen_tools_manifest_sha256": "c0289e8351c9f36e582337e5698b19400a0939b8bfa44f6e8263dd37f3e04ea2",
+  "injected_dependency_exit": null,
+  "expected_fixture_abort_observed": false,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 49648803,
+  "maximum_log_bytes": {
+    "runs/smoke-a/lifecycle/logs/redis.log": 1090,
+    "runs/smoke-a/lifecycle/logs/redis-health.log": 71,
+    "runs/smoke-a/lifecycle/logs/redis-identity.log": 691,
+    "runs/smoke-a/lifecycle/logs/initdb.log": 1064,
+    "runs/smoke-a/lifecycle/logs/postgres-health.log": 70,
+    "runs/smoke-a/lifecycle/logs/postgres.log": 409,
+    "runs/smoke-a/lifecycle/logs/postgres-identity.log": 106,
+    "runs/smoke-a/lifecycle/logs/createdb.log": 0,
+    "runs/smoke-a/lifecycle/logs/postgres-database.log": 25,
+    "runs/smoke-a/lifecycle/logs/codec.log": 700,
+    "runs/smoke-a/lifecycle/logs/redis-info-before.log": 7152,
+    "runs/smoke-a/lifecycle/logs/phase.log": 703,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-6560290d-3ada-49/node-0.log": 6893,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-6560290d-3ada-49/node-1.log": 6892,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-6560290d-3ada-49/generator.log": 362,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-6560290d-3ada-49/router.log": 176,
+    "runs/smoke-a/lifecycle/logs/redis-info-after.log": 11841
+  },
+  "elapsed_seconds": 49.593,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 8,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 9,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-health",
+      "pid": 13,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 14,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 15,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 28,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-health",
+      "pid": 29,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 39,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 41,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 43,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 45,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 47,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-before",
+      "pid": 71,
+      "exit_code": 0
+    },
+    {
+      "name": "phase",
+      "pid": 72,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-after",
+      "pid": 466,
+      "exit_code": 0
+    }
+  ]
+}

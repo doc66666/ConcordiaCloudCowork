@@ -1,0 +1,5 @@
+redis-8.10.1.tar.gz: OK
+postgresql-18.6.tar.bz2: OK
+W: Unable to read /etc/apt/apt.conf.d/80-applied-apt-retries - open (13: Permission denied)
+E: Unable to locate package bison
+E: Unable to locate package flex

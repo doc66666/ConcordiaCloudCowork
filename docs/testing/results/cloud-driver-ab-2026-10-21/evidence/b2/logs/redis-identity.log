@@ -1,0 +1,26 @@
+# Server
+redis_version:8.10.1
+redis_git_sha1:00000000
+redis_git_dirty:1
+redis_build_id:e069a22e97dfd9f2
+redis_mode:standalone
+os:Linux 6.18.55 x86_64
+arch_bits:64
+monotonic_clock:POSIX clock_gettime
+multiplexing_api:epoll
+atomicvar_api:c11-builtin
+gcc_version:14.2.0
+process_id:9
+process_supervised:no
+run_id:23cb6df3ac3cd3e5d3c28b09b398e7e9ef9e8b9f
+tcp_port:16380
+server_time_usec:1792572289745816
+uptime_in_seconds:0
+uptime_in_days:0
+hz:10
+configured_hz:10
+lru_clock:14187393
+executable:/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/tools/redis/bin/redis-server
+config_file:
+io_threads_active:0
+listener0:name=tcp,bind=127.0.0.1,port=16380

@@ -1,0 +1,15 @@
+{
+  "status": "COMMAND_FAILED",
+  "reason": null,
+  "exit_code": 2,
+  "command_return_code": 2,
+  "elapsed_seconds": 78.143,
+  "peak_tree_rss_bytes": 143470592,
+  "minimum_mem_available_bytes": 9164222464,
+  "minimum_disk_free_bytes": 29519937536,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/runs/dependency-build/inner/resources.jsonl",
+  "peer_heartbeat_timeout_seconds": 5
+}

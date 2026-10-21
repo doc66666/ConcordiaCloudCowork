@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "reason": null,
+  "exit_code": 0,
+  "command_return_code": 0,
+  "elapsed_seconds": 242.406,
+  "peak_tree_rss_bytes": 168456192,
+  "minimum_mem_available_bytes": 9099726848,
+  "minimum_disk_free_bytes": 29402812416,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/runs/postgres-build/inner/resources.jsonl",
+  "peer_heartbeat_timeout_seconds": 5
+}

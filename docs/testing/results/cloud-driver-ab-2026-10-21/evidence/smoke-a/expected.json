@@ -1,0 +1,22 @@
+{
+  "id": "smoke-a",
+  "driver": "original",
+  "name": "hot16-50",
+  "clients": 16,
+  "rate": 50,
+  "seconds": 20,
+  "documents": 1,
+  "warmupSeconds": 5,
+  "mixed": false,
+  "chars": 32,
+  "routing": "affinity",
+  "nodes": 2,
+  "wakeup": true,
+  "shards": 0,
+  "workerHeapMiB": 0,
+  "processors": 2,
+  "conservativeJvm": true,
+  "snapshotConvergenceSeconds": 0,
+  "profile": false,
+  "driverHeapMiB": 256
+}

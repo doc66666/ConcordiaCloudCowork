@@ -1,0 +1,19 @@
+{
+  "cleanupVerified": true,
+  "sourceIntegrityVerified": true,
+  "resourceLimitsRespected": true,
+  "evidence": [
+    "supervision/outer-result.json",
+    "supervision/inner-result.json",
+    "supervision/lifecycle-result.json"
+  ],
+  "outerPeakTreeRssBytes": 1970348032,
+  "minimumHostAvailableBytes": 8000229376,
+  "scopeDirectories": [
+    "it-e5a71875-f8b0-4d"
+  ],
+  "hardMemoryLimit": false,
+  "rssLimitMiB": 4096,
+  "availableFloorMiB": 3072,
+  "diskFloorGiB": 10
+}

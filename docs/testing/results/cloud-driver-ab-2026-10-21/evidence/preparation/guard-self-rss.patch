@@ -1,0 +1,25 @@
+--- original-guard
++++ proposed-self-rss-guard
+@@ -221,7 +221,9 @@
+                 table = processes()
+                 alive = members(table, proc.pid, tracked)
+                 remember(table, alive, tracked)
+-                rss = sum(table[pid]["rss"] for pid in alive)
++                # Account for this supervisor without adding it to cleanup ownership.
++                measured = alive | {os.getpid()}
++                rss = sum(table[pid]["rss"] for pid in measured)
+                 available, disk = resources(a.cwd)
+                 elapsed = time.monotonic() - start
+                 peak_rss = max(peak_rss, rss)
+@@ -230,8 +232,9 @@
+                 samples.write(json.dumps({
+                     "elapsed_seconds": round(elapsed, 3),
+                     "tree_rss_bytes": rss, "mem_available_bytes": available,
+-                    "disk_free_bytes": disk, "pids": sorted(alive),
+-                    "processes": [{"pid": pid, **table[pid]} for pid in sorted(alive)],
++                    "disk_free_bytes": disk, "pids": sorted(measured),
++                    "owned_pids": sorted(alive), "supervisor_pid": os.getpid(),
++                    "processes": [{"pid": pid, **table[pid]} for pid in sorted(measured)],
+                     "clock_ticks_per_second": os.sysconf("SC_CLK_TCK")
+                 }) + "\n")
+                 if (output / "cancel.request").exists():

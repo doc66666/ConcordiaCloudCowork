@@ -1,0 +1,647 @@
+{
+  "schemaVersion": 1,
+  "scope": "fixed-driver-comparison",
+  "rows": [
+    {
+      "id": "smoke-a",
+      "driver": "original",
+      "status": "PASS",
+      "reasons": [],
+      "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+      "failedChecks": [],
+      "observed": {
+        "name": "hot16-50",
+        "rawStatus": "PASSED",
+        "clients": 16,
+        "rate": 50,
+        "seconds": 20,
+        "warmupSeconds": 5,
+        "driver": "original",
+        "shards": 0,
+        "routing": "affinity",
+        "offered": 1000,
+        "sent": 1000,
+        "receipts": 1000,
+        "acceptedIncludingWarmup": 1250,
+        "verifiedClients": 16,
+        "receiptLatencyMs": {
+          "samples": 1000,
+          "p50": 3.172867999999653,
+          "p95": 6.035727999998926,
+          "p99": 9.482626999997592,
+          "max": 20.763723000000027
+        },
+        "remoteApplyLatencyMs": {
+          "samples": 15000,
+          "p50": 9.96566299999904,
+          "p95": 15.876212999999552,
+          "p99": 19.997924999999668,
+          "max": 39.39506100000017
+        },
+        "durableNotificationLatencyMs": {
+          "samples": 1000,
+          "p50": 531.1981980000019,
+          "p95": 976.9100750000034,
+          "p99": 1020.9629840000016,
+          "max": 1080.902014000003
+        },
+        "scheduleDelayMs": {
+          "samples": 1000,
+          "p50": -0.3247909999990952,
+          "p95": 0.48805300000094576,
+          "p99": 0.6214780000009341,
+          "max": 1.1563959999984945
+        },
+        "generator": {
+          "cpuCores": 0.0805627313845277,
+          "eventLoopUtilization": 0.0718792636047261,
+          "eventLoopDelayP95Ms": 10.846207,
+          "rssMiB": 107.87890625
+        },
+        "clientApply": {
+          "calls": 20000,
+          "totalMs": 451.3006029999261,
+          "meanMs": 0.022565030149996307
+        },
+        "driverReasons": []
+      },
+      "protection": {
+        "cleanupVerified": true,
+        "sourceIntegrityVerified": true,
+        "resourceLimitsRespected": true,
+        "evidence": [
+          "supervision/outer-result.json",
+          "supervision/inner-result.json",
+          "supervision/lifecycle-result.json"
+        ],
+        "outerPeakTreeRssBytes": 1842540544,
+        "minimumHostAvailableBytes": 8051662848,
+        "scopeDirectories": [
+          "it-6560290d-3ada-49"
+        ],
+        "hardMemoryLimit": false,
+        "rssLimitMiB": 4096,
+        "availableFloorMiB": 3072,
+        "diskFloorGiB": 10
+      },
+      "acceptance": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/archive/smoke-a/acceptance.json"
+    },
+    {
+      "id": "smoke-b",
+      "driver": "sharded",
+      "status": "PASS",
+      "reasons": [],
+      "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+      "failedChecks": [],
+      "observed": {
+        "name": "hot16-50",
+        "rawStatus": "PASSED",
+        "clients": 16,
+        "rate": 50,
+        "seconds": 20,
+        "warmupSeconds": 5,
+        "driver": "sharded",
+        "shards": 2,
+        "routing": "affinity",
+        "offered": 1000,
+        "sent": 1000,
+        "receipts": 1000,
+        "acceptedIncludingWarmup": 1250,
+        "verifiedClients": 16,
+        "receiptLatencyMs": {
+          "samples": 1000,
+          "p50": 3.3789220000617206,
+          "p95": 6.380811000009999,
+          "p99": 8.93876799987629,
+          "max": 24.03582699992694
+        },
+        "remoteApplyLatencyMs": {
+          "samples": 15000,
+          "p50": 10.22668300010264,
+          "p95": 16.429711000062525,
+          "p99": 20.624824999831617,
+          "max": 38.428130000131205
+        },
+        "durableNotificationLatencyMs": {
+          "samples": 1000,
+          "p50": 512.3274850000162,
+          "p95": 987.3519409999717,
+          "p99": 1028.4172390000895,
+          "max": 1096.9315979999956
+        },
+        "scheduleDelayMs": {
+          "samples": 1000,
+          "p50": 0.5170460001099855,
+          "p95": 1.1144910000730306,
+          "p99": 1.7654420000035316,
+          "max": 5.485639000078663
+        },
+        "generator": {
+          "eventLoopUtilization": 0.05199349116852231,
+          "cpuCores": 0.12265197081822626,
+          "rssMiB": 168.76171875,
+          "eventLoopDelayP95Ms": 10.797055,
+          "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+        },
+        "workers": [
+          {
+            "worker": 0,
+            "pid": 393,
+            "cpuCores": 0.06146047691385396,
+            "eventLoopUtilization": 0.051929586776800166,
+            "eventLoopDelayP95Ms": 10.772479,
+            "rssMiB": 84.265625,
+            "measurementStartAt": 1490802.629118,
+            "measurementEndAt": 1510801.676664,
+            "measurementStartLateMs": 2.079466999974102,
+            "measurementEndLateMs": 1.1270129999611527,
+            "scheduleDelayMs": {
+              "samples": 500,
+              "p50": 0.5090380001347512,
+              "p95": 1.111506000161171,
+              "p99": 2.225607000058517,
+              "max": 5.485639000078663
+            },
+            "verifiedClientDocuments": 8
+          },
+          {
+            "worker": 1,
+            "pid": 394,
+            "cpuCores": 0.061191493904372306,
+            "eventLoopUtilization": 0.05199349116852231,
+            "eventLoopDelayP95Ms": 10.797055,
+            "rssMiB": 84.49609375,
+            "measurementStartAt": 1490800.384033,
+            "measurementEndAt": 1510800.582131,
+            "measurementStartLateMs": 0,
+            "measurementEndLateMs": 0.0324800000526011,
+            "scheduleDelayMs": {
+              "samples": 500,
+              "p50": 0.5240670000202954,
+              "p95": 1.1144910000730306,
+              "p99": 1.2399880001321435,
+              "max": 3.6098430000711232
+            },
+            "verifiedClientDocuments": 8
+          }
+        ],
+        "clientApply": {
+          "calls": 20000,
+          "totalMs": 641.9535650073085,
+          "meanMs": 0.03209767825036543
+        },
+        "driverReasons": []
+      },
+      "protection": {
+        "cleanupVerified": true,
+        "sourceIntegrityVerified": true,
+        "resourceLimitsRespected": true,
+        "evidence": [
+          "supervision/outer-result.json",
+          "supervision/inner-result.json",
+          "supervision/lifecycle-result.json"
+        ],
+        "outerPeakTreeRssBytes": 1970348032,
+        "minimumHostAvailableBytes": 8000229376,
+        "scopeDirectories": [
+          "it-e5a71875-f8b0-4d"
+        ],
+        "hardMemoryLimit": false,
+        "rssLimitMiB": 4096,
+        "availableFloorMiB": 3072,
+        "diskFloorGiB": 10
+      },
+      "acceptance": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/archive/smoke-b/acceptance.json"
+    },
+    {
+      "id": "a1",
+      "driver": "original",
+      "status": "PASS",
+      "reasons": [],
+      "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+      "failedChecks": [],
+      "observed": {
+        "name": "hot100-100",
+        "rawStatus": "PASSED",
+        "clients": 100,
+        "rate": 100,
+        "seconds": 60,
+        "warmupSeconds": 5,
+        "driver": "original",
+        "shards": 0,
+        "routing": "affinity",
+        "offered": 6000,
+        "sent": 6000,
+        "receipts": 6000,
+        "acceptedIncludingWarmup": 6500,
+        "verifiedClients": 100,
+        "receiptLatencyMs": {
+          "samples": 6000,
+          "p50": 2.569815999995626,
+          "p95": 9.459527999999409,
+          "p99": 14.964278999999806,
+          "max": 102.14853199999925
+        },
+        "remoteApplyLatencyMs": {
+          "samples": 594000,
+          "p50": 11.560208999999304,
+          "p95": 21.65907900000093,
+          "p99": 30.04297399999632,
+          "max": 138.05961099999695
+        },
+        "durableNotificationLatencyMs": {
+          "samples": 6000,
+          "p50": 516.8791469999996,
+          "p95": 982.7339140000004,
+          "p99": 1024.6431180000072,
+          "max": 1092.8893940000125
+        },
+        "scheduleDelayMs": {
+          "samples": 6000,
+          "p50": 0.29196300000148767,
+          "p95": 5.642475999993621,
+          "p99": 9.791414999999688,
+          "max": 31.22142399999575
+        },
+        "generator": {
+          "cpuCores": 0.6162278995521177,
+          "eventLoopUtilization": 0.5831135975943523,
+          "eventLoopDelayP95Ms": 15.728639,
+          "rssMiB": 210.20703125
+        },
+        "clientApply": {
+          "calls": 650000,
+          "totalMs": 20451.813969999028,
+          "meanMs": 0.031464329184613886
+        },
+        "driverReasons": []
+      },
+      "protection": {
+        "cleanupVerified": true,
+        "sourceIntegrityVerified": true,
+        "resourceLimitsRespected": true,
+        "evidence": [
+          "supervision/outer-result.json",
+          "supervision/inner-result.json",
+          "supervision/lifecycle-result.json"
+        ],
+        "outerPeakTreeRssBytes": 2020364288,
+        "minimumHostAvailableBytes": 7827234816,
+        "scopeDirectories": [
+          "it-196cebe8-4cdf-4c"
+        ],
+        "hardMemoryLimit": false,
+        "rssLimitMiB": 4096,
+        "availableFloorMiB": 3072,
+        "diskFloorGiB": 10
+      },
+      "acceptance": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/archive/a1/acceptance.json"
+    },
+    {
+      "id": "b1",
+      "driver": "sharded",
+      "status": "PASS",
+      "reasons": [],
+      "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+      "failedChecks": [],
+      "observed": {
+        "name": "hot100-100",
+        "rawStatus": "PASSED",
+        "clients": 100,
+        "rate": 100,
+        "seconds": 60,
+        "warmupSeconds": 5,
+        "driver": "sharded",
+        "shards": 2,
+        "routing": "affinity",
+        "offered": 6000,
+        "sent": 6000,
+        "receipts": 6000,
+        "acceptedIncludingWarmup": 6500,
+        "verifiedClients": 100,
+        "receiptLatencyMs": {
+          "samples": 6000,
+          "p50": 2.7905460000038147,
+          "p95": 8.320624999934807,
+          "p99": 14.73507699999027,
+          "max": 49.32355200010352
+        },
+        "remoteApplyLatencyMs": {
+          "samples": 594000,
+          "p50": 9.623637999873608,
+          "p95": 19.902181000215933,
+          "p99": 27.27380400011316,
+          "max": 64.43990200012922
+        },
+        "durableNotificationLatencyMs": {
+          "samples": 6000,
+          "p50": 511.69277900015004,
+          "p95": 981.6663969999645,
+          "p99": 1023.2618629999924,
+          "max": 1091.930888999952
+        },
+        "scheduleDelayMs": {
+          "samples": 6000,
+          "p50": 0.6644760000053793,
+          "p95": 2.3817590000107884,
+          "p99": 4.323219000129029,
+          "max": 37.63452900014818
+        },
+        "generator": {
+          "eventLoopUtilization": 0.3824860483196397,
+          "cpuCores": 0.7786501539469382,
+          "rssMiB": 310.64453125,
+          "eventLoopDelayP95Ms": 11.509759,
+          "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+        },
+        "workers": [
+          {
+            "worker": 0,
+            "pid": 394,
+            "cpuCores": 0.38039543789565644,
+            "eventLoopUtilization": 0.3640150194517582,
+            "eventLoopDelayP95Ms": 11.436031,
+            "rssMiB": 156.42578125,
+            "measurementStartAt": 1660029.212019,
+            "measurementEndAt": 1720030.912161,
+            "measurementStartLateMs": 0,
+            "measurementEndLateMs": 0.7489140001125634,
+            "scheduleDelayMs": {
+              "samples": 3000,
+              "p50": 0.672107000136748,
+              "p95": 2.3137819999828935,
+              "p99": 4.088489999994636,
+              "max": 37.63452900014818
+            },
+            "verifiedClientDocuments": 50
+          },
+          {
+            "worker": 1,
+            "pid": 395,
+            "cpuCores": 0.39825471605128165,
+            "eventLoopUtilization": 0.3824860483196397,
+            "eventLoopDelayP95Ms": 11.509759,
+            "rssMiB": 154.21875,
+            "measurementStartAt": 1660029.42544,
+            "measurementEndAt": 1720031.057654,
+            "measurementStartLateMs": 0,
+            "measurementEndLateMs": 0.8944069999270141,
+            "scheduleDelayMs": {
+              "samples": 3000,
+              "p50": 0.6526639999356121,
+              "p95": 2.4096320001408458,
+              "p99": 4.422538999933749,
+              "max": 12.658119000028819
+            },
+            "verifiedClientDocuments": 50
+          }
+        ],
+        "clientApply": {
+          "calls": 650000,
+          "totalMs": 24971.83605495491,
+          "meanMs": 0.03841820931531525
+        },
+        "driverReasons": []
+      },
+      "protection": {
+        "cleanupVerified": true,
+        "sourceIntegrityVerified": true,
+        "resourceLimitsRespected": true,
+        "evidence": [
+          "supervision/outer-result.json",
+          "supervision/inner-result.json",
+          "supervision/lifecycle-result.json"
+        ],
+        "outerPeakTreeRssBytes": 2171412480,
+        "minimumHostAvailableBytes": 7830433792,
+        "scopeDirectories": [
+          "it-647c43b1-0b4c-4a"
+        ],
+        "hardMemoryLimit": false,
+        "rssLimitMiB": 4096,
+        "availableFloorMiB": 3072,
+        "diskFloorGiB": 10
+      },
+      "acceptance": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/archive/b1/acceptance.json"
+    },
+    {
+      "id": "b2",
+      "driver": "sharded",
+      "status": "PASS",
+      "reasons": [],
+      "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+      "failedChecks": [],
+      "observed": {
+        "name": "hot100-100",
+        "rawStatus": "PASSED",
+        "clients": 100,
+        "rate": 100,
+        "seconds": 60,
+        "warmupSeconds": 5,
+        "driver": "sharded",
+        "shards": 2,
+        "routing": "affinity",
+        "offered": 6000,
+        "sent": 6000,
+        "receipts": 6000,
+        "acceptedIncludingWarmup": 6500,
+        "verifiedClients": 100,
+        "receiptLatencyMs": {
+          "samples": 6000,
+          "p50": 2.5102160000242293,
+          "p95": 7.134934999980032,
+          "p99": 12.853631000034511,
+          "max": 28.590599999995902
+        },
+        "remoteApplyLatencyMs": {
+          "samples": 594000,
+          "p50": 9.085840000072494,
+          "p95": 17.990009999834,
+          "p99": 24.13104600016959,
+          "max": 53.26851200009696
+        },
+        "durableNotificationLatencyMs": {
+          "samples": 6000,
+          "p50": 512.8676980000455,
+          "p95": 976.39527800004,
+          "p99": 1018.5242980001494,
+          "max": 1103.373323999811
+        },
+        "scheduleDelayMs": {
+          "samples": 6000,
+          "p50": 0.6433999999426305,
+          "p95": 2.158102999906987,
+          "p99": 3.0965209999121726,
+          "max": 21.248327000066638
+        },
+        "generator": {
+          "eventLoopUtilization": 0.3572475697217447,
+          "cpuCores": 0.7401161622339923,
+          "rssMiB": 303.80078125,
+          "eventLoopDelayP95Ms": 11.231231,
+          "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+        },
+        "workers": [
+          {
+            "worker": 0,
+            "pid": 392,
+            "cpuCores": 0.3724289481317288,
+            "eventLoopUtilization": 0.3572475697217447,
+            "eventLoopDelayP95Ms": 11.214847,
+            "rssMiB": 151.875,
+            "measurementStartAt": 1767006.864204,
+            "measurementEndAt": 1827006.829599,
+            "measurementStartLateMs": 0.39099099999293685,
+            "measurementEndLateMs": 0.3563860000576824,
+            "scheduleDelayMs": {
+              "samples": 3000,
+              "p50": 0.6409869999624789,
+              "p95": 2.114575000014156,
+              "p99": 3.085278999991715,
+              "max": 20.943292000098154
+            },
+            "verifiedClientDocuments": 50
+          },
+          {
+            "worker": 1,
+            "pid": 393,
+            "cpuCores": 0.36768721410226357,
+            "eventLoopUtilization": 0.35187069936555104,
+            "eventLoopDelayP95Ms": 11.231231,
+            "rssMiB": 151.92578125,
+            "measurementStartAt": 1767006.442786,
+            "measurementEndAt": 1827007.58276,
+            "measurementStartLateMs": 0,
+            "measurementEndLateMs": 1.109546999912709,
+            "scheduleDelayMs": {
+              "samples": 3000,
+              "p50": 0.6442410000599921,
+              "p95": 2.193794999970123,
+              "p99": 3.127269000047818,
+              "max": 21.248327000066638
+            },
+            "verifiedClientDocuments": 50
+          }
+        ],
+        "clientApply": {
+          "calls": 650000,
+          "totalMs": 23720.78383789677,
+          "meanMs": 0.03649351359676426
+        },
+        "driverReasons": []
+      },
+      "protection": {
+        "cleanupVerified": true,
+        "sourceIntegrityVerified": true,
+        "resourceLimitsRespected": true,
+        "evidence": [
+          "supervision/outer-result.json",
+          "supervision/inner-result.json",
+          "supervision/lifecycle-result.json"
+        ],
+        "outerPeakTreeRssBytes": 2137632768,
+        "minimumHostAvailableBytes": 7862431744,
+        "scopeDirectories": [
+          "it-33bcfc4a-2721-46"
+        ],
+        "hardMemoryLimit": false,
+        "rssLimitMiB": 4096,
+        "availableFloorMiB": 3072,
+        "diskFloorGiB": 10
+      },
+      "acceptance": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/archive/b2/acceptance.json"
+    },
+    {
+      "id": "a2",
+      "driver": "original",
+      "status": "PASS",
+      "reasons": [],
+      "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+      "failedChecks": [],
+      "observed": {
+        "name": "hot100-100",
+        "rawStatus": "PASSED",
+        "clients": 100,
+        "rate": 100,
+        "seconds": 60,
+        "warmupSeconds": 5,
+        "driver": "original",
+        "shards": 0,
+        "routing": "affinity",
+        "offered": 6000,
+        "sent": 6000,
+        "receipts": 6000,
+        "acceptedIncludingWarmup": 6500,
+        "verifiedClients": 100,
+        "receiptLatencyMs": {
+          "samples": 6000,
+          "p50": 2.4288779999988037,
+          "p95": 9.801039999998466,
+          "p99": 18.840965999996115,
+          "max": 167.73483300000225
+        },
+        "remoteApplyLatencyMs": {
+          "samples": 594000,
+          "p50": 10.857356000000436,
+          "p95": 22.101054999999178,
+          "p99": 36.956256000001304,
+          "max": 261.2941990000036
+        },
+        "durableNotificationLatencyMs": {
+          "samples": 6000,
+          "p50": 516.3200130000041,
+          "p95": 978.5895600000003,
+          "p99": 1021.1037260000012,
+          "max": 1066.254402000006
+        },
+        "scheduleDelayMs": {
+          "samples": 6000,
+          "p50": -0.0013899999976274557,
+          "p95": 5.293750000004366,
+          "p99": 11.789375000000291,
+          "max": 156.41945000000123
+        },
+        "generator": {
+          "cpuCores": 0.6055805572523905,
+          "eventLoopUtilization": 0.5746738370577184,
+          "eventLoopDelayP95Ms": 14.974975,
+          "rssMiB": 197.80078125
+        },
+        "clientApply": {
+          "calls": 650000,
+          "totalMs": 20112.81809200335,
+          "meanMs": 0.030942797064620536
+        },
+        "driverReasons": []
+      },
+      "protection": {
+        "cleanupVerified": true,
+        "sourceIntegrityVerified": true,
+        "resourceLimitsRespected": true,
+        "evidence": [
+          "supervision/outer-result.json",
+          "supervision/inner-result.json",
+          "supervision/lifecycle-result.json"
+        ],
+        "outerPeakTreeRssBytes": 1954095104,
+        "minimumHostAvailableBytes": 7868329984,
+        "scopeDirectories": [
+          "it-76d2adfb-ac48-4e"
+        ],
+        "hardMemoryLimit": false,
+        "rssLimitMiB": 4096,
+        "availableFloorMiB": 3072,
+        "diskFloorGiB": 10
+      },
+      "acceptance": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/archive/a2/acceptance.json"
+    }
+  ],
+  "sameSource": true,
+  "complete": true,
+  "passed": true,
+  "interpretation": "Report every A/B round separately. A failed arm remains failed even if the other arm passes. This compares test drivers, not backend versions.",
+  "limitations": [
+    "Same-host synthetic clients; no browser UX or cross-host capacity validation.",
+    "Short runs cannot establish a memory plateau, snapshot convergence, or sustainable production capacity."
+  ]
+}

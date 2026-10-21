@@ -1,0 +1,1 @@
+{"elapsed_seconds": 0.002, "tree_rss_bytes": 131072, "mem_available_bytes": 9469689856, "disk_free_bytes": 30781063168, "pids": [25], "processes": [{"pid": 25, "state": "R", "ppid": 24, "pgrp": 25, "session": 25, "start_ticks": 46891, "rss": 131072, "cpu_ticks": 0, "comm": "python3"}], "clock_ticks_per_second": 100}

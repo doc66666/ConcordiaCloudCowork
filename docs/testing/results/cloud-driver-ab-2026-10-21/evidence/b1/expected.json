@@ -1,0 +1,22 @@
+{
+  "id": "b1",
+  "driver": "sharded",
+  "name": "hot100-100",
+  "clients": 100,
+  "rate": 100,
+  "seconds": 60,
+  "documents": 1,
+  "warmupSeconds": 5,
+  "mixed": false,
+  "chars": 32,
+  "routing": "affinity",
+  "nodes": 2,
+  "wakeup": true,
+  "shards": 2,
+  "workerHeapMiB": 256,
+  "processors": 2,
+  "conservativeJvm": true,
+  "snapshotConvergenceSeconds": 0,
+  "profile": false,
+  "driverHeapMiB": 256
+}

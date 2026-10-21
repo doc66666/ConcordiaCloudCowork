@@ -1,0 +1,25 @@
+{
+  "case": "lost-inner",
+  "status": "PASS",
+  "injected_pid": 17,
+  "injected_signal": "SIGKILL",
+  "outer": {
+    "status": "COMMAND_FAILED",
+    "reason": null,
+    "exit_code": -9,
+    "command_return_code": -9,
+    "elapsed_seconds": 1.204,
+    "peak_tree_rss_bytes": 15859712,
+    "minimum_mem_available_bytes": 9451847680,
+    "minimum_disk_free_bytes": 30781227008,
+    "cleanup_verified": true,
+    "sample_interval_seconds": 1,
+    "hard_memory_limit": false,
+    "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/runs/guard-smoke/lost-inner/inner/resources.jsonl",
+    "peer_heartbeat_timeout_seconds": 5
+  },
+  "inner": null,
+  "all_owned_live_processes_exited": true,
+  "harness_emergency_cleanup_used": false,
+  "elapsed_seconds": 1.311
+}

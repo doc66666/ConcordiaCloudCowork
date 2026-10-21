@@ -1,0 +1,133 @@
+{
+  "index": 0,
+  "plan": {
+    "documents": 1,
+    "rate": 50,
+    "seconds": 20,
+    "clients": 16,
+    "warmupSeconds": 5,
+    "name": "hot16-50",
+    "mixed": false,
+    "chars": 32
+  },
+  "manifest": [
+    {
+      "client": "6bbd8f4a-792e-4388-93ce-0e13f895aee4",
+      "index": 0,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "7f6e8860-ca2d-469c-b2e7-d75107fadd80",
+      "index": 1,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "5879e7aa-6e18-4bf2-b40b-b3197d641f26",
+      "index": 2,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "c2f7081e-ea34-4a6d-b6a9-cc8e03944fa6",
+      "index": 3,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "b4554098-ce2f-456b-b513-5da17ee7ab88",
+      "index": 4,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "885406fe-f367-4a18-bf50-39f385e03a9d",
+      "index": 5,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "eb331490-6ef8-4d37-9837-62a73bdcb075",
+      "index": 6,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "09351ae5-eb51-4ff3-b5da-7bce50099694",
+      "index": 7,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "dd2359d2-d2d7-4304-91c9-65c81e694d3b",
+      "index": 8,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "fd2d05b2-ac89-49ac-a25d-601544b69037",
+      "index": 9,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "16fb89ff-746f-48fe-90a9-79fd6bcc078a",
+      "index": 10,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "b3b81ed0-5896-4a0c-b72b-72f3ed6b0c6b",
+      "index": 11,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "26c885a8-acf8-45cb-937b-f3d864bca2ef",
+      "index": 12,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "12a3ac9b-e5a6-4c35-8da2-496fe326047f",
+      "index": 13,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "da679bc7-354b-4eb8-a381-8520b38eafe0",
+      "index": 14,
+      "document": 10,
+      "nodeIndex": 0
+    },
+    {
+      "client": "837e91b9-38a6-4e23-af9d-00cc37e456b4",
+      "index": 15,
+      "document": 10,
+      "nodeIndex": 0
+    }
+  ],
+  "globalJoinOrder": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "sharding": {
+    "workers": 2,
+    "workerHeapMiB": 256
+  }
+}

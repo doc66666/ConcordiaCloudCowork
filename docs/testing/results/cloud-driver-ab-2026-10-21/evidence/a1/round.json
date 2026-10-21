@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "sourceSha": "79c226c2210b3674c8d6c00898bc1dfe10eb3e6d",
+  "sourceDirty": false,
+  "plan": {
+    "id": "a1",
+    "driver": "original",
+    "name": "hot100-100",
+    "clients": 100,
+    "rate": 100,
+    "seconds": 60,
+    "documents": 1,
+    "warmupSeconds": 5,
+    "mixed": false,
+    "chars": 32,
+    "routing": "affinity",
+    "nodes": 2,
+    "wakeup": true,
+    "shards": 0,
+    "workerHeapMiB": 0,
+    "processors": 2,
+    "conservativeJvm": true,
+    "snapshotConvergenceSeconds": 0,
+    "profile": false,
+    "driverHeapMiB": 256
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "scope": "load-and-application-cleanup",
+  "report": "/workspace/scratch/3c22ec760083/concordia-driver-ab-20261021T082105Z/repo/backend/services/collaboration-service/target/cluster-load/it-33bcfc4a-2721-46/report.json",
+  "status": "PASS",
+  "passed": true,
+  "limits": {
+    "elu": 0.85,
+    "scheduleP95Ms": 50,
+    "applyP95Ms": 100,
+    "applyP99Ms": 250,
+    "durableP95Ms": 2000
+  },
+  "checks": {
+    "execution": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "load": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "scenario": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "routing": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "correctness": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "driver": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "slo": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "persistence": {
+      "status": "PASS",
+      "reasons": []
+    },
+    "cleanup": {
+      "status": "PASS",
+      "reasons": []
+    }
+  },
+  "executionExitCode": 0,
+  "observed": {
+    "name": "hot100-100",
+    "rawStatus": "PASSED",
+    "clients": 100,
+    "rate": 100,
+    "seconds": 60,
+    "warmupSeconds": 5,
+    "driver": "sharded",
+    "shards": 2,
+    "routing": "affinity",
+    "offered": 6000,
+    "sent": 6000,
+    "receipts": 6000,
+    "acceptedIncludingWarmup": 6500,
+    "verifiedClients": 100,
+    "receiptLatencyMs": {
+      "samples": 6000,
+      "p50": 2.5102160000242293,
+      "p95": 7.134934999980032,
+      "p99": 12.853631000034511,
+      "max": 28.590599999995902
+    },
+    "remoteApplyLatencyMs": {
+      "samples": 594000,
+      "p50": 9.085840000072494,
+      "p95": 17.990009999834,
+      "p99": 24.13104600016959,
+      "max": 53.26851200009696
+    },
+    "durableNotificationLatencyMs": {
+      "samples": 6000,
+      "p50": 512.8676980000455,
+      "p95": 976.39527800004,
+      "p99": 1018.5242980001494,
+      "max": 1103.373323999811
+    },
+    "scheduleDelayMs": {
+      "samples": 6000,
+      "p50": 0.6433999999426305,
+      "p95": 2.158102999906987,
+      "p99": 3.0965209999121726,
+      "max": 21.248327000066638
+    },
+    "generator": {
+      "eventLoopUtilization": 0.3572475697217447,
+      "cpuCores": 0.7401161622339923,
+      "rssMiB": 303.80078125,
+      "eventLoopDelayP95Ms": 11.231231,
+      "aggregation": "maximum worker ELU/loop p95; summed CPU/RSS; not total-tree peak"
+    },
+    "workers": [
+      {
+        "worker": 0,
+        "pid": 392,
+        "cpuCores": 0.3724289481317288,
+        "eventLoopUtilization": 0.3572475697217447,
+        "eventLoopDelayP95Ms": 11.214847,
+        "rssMiB": 151.875,
+        "measurementStartAt": 1767006.864204,
+        "measurementEndAt": 1827006.829599,
+        "measurementStartLateMs": 0.39099099999293685,
+        "measurementEndLateMs": 0.3563860000576824,
+        "scheduleDelayMs": {
+          "samples": 3000,
+          "p50": 0.6409869999624789,
+          "p95": 2.114575000014156,
+          "p99": 3.085278999991715,
+          "max": 20.943292000098154
+        },
+        "verifiedClientDocuments": 50
+      },
+      {
+        "worker": 1,
+        "pid": 393,
+        "cpuCores": 0.36768721410226357,
+        "eventLoopUtilization": 0.35187069936555104,
+        "eventLoopDelayP95Ms": 11.231231,
+        "rssMiB": 151.92578125,
+        "measurementStartAt": 1767006.442786,
+        "measurementEndAt": 1827007.58276,
+        "measurementStartLateMs": 0,
+        "measurementEndLateMs": 1.109546999912709,
+        "scheduleDelayMs": {
+          "samples": 3000,
+          "p50": 0.6442410000599921,
+          "p95": 2.193794999970123,
+          "p99": 3.127269000047818,
+          "max": 21.248327000066638
+        },
+        "verifiedClientDocuments": 50
+      }
+    ],
+    "clientApply": {
+      "calls": 650000,
+      "totalMs": 23720.78383789677,
+      "meanMs": 0.03649351359676426
+    },
+    "driverReasons": []
+  },
+  "limitations": [
+    "Outer resource protection, source integrity and dependency cleanup must also pass.",
+    "PG watermarks/count diagnostics cannot replace independent PG full-text validation.",
+    "Socket write completion is not client apply latency. No production-capacity claim on driver failure."
+  ],
+  "expected": {
+    "id": "b2",
+    "driver": "sharded",
+    "name": "hot100-100",
+    "clients": 100,
+    "rate": 100,
+    "seconds": 60,
+    "documents": 1,
+    "warmupSeconds": 5,
+    "mixed": false,
+    "chars": 32,
+    "routing": "affinity",
+    "nodes": 2,
+    "wakeup": true,
+    "shards": 2,
+    "workerHeapMiB": 256,
+    "processors": 2,
+    "conservativeJvm": true,
+    "snapshotConvergenceSeconds": 0,
+    "profile": false,
+    "driverHeapMiB": 256
+  },
+  "failedChecks": []
+}
