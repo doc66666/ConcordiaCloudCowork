@@ -32,6 +32,8 @@ node --max-old-space-size=192 --test scripts/sharded/candidate.test.mjs scripts/
 
 ## 验收证据
 
+当前原驱动/两分片云端对照只执行 [交接文档当前任务](../../../../../docs/testing/cloud-concurrency-handoff.md) 的固定六轮计划，不自动扩档。`check-cloud-result.mjs` 现在要求真实 `--execution-exit-code`，统一输出 `acceptance.json`，同时检查驱动、SLO、PG与清理，失败也输出判定；不要再串用旧的“validity通过才做SLO”流程。
+
 - `report.json`：原始负载状态、每端验证、实际落点、分位数和驱动有效性。
 - `durable-checks.json`：成功场景中独立 PG 快照＋尾日志全文验证，PROGRESS 不能替代它。
 - `persistence-diagnostics.json`：Java finally 对成功/失败轮次均做有预算只读 PG 水位/数量诊断；UNKNOWN/UNAVAILABLE 不等于通过，不能升级原负载状态。

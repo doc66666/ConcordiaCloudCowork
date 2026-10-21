@@ -1,6 +1,123 @@
 # ConcordiaCloudCowork 云端并发测试交接
 
-将本文交给云电脑上的 Dot 时，先读本节当前状态，再选择后续需要补验的范围，不自动重跑全部矩阵。目标是在有资源保护的 Linux 环境中验证正确性和有效容量。本次开发验收收尾不授权启动本地压测。
+将本文交给云电脑上的 Dot 时，**只执行下面“当前任务：原驱动 / 两分片对照”**。后面的旧矩阵、旧停止线和旧“不推送”说明仅作历史参考，不是本轮授权。本地不启动服务或压测。
+
+## 当前任务：原驱动 / 两分片对照（2026-10-21）
+
+### 目标、源码和授权
+
+上轮结果：`backend/testing-cloud-revalidation-20261021` / `e45887541df39a4efac83423f852a57677cec5ad`，报告 `docs/testing/results/cloud-revalidation-2026-10-21/README.md`。16/50/20 有效通过；100/100/60 数据一致但驱动调度 P95=56.68ms、apply P95/P99=153.58/346.47ms，最终失败，不能把原始 PASSED 当整体通过。
+
+本轮只区分测试驱动开销与后端长尾。不修改 `src/main`、协议、Yjs 载荷构造、Redis AOF、PG fsync、鉴权或业务参数。允许必要的云端测试路径/安装/监督适配，但必须先审阅、提交、冻结，再开始首轮。**用户要求测试后提交推送新测试分支**；失败或环境阻塞也交付报告并推送。不得覆盖旧分支、force push、合并开发分支或反复重测挑最好结果。
+
+从 `https://github.com/doc66666/ConcordiaCloudCowork.git` 完整克隆 `backend/development` 到新的专用目录（非浅克隆），记录完整 SHA。至少包含祖先 `ae83da9fa8ce542c4cc3552eea811babd02b266f`，并确认存在新版 `cloud-acceptance.mjs`、`cloud-driver-comparison.mjs`、`run-cloud-driver-round.sh`；仅核对祖先不够。创建唯一的 `backend/testing-driver-ab-YYYYMMDD-HHMMSS` 分支，整个负载期间不 pull、不安装依赖、不改源码。目录/分支已存在就换新名称，不 reset/覆盖。
+
+### 统一验收
+
+`check-cloud-result.mjs` 始终输出 JSON，失败返回非零；独立判定 execution、load、scenario、routing、correctness、driver、slo、persistence、cleanup，一个失败不阻断其他判定。
+
+```bash
+node backend/services/yjs-codec/scripts/check-cloud-result.mjs \
+  /本轮报告父目录 /本轮开始标记 \
+  --execution-exit-code 原始Maven退出码 --expected /本轮expected.json \
+  > /本轮acceptance.json
+```
+
+必须传真实退出码。缺失/损坏为 UNKNOWN；PG 水位诊断不能替代全文校验。旧 `check-integrated-slo.mjs` 不再参与本轮，不再把空 validity 文件串到第二个脚本。`acceptance.json` 负责负载与应用清理，外层资源、源码完整性、依赖清理另行验证，**全部通过才算有效通过**。
+
+测试夹具新增 `hasCompleteClientEvidence`：分片驱动仅因调度无效但已核对所有客户端正文时，仍继续原有 PG 全文验证，然后保留原始失败断言。不是补造更新、强制快照或放宽成功条件。
+
+### 固定计划：两次 smoke，再 ABBA，最多六轮
+
+机器可读计划：`node backend/services/yjs-codec/scripts/cloud-driver-comparison.mjs plan`。
+
+| 顺序 / ID | 驱动 | 连接数 / 合计更新每秒 / 测量秒数 |
+| --- | --- | --- |
+| smoke-a | 原驱动 | 16 / 50 / 20 |
+| smoke-b | 两分片 | 16 / 50 / 20 |
+| a1 | 原驱动 | 100 / 100 / 60 |
+| b1 | 两分片 | 100 / 100 / 60 |
+| b2 | 两分片 | 100 / 100 / 60 |
+| a2 | 原驱动 | 100 / 100 / 60 |
+
+每轮全新 fixture/PG目录/scope，串行执行。预热5秒、1个文档、32字符、mixed=false、affinity、2个JVM、wakeup=true；poll=100ms、writeWorkers=4、writeQueue=64、archiveBatch=32。Java均 conservative JVM / 2 processors；原驱动及协调器堆256MiB，分片固定2×256MiB worker。分片总资源预算更高，必须报告真实CPU/RSS，不宣称等资源收益或后端优化收益。
+
+保持每端真实 Y.Doc、CRC/连续序号/全文校验及独立 PG 重构。分片还包含最多8帧/64KiB的有界接收事务批处理，因此对照的是“两种驱动实现”，不是单独证明多进程的收益，更不是浏览器渲染等价实验。affinity把连接集中在一个节点，不算跨节点分散连接容量。
+
+本轮不开 profiler、不追加 profile 负载，不运行120/600秒、32/200或500档。用现有阶段计时、每进程CPU/RSS/GC和驱动调度定位；证据不足如实报告，不临时扩矩阵。
+
+两轮 smoke 全通过才进入 ABBA。ABBA中只有已确认的驱动ELU/调度或SLO失败，且客户端/PG全文/路由/清理/资源均通过，才允许保留FAIL后继续既定同档对照。分片因此造成Maven非零时，须用Surefire证明仅失败在最终无效状态断言。任何丢更新、正文不一致、未知异常、证据缺失、保护中止或清理失败，都停止余下轮次，记录SKIP原因；不得写忽略错误跑完整矩阵的循环。
+
+### 保护与单轮入口
+
+沿用上轮通过自检的双独立监督器＋前台依赖生命周期。依赖、Java、codec、发压器、worker、监督器的**整树采样RSS上限4096MiB**；MemAvailable <3072MiB或磁盘<10GiB即停止；启动至少5632MiB可用。保留1秒采样、相互心跳、pidfd身份校验、subreaper清理。它不是cgroup硬隔离，可以叠加已有硬限制但不能放宽停止线。单轮外层上限600秒，内部Maven360秒，信号后优先清理。
+
+不用旧模板“4GiB测试组＋2GiB容器、仅留1GiB”的配置。不得关OOM killer、抢他人端口、开公网、全局kill/prune/FLUSHALL。服务仅回环，专用15433/16380/18090。资源不足就交付阻塞报告。
+
+保护工具保留在历史测试分支：从固定 `e45887541df39a4efac83423f852a57677cec5ad` 提取以下文件到新的云端测试分支，只取这些测试文件且先确认目标不存在，不能覆盖整个当前checkout：
+
+- `backend/services/yjs-codec/scripts/run-integrated-check.py`
+- `backend/services/yjs-codec/scripts/run-integrated-lifecycle.py`
+- `backend/services/yjs-codec/scripts/run-revalidation-protected.py`
+- `backend/services/yjs-codec/scripts/freeze_integrated_tools.py`
+- `backend/services/yjs-codec/scripts/guard-smoke/run.py`、`payload.py`
+
+按旧流程准备 `$CONCORDIA_TEST_ROOT/repo` 和 `tools/`：JDK21、Maven3.9.x、Node22、Redis、PostgreSQL本地工具、专用Maven缓存/settings。运行任何Python监督/自检前设置 `export PYTHONDONTWRITEBYTECODE=1`，避免生成未跟踪pycache使源码干净检查失败。可以复用已校验的二进制，不复用运行中服务或旧PG数据；缺什么装什么，不改生产默认Java、不泄露认证。负载前完成npm ci、编译和依赖下载。
+
+将当前 `run-cloud-driver-round.sh` 复制为 `tools/integrated-phase.sh`。这是**受保护生命周期内部的phase，不可裸跑**。云端必要适配明确如下：
+
+1. `freeze_integrated_tools.py` 的 source_inventory 保留当前开发分支的 cluster-load、experiment-router、check-cloud-result 及全部 sharded/*.mjs，新增 `cloud-acceptance.mjs`、`cloud-driver-comparison.mjs`，phase指向上述当前脚本副本。不要用旧验收器覆盖新版。
+2. 删除本轮不执行的旧check-integrated-slo和revalidation-fault-driver冻结入口；guard_inventory中旧环境tools/phase.sh、tools/run-protected.py换成当前实际执行源，保留Java/main、POM、锁文件、监督器和phase的冻结。新增工具的所有import也必须被冻结。
+3. 只适配文件清单/路径，不改保护阈值。新增适配单独提交，工作区干净，六轮固定同一SHA；执行前后核对源文件与冻结副本哈希。不能在某轮失败后改工具接着测。
+
+先执行新版 `cloud-result-gate.test.mjs`、JSON-only的 `DocumentLoadEvidenceTest`、监督器四项smoke，并验证专用依赖正常/失败退出的清理。无需重跑已通过的全部94项，不将旧结果算作新容量。
+
+本次准备的本地验证仅为25项Node离线测试、4项Java JSON-only测试、两份历史原始云报告离线复核和脚本语法检查，均通过；没有启动WSL/Docker/数据库/服务或负载。历史16人报告仍PASS，100人报告同时标记driver与slo失败，PG检查保持PASS。Linux保护入口、真实双驱动对照和上述云端适配尚待Dot执行，不能称为已完成云端验收。
+
+例如首轮经外层入口启动（路径已确认属于新专用目录）：
+
+```bash
+export PYTHONDONTWRITEBYTECODE=1
+export INTEGRATED_PHASE_TIMEOUT_SECONDS=420
+python3 "$CONCORDIA_TEST_ROOT/repo/backend/services/yjs-codec/scripts/run-revalidation-protected.py" \
+  "$CONCORDIA_TEST_ROOT/runs/smoke-a" 600 -- \
+  python3 "$CONCORDIA_TEST_ROOT/repo/backend/services/yjs-codec/scripts/run-integrated-lifecycle.py" \
+  "$CONCORDIA_TEST_ROOT" "$CONCORDIA_TEST_ROOT/runs/smoke-a/lifecycle" smoke-a
+```
+
+等完成且核对证据后，将三处smoke-a换成下一既定ID。phase固定负载参数，Maven非零也生成 `lifecycle/comparison/acceptance.json`。硬杀导致文件缺失则UNKNOWN，不能伪造成功。
+
+### 归档、汇总和推送
+
+结果放新分支 `docs/testing/results/cloud-driver-ab-日期/`，每ID一个子目录。保留round.json、expected.json、command.txt、真实退出码、acceptance.json、原report/config、durable-checks、diagnostics、cleanup、Surefire、node参数/日志、metrics、资源采样、Redis/主机计数、源码/工具/环境哈希。记录实际JDK/Node/依赖版本及CPU/内存/steal，A/B必须一致。
+
+根据真实outer/inner/lifecycle证据，为各ID生成 `protection.json`：
+
+```json
+{
+  "cleanupVerified": true,
+  "sourceIntegrityVerified": true,
+  "resourceLimitsRespected": true,
+  "evidence": ["supervision/outer-result.json", "supervision/inner-result.json", "supervision/lifecycle-result.json"]
+}
+```
+
+这是字段示例，**不是预填结论**。未验证用false/null，附原因、峰值及停止线；原始证据复制到对应相对路径。负载失败可能使外层整体非零，应区分“负载失败但清理完成”和保护故障，保留原始非零状态。然后：
+
+```bash
+node backend/services/yjs-codec/scripts/cloud-driver-comparison.mjs summarize /实际归档根目录 \
+  > /实际归档根目录/comparison.json
+```
+
+汇总不执行测试；任何arm失败则passed=false，即使对照实验本身完整完成。缺轮次UNKNOWN，中文报告解释SKIP，不同SHA不可比较。逐轮列出计数/PG、调度和每worker ELU、apply P95/P99、耐久通知、CPU/GC/RSS和阶段计时，结论为“倾向驱动受限/倾向后端长尾/证据不足”。不要挑最好轮或凭均值排除长尾。
+
+原始日志受gitignore影响：脱敏后只针对本轮明确文件git add -f；本轮evidence路径设置 `-text` 保留原字节，核对提交blob与原文件哈希。不得提交PG目录、node_modules、Maven缓存、认证/私钥/票据或大dump。
+
+保留适配提交和结果提交，不squash/rebase/amend旧历史。最后 `git push -u origin HEAD` 到新测试分支，并用 `git ls-remote --heads origin 分支名` 核对SHA。认证失败就报告，不索取明文token、不声称已推送。返回分支、完整SHA、报告链接、所有轮次结论和最多三项建议。**本轮要求推送，下方历史“不推送”说明不适用。**
+
+---
+
+以下为此前方案和历史记录，不是本轮追加任务。
 
 ## 当前结果与代码整理（2026-10-21）
 
