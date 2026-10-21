@@ -97,8 +97,9 @@ class DocumentAffinityFailureTest {
     }
     Node startNode(String name,int port) throws Exception {
         Path args=directory.resolve(name+".args"),ready=directory.resolve(name+"-ready.json");
-        Files.writeString(args,String.join(System.lineSeparator(),"-Xmx384m","-XX:ActiveProcessorCount=2",
-                "-XX:MaxDirectMemorySize=128m","-XX:MaxMetaspaceSize=192m","-XX:ReservedCodeCacheSize=64m","-XX:+ExitOnOutOfMemoryError",
+        Files.writeString(args,String.join(System.lineSeparator(),(Boolean.getBoolean("cloud.conservative-jvm") ? "-Xmx256m" : "-Xmx384m"),
+                (System.getProperty("cloud.mockito-agent", "").isBlank() ? "" : "-javaagent:" + quote(System.getProperty("cloud.mockito-agent"))),"-XX:ActiveProcessorCount=2",
+                (Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxDirectMemorySize=64m" : "-XX:MaxDirectMemorySize=128m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:MaxMetaspaceSize=160m" : "-XX:MaxMetaspaceSize=192m"),(Boolean.getBoolean("cloud.conservative-jvm") ? "-XX:ReservedCodeCacheSize=48m" : "-XX:ReservedCodeCacheSize=64m"),"-XX:+ExitOnOutOfMemoryError",
                 "-Dload.wakeup=true","-Dload.archive-interval-ms=60000","-Dload.port="+port,"-cp",quote(System.getProperty("surefire.test.class.path",System.getProperty("java.class.path"))),
                 ProcessCollaborationNode.class.getName(),fixture.scope,quote(ready.toString())));
         Process p=new ProcessBuilder(Path.of(System.getProperty("java.home"),"bin",
