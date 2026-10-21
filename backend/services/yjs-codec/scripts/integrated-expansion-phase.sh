@@ -36,10 +36,10 @@ case "$1" in
  process-fault) export COLLAB_PROCESS_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentProcessClusterTest test;;
  affinity-fault) export COLLAB_AFFINITY_IT=true; cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dcloud.conservative-jvm=true "-Dcloud.mockito-agent=$mockito_agent" -Dtest=DocumentAffinityFailureTest test;;
  load-*)
-   [[ "$1" =~ ^load-(affinity|spread)-(hot16-50|hot32-75|hot32-100|hot32-125|hot32-200|hot32-300|hot32-400|hot100-400|hot100-100|hot100-200|spread32-100|spread32-200|spread64-400|hot250-25|hot500-25|hot500-35)-([0-9]+)$ ]] || exit 2
+   [[ "$1" =~ ^load-(affinity|spread)-(hot16-50|hot32-75|hot32-100|hot32-125|hot32-200|hot32-300|hot32-400|hot100-400|hot100-100|hot100-200|spread32-100|spread32-200|spread64-400|hot250-25|hot500-25|hot500-35|hot500-50|hot500-100|hot500-200|hot500-500)-([0-9]+)$ ]] || exit 2
    routing=${BASH_REMATCH[1]}; scenario=${BASH_REMATCH[2]}; seconds=${BASH_REMATCH[3]}
    (( seconds >= 5 && seconds <= 600 )) || exit 2
-   if [[ $scenario == hot250-25 || $scenario == hot500-25 || $scenario == hot500-35 ]]; then (( seconds <= 60 )) || exit 2; fi
+   if [[ $scenario == hot250-25 || $scenario == hot500-* ]]; then (( seconds <= 60 )) || exit 2; fi
    conservative_jvm=true
    if [[ ${INTEGRATED_ORIGINAL_HEAPS:-false} == true ]]; then conservative_jvm=false; fi
    snapshot_seconds=${INTEGRATED_SNAPSHOT_CONVERGENCE_SECONDS:-0}

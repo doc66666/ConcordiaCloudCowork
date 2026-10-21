@@ -125,7 +125,7 @@ def main():
     ap.add_argument("--timeout", type=float, default=1200)
     # Default remains the original conservative budget; explicit expansion to at most 4096 MiB was user-authorized.
     ap.add_argument("--rss-limit-mib", type=int, default=2048)
-    ap.add_argument("--available-floor-mib", type=int, choices=(2560,3072), default=3072)
+    ap.add_argument("--available-floor-mib", type=int, choices=(1536,2560,3072), default=3072)
     ap.add_argument("command", nargs=argparse.REMAINDER)
     a = ap.parse_args()
     command = a.command[1:] if a.command[:1] == ["--"] else a.command
@@ -199,7 +199,7 @@ def main():
                 elif interrupted:
                     reason = "INTERRUPTED"
                 elif available < a.available_floor_mib * 1024 ** 2:
-                    reason = "MEMAVAILABLE_LT_3GIB"
+                    reason = "MEMAVAILABLE_BELOW_FLOOR"
                 elif rss > a.rss_limit_mib * 1024 ** 2:
                     reason = "TREE_RSS_LIMIT"
                 elif disk < 10 * GIB:

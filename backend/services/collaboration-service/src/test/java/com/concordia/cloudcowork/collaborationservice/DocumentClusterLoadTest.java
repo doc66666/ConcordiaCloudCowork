@@ -46,6 +46,8 @@ class DocumentClusterLoadTest {
                 plan("hot50-100", 50, 1, 100),plan("hot100-100",100,1,100),
                 // Connection fan-out cases, NOT 500 concurrent writers at 500 updates/second.
                 plan("hot250-25",250,1,25),plan("hot500-25",500,1,25),plan("hot500-35",500,1,35),
+                plan("hot500-50",500,1,50),plan("hot500-100",500,1,100),
+                plan("hot500-200",500,1,200),plan("hot500-500",500,1,500),
                 plan("spread64-400", 64, 8, 400),
                 // Fresh low-rate sessions on the same JVMs after overload; not an automatic reconnect test.
                 plan("recovery16-50", 16, 1, 50));
