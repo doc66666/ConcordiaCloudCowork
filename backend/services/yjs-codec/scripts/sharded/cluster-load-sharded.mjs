@@ -22,7 +22,7 @@ if(!['direct','affinity','spread'].includes(config.routing??'direct'))throw new 
 if(['affinity','spread'].includes(config.routing)&&(!config.router||config.router.routing!==config.routing||
    !Number.isInteger(config.router.port)||config.router.port<1||config.router.port>65535))throw new Error('Requested routing requires verified router; no direct fallback');
 config.sharding={workers:config.sharding?.workers??2,workerHeapMiB:config.sharding?.workerHeapMiB??256};
-if(![2,4,8].includes(config.sharding.workers)||![256,384].includes(config.sharding.workerHeapMiB))throw new Error('Only 2, 4 or 8 workers with 256 or 384 MiB explicit heaps');
+if(![2,4,8,16].includes(config.sharding.workers)||![128,256,384].includes(config.sharding.workerHeapMiB))throw new Error('Only 2, 4, 8 or 16 workers with 128, 256 or 384 MiB explicit heaps');
 const plans=config.cases.map(validatePlan);if(plans.some(p=>p.clients<config.sharding.workers))throw new Error('Each worker must own at least one client');
 const output=path.resolve(config.output);await mkdir(output,{recursive:true});
 const report={startedAt:new Date().toISOString(),scope:config.scope,node:process.version,routing:config.routing??'direct',wakeup:config.wakeup??false,

@@ -46,8 +46,8 @@ case "$1" in
    [[ $snapshot_seconds =~ ^[0-9]+$ ]] && (( snapshot_seconds <= 60 )) || exit 2
    driver=${INTEGRATED_LOAD_DRIVER:-original}; shards=${INTEGRATED_LOAD_SHARDS:-2}; worker_heap=${INTEGRATED_WORKER_HEAP_MIB:-256}
    [[ $driver == original || $driver == sharded ]] || exit 2
-   [[ $shards == 2 || $shards == 4 || $shards == 8 ]] || exit 2
-   [[ $worker_heap == 256 || $worker_heap == 384 ]] || exit 2
+   [[ $shards == 2 || $shards == 4 || $shards == 8 || $shards == 16 ]] || exit 2
+   [[ $worker_heap == 128 || $worker_heap == 256 || $worker_heap == 384 ]] || exit 2
    export COLLAB_LOAD_TEST=true
    cd "$REPO/backend/services/collaboration-service"
    touch "$INTEGRATED_RUN_DIR/load-start.marker"

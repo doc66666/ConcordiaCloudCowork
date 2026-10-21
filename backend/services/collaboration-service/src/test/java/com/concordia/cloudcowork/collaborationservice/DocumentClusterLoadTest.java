@@ -30,8 +30,8 @@ class DocumentClusterLoadTest {
         boolean sharded = "sharded".equals(driver);
         int shards = Integer.getInteger("load.shards", 2);
         int workerHeapMiB = Integer.getInteger("load.worker-heap-mib", 256);
-        if (sharded && (!Set.of(2, 4, 8).contains(shards) || !Set.of(256, 384).contains(workerHeapMiB)))
-            throw new IllegalArgumentException("Sharded driver requires 2/4/8 shards and 256/384 MiB worker heaps");
+        if (sharded && (!Set.of(2, 4, 8, 16).contains(shards) || !Set.of(128, 256, 384).contains(workerHeapMiB)))
+            throw new IllegalArgumentException("Sharded driver requires 2/4/8/16 shards and 128/256/384 MiB worker heaps");
         int nodes = Integer.getInteger("load.nodes", 2);
         if (nodes < 1 || nodes > 4) throw new IllegalArgumentException("load.nodes must be 1..4");
         int snapshotConvergenceSeconds = Integer.parseInt(System.getProperty("load.snapshot-convergence-seconds", "0"));

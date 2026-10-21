@@ -94,3 +94,18 @@ test('multiple documents and uneven four-shard measured slots preserve exact att
   assert.equal(r.remoteApplyLatencyMs.samples,75);assert.equal(r.crossNodeApplyLatencyMs.samples,50);
   assert.deepEqual(r.workers.map(w=>w.scheduleDelayMs.samples),[6,7,6,6]);assert.equal(r.documentChecks.length,2);
 }));
+
+test('sixteen shards preserve uneven global slots',()=>temporary(dir=>{
+  const f=fixture(dir,{clients:18,documents:3,workers:16,rate:7}),r=mergeCase(f);
+  assert.equal(r.status,'PASSED');assert.equal(r.sentUpdates,35);assert.equal(r.totalSentIncludingWarmup,42);
+  assert.equal(r.verifiedDeliveries,252);assert.equal(r.verifiedClientDocuments,18);
+  assert.equal(r.remoteApplyLatencyMs.samples,175);assert.equal(r.crossNodeApplyLatencyMs.samples,105);
+  assert.equal(r.workers.reduce((n,w)=>n+w.scheduleDelayMs.samples,0),35);
+
+}));
+
+test('sixteenth worker overload invalidates global result',()=>temporary(dir=>{
+  const f=fixture(dir,{clients:18,documents:3,workers:16,rate:7});
+  f.workerReports[15].generator.eventLoopUtilization=.86;
+  assert.equal(mergeCase(f).status,'OVERLOADED_OR_INVALID');
+}));
