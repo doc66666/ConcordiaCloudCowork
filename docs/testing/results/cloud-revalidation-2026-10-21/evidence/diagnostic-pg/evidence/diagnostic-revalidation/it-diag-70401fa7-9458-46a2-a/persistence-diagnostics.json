@@ -1,0 +1,52 @@
+{
+  "status" : "OBSERVED",
+  "scope" : "it-diag-70401fa7-9458-46a2-a",
+  "startedAt" : "2026-10-21T02:49:36.078776538Z",
+  "budgetSeconds" : 3,
+  "loadCoordinatorStopped" : true,
+  "documents" : [ {
+    "documentId" : 10,
+    "snapshotSeq" : 2,
+    "archivedSeq" : 5,
+    "storedUpdates" : 5,
+    "minSeq" : 1,
+    "maxSeq" : 5,
+    "deleted" : false,
+    "recoveryId" : "0",
+    "status" : "STRUCTURALLY_CONSISTENT",
+    "missingThroughArchived" : 0,
+    "rowsBeyondArchived" : 0,
+    "snapshotLag" : 3,
+    "expectedUpdates" : 5,
+    "clientCountComparison" : "MATCH",
+    "clientCountShortfall" : 0
+  }, {
+    "documentId" : 20,
+    "snapshotSeq" : 0,
+    "archivedSeq" : 2,
+    "storedUpdates" : 2,
+    "minSeq" : 1,
+    "maxSeq" : 2,
+    "deleted" : true,
+    "recoveryId" : "fixture-recovery",
+    "status" : "STRUCTURALLY_CONSISTENT",
+    "missingThroughArchived" : 0,
+    "rowsBeyondArchived" : 0,
+    "snapshotLag" : 2,
+    "expectedUpdates" : 2,
+    "clientCountComparison" : "MATCH",
+    "clientCountShortfall" : 0
+  } ],
+  "limitations" : [ "Diagnostic only; does not change load or durability verdict", "One SELECT snapshot per document; archive may advance between documents", "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence", "Missing report/receipt evidence is UNKNOWN, not zero accepted updates" ],
+  "loadCases" : [ {
+    "case" : "synthetic-count-fixture",
+    "loadStatus" : "PASSED",
+    "totalAcceptedIncludingWarmup" : 7,
+    "sentUpdates" : 7,
+    "receipts" : 7,
+    "countsComplete" : true
+  } ],
+  "receiptEvidence" : "SEE_LOAD_CASES",
+  "finishedAt" : "2026-10-21T02:49:36.095301547Z",
+  "elapsedSeconds" : 0.016650343
+}

@@ -1,0 +1,16 @@
+{
+  "status" : "OBSERVED",
+  "scope" : "it-a9ea3df8-a208-4e",
+  "startedAt" : "2026-10-21T02:50:38.410287017Z",
+  "budgetSeconds" : 10,
+  "loadCoordinatorStopped" : true,
+  "documents" : [ {
+    "documentId" : 10,
+    "status" : "STATE_MISSING"
+  } ],
+  "limitations" : [ "Diagnostic only; does not change load or durability verdict", "One SELECT snapshot per document; archive may advance between documents", "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence", "Missing report/receipt evidence is UNKNOWN, not zero accepted updates" ],
+  "loadCases" : [ ],
+  "receiptEvidence" : "UNKNOWN",
+  "finishedAt" : "2026-10-21T02:50:38.447539216Z",
+  "elapsedSeconds" : 0.0373518
+}

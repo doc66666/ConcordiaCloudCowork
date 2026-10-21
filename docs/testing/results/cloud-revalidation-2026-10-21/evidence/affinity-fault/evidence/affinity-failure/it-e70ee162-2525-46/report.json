@@ -1,0 +1,27 @@
+{
+  "scope" : "it-e70ee162-2525-46",
+  "status" : "PASSED",
+  "startedAt" : "2026-10-21T02:52:35.925781406Z",
+  "headBeforeCrash" : 2,
+  "archivedBeforeCrash" : 0,
+  "crashDetectionAndRejoinMs" : 515.53528,
+  "verified" : [ "same-document affinity", "owned JVM crash", "fallback to survivor", "duplicate retry", "write on survivor", "old/new owner coexistence", "cross-node updates after rejoin", "missed-hint polling recovery", "all receiver text", "PG snapshot plus durable tail and raw rows" ],
+  "routing" : {
+    "routing" : "affinity",
+    "transport" : "tcp-tunnel-v1",
+    "slots" : 4096,
+    "alive" : [ true, true ],
+    "routed" : [ 3, 2 ],
+    "active" : [ 1, 2 ],
+    "routes" : {
+      "10" : [ 0, 0, 1, 1, 0 ]
+    },
+    "cpuCores" : 0.024944648202482343,
+    "eventLoopDelayP95Ms" : 11.018239,
+    "rssMiB" : 60.37109375
+  },
+  "verifiedUpdates" : 5,
+  "archiveMode" : "Initial background archive delayed 60s; explicit checkpoint after failover and split placement",
+  "cleanupCompleted" : true,
+  "finishedAt" : "2026-10-21T02:53:00.134730062Z"
+}

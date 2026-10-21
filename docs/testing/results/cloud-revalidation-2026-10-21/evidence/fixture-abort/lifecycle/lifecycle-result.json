@@ -1,0 +1,85 @@
+{
+  "status": "ABORTED",
+  "phase": "fixture-abort",
+  "reason": "LifecycleError('Dependency postgres exited unexpectedly: -9')",
+  "cleanup_errors": [],
+  "tool_integrity_verified": true,
+  "tool_integrity_error": null,
+  "frozen_tools_manifest_sha256": "69a11a145e5c2288250bfd34f3b5ad75ed2b280a8436b7fdac815f4d41927763",
+  "injected_dependency_exit": "postgres",
+  "expected_fixture_abort_observed": true,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 47628274,
+  "maximum_log_bytes": {
+    "runs/fixture-abort/lifecycle/logs/redis-health.log": 5,
+    "runs/fixture-abort/lifecycle/logs/redis.log": 1090,
+    "runs/fixture-abort/lifecycle/logs/redis-identity.log": 698,
+    "runs/fixture-abort/lifecycle/logs/initdb.log": 1103,
+    "runs/fixture-abort/lifecycle/logs/postgres-health.log": 70,
+    "runs/fixture-abort/lifecycle/logs/postgres.log": 409,
+    "runs/fixture-abort/lifecycle/logs/postgres-identity.log": 121,
+    "runs/fixture-abort/lifecycle/logs/createdb.log": 0,
+    "runs/fixture-abort/lifecycle/logs/postgres-database.log": 25,
+    "runs/fixture-abort/lifecycle/logs/codec.log": 700
+  },
+  "elapsed_seconds": 6.731,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 7,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 8,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 12,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 13,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 26,
+      "exit_code": -9
+    },
+    {
+      "name": "postgres-health",
+      "pid": 27,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 37,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 39,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 41,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 43,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 45,
+      "exit_code": 0
+    }
+  ]
+}

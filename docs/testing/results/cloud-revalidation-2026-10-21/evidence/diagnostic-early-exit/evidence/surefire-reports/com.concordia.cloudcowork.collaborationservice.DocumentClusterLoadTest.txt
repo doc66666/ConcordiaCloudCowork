@@ -1,0 +1,13 @@
+-------------------------------------------------------------------------------
+Test set: com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 19.71 s <<< FAILURE! -- in com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest
+com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest.measureFixedArrivalAcrossIndependentNodes -- Time elapsed: 19.22 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Inspect generator.log ==> expected: <0> but was: <17>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:152)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:590)
+	at com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest.measureFixedArrivalAcrossIndependentNodes(DocumentClusterLoadTest.java:110)
+

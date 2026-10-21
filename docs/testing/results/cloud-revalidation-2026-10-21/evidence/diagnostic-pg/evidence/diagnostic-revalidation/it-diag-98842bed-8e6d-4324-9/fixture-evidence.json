@@ -1,0 +1,29 @@
+{
+  "case" : "realSlowViewFailsAtConfiguredStatementTimeoutWithoutRetry",
+  "scope" : "it-diag-98842bed-8e6d-4324-9",
+  "startedAt" : "2026-10-21T02:49:37.163534227Z",
+  "purpose" : "Artificial small PostgreSQL diagnostic fixture; not capacity or text validation",
+  "sqlRewritten" : false,
+  "postgresVersion" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "ownershipVerified" : true,
+  "ownerToken" : "it-revalidation-diagnostics",
+  "before" : {
+    "document_state" : "7ca6adc409804d2250c8706de3b2475d37d09570c8ba05e87330e5c0cfd8ecc7",
+    "document_update" : "550a27d37f801cc0efc04482676b6c81092e56733966c1228adcce7e034bb1db",
+    "document_recovery" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "knownRows" : {
+    "recoveries" : 0,
+    "updates" : 7,
+    "documents" : 2
+  },
+  "artificialDelay" : "Owned document_state view CROSS JOIN pg_sleep(2)",
+  "captureWallSeconds" : 0.761185833,
+  "originalTableRestored" : true,
+  "after" : {
+    "document_state" : "7ca6adc409804d2250c8706de3b2475d37d09570c8ba05e87330e5c0cfd8ecc7",
+    "document_update" : "550a27d37f801cc0efc04482676b6c81092e56733966c1228adcce7e034bb1db",
+    "document_recovery" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "databaseRowsUnchanged" : true
+}

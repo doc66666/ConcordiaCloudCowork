@@ -1,0 +1,13 @@
+-------------------------------------------------------------------------------
+Test set: com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 21.14 s <<< FAILURE! -- in com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest
+com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest.measureFixedArrivalAcrossIndependentNodes -- Time elapsed: 20.55 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Invalid/failed load; inspect report and persistence-diagnostics, never count as capacity PASS ==> expected: <PASSED> but was: <OVERLOADED_OR_INVALID>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)
+	at com.concordia.cloudcowork.collaborationservice.DocumentClusterLoadTest.measureFixedArrivalAcrossIndependentNodes(DocumentClusterLoadTest.java:150)
+

@@ -1,0 +1,15 @@
+{
+  "status": "ABORTED",
+  "reason": "PEER_HEARTBEAT_STALE",
+  "exit_code": 99,
+  "command_return_code": -9,
+  "elapsed_seconds": 11.244,
+  "peak_tree_rss_bytes": 27525120,
+  "minimum_mem_available_bytes": 9427288064,
+  "minimum_disk_free_bytes": 27389501440,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/runs/guard-smoke-validation/stalled-heartbeat/inner/resources.jsonl",
+  "peer_heartbeat_timeout_seconds": 5
+}

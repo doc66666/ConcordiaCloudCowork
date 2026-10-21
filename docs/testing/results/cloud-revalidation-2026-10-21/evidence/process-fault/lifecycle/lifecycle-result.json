@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "phase": "process-fault",
+  "reason": null,
+  "cleanup_errors": [],
+  "tool_integrity_verified": true,
+  "tool_integrity_error": null,
+  "frozen_tools_manifest_sha256": "fa11042ad299e1da0a90504b0f5145865c56fceef231e7ee023a7ed4b9019543",
+  "injected_dependency_exit": null,
+  "expected_fixture_abort_observed": false,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 48390686,
+  "maximum_log_bytes": {
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/generator.log": 213,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/node-1.log": 6171,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/node-0.log": 45063,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/generator.log": 216,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/node-1.log": 6171,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/node-0.log": 25461,
+    "runs/process-fault/lifecycle/logs/redis-health.log": 71,
+    "runs/process-fault/lifecycle/logs/redis.log": 1102,
+    "runs/process-fault/lifecycle/logs/redis-identity.log": 699,
+    "runs/process-fault/lifecycle/logs/initdb.log": 1103,
+    "runs/process-fault/lifecycle/logs/postgres-health.log": 70,
+    "runs/process-fault/lifecycle/logs/postgres.log": 409,
+    "runs/process-fault/lifecycle/logs/postgres-identity.log": 121,
+    "runs/process-fault/lifecycle/logs/createdb.log": 0,
+    "runs/process-fault/lifecycle/logs/postgres-database.log": 25,
+    "runs/process-fault/lifecycle/logs/codec.log": 700,
+    "runs/process-fault/lifecycle/logs/redis-info-before.log": 7160,
+    "runs/process-fault/lifecycle/logs/phase.log": 3725,
+    "repo/backend/services/collaboration-service/target/process-cluster/it-7e2e03f3-c0f7-42/node-b.log": 16445,
+    "repo/backend/services/collaboration-service/target/process-cluster/it-7e2e03f3-c0f7-42/node-a.log": 3011,
+    "repo/backend/services/collaboration-service/target/process-cluster/it-7e2e03f3-c0f7-42/node-a-restarted.log": 5763,
+    "runs/process-fault/lifecycle/logs/redis-info-after.log": 11113
+  },
+  "elapsed_seconds": 34.609,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 11,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 12,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-health",
+      "pid": 16,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 17,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 18,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 31,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-health",
+      "pid": 32,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 42,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 44,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 46,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 48,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 50,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-before",
+      "pid": 75,
+      "exit_code": 0
+    },
+    {
+      "name": "phase",
+      "pid": 76,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-after",
+      "pid": 449,
+      "exit_code": 0
+    }
+  ]
+}

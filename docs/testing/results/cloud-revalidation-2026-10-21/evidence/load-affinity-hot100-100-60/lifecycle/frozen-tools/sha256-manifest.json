@@ -1,0 +1,1526 @@
+{
+  "base": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z",
+  "dependency_policy": "Shared installed dependencies; do not edit/install during a run.",
+  "files": [
+    {
+      "bytes": 6903,
+      "path": "integrated-phase.sh",
+      "sha256": "7968a3c1d0ab3e58ed457b88eee392e57825ff34e51614e48dd17f3d58f4df16",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/tools/integrated-phase.sh"
+    },
+    {
+      "bytes": 21262,
+      "path": "cluster-load.mjs",
+      "sha256": "31059b9bac962aab221abfcd2e7af97af12d03f0273bdb1cb14f8d1150315e41",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/cluster-load.mjs"
+    },
+    {
+      "bytes": 781,
+      "path": "revalidation-fault-driver.mjs",
+      "sha256": "6e3961dbdd49f7dcd953a09e83fac6b320429771535aa8d31e2efc8edc3c12dc",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/revalidation-fault-driver.mjs"
+    },
+    {
+      "bytes": 5086,
+      "path": "experiment-router.mjs",
+      "sha256": "237849df4aa725e0512ea0c5d9bdebadbfe87fc8cbc0f23c5c94d8d63745c662",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/experiment-router.mjs"
+    },
+    {
+      "bytes": 3491,
+      "path": "check-cloud-result.mjs",
+      "sha256": "741f1d57b5bd504dbc286f0941255157aef7c60773f07f9942020256f8b2cc2c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/check-cloud-result.mjs"
+    },
+    {
+      "bytes": 827,
+      "path": "check-integrated-slo.mjs",
+      "sha256": "286635a8a9a68647ee4e4a16b2869e9432c210a20a06d7d72c914bdd56a78424",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/tools/check-integrated-slo.mjs"
+    },
+    {
+      "bytes": 9781,
+      "path": "sharded/candidate.test.mjs",
+      "sha256": "0a59f33d8c4273a56f9e1034102d85604dc331f616dc4bc1fabfd5a15b4b8c41",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/candidate.test.mjs"
+    },
+    {
+      "bytes": 15569,
+      "path": "sharded/cluster-load-sharded.mjs",
+      "sha256": "bdd7ac2a00944e91a0818f1001e51b0d973cbe41885b5011d9bfb261bf98a482",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/cluster-load-sharded.mjs"
+    },
+    {
+      "bytes": 3675,
+      "path": "sharded/exact-series.mjs",
+      "sha256": "96663fcc3ed84aefbf516209c2a98cbff5f24d617d4999bcf4bfd98b246fe907",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/exact-series.mjs"
+    },
+    {
+      "bytes": 4437,
+      "path": "sharded/lifecycle.test.mjs",
+      "sha256": "7a26b5afa0448be0edb65a277993ac5e4a2238db9bab7cc80d08772b66c51a39",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/lifecycle.test.mjs"
+    },
+    {
+      "bytes": 10873,
+      "path": "sharded/merge.mjs",
+      "sha256": "cbb35427caeca38e4207dc6cfe4e3c9942c4ef22bfaec073cfedfd1ad0a6065c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/merge.mjs"
+    },
+    {
+      "bytes": 6104,
+      "path": "sharded/receive-batcher.mjs",
+      "sha256": "9a75119c96c5f6399b1bf67726d04d3182ffd8f3728b8ea295e6576a00b8e311",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/receive-batcher.mjs"
+    },
+    {
+      "bytes": 12471,
+      "path": "sharded/receive-batcher.test.mjs",
+      "sha256": "f0721b30f51fa1451b00a524c175bc25d1a3993d3308471ab712d3ce7d769006",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/receive-batcher.test.mjs"
+    },
+    {
+      "bytes": 7033,
+      "path": "sharded/shared.mjs",
+      "sha256": "6f2478070613d05ba80018fdbc8aed22c647ef20b3ddf6de7325ee9b17f23354",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/shared.mjs"
+    },
+    {
+      "bytes": 14412,
+      "path": "sharded/worker.mjs",
+      "sha256": "206ddc87f0db618a68e00314cbc9c48267785842dabefb0bdc5f156a326cbfc3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/sharded/worker.mjs"
+    }
+  ],
+  "guard_sources": [
+    {
+      "sha256": "058fa48bcabe25c60c506c273c9240d0af53d7093d525a571be84609e6f9f81d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/run-integrated-lifecycle.py"
+    },
+    {
+      "sha256": "62aa62c524cb520d6224af45ecf3468e9628829148b96303d5af8acfcb08442c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/run-integrated-check.py"
+    },
+    {
+      "sha256": "e150c282bb9de7bf1244fc45f48425e7739f5da70d56f32555c90c118bb77420",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/freeze_integrated_tools.py"
+    },
+    {
+      "sha256": "dbcbf68608952791cedc1011e783db06dce6c1816e90cfb61765a44f3ac03184",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/package.json"
+    },
+    {
+      "sha256": "a1005a5ec162ee633a63d5dad823477a3c6ca9d1b3d931d313941f7e9a7b8161",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/package-lock.json"
+    },
+    {
+      "sha256": "4be0de61cc449a0a32588fe730f4cc1739ab182edae1d99a8d02f0d1f63275d3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CodecTransportProbeTest.java"
+    },
+    {
+      "sha256": "3c77aa5b6c48760047d3b37a63a974c4e25e49e2bc0f0fb400190a7da27580e6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CollaborationServiceApplicationTests.java"
+    },
+    {
+      "sha256": "6d27b2697c6b63884c2a4c347edf7d23cdb46cbab25f2ef74b34b813e65771cf",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ConnectionRegistryTest.java"
+    },
+    {
+      "sha256": "0f6596c18b9d16bd600dca72ad5d2e7b2f97cdda2362cd27c02c5d5698f761ae",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CoreDocumentFeignIntegrationTest.java"
+    },
+    {
+      "sha256": "3def6d1d385f1aefb1ff62180f02ae08184af7f20a2c7be587752b256fea5261",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentAffinityFailureTest.java"
+    },
+    {
+      "sha256": "2eb46fc72026cc06524fe856f5005b54d4fe0812eee3c10c7f5b676d7b0379b1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentArchiveBatchIntegrationTest.java"
+    },
+    {
+      "sha256": "0de73731b689cda1ae99e95febeff09d56df4ba49d3b5ec23632d339594aa04f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentArchiveTransactionPostgresTest.java"
+    },
+    {
+      "sha256": "4defa25edd07a9c72dea08c63a9a86f092a8012d30aa8f78d932ebf17ba8b6eb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java"
+    },
+    {
+      "sha256": "68d71573195869a61d532a9b20824206b52ef1039bd07c36c58f81294267f86d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentClusterLoadTest.java"
+    },
+    {
+      "sha256": "1132a790a653110e7057c8cfe2a9930ac9dd49112c73068c6d17c9dddcc19d5a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java"
+    },
+    {
+      "sha256": "005c8ebea18124d2462c9ea2400aa7a99fd8157342dbacaf1ae0c7adc2fed2b9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentDeletionIntegrationTest.java"
+    },
+    {
+      "sha256": "dfeb4ced501df2e856bc47cf3f5039f702a92e55a76abc0256b32b0b8d3a5223",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentMetricsTest.java"
+    },
+    {
+      "sha256": "78620b3553f53668966be57f3e42ed16d7c98607ae4d5ba67be9bdc97fa88f7a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentMonitoringApplicationTest.java"
+    },
+    {
+      "sha256": "a9436b49c205ab94f6719c19e2d09997780fe3f08e77a28f7520bec0344aa339",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentOptimizationTest.java"
+    },
+    {
+      "sha256": "7978d0af7bfef9aa2579d8a82d811fbfb6d5731630e4922a8e3fce0516729678",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPerformanceBaseline.java"
+    },
+    {
+      "sha256": "762947206b2ad389e047aef0205c6a10f02675b5de515e8b141c1dd26fff39b1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java"
+    },
+    {
+      "sha256": "fa117afaf73cd905ebf546908a80bc4fd39926272de50dfae5cd0a7952f8626f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentProcessClusterTest.java"
+    },
+    {
+      "sha256": "a2db2a80092abe6085c430b6082c363e133186567ca978ec50b0eaceeb50bbba",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentProgressTest.java"
+    },
+    {
+      "sha256": "2cfbe3afc3be7cae7aa6299cf48f795ac94857bcf751d58aeea442cf1a2eef6c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentReadCoalescingTest.java"
+    },
+    {
+      "sha256": "3d7bab5e8523d7ff497851924c1e6c7d076edcdbd9aa5e22dc8fa71d0492471f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentRecoveryIntegrationTest.java"
+    },
+    {
+      "sha256": "bddb7d200005a540a84b3789fa6adb0002bee89ba951674273c0f6facf89d356",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSessionServiceTest.java"
+    },
+    {
+      "sha256": "e7029c7add1802e313b5e02fdddf6062ae82a2888addf9cfb13a5cb424916ac9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSnapshotIntegrationTest.java"
+    },
+    {
+      "sha256": "cc5d11c4103ce67341ca2dbe380620a9cc5afeedb7f53ed29831e36481069fca",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentStageMetricsTest.java"
+    },
+    {
+      "sha256": "2116f755dc8336d0744bdd146ea127c08d19ad0e01f90c78688902808973c3af",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentStoreMetricsIntegrationTest.java"
+    },
+    {
+      "sha256": "8d576a0fc1d7f20a4653af11ddf62beed74b064ad567033d5d1ada772fdf3ca6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSyncBatchTest.java"
+    },
+    {
+      "sha256": "a939bf2b68668118f1488cbbd9e7ee7da52394e7941b6cb8c24f1fb830659b71",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentUpdateDedupRedisTest.java"
+    },
+    {
+      "sha256": "a02f237c2cf36af24a6fd51a4837f1a6aae4d46a9f24f885e736b533392a02cd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentWakeupTest.java"
+    },
+    {
+      "sha256": "c979c68f3d30bcc1174943f6fcded2d041c52bb17f7e8ed68b77e492d97aefdc",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentWriteAdmissionTest.java"
+    },
+    {
+      "sha256": "a64525baf428373ef6abbd5cc4a2d260c57ea3e62ab4f898317bd67d7d64f7b8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadPersistenceDiagnostics.java"
+    },
+    {
+      "sha256": "f7ccca87a91fb13c9ef59b379c73a7fa30c6ab6281f253163bc8ae3a347359d1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadPersistenceDiagnosticsPostgresTest.java"
+    },
+    {
+      "sha256": "1f9edc0682228ddaf973d375f129c0366a733823332123f51eee2a499e547e76",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadPersistenceDiagnosticsTest.java"
+    },
+    {
+      "sha256": "82338b198b1c52014a113a2f2dd0f8913a51fefc7063b0b94a4ee346277a0dfd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadTimeline.java"
+    },
+    {
+      "sha256": "eb8ec467457766715473de0a87da05364bccffd14f2d6ae7c4a5d562df378bac",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/PermissionEndToEndTest.java"
+    },
+    {
+      "sha256": "f0a35d75596737c7ba06d134a95658297070ae8de65081bcf9c5f648bc2949a9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/PermissionEventListenerTest.java"
+    },
+    {
+      "sha256": "da6576b03eaf2f93528ebc710cc4f416bcc76ae5a29a0f2c054685f48349e4fe",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/PermissionMqIntegrationTest.java"
+    },
+    {
+      "sha256": "44b6753b322468f46ef2a116b18fa9a60a57ee5bd8c23f5541d74bb662ac9da9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ProcessCollaborationNode.java"
+    },
+    {
+      "sha256": "103f101252c0129c15693faa1425afe9c6c6a8dc9a7b47606310c7e11497a863",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealCoreDocumentFlowTest.java"
+    },
+    {
+      "sha256": "448341e830150688c8b565914f065aad2eafc2677df26b88f4a4728c0ca14352",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeBinaryCodecTest.java"
+    },
+    {
+      "sha256": "8bbfe77b28d6f5f32c7f7f94ea1274cea9369ab7f157838c9d3f4b4990bca7ee",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeClientUpdateIntegrationTest.java"
+    },
+    {
+      "sha256": "2884822ee6868c94d051ff4aa2f5d54916d9a540e5cecde14d5ad54e6d021d87",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeJoinTest.java"
+    },
+    {
+      "sha256": "d87b5825dbb748ee23e148f60b6a0c25abd05a8b0a8248e6061a6e08c76c73de",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeServerTest.java"
+    },
+    {
+      "sha256": "effe3c9868272129fc809b0cf9edc17e229dfa72f96717ca0eadbccc96399866",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RedisTicketBasicsTest.java"
+    },
+    {
+      "sha256": "f2c981e5d1e22139ae49e127d065e836b9b7bf0703952318f9334a907f93f2aa",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/TicketHandshakeIntegrationTest.java"
+    },
+    {
+      "sha256": "b761637dd05057ab07900f89ecce123cd0f2eba0a297a49ee844ef41e65d7a74",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/WsTicketServiceTest.java"
+    },
+    {
+      "sha256": "723cfa5ad805fe882670b09ba881177ac65fceaf1935628bc32e3b55c5cac39c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/YjsCodecClientTest.java"
+    },
+    {
+      "sha256": "4c8114fbe87827f12d512a9019cee65062521a890c057fc3cad84d0a2cf81564",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application-local.properties"
+    },
+    {
+      "sha256": "bd2337431248e2ce9e3435cf875c249a2f8a97b2c0c606260252c21baa6d3891",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application-observability.properties"
+    },
+    {
+      "sha256": "9e16ad746ae4b77daba7157703170787e08fdfcc0d1ee0a997b1bb29287b5387",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application-realtime-dev.properties"
+    },
+    {
+      "sha256": "80928cb765d7ed9e7db9738a4cfc1e2643d846b36acba6454f77df48f8e25cd8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application-content.properties"
+    },
+    {
+      "sha256": "94d4a99f80328fd50bcf65a2d78ef408f8e900f9ce944dfd16f20b7b654cc486",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application-mq-dev.properties"
+    },
+    {
+      "sha256": "407333b08a95078508285ba131bd7f843c8eec6f12d2ec73de72c95a7985ee82",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application.properties"
+    },
+    {
+      "sha256": "fff02517f0e016a6ba70a6cc39af7ff9dcdfc2df3e77465925fda7d712a3661e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/application-mq-learning.properties"
+    },
+    {
+      "sha256": "9fac88c7fd86a62633d00c261e25389e38d2486e20c76e63066ff04054d80a3b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/redis/append-document-update.lua"
+    },
+    {
+      "sha256": "366e7a608717d7f4f33406752adc13c17f2d2761e44644c90c33f77db5b7ecb2",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/redis/sync-document-presence.lua"
+    },
+    {
+      "sha256": "e8812470fd3bcd14a38ddc976aedce543fb08a463f6ca5be3df15d83d27863ba",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/resources/db/document-store.sql"
+    },
+    {
+      "sha256": "c907fb3b62f0196b376eb0408e85484368a5566d3d6675a1dbea099cc6ef072e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/CollaborationServiceApplication.java"
+    },
+    {
+      "sha256": "27cb8405d459df586007c7aeef559ca3fbe5258d776b9692c2d157bcc1e7d967",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/config/DocumentUpdateLogConfig.java"
+    },
+    {
+      "sha256": "797f469a3fa668a7b50ce87e304ded6c820eeecfe2e1e27583506539fd8b96fe",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/config/DocumentArchiveConfig.java"
+    },
+    {
+      "sha256": "81c31125051b08dfa6bfdc53ad0d4e6be133cc92582e799f0cfed6f803906369",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/config/RocketMqConsumerConfig.java"
+    },
+    {
+      "sha256": "a0d7437da0836564cb33292d5ca0e7198aa49f958cdeb6213cd4428d4bcee1af",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/config/RealtimeChannelInitializer.java"
+    },
+    {
+      "sha256": "6f5adef51c0cf087e22cff71821ee6a997f95c9cfd605ec88beb9f545f45aa9f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/handler/RealtimeTextHandler.java"
+    },
+    {
+      "sha256": "9a89990774d4886812f8f924bc4681bcff123fe81a2df6826e0da1000dc43b74",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/handler/WsTicketHandshakeHandler.java"
+    },
+    {
+      "sha256": "a77989590214d4180ac6b87f8875cac4861d9a6ec9c6dfdede1029073691f7d4",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/monitoring/DocumentMetrics.java"
+    },
+    {
+      "sha256": "a9b3e6c83f0ae614e71e9477d0e712199b59c8aaf74b3b6818c86ee1ac157ff4",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/monitoring/DocumentStoreMetrics.java"
+    },
+    {
+      "sha256": "6017ac390deb3b30f44eabd2326015665493f2424c1defcd2e33e2be1f51951b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/monitoring/RealtimeListenerHealthIndicator.java"
+    },
+    {
+      "sha256": "036675d9499bdf4a1882923d3a943a18aad97a80eccd5d986a7435757644c70b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/redis/DocumentUpdateLogKeys.java"
+    },
+    {
+      "sha256": "c8f4ca0698dd17626193b7f154e3c3da7698fcb4e7491b56a1ab9ef77f61caec",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/mq/PermissionEventListener.java"
+    },
+    {
+      "sha256": "2a521971350f60fc4a2037ea2913044ca4d8df3b4eaafaabc9f47b216d7282cb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/server/RealtimeServer.java"
+    },
+    {
+      "sha256": "43bed0df78e40c2193266f7fedec20f50ca2c04a5cd5d1ac5591ca5c9efb189a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/mapper/DocumentRecoveryMapper.java"
+    },
+    {
+      "sha256": "d876f1b1ec1c59785961eab0f362bec95779587ef3b98137c7436a5f7d0c74f9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/mapper/DocumentArchiveMapper.java"
+    },
+    {
+      "sha256": "848eed6be2fa2115589807dfedc4db7ffe2fd596b732151244b90aeb72bc04a7",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentUpdateBroadcastService.java"
+    },
+    {
+      "sha256": "2be445a17a19c39f4c61bfd595291f16bc4d9fdf8a2e09fc43248660c3504e91",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentRecoveryService.java"
+    },
+    {
+      "sha256": "ea8ce18582b92d546710a75608d96e72c4eaa7ef68c58823078b3f4aa44891b4",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentContentService.java"
+    },
+    {
+      "sha256": "4f854b50413e7fde819f0b2b2528cd9861b6a4f4476ac2b2f68a320060b2a801",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentSessionService.java"
+    },
+    {
+      "sha256": "2c47d9fc7f2cffe3f0185c800ce8ae1f51206ac68f1482f4edeb9fd41f78ca4b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentSnapshotService.java"
+    },
+    {
+      "sha256": "cf36741f7ca70b811daf25aa3df819119cba3ea8cfb931fa23155b0cd3949d99",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/WsTicketService.java"
+    },
+    {
+      "sha256": "3b328ed578f49f0083f9afdb33e5c1e795eb9e4337d484699672843a84b0ad82",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentDeletionService.java"
+    },
+    {
+      "sha256": "dbd58142958ef632dd72be8175e21f78bb72c967b6270c775fa9eb8ed78a2f91",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentArchiveService.java"
+    },
+    {
+      "sha256": "7864e9bab54a1325c8d242976ba434ee9fe04bccb769e636e362438d112db200",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentUpdateSyncService.java"
+    },
+    {
+      "sha256": "894f61bc1aa7971fa6e8f3e70c533f3adda4c7f9db9f07b8495fe583281767dd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/ConnectionRegistryService.java"
+    },
+    {
+      "sha256": "18f9dc7b8e91f6de19cc042577aa2b0b98a77f8d728c746e6c20b2fc95b0f632",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/PermissionInvalidationService.java"
+    },
+    {
+      "sha256": "54c61a86688bfa1851c02c9ece56c71caa45fa3fdc5758feb9cce2b50dbe0b29",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentUpdateAvailable.java"
+    },
+    {
+      "sha256": "0ccce8fec1c4d8d7d8b37ef9080193f4e4c7370798859f0d99eec67e9118dfc3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentRealtimeService.java"
+    },
+    {
+      "sha256": "e862dc5078ec4a8dfe6b3ceb01f75fd56b4188be84aff4dcd123670176dc288b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentUpdateLogService.java"
+    },
+    {
+      "sha256": "816e075c927b1253a8a8eaefc6a014f03d6f0768af1e5d30cafa0c43e6c33ae0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/DocumentPresenceService.java"
+    },
+    {
+      "sha256": "94bde04c9b3c23871943f554680ddf9fa952c148004fd411486875152e8e5986",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/exception/RealtimeRequestException.java"
+    },
+    {
+      "sha256": "54fc952e7b3a73b782e0993fa359d1ede3eeb13c927d4f6074a882b73d719073",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/exception/InvalidWsTicketException.java"
+    },
+    {
+      "sha256": "c4951ee9015a0df010f04979d9027cbe44630fc7469c3619da2fd3569a045f67",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/exception/WsTicketUnavailableException.java"
+    },
+    {
+      "sha256": "2e152f4b6a378bcdc46422bd84a2cb243a0b8aa4662d7ff615dfc009cf5d8d23",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/protocol/RealtimeBinaryCodec.java"
+    },
+    {
+      "sha256": "469773dec94a63dab3ef2368b246cb8e185467e51363f92482f1679589f84971",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/protocol/RealtimeMessageCodec.java"
+    },
+    {
+      "sha256": "7988d20d1a9612c0ab61bcaf52b514afda22c28bcd8cd042ecda27170fe04360",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentFeignClient.java"
+    },
+    {
+      "sha256": "14dcafc8b7c325e78efbb2d61ef8b3ad86f36967556ed84911f318a8c8604c94",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentAccessClient.java"
+    },
+    {
+      "sha256": "1a5edf9ad285c2cdb6eeb36bd22389776c1e687105a50d4267356c229d52b121",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/YjsCodecClient.java"
+    },
+    {
+      "sha256": "aaebb46626a6270236d116dd2c406059b217f4a1f3ef5491c00257cb36e68349",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/DocumentUpdateAppendResultDto.java"
+    },
+    {
+      "sha256": "223a11333f90ca78eb3e94fe51891105a71576692ced329919ad9c2aad5d2965",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/DocumentAccessDto.java"
+    },
+    {
+      "sha256": "fa9b2c71f433916ba1f5d3b8b4f60a3a152e35687423889d93ebe1dca8fb3aab",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/JoinDocumentDto.java"
+    },
+    {
+      "sha256": "53e06bc36f999aaf5fdbb27cc11e4149f82703fced3788b9e04e9279f83fba19",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/PermissionChangedEventDto.java"
+    },
+    {
+      "sha256": "0307f1d12cd32e8580c8ef06bb907c5759773de1e3f8e0caf651581dc2740e6e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/PresenceParticipantDto.java"
+    },
+    {
+      "sha256": "fd857b86fae9caffdce57e87b07a1c7e5a5cbd43a284c9243fd54b0cdc2661a3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/DocumentWatermarksDto.java"
+    },
+    {
+      "sha256": "9956991cdda68e50785324abfc7d994a453e4ebfbfa9272a853d81d171012b3c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/WsTicketDataDto.java"
+    },
+    {
+      "sha256": "61936d08631ae7ca4c2269fe40eeee89219e3c24ab677b77564f98a74264ab3c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/ServerUpdateDto.java"
+    },
+    {
+      "sha256": "78af832426cbd4aef5ef326e1b995b348b218afd6d3efc7ed09e29b321771403",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/dto/ClientUpdateDto.java"
+    },
+    {
+      "sha256": "524012945963d8ff413b9609ece3f268cffd815f8ea92cf5822f50e6bf15ceb1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/enums/RealtimeErrorCode.java"
+    },
+    {
+      "sha256": "eaac01252e0cb76f05104fbfaf82b7a0252e9f824a8a714b5bda9c49fe3a9e8f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/enums/DocumentUpdateAppendStatus.java"
+    },
+    {
+      "sha256": "96d62d9f173f444a0178e69f204619908625d7488055a09fad253076ee008bac",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/enums/PermissionEventType.java"
+    },
+    {
+      "sha256": "70c1b602480c170cf563b447bac7d7944f478a576a1a8001321fe5e161876b02",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/enums/DocumentRecoveryStatus.java"
+    },
+    {
+      "sha256": "c6a75bb10151d9cbd4d6fcb766644cabe5423026f37132078480393c0fc25546",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/entity/DocumentSession.java"
+    },
+    {
+      "sha256": "8dc6bb4560ad07da65a10c503ae62ceed672365f728c9188f012beb42210148c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/entity/DocumentSnapshot.java"
+    },
+    {
+      "sha256": "8a74fb1b3bd2de8bf0c1a73306e680adaa2601571f4402f6af276e93a0d1284a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/model/entity/DocumentRecovery.java"
+    },
+    {
+      "sha256": "63f54651dec36977acdf24d55e1bbe82c2156ca56ed914fc7a64ec85dea3651f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/ConnectionRegistryServiceImpl.java"
+    },
+    {
+      "sha256": "205062308fd27131d87e04f60dbf2c624b2f92e2a26f592c531a96ce3cc98ed8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java"
+    },
+    {
+      "sha256": "f622eb671c835509cabc8e641642ff7c285151b7f0f18b56680491bb6f120996",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/WsTicketServiceImpl.java"
+    },
+    {
+      "sha256": "880f3b04592b5befa4f8bb33f5f15e549ab67d247ef786acd94da2e81eec6d7e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentPresenceServiceImpl.java"
+    },
+    {
+      "sha256": "3da9e7c6f4dc9de1b2751c58ea107871ed7bced5ba2f98016409ee39bc90f6c8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentSnapshotServiceImpl.java"
+    },
+    {
+      "sha256": "0f7f035bfc55b6048837e663eb77da018a618670e6c47844b0de9c758043542d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentSessionServiceImpl.java"
+    },
+    {
+      "sha256": "190d36b41f7168f43362ea788e5f26dd1c57c79ffa34b3ae958979b2ddd8c2f8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentRecoveryServiceImpl.java"
+    },
+    {
+      "sha256": "bf037547cd514d2a591930129afb690a53cf9e0c3db25697dd9e17618e73d0f4",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateNotifier.java"
+    },
+    {
+      "sha256": "2524af089a5a6f3ef49fc46e58112408b77a3879971ff39d19e3b0b245a46ed7",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateSyncServiceImpl.java"
+    },
+    {
+      "sha256": "03d7b51bde2b56bbfbe66d83cfa9303b2ed4b570edeff13ed357091688f6784a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentDeletionServiceImpl.java"
+    },
+    {
+      "sha256": "474f4e822ee21821d0f9af8b81620f7466573962a9f00202735fcf2a4f8b5b16",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/PermissionInvalidationServiceImpl.java"
+    },
+    {
+      "sha256": "c6f8de1a3793725c6469c2c1f5ff215ff0e4e156290cfe4f56ceef357757f61d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentContentServiceImpl.java"
+    },
+    {
+      "sha256": "d0fdfc1d5d15fbd5522ba3c4d50f22b2589e7b2c615df8f722d71234d50e443a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentRealtimeServiceImpl.java"
+    },
+    {
+      "sha256": "0fb9baa9020f46f31cc3513c2d680769cd7d889adf7a2be27bdfcc99c1408373",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentArchiveServiceImpl.java"
+    },
+    {
+      "sha256": "389ae42f9a7113b10551173edc0627ff8c0fa31c9aa9a3424e4824d8bd8b65c1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateBroadcastServiceImpl.java"
+    },
+    {
+      "sha256": "7978d0af7bfef9aa2579d8a82d811fbfb6d5731630e4922a8e3fce0516729678",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPerformanceBaseline.java"
+    },
+    {
+      "sha256": "68d71573195869a61d532a9b20824206b52ef1039bd07c36c58f81294267f86d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentClusterLoadTest.java"
+    },
+    {
+      "sha256": "eb8ec467457766715473de0a87da05364bccffd14f2d6ae7c4a5d562df378bac",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/PermissionEndToEndTest.java"
+    },
+    {
+      "sha256": "a64525baf428373ef6abbd5cc4a2d260c57ea3e62ab4f898317bd67d7d64f7b8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadPersistenceDiagnostics.java"
+    },
+    {
+      "sha256": "cc5d11c4103ce67341ca2dbe380620a9cc5afeedb7f53ed29831e36481069fca",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentStageMetricsTest.java"
+    },
+    {
+      "sha256": "3d7bab5e8523d7ff497851924c1e6c7d076edcdbd9aa5e22dc8fa71d0492471f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentRecoveryIntegrationTest.java"
+    },
+    {
+      "sha256": "2cfbe3afc3be7cae7aa6299cf48f795ac94857bcf751d58aeea442cf1a2eef6c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentReadCoalescingTest.java"
+    },
+    {
+      "sha256": "8bbfe77b28d6f5f32c7f7f94ea1274cea9369ab7f157838c9d3f4b4990bca7ee",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeClientUpdateIntegrationTest.java"
+    },
+    {
+      "sha256": "3def6d1d385f1aefb1ff62180f02ae08184af7f20a2c7be587752b256fea5261",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentAffinityFailureTest.java"
+    },
+    {
+      "sha256": "d87b5825dbb748ee23e148f60b6a0c25abd05a8b0a8248e6061a6e08c76c73de",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeServerTest.java"
+    },
+    {
+      "sha256": "2116f755dc8336d0744bdd146ea127c08d19ad0e01f90c78688902808973c3af",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentStoreMetricsIntegrationTest.java"
+    },
+    {
+      "sha256": "762947206b2ad389e047aef0205c6a10f02675b5de515e8b141c1dd26fff39b1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java"
+    },
+    {
+      "sha256": "103f101252c0129c15693faa1425afe9c6c6a8dc9a7b47606310c7e11497a863",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealCoreDocumentFlowTest.java"
+    },
+    {
+      "sha256": "005c8ebea18124d2462c9ea2400aa7a99fd8157342dbacaf1ae0c7adc2fed2b9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentDeletionIntegrationTest.java"
+    },
+    {
+      "sha256": "82338b198b1c52014a113a2f2dd0f8913a51fefc7063b0b94a4ee346277a0dfd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadTimeline.java"
+    },
+    {
+      "sha256": "6d27b2697c6b63884c2a4c347edf7d23cdb46cbab25f2ef74b34b813e65771cf",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ConnectionRegistryTest.java"
+    },
+    {
+      "sha256": "3c77aa5b6c48760047d3b37a63a974c4e25e49e2bc0f0fb400190a7da27580e6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CollaborationServiceApplicationTests.java"
+    },
+    {
+      "sha256": "f7ccca87a91fb13c9ef59b379c73a7fa30c6ab6281f253163bc8ae3a347359d1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadPersistenceDiagnosticsPostgresTest.java"
+    },
+    {
+      "sha256": "f2c981e5d1e22139ae49e127d065e836b9b7bf0703952318f9334a907f93f2aa",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/TicketHandshakeIntegrationTest.java"
+    },
+    {
+      "sha256": "78620b3553f53668966be57f3e42ed16d7c98607ae4d5ba67be9bdc97fa88f7a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentMonitoringApplicationTest.java"
+    },
+    {
+      "sha256": "dfeb4ced501df2e856bc47cf3f5039f702a92e55a76abc0256b32b0b8d3a5223",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentMetricsTest.java"
+    },
+    {
+      "sha256": "e7029c7add1802e313b5e02fdddf6062ae82a2888addf9cfb13a5cb424916ac9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSnapshotIntegrationTest.java"
+    },
+    {
+      "sha256": "b761637dd05057ab07900f89ecce123cd0f2eba0a297a49ee844ef41e65d7a74",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/WsTicketServiceTest.java"
+    },
+    {
+      "sha256": "0de73731b689cda1ae99e95febeff09d56df4ba49d3b5ec23632d339594aa04f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentArchiveTransactionPostgresTest.java"
+    },
+    {
+      "sha256": "f0a35d75596737c7ba06d134a95658297070ae8de65081bcf9c5f648bc2949a9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/PermissionEventListenerTest.java"
+    },
+    {
+      "sha256": "a9436b49c205ab94f6719c19e2d09997780fe3f08e77a28f7520bec0344aa339",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentOptimizationTest.java"
+    },
+    {
+      "sha256": "723cfa5ad805fe882670b09ba881177ac65fceaf1935628bc32e3b55c5cac39c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/YjsCodecClientTest.java"
+    },
+    {
+      "sha256": "2eb46fc72026cc06524fe856f5005b54d4fe0812eee3c10c7f5b676d7b0379b1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentArchiveBatchIntegrationTest.java"
+    },
+    {
+      "sha256": "4be0de61cc449a0a32588fe730f4cc1739ab182edae1d99a8d02f0d1f63275d3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CodecTransportProbeTest.java"
+    },
+    {
+      "sha256": "c979c68f3d30bcc1174943f6fcded2d041c52bb17f7e8ed68b77e492d97aefdc",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentWriteAdmissionTest.java"
+    },
+    {
+      "sha256": "4defa25edd07a9c72dea08c63a9a86f092a8012d30aa8f78d932ebf17ba8b6eb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java"
+    },
+    {
+      "sha256": "da6576b03eaf2f93528ebc710cc4f416bcc76ae5a29a0f2c054685f48349e4fe",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/PermissionMqIntegrationTest.java"
+    },
+    {
+      "sha256": "a2db2a80092abe6085c430b6082c363e133186567ca978ec50b0eaceeb50bbba",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentProgressTest.java"
+    },
+    {
+      "sha256": "0f6596c18b9d16bd600dca72ad5d2e7b2f97cdda2362cd27c02c5d5698f761ae",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/CoreDocumentFeignIntegrationTest.java"
+    },
+    {
+      "sha256": "a02f237c2cf36af24a6fd51a4837f1a6aae4d46a9f24f885e736b533392a02cd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentWakeupTest.java"
+    },
+    {
+      "sha256": "44b6753b322468f46ef2a116b18fa9a60a57ee5bd8c23f5541d74bb662ac9da9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ProcessCollaborationNode.java"
+    },
+    {
+      "sha256": "fa117afaf73cd905ebf546908a80bc4fd39926272de50dfae5cd0a7952f8626f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentProcessClusterTest.java"
+    },
+    {
+      "sha256": "448341e830150688c8b565914f065aad2eafc2677df26b88f4a4728c0ca14352",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeBinaryCodecTest.java"
+    },
+    {
+      "sha256": "1f9edc0682228ddaf973d375f129c0366a733823332123f51eee2a499e547e76",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/LoadPersistenceDiagnosticsTest.java"
+    },
+    {
+      "sha256": "a939bf2b68668118f1488cbbd9e7ee7da52394e7941b6cb8c24f1fb830659b71",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentUpdateDedupRedisTest.java"
+    },
+    {
+      "sha256": "2884822ee6868c94d051ff4aa2f5d54916d9a540e5cecde14d5ad54e6d021d87",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeJoinTest.java"
+    },
+    {
+      "sha256": "8d576a0fc1d7f20a4653af11ddf62beed74b064ad567033d5d1ada772fdf3ca6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSyncBatchTest.java"
+    },
+    {
+      "sha256": "1132a790a653110e7057c8cfe2a9930ac9dd49112c73068c6d17c9dddcc19d5a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java"
+    },
+    {
+      "sha256": "bddb7d200005a540a84b3789fa6adb0002bee89ba951674273c0f6facf89d356",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSessionServiceTest.java"
+    },
+    {
+      "sha256": "effe3c9868272129fc809b0cf9edc17e229dfa72f96717ca0eadbccc96399866",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RedisTicketBasicsTest.java"
+    },
+    {
+      "sha256": "26339ea93ea0fa4e41b347c0483d196c5e0dc27453f0644140acbcb1f3d15567",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/application.yml"
+    },
+    {
+      "sha256": "1746fb55e1c9b376312bd67ca715539c2b940d6518f3666333d1834a45fbb94f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/application-local.yml"
+    },
+    {
+      "sha256": "920f8182f857b9fd0f3a59f8faa23784b60df3080fecf1f7580943482e680186",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/application-mq-dev.yml"
+    },
+    {
+      "sha256": "d1d0f8ef30fb009226864586d8a34ab025a660c3f0723663085f42eafc2160c2",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/application.properties"
+    },
+    {
+      "sha256": "b131e2fcdc8023d6ff8f27668110da2300f9b8820d2a8a229c08d4c69c0d7ebd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/redis/fixed-window-rate-limit.lua"
+    },
+    {
+      "sha256": "6634a26f3cdf72ee0b3aaf076553034444c29f1861fb5e8bccf1476ca182e888",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/local/R__seed_local_identity_data.sql"
+    },
+    {
+      "sha256": "778553f52d663b0884ae26c5f07be12608c9b16c8d8a2fdde158de62568f42f7",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/migration/V003__create_workspace_invitations.sql"
+    },
+    {
+      "sha256": "a098a4a5690a35056e5efe0b73e6b313573b7bc3b245259592a7c9448491da01",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/migration/V006__document_deletion_outbox.sql"
+    },
+    {
+      "sha256": "c3e9d478b43544821568d3c174ed79d868a1e67efc3ae874dffcd7e71b9b5dd0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/migration/V005__create_permission_event_outbox.sql"
+    },
+    {
+      "sha256": "dfa942e402983e88c20a98ec7180f403f0be15cd95d931d14910b543e43221cb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/migration/V002__create_workspace_tables.sql"
+    },
+    {
+      "sha256": "026d2feaaaa5b45f7e253dbc8c09d3ee1fae071a21e65dd8f4b1ab3541c3a8bd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/migration/V001__create_identity_tables.sql"
+    },
+    {
+      "sha256": "57e6ab57961ee4b3dbade143874410bf175eebc01ce31790b54ea42721859254",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/resources/db/migration/V004__create_document_nodes.sql"
+    },
+    {
+      "sha256": "f94a85e15cc70c8082ec85e2f4c1f69598fbc161d56d52b2117898fa8ec5d3e3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/CoreServiceApplication.java"
+    },
+    {
+      "sha256": "8e3975e9e403a3d054e0811a0ac2d6bb92524b5fe50e48d1e6af21077aba53f9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/config/PermissionOutboxExecutorConfig.java"
+    },
+    {
+      "sha256": "0f4e85d0e0218e1d1598147971c536f4f4464281372639933fff457089d80ae6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/config/RocketMqConfig.java"
+    },
+    {
+      "sha256": "c5937d0592ce34c7f22ef2702fc7daa1a58ed9d164beaf233facf233d4740b56",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/config/RedissonConfig.java"
+    },
+    {
+      "sha256": "7de35e90a4a5d47a7053e7960d4ae75bf005b60562e38445a09d73c32612fe50",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/handler/GlobalExceptionHandler.java"
+    },
+    {
+      "sha256": "5d953974ecb9d35cb42dfebc8d25f8e697c484f44d30f6758cee147faefca4f0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/mq/PermissionOutboxPublisher.java"
+    },
+    {
+      "sha256": "e31d2a1ad8f532a07477aa44114cbbc26e5a1e3580b5779805b8dec2dc050d1a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/mq/PermissionOutboxDispatcher.java"
+    },
+    {
+      "sha256": "4fb0bb6d45a6910aa61bc86a40946e77f2b2ff13ad7cd0c59267e2b6bb5d9732",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/cache/ReferenceDataServiceImpl.java"
+    },
+    {
+      "sha256": "9c352abb37c035c5fd7d7f65bde56e70e6d9669c673d3677281e166e36fdec65",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/cache/LookupCacheKeys.java"
+    },
+    {
+      "sha256": "f9d642b0ba7ce59a0a79a9cecda93b8136c1dc7861fc7ae0fa12c13a002b8bd9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/cache/LookupCache.java"
+    },
+    {
+      "sha256": "16b47a5faacdbeadac0c211d99140398b15a39864e86ad429297a48e7f6c273f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/cache/ReferenceDataService.java"
+    },
+    {
+      "sha256": "d71d523eb2f7232dbf673fde83c539bc9c9ac1a00ed8f9aaf9f17880e981f73c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/cache/RedisLookupCache.java"
+    },
+    {
+      "sha256": "f15fbd6e6210e4a639becb8357fe768e8e1434f241fa242bf1a59b139b6ca4af",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/mapper/PermissionOutboxMapper.java"
+    },
+    {
+      "sha256": "58c12d57b5be78dbbf787dea44cfbd564f0e18c9840cd241553c3b95b3ed2b75",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/service/PermissionOutboxService.java"
+    },
+    {
+      "sha256": "775859bf8b2187d85b8072c803312f81627003fc9bb862266d9bc815cb6e3988",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/exception/MessageSentButDatabaseWriteFailException.java"
+    },
+    {
+      "sha256": "14c7713c80b54bb768d4651cf6c88eb02fd311faaaad9c8946f0604385d2617e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/model/vo/ApiResponse.java"
+    },
+    {
+      "sha256": "862f8ceb62744683e767b3eb5c1adf9ec77ee1f7400035f8007c72b71195f512",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/model/enums/OutboxStatus.java"
+    },
+    {
+      "sha256": "e9ad1a25aa4d1e5c532679fee0d0c1cdbedb1202a4212c0bdeca16670c3ac3d2",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/model/enums/PermissionEventType.java"
+    },
+    {
+      "sha256": "11d94c6deb72f65a48576592a34ed83a447f3fb7f56864a06f38b234e6849bae",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/model/entity/PermissionOutboxEvent.java"
+    },
+    {
+      "sha256": "6cb7e08513b0334736b0e0ce03ec30ce427ed7469b54b35a84b5167db65a75ae",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/shared/service/impl/PermissionOutboxServiceImpl.java"
+    },
+    {
+      "sha256": "3af968b6a3c232b4f5116a0b70c1989e9c62bdb45473b5d8ceb4b7c5a7fc7984",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/controller/WsTicketController.java"
+    },
+    {
+      "sha256": "ff06e0fea94babac46844379c14a8b36d1a767d98bd2f48f99121f2f9439f635",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/controller/InternalDocumentAccessController.java"
+    },
+    {
+      "sha256": "548f58690b0e6bf170c6757546b2de089517c480ab2a7c5db99ec4ca26f00835",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/controller/DocumentController.java"
+    },
+    {
+      "sha256": "7495c7417b7604245660f610327bc45df22beb9e9ba6cb25e31e16d11bafe782",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/handler/DocumentExceptionHandler.java"
+    },
+    {
+      "sha256": "8191d3a6e07dddd86894ad8d9833c9b8cf145117ebc93977952e6887f6349fc7",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/mapper/DocumentMapper.java"
+    },
+    {
+      "sha256": "a3ef310d0021e1a3ccb933ecd8fa996834f832e7015fc588080ebd12b58b3e57",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/RealtimeRouteService.java"
+    },
+    {
+      "sha256": "aad57aad0bfe53b1bd3a7497af75578aa80176cec2cb610f413c3282dbb6e716",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/WsTicketService.java"
+    },
+    {
+      "sha256": "83080afb2fe589b0c89867ac3ffea443fe05bb127560eebeec9da0523812a3b3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/DocumentAccessService.java"
+    },
+    {
+      "sha256": "f3dc4e5181d1cf0002804ec91955991e7077ca4a499e7a76ac68fd42c334fa93",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/DocumentService.java"
+    },
+    {
+      "sha256": "a0d265b70bb792c87258a99f4aa8c33f9fb9553d4262480825d0284e86cc54c0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentNotFoundException.java"
+    },
+    {
+      "sha256": "67a59e8fc7234688eb0e70e5f255a6a75d6e185545a43f4a8de02dbd12631d5c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentTreeBusyException.java"
+    },
+    {
+      "sha256": "9e87b31b914bf611869d43609cfbe6278e930d324df0fda75fe0a9ec8864a3a0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentLockUnavailableException.java"
+    },
+    {
+      "sha256": "001ef4cd63eee18292ecce469e872a9fa1474bea2b5eaa1625450d5918661692",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentAlreadyExistedException.java"
+    },
+    {
+      "sha256": "e5110079c45b3e7f8325be1ae88c29ff1a8e05f4f3537b5e8facb366a2db2daf",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentParentNotFoundException.java"
+    },
+    {
+      "sha256": "e6d09ffa8a11b8f8eef1aaebfcc133cb851326258460cc6e5eb619f8c996f1da",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentParentNotFolderException.java"
+    },
+    {
+      "sha256": "4db087133f5582f73f3351ffbbafcc8756e2c2702a432c08885cbf8620b1161d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentMoveInvalidTargetException.java"
+    },
+    {
+      "sha256": "daaf8fe68e74ac8914a0de81def424cd69ab0df4d081612987d36ab8027461b6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentVersionConflictException.java"
+    },
+    {
+      "sha256": "fa12670f88e1c5832633496383d6e6092a1f7d39d89cf5cb0f725e7faad30581",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/DocumentDeleteLimitExceededException.java"
+    },
+    {
+      "sha256": "ddebee1f141e5cda8e30bf8288aa3712b674a2f4f432a90bf6fd043b6356cabb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/InvalidDocumentRequestException.java"
+    },
+    {
+      "sha256": "882fc7a3af02be1b52c165d1aa2f6931e17363da39f661b29589d362563e786a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/exception/WsTicketUnavailableException.java"
+    },
+    {
+      "sha256": "3c1025a2c2e5c66ba06836e9ffe12373c30b41d50a776fd5b1392ec2e4ea3e9b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/value/RedisPrefix.java"
+    },
+    {
+      "sha256": "20885c852866c35f34505647705a826707afd1aba1d084490af5cebbad1ad3ec",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/dto/DocumentAccessDto.java"
+    },
+    {
+      "sha256": "88c7ead8c6095408978b43038ee6ed9d3d8bbdb1b9c99970cbef134c67209553",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/dto/DocumentCreateDto.java"
+    },
+    {
+      "sha256": "51a17e75e5af3e23e2342157073ea853cff24b2b57afe52a84c21dd5ae9527f0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/dto/DocumentMoveDto.java"
+    },
+    {
+      "sha256": "749d88ccff5a486ccaca07e43a1ab96edc113cfd0690c0333de7fed653584606",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/dto/WsTicketDataDto.java"
+    },
+    {
+      "sha256": "05ddb88ae23feec6989677ff5923c84dabb2ab8baa023d23e8d33e19d5f8f785",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/dto/CreateWsTicketDto.java"
+    },
+    {
+      "sha256": "edef8f307a3a377767a1b2c04f12d1054e7bc7d853f1dd4d03d674281d4299ea",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/dto/DocumentRenameDto.java"
+    },
+    {
+      "sha256": "8ec47d3c684ac033ba50cbf9a81379f3f9af51d27c4cfe1e276fbfc49987eace",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/vo/WsTicketVo.java"
+    },
+    {
+      "sha256": "272f082b1d8fe51229c4f8f0373a2fbe7ee1fc3dce05ef502759450a37248ef5",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/enums/DocumentNodeType.java"
+    },
+    {
+      "sha256": "7b9c0f736198ce64c13b3ca7fef5706d4f933d63780a4641860d30693ededa38",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/entity/DocumentNode.java"
+    },
+    {
+      "sha256": "74ee2cb373f6859d83c0a97a6269580e939cdcf04b614eb8974e63d444043f23",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/WsTicketServiceImpl.java"
+    },
+    {
+      "sha256": "1931fae9eb496d7f5e5905a4fe534d406488f8ca56555e6d68694f2a69cca213",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/RealtimeRouteServiceImpl.java"
+    },
+    {
+      "sha256": "16c465b78a1b5f339300c805f912ae4ca43fe1c5215fb5532ff3ca22cd646318",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/DocumentAccessServiceImpl.java"
+    },
+    {
+      "sha256": "7630df422e378565411ea012717557fe98b21bea186a8a49942c96f4a23379b8",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/DocumentServiceImpl.java"
+    },
+    {
+      "sha256": "039b2b04af57f339c358534e943c3386df96849d16601370a187738da81a34f0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/config/RedisConfig.java"
+    },
+    {
+      "sha256": "c952b584f31740476cc1b0473626741f6a0df5027ada5fb2b72f45305e90ffa6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/config/SecurityConfig.java"
+    },
+    {
+      "sha256": "9a148b911bfcdbf14de3316d438e41a9db17a1316c4009ca1f1130bdeaa78b6f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/config/IdentityConfig.java"
+    },
+    {
+      "sha256": "0308d26c488ea13673f387940d269e62b9c3dd53d59986bde3649f91204cad84",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/controller/RegisterController.java"
+    },
+    {
+      "sha256": "36bbc372a380d30204d1357d936dd51ce7d77d8b2405e96769bf3f073d5fa0b5",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/controller/AuthController.java"
+    },
+    {
+      "sha256": "487d146986c86f254e4c69bdabfff3208999174fc87e2de4c121b50496484220",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/handler/IdentityExceptionHandler.java"
+    },
+    {
+      "sha256": "6fa70d68807a52736142514fdd8b5019e908828ebedbe76b1a516b1776285055",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/mapper/RefreshSessionMapper.java"
+    },
+    {
+      "sha256": "3b276bbbd02adb4793983afb759a35d58e486bb61a0b3c1393d4e0f571227540",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/mapper/RegisterMapper.java"
+    },
+    {
+      "sha256": "85979c9068bebef6641c2f4ede7d3a6419b6987329cf3d7029c4d1e45776a9cb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/mapper/UserMapper.java"
+    },
+    {
+      "sha256": "c6216b8d41656838ed469c0fd183660e0b7f677dcb4f65455f0f46fad74d0e6c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/AccessTokenBlacklistService.java"
+    },
+    {
+      "sha256": "d69322dd22edf2b0d088fd94ad697047fe9d6be5078fea91d49969d4d061c0c3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/JwtService.java"
+    },
+    {
+      "sha256": "5b2e24671ced4ff39473239ee749bc66aeb7accab0f85a0b9eff1db006748a7f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/AccessTokenBlacklistValidator.java"
+    },
+    {
+      "sha256": "ee6e19c47cfc759e23a342fff38fa03bcbaec88e6bd482fef47426bcfcb2da4e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/CredentialService.java"
+    },
+    {
+      "sha256": "00d841637659b6b43e5154e5230e98f9a55699681860f20437c6ca01871567ed",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/RefreshSessionService.java"
+    },
+    {
+      "sha256": "d5eea4e1fe38d7943f19cf81f69ae0034a628814f3b506d6b298640ba793908a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/RegisterService.java"
+    },
+    {
+      "sha256": "039d3bdd6f3502daa7e73f6e5d7b9109caf5fb784366076ee82878f0dfc89039",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/LoginRateLimiter.java"
+    },
+    {
+      "sha256": "9ba6f8c5887025a8dddf32fc80604c2d29365a2bdc75fa013d0bae16281be43a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/exception/EmailAlreadyExistsException.java"
+    },
+    {
+      "sha256": "1ca342bd96dd173ba91fd51d721d9ba7f970faf06cbf58efa4cffa3f2d7368bc",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/exception/LoginRateLimitExceededException.java"
+    },
+    {
+      "sha256": "9697cc078239e27325108dd934e683774c0c1a1dce8eea53accc64e828dba908",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/exception/InvalidCredentialsException.java"
+    },
+    {
+      "sha256": "d09cf78fd3223fd635cc67e7a75fdd738006ef0247b8333b22c8d8026415868c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/exception/RefreshTokenReuseException.java"
+    },
+    {
+      "sha256": "9c23b831ffb21709c1e553023fc95c5208afe6ccdb19ca5ca0ccaba0686ffcf9",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/exception/InvalidRefreshTokenException.java"
+    },
+    {
+      "sha256": "a1d3e48731e0322ebb0ba221c84299b5066347df77daa2ea42a7cfc0e04e1116",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/value/RedisPrefix.java"
+    },
+    {
+      "sha256": "32d39a86e236e6265d83111deb7a88f517a28b3b3c76da345f1b3d373ef311a6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/dto/LoginDto.java"
+    },
+    {
+      "sha256": "4fa30318b71ba4ba177a815a62458e1abebbf99e8df2f9f9d609a81158b9938f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/dto/LoginRequestDto.java"
+    },
+    {
+      "sha256": "5627e9a9a266d16f8f6d788565084a06015c16432b993ecc06bc1f5f2cef1ec3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/dto/RegisterRequestDto.java"
+    },
+    {
+      "sha256": "b27c69a0ea5f72645afe58ce5b7aa193b83fd27751157e55987323c8c2df3618",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/enums/UserStatus.java"
+    },
+    {
+      "sha256": "6cfa5e2ed9cb7e0ead7a645e7e9b82bd442d1fbd5e8fc8c13994d2dbf5ae4a32",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/entity/UserCredential.java"
+    },
+    {
+      "sha256": "ee13b5f36c7381e194463833328b18a56136068766f546b01e9bb57d27bd378e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/entity/RefreshSession.java"
+    },
+    {
+      "sha256": "830d858012f7fcd9971878e2aadf9aef0141bee2a8865939ce23556a740953bb",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/model/entity/User.java"
+    },
+    {
+      "sha256": "013923dd8b3869588f539964e37738faf7a70043c21c94b07ba1ddb61bf38220",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/impl/RegisterServiceImpl.java"
+    },
+    {
+      "sha256": "310e0a4770b74e5472594a1813b52624db305e3a27f98273eeaa2664d8891148",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/service/impl/CredentialServiceImpl.java"
+    },
+    {
+      "sha256": "b7d26701c0f306db6d11203ee5bdae2e9a801421aa832894c9bd60990c12018b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/controller/WorkspaceInvitationController.java"
+    },
+    {
+      "sha256": "fc7ff55696ea420f8a146c5de614daf31184065a8c2a915ba3bed6d696fd044f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/controller/WorkspaceController.java"
+    },
+    {
+      "sha256": "ddbe255b460fd96fdf429e5eb2ae4450688593ad78ee7f9bb448dd9fb42ee17d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/controller/WorkspaceMemberController.java"
+    },
+    {
+      "sha256": "0a4b0886bf89fcfda970d0034e049eeaecb9376baa02669d0bcc6d5a1af78888",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/handler/WorkspaceExceptionHandler.java"
+    },
+    {
+      "sha256": "f6082c9ad143f04fa6a875c0828e21262218fed4bdaae262a10ba2f72b593b71",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/mapper/WorkspaceMapper.java"
+    },
+    {
+      "sha256": "600e71aac73248c3ca5204dc29bfed66f6dd3e8f16bbfad9015b836aad4cfdc0",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/mapper/WorkspaceInvitationMapper.java"
+    },
+    {
+      "sha256": "820a1a7c9a5814f54afbabe73d2d50d09044d37efe992e0ad45067227d50b800",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/mapper/WorkspaceMemberMapper.java"
+    },
+    {
+      "sha256": "c263e635f05011f03c72586b2ec35836514bae81f7350103881efe50b9f7eecd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/service/WorkspaceInvitationService.java"
+    },
+    {
+      "sha256": "98b204080b6d6b700b6b88bb854759d2e978627d75a6adf9b0fe3cee2106a19a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/service/WorkSpaceService.java"
+    },
+    {
+      "sha256": "837fa414973f2674602642f5e2ad423b2547616692cd7d203dd188ebf9c00f68",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/service/WorkspaceMemberService.java"
+    },
+    {
+      "sha256": "e1c602e0e3894f98a000e877ac4b0010b79f6dd79fa59901169157c878958580",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/WorkspaceMemberConflictException.java"
+    },
+    {
+      "sha256": "163c5f0e00641c4a9361607c25d7566e627cac7275b54fbc3c6a1b362ddc2709",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InvalidMemberListRequestException.java"
+    },
+    {
+      "sha256": "1695f8e3f1642220666f97fc755c14329989bbeec652bac346a7f20a883c6d1e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InviteeUnavailableException.java"
+    },
+    {
+      "sha256": "7b0058ba0ffa122045895645eb3ac11ad76789cafaa250889ad4042485930760",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InvitationNotFoundException.java"
+    },
+    {
+      "sha256": "29daa6452719fc563fc9dc142583dd30273e589c49e1801bd7505f4f7104af97",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InvitationConflictException.java"
+    },
+    {
+      "sha256": "8b415caf87a24f3fc5b6a6ba3a00a34b28d555473318fb967f8855b4f1dd5c24",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InvalidMemberRoleException.java"
+    },
+    {
+      "sha256": "4d2c6474e8623f93b8134fd1f6af82a82aa07288b08a89731b7dfc608af77113",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/WorkspaceVersionConflictException.java"
+    },
+    {
+      "sha256": "97d5caa61881925f85fa7d81b4e25e8f63a73396abf1a1f764dcfb9a11a6cc0b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InvalidWorkspaceListRequestException.java"
+    },
+    {
+      "sha256": "63f11364b7c8bca2fcd463ac7f368e504a4c9d34a74d32d3def408507cd2453c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/WorkspaceForbiddenException.java"
+    },
+    {
+      "sha256": "0c5cd47aef013ce70e7111f774788ccc7a139b337f59bfa1e878b13cfe316b01",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/InvitationUnavailableException.java"
+    },
+    {
+      "sha256": "b7fc4ae934eb10eff0ccdcf6bcad4b2d1e3f08ec9161d3f9e884e84feb997c44",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/WorkspaceNotFoundException.java"
+    },
+    {
+      "sha256": "b2ea77c2dfb48cc0a5211aae7158134feab36c3a18d0bf9b68e30c86346526ae",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/exception/WorkspaceMemberNotFoundException.java"
+    },
+    {
+      "sha256": "837cdb540b5d21ef3289553072c3f43b920515d29f19b35952e5503fbd977d99",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/dto/CreateWorkspaceRequestDto.java"
+    },
+    {
+      "sha256": "513d1dc634b8ff7724cebeeb49e49c2e090ceb2094b08fbf4b421074a8c9ed05",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/dto/UpdateMemberRoleRequestDto.java"
+    },
+    {
+      "sha256": "2b303836b30c669cbd574a5aaba4855cebc4087cad308b5b48026bd6a00fce9f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/dto/UpdateWorkspaceRequestDto.java"
+    },
+    {
+      "sha256": "ad055966ab6c84d4a25f3b1b2bc892986a809e91141e67342c05d81d3e799361",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/dto/CreateInvitationRequestDto.java"
+    },
+    {
+      "sha256": "4a296520c1bed2ca9cc94bbd14bf7a6b90b6947d3bb9234f2c1f9f51912261b2",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/enums/WorkspaceMemberStatus.java"
+    },
+    {
+      "sha256": "8861207d4ce74eea36e66ba4a430ac959faf00e086ab0d99e272c1fb3baa9e9d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/enums/WorkspaceInvitationStatus.java"
+    },
+    {
+      "sha256": "168140c51b5676e93d2c079a225f3b4730931f5a9e9c36b77b6677aae0bfdbca",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/entity/WorkspaceInvitation.java"
+    },
+    {
+      "sha256": "0f9e073e04093fbde70acda893a49dd327c624e2c98bedbfca74f6d982d8472f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/entity/Workspace.java"
+    },
+    {
+      "sha256": "b81cb57430c59a82e729400dffdc1cb227a323629610e8162f7aa9d785923044",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/model/entity/WorkspaceMember.java"
+    },
+    {
+      "sha256": "030e508defe23d13b38554de4bebd2fe75b12786b4507b4b7a6996ae503bb190",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/service/impl/WorkSpaceServiceImpl.java"
+    },
+    {
+      "sha256": "5ce1fb62444d7cf4c53a79ae9e5dcd034ac18620936cabd2184682650cca7a2a",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/service/impl/WorkspaceInvitationServiceImpl.java"
+    },
+    {
+      "sha256": "daa60546f99e2d066fc2c5345a57af3b59a827b2caf796b3eff57af5dda4b5ae",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/workspace/service/impl/WorkspaceMemberServiceImpl.java"
+    },
+    {
+      "sha256": "77f079386cb213b5c8dbc60cab6c6082dd3990eb603172b7e6d6e6cad6779d97",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/CoreServiceApplicationTests.java"
+    },
+    {
+      "sha256": "47e22f49b7a27197a37c4b83d0e4f6c6da3041bdedfbe9159a4c499cb0eb3084",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/RedissonLockIntegrationTest.java"
+    },
+    {
+      "sha256": "fd47865e9265a9409d08ad2bb16cb04f40455206588661c31d6f888aa8d66bda",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/RealtimeRouteServiceTest.java"
+    },
+    {
+      "sha256": "dbb5b78f71f9029a7ad5cbd906d520901f5b0156de8bedfdc60c60103e03f4cf",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/WsTicketServiceTest.java"
+    },
+    {
+      "sha256": "964b9fa3a0c657fbee5cf38fe23c5a37d543a3b3f5cfae47a4211cb85974c301",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/InternalDocumentAccessControllerTest.java"
+    },
+    {
+      "sha256": "cb19c9acbbf7567d112130e5a9b87995b4a95e6d63bec4c09c013414d1d76b85",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentControllerTest.java"
+    },
+    {
+      "sha256": "a504ce91c175b31ae64b8e0605c2e6237a6ce38ec034487b2a973ec14525cf20",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentDeleteServiceTest.java"
+    },
+    {
+      "sha256": "7eb3678ba25d79c340c6b9259af97d08e3eb6e43594c84e5977a1433846da961",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentMoveServiceTest.java"
+    },
+    {
+      "sha256": "ca9a71e9cfa2dbeddaaa23a7f8bb20a4527d43ee39a89a560e7730291881dfb4",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentServiceImplTest.java"
+    },
+    {
+      "sha256": "059413dd489670b0173c6cb37aaa365c1a3c12697e6bd09d4682f17998226980",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/WsTicketControllerTest.java"
+    },
+    {
+      "sha256": "0ef14c41015f8a271cf5ae9e92fee2ec1fc939385b559784690bfa30e8b76c76",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentNodeSchemaTest.java"
+    },
+    {
+      "sha256": "e9b4d28a7a50066e963fbc1e9ea129a10dea8bc37e82ac39b12f9a6a678f7241",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentAccessSnapshotIntegrationTest.java"
+    },
+    {
+      "sha256": "6c3f39db059b9c2cb8e5409cadf7cd556b8969016b59ffc2a3c412438ea0ef9b",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/WsTicketRedisTest.java"
+    },
+    {
+      "sha256": "aa17127a0b5900ba8c6dfb0dfbf6c8faa03683b7a0b14116b3e2fa28535170d5",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/config/RocketMqSmokeTest.java"
+    },
+    {
+      "sha256": "a2de05b9ba7baa797d73d2fbcb1aab863c78f6fa54b1783fc7fba77bd5151971",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/config/RedissonConfigTest.java"
+    },
+    {
+      "sha256": "09c95b3c809b85c09caff71d0c306d837ccbf6841b52a611bf776fd9a80b76c1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/config/RedissonContextIntegrationTest.java"
+    },
+    {
+      "sha256": "d4628eb7fa04e689e983ef838d314d6ac5bfb39d2e810fb50c4e8991f66e1f85",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/config/RocketMqConfigTest.java"
+    },
+    {
+      "sha256": "e7f1e5104215391a14f9c7047730c6d75e25b10fd0298f675fcd795268b94d3c",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/mq/PermissionOutboxDispatcherTest.java"
+    },
+    {
+      "sha256": "7106255ab9177b69141f5de7c4bc0b3f52a771832cf8a62719cdc739d31ec493",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/mq/PermissionOutboxPublisherTest.java"
+    },
+    {
+      "sha256": "e909490f5ab9f7868de78372d25e3f0e2a67ac71c282edada95643cc77cceda7",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/cache/LookupCacheFailureTest.java"
+    },
+    {
+      "sha256": "fccc18e1a5690e827b65a7763504acd6ceb3b19e544f0545109c4a6c51e529c1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/cache/ReferenceDataTestSupport.java"
+    },
+    {
+      "sha256": "9ec251cd81b28128b6914495d533ef0c1889fa955717820fafc22d58ddb12499",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/cache/LookupCacheRedisTest.java"
+    },
+    {
+      "sha256": "0ce595f7d35209a6c265754dfb2d12301e8418fc5dae8387c84afa1e4cf0b224",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/cache/ReferenceDataCacheIntegrationTest.java"
+    },
+    {
+      "sha256": "328cc933eb0d9b6125b4939971f2a6bad1ee343d27d73625a3357e6b3db7bd99",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/service/PermissionOutboxClaimIntegrationTest.java"
+    },
+    {
+      "sha256": "bb3b5f9f6eec05781dbbe800fbc679b73f66fb0347927a03e3d64bd63d300952",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/service/PermissionOutboxServiceTest.java"
+    },
+    {
+      "sha256": "1dcd89fd04ba18fd7c2c3e427aecf475ee4d475d8bfca80eeafa020523f192cd",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/model/vo/ApiResponseTest.java"
+    },
+    {
+      "sha256": "f67f1bc66c08b2aa6fef84196e6147e7465e21e38b3b714eb201d15ef5ac1b20",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/identity/service/AccessTokenBlacklistServiceTest.java"
+    },
+    {
+      "sha256": "f06e59cde0a2ec3f682534072fbd4ef1b48889d8360b595b8b102b04564572a1",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/identity/service/RefreshSessionServiceTest.java"
+    },
+    {
+      "sha256": "ed9429ca5b44fd1b345686798d55805a4ce2afab1c792d555bb06103fe2be9ef",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/identity/service/AccessTokenBlacklistValidatorTest.java"
+    },
+    {
+      "sha256": "9952fe3fd5635e55f985724d073e7dc506b312d31ade95217bf27cff0661da82",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/identity/service/JwtServiceTest.java"
+    },
+    {
+      "sha256": "5f4fc80e26cf12fc348a09acf6445dee3f9a667a83e4862d087ffa743cec69d3",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/identity/service/impl/CredentialServiceImplTest.java"
+    },
+    {
+      "sha256": "baf8e0abf6b36a8b1f0999d17cdc93990d10cfc2f66b0c252f89da43ad093edc",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/workspace/service/impl/WorkspaceInvitationServiceImplTest.java"
+    },
+    {
+      "sha256": "0342974cbd42f222146a94ed50fcdea70d7cfa2be470a10f94d0fe3968e2011d",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/workspace/service/impl/WorkspaceMemberServiceImplTest.java"
+    },
+    {
+      "sha256": "deb31153671e449e9941d29bd3b61c3360c8196beca06b4b8a620aea94daec83",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/workspace/service/impl/PermissionOutboxTransactionTest.java"
+    },
+    {
+      "sha256": "e87a46359d77dc16dde7414915a42adf110accc5c8836e209fdb8f0d919821f6",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/workspace/service/impl/WorkSpaceServiceImplTest.java"
+    },
+    {
+      "sha256": "e69a4ec6503711f07f2b16fee9f1501adbc6e3d9f4701d6d70e8b35171119906",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/src/pool.ts"
+    },
+    {
+      "sha256": "98eee6dc5edecea4245e5f317eb96ad8139f0bd0fd6c054f75133d397d84711f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/src/worker.mjs"
+    },
+    {
+      "sha256": "2726a7bc0a269583788a171e9f4a34d73bcbaa2d79a67cce99d941ccb86b1716",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/src/server.ts"
+    },
+    {
+      "sha256": "e69a4ec6503711f07f2b16fee9f1501adbc6e3d9f4701d6d70e8b35171119906",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/src/pool.ts"
+    },
+    {
+      "sha256": "98eee6dc5edecea4245e5f317eb96ad8139f0bd0fd6c054f75133d397d84711f",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/src/worker.mjs"
+    },
+    {
+      "sha256": "2726a7bc0a269583788a171e9f4a34d73bcbaa2d79a67cce99d941ccb86b1716",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/src/server.ts"
+    },
+    {
+      "sha256": "14e45d0e6db3b046f96a8f4d2ffeafea23199e37c893f90d3351a1b96b3a8162",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/pom.xml"
+    },
+    {
+      "sha256": "dc76c63ef03b3be57c9258501dff5ea971e6e711ed9779c43237017c9652dd5e",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/pom.xml"
+    },
+    {
+      "sha256": "484e3108f8677c8c966e9c0159faf3a658f49dd285a2eab4131779c3dbea26ab",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/pom.xml"
+    },
+    {
+      "sha256": "ccb68f85b743403d974a1e44badc10f67928263b8ee196d4b944d060708c0bc2",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/tools/phase.sh"
+    },
+    {
+      "sha256": "8b40a6fb484b793c7b3a55a856728fcc62b54dbb715b39e7a5c6a44e404e57ab",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/tools/run-protected.py"
+    },
+    {
+      "sha256": "6e3961dbdd49f7dcd953a09e83fac6b320429771535aa8d31e2efc8edc3c12dc",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/revalidation-fault-driver.mjs"
+    },
+    {
+      "sha256": "8b40a6fb484b793c7b3a55a856728fcc62b54dbb715b39e7a5c6a44e404e57ab",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/run-revalidation-protected.py"
+    },
+    {
+      "sha256": "286635a8a9a68647ee4e4a16b2869e9432c210a20a06d7d72c914bdd56a78424",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/check-revalidation-slo.mjs"
+    },
+    {
+      "sha256": "7968a3c1d0ab3e58ed457b88eee392e57825ff34e51614e48dd17f3d58f4df16",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/revalidation-integrated-phase.sh"
+    },
+    {
+      "sha256": "ccb68f85b743403d974a1e44badc10f67928263b8ee196d4b944d060708c0bc2",
+      "source": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/scripts/revalidation-offline-phase.sh"
+    }
+  ],
+  "node_modules_link": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/node_modules",
+  "node_modules_resolved": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/yjs-codec/node_modules",
+  "root": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/runs/load-affinity-hot100-100-60/lifecycle/frozen-tools",
+  "version": 1
+}

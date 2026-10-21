@@ -1,0 +1,13 @@
+{
+  "business_source_sha": "ae83da9fa8ce542c4cc3552eea811babd02b266f",
+  "executed_checkout_sha": "995ff1711b10eb5fca5408b3bd78da766d8c5db6",
+  "INTEGRATED_ORIGINAL_HEAPS": "true",
+  "driver": "original",
+  "snapshot_convergence_seconds": 0,
+  "supervised_rss_mib": 4096,
+  "available_floor_mib": 3072,
+  "disk_floor_gib": 10,
+  "same_machine_loopback": true,
+  "core_auth": "controlled fixture; Core routing independently unit-tested",
+  "frozen_manifest": "lifecycle/frozen-tools/sha256-manifest.json"
+}

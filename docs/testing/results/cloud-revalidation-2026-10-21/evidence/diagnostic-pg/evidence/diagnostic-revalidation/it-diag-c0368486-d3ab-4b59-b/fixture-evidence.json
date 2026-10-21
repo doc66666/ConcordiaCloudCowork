@@ -1,0 +1,33 @@
+{
+  "case" : "actualSourceEnforcesReadOnlyAndOverridesLongUrlTimeouts",
+  "scope" : "it-diag-c0368486-d3ab-4b59-b",
+  "startedAt" : "2026-10-21T02:49:35.876176142Z",
+  "purpose" : "Artificial small PostgreSQL diagnostic fixture; not capacity or text validation",
+  "sqlRewritten" : false,
+  "postgresVersion" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "ownershipVerified" : true,
+  "ownerToken" : "it-revalidation-diagnostics",
+  "before" : {
+    "document_state" : "1ae33c2ef08e7e9bcf413974ce5e3de9b35643969e522ca27d430bac8cf6e93a",
+    "document_update" : "cb49e98fd41a012cb19489c9363d598320ecd3a84edfd1285649ffc2bef73427",
+    "document_recovery" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "knownRows" : {
+    "recoveries" : 0,
+    "updates" : 7,
+    "documents" : 2
+  },
+  "serverSettings" : {
+    "lock_timeout" : "500ms",
+    "statement_timeout" : "750ms",
+    "default_transaction_read_only" : "on"
+  },
+  "attemptedFixtureInsertRejectedSqlState" : "25006",
+  "captureWallSeconds" : 0.023107437,
+  "after" : {
+    "document_state" : "1ae33c2ef08e7e9bcf413974ce5e3de9b35643969e522ca27d430bac8cf6e93a",
+    "document_update" : "cb49e98fd41a012cb19489c9363d598320ecd3a84edfd1285649ffc2bef73427",
+    "document_recovery" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "databaseRowsUnchanged" : true
+}

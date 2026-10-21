@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "reason": null,
+  "exit_code": 0,
+  "command_return_code": 0,
+  "elapsed_seconds": 4.026,
+  "peak_tree_rss_bytes": 296996864,
+  "minimum_mem_available_bytes": 9215225856,
+  "minimum_disk_free_bytes": 27301830656,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/runs/codec-typecheck/inner/resources.jsonl",
+  "peer_heartbeat_timeout_seconds": 5
+}

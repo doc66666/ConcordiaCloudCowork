@@ -1,0 +1,36 @@
+{
+  "status" : "OBSERVED",
+  "scope" : "it-diag-9071e19c-761c-4361-b",
+  "startedAt" : "2026-10-21T02:49:36.372729692Z",
+  "budgetSeconds" : 3,
+  "loadCoordinatorStopped" : true,
+  "documents" : [ {
+    "documentId" : 10,
+    "snapshotSeq" : 2,
+    "archivedSeq" : 5,
+    "storedUpdates" : 5,
+    "minSeq" : 1,
+    "maxSeq" : 5,
+    "deleted" : false,
+    "recoveryId" : "0",
+    "status" : "STRUCTURALLY_CONSISTENT",
+    "missingThroughArchived" : 0,
+    "rowsBeyondArchived" : 0,
+    "snapshotLag" : 3,
+    "expectedUpdates" : 8,
+    "clientCountComparison" : "MISMATCH",
+    "clientCountShortfall" : 3
+  } ],
+  "limitations" : [ "Diagnostic only; does not change load or durability verdict", "One SELECT snapshot per document; archive may advance between documents", "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence", "Missing report/receipt evidence is UNKNOWN, not zero accepted updates" ],
+  "loadCases" : [ {
+    "case" : "synthetic-count-fixture",
+    "loadStatus" : "OVERLOADED_OR_INVALID",
+    "totalAcceptedIncludingWarmup" : 10,
+    "sentUpdates" : 10,
+    "receipts" : 10,
+    "countsComplete" : true
+  } ],
+  "receiptEvidence" : "SEE_LOAD_CASES",
+  "finishedAt" : "2026-10-21T02:49:36.418934617Z",
+  "elapsedSeconds" : 0.046247553
+}

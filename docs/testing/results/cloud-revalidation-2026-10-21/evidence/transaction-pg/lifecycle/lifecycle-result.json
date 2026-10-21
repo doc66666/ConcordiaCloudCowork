@@ -1,0 +1,108 @@
+{
+  "status": "PASS",
+  "phase": "transaction-pg",
+  "reason": null,
+  "cleanup_errors": [],
+  "tool_integrity_verified": true,
+  "tool_integrity_error": null,
+  "frozen_tools_manifest_sha256": "9fb4229ad26d05f738c9b798f90c67e1d0cd6672a7e1edb6b16bf192c53b075f",
+  "injected_dependency_exit": null,
+  "expected_fixture_abort_observed": false,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 47890420,
+  "maximum_log_bytes": {
+    "runs/transaction-pg/lifecycle/logs/redis-health.log": 71,
+    "runs/transaction-pg/lifecycle/logs/redis.log": 1102,
+    "runs/transaction-pg/lifecycle/logs/redis-identity.log": 699,
+    "runs/transaction-pg/lifecycle/logs/initdb.log": 1105,
+    "runs/transaction-pg/lifecycle/logs/postgres-health.log": 70,
+    "runs/transaction-pg/lifecycle/logs/postgres.log": 662,
+    "runs/transaction-pg/lifecycle/logs/postgres-identity.log": 122,
+    "runs/transaction-pg/lifecycle/logs/createdb.log": 0,
+    "runs/transaction-pg/lifecycle/logs/postgres-database.log": 25,
+    "runs/transaction-pg/lifecycle/logs/codec.log": 700,
+    "runs/transaction-pg/lifecycle/logs/redis-info-before.log": 7160,
+    "runs/transaction-pg/lifecycle/logs/phase.log": 3332,
+    "runs/transaction-pg/lifecycle/logs/redis-info-after.log": 7168
+  },
+  "elapsed_seconds": 10.674,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 14,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 15,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-health",
+      "pid": 19,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 20,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 21,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 34,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-health",
+      "pid": 35,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 45,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 47,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 49,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 51,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 53,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-before",
+      "pid": 76,
+      "exit_code": 0
+    },
+    {
+      "name": "phase",
+      "pid": 77,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-after",
+      "pid": 177,
+      "exit_code": 0
+    }
+  ]
+}

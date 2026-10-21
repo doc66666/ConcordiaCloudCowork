@@ -1,0 +1,13 @@
+{
+  "runRoot": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/runs",
+  "fileCount": 886,
+  "excludedComponents": [
+    "__pycache__",
+    "data",
+    "node_modules",
+    "sockets",
+    "tmp"
+  ],
+  "symlinksCopied": false,
+  "note": "Per-phase Surefire snapshots and negative-fixture directories may retain prior test artifacts. Count cases by selected class, run log, scope and timestamps, not files across snapshots."
+}

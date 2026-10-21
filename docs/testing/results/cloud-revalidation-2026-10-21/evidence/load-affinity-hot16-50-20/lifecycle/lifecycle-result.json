@@ -1,0 +1,127 @@
+{
+  "status": "PASS",
+  "phase": "load-affinity-hot16-50-20",
+  "reason": null,
+  "cleanup_errors": [],
+  "tool_integrity_verified": true,
+  "tool_integrity_error": null,
+  "frozen_tools_manifest_sha256": "6dc7dffad3cd7ba08e9f234f3b40f76a4b9a877848a52c5dc8a7dc99d4374f7c",
+  "injected_dependency_exit": null,
+  "expected_fixture_abort_observed": false,
+  "owned_leaders_reaped": true,
+  "owned_ports_released": true,
+  "cleanup_scope": "Owned direct-child leaders and ports; outer supervisor must verify the full tree",
+  "maximum_data_and_temp_bytes": 49650227,
+  "maximum_log_bytes": {
+    "repo/backend/services/collaboration-service/target/process-cluster/it-7e2e03f3-c0f7-42/node-b.log": 16445,
+    "repo/backend/services/collaboration-service/target/process-cluster/it-7e2e03f3-c0f7-42/node-a-restarted.log": 5763,
+    "repo/backend/services/collaboration-service/target/process-cluster/it-7e2e03f3-c0f7-42/node-a.log": 3011,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/generator.log": 213,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/node-1.log": 6171,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-4c88d93b-664f-4d/node-0.log": 45063,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/generator.log": 216,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/node-1.log": 6171,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-a9ea3df8-a208-4e/node-0.log": 25461,
+    "repo/backend/services/collaboration-service/target/affinity-failure/it-e70ee162-2525-46/a-restarted.log": 3349,
+    "repo/backend/services/collaboration-service/target/affinity-failure/it-e70ee162-2525-46/a.log": 3010,
+    "repo/backend/services/collaboration-service/target/affinity-failure/it-e70ee162-2525-46/router.log": 176,
+    "repo/backend/services/collaboration-service/target/affinity-failure/it-e70ee162-2525-46/b.log": 3349,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/redis-health.log": 71,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/redis.log": 1102,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/redis-identity.log": 699,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/initdb.log": 1127,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/postgres-health.log": 70,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/postgres.log": 409,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/postgres-identity.log": 133,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/createdb.log": 0,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/postgres-database.log": 25,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/codec.log": 700,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/redis-info-before.log": 7160,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/phase.log": 4316,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-0a872022-316a-44/node-0.log": 6911,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-0a872022-316a-44/node-1.log": 6911,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-0a872022-316a-44/router.log": 176,
+    "repo/backend/services/collaboration-service/target/cluster-load/it-0a872022-316a-44/generator.log": 363,
+    "runs/load-affinity-hot16-50-20/lifecycle/logs/redis-info-after.log": 11873
+  },
+  "elapsed_seconds": 61.569,
+  "children": [
+    {
+      "name": "redis",
+      "pid": 10,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-health",
+      "pid": 11,
+      "exit_code": 1
+    },
+    {
+      "name": "redis-health",
+      "pid": 15,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-identity",
+      "pid": 16,
+      "exit_code": 0
+    },
+    {
+      "name": "initdb",
+      "pid": 17,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres",
+      "pid": 30,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-health",
+      "pid": 31,
+      "exit_code": 2
+    },
+    {
+      "name": "postgres-health",
+      "pid": 41,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-identity",
+      "pid": 43,
+      "exit_code": 0
+    },
+    {
+      "name": "createdb",
+      "pid": 45,
+      "exit_code": 0
+    },
+    {
+      "name": "postgres-database",
+      "pid": 47,
+      "exit_code": 0
+    },
+    {
+      "name": "codec",
+      "pid": 49,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-before",
+      "pid": 71,
+      "exit_code": 0
+    },
+    {
+      "name": "phase",
+      "pid": 72,
+      "exit_code": 0
+    },
+    {
+      "name": "redis-info-after",
+      "pid": 429,
+      "exit_code": 0
+    }
+  ]
+}

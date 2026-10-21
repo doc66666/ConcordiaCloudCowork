@@ -1,0 +1,4046 @@
+{
+  "load-affinity-hot16-50-20": {
+    "load": {
+      "warmupSeconds": 5,
+      "name": "hot16-50",
+      "mixed": false,
+      "documents": 1,
+      "rate": 50,
+      "seconds": 20,
+      "clients": 16,
+      "chars": 32,
+      "status": "PASSED",
+      "startedAt": "2026-10-21T02:53:39.219Z",
+      "generator": {
+        "cpuCores": 0.11046115240470737,
+        "eventLoopUtilization": 0.09946930575916187,
+        "eventLoopDelayP95Ms": 11.001855,
+        "rssMiB": 104.7109375
+      },
+      "verifiedClientDocuments": 16,
+      "totalSentIncludingWarmup": 1250,
+      "totalAcceptedIncludingWarmup": 1250,
+      "elapsedUntilSendingStoppedSeconds": 24.999208725999996,
+      "offeredUpdates": 1000,
+      "sentUpdates": 1000,
+      "receipts": 1000,
+      "notSent": 0,
+      "unacknowledged": 0,
+      "actualMeasuredWindowSeconds": 19.999208725999996,
+      "acceptedWithinWindow": 1000,
+      "drainSeconds": 0.4078865560000013,
+      "unexpectedCloses": 0,
+      "errors": {},
+      "errorExamples": [],
+      "receiptLatencyMs": {
+        "samples": 1000,
+        "p50": 3.775594999999157,
+        "p95": 13.481325999999171,
+        "p99": 85.31142,
+        "max": 195.2909410000011
+      },
+      "crossNodeApplyLatencyMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "remoteApplyLatencyMs": {
+        "samples": 15000,
+        "p50": 12.01978699999745,
+        "p95": 26.371311000000787,
+        "p99": 100.33062299999983,
+        "max": 209.54117900000165
+      },
+      "crossNodeFromScheduleMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "scheduleDelayMs": {
+        "samples": 1000,
+        "p50": -0.20039100000212784,
+        "p95": 1.0075079999987793,
+        "p99": 24.925403000001097,
+        "max": 144.4207230000011
+      },
+      "durableNotificationLatencyMs": {
+        "samples": 1000,
+        "p50": 526.1635969999988,
+        "p95": 997.7381430000005,
+        "p99": 1047.8370730000006,
+        "max": 1104.6803579999996
+      },
+      "minuteWindows": [
+        {
+          "fromSecond": 0,
+          "toSecond": 20,
+          "sent": 1000,
+          "accepted": 1000,
+          "receiptMs": {
+            "samples": 1000,
+            "p50": 3.775594999999157,
+            "p95": 13.481325999999171,
+            "p99": 85.31142,
+            "max": 195.2909410000011
+          },
+          "remoteApplyMs": {
+            "samples": 15000,
+            "p50": 12.01978699999745,
+            "p95": 26.371311000000787,
+            "p99": 100.33062299999983,
+            "max": 209.54117900000165
+          },
+          "durableMs": {
+            "samples": 1000,
+            "p50": 526.1635969999988,
+            "p95": 997.7381430000005,
+            "p99": 1047.8370730000006,
+            "max": 1104.6803579999996
+          },
+          "scheduleDelayMs": {
+            "samples": 1000,
+            "p50": -0.20039100000212784,
+            "p95": 1.0075079999987793,
+            "p99": 24.925403000001097,
+            "max": 144.4207230000011
+          }
+        }
+      ],
+      "verifiedDeliveries": 20000,
+      "metricSampleErrors": 0,
+      "clientApply": {
+        "calls": 20000,
+        "totalMs": 457.36156799992887,
+        "meanMs": 0.022868078399996442
+      },
+      "generatorWholeCaseCpuCores": 0.12957504378861978,
+      "finishedAt": "2026-10-21T02:54:05.691Z",
+      "achievedAcceptedPerSecond": 50.001978263267425
+    },
+    "stages": {
+      "archive_commit": {
+        "count": 161,
+        "totalSeconds": 0.174425059,
+        "buckets": {
+          "0.001": 99,
+          "0.005": 156,
+          "0.02": 161,
+          "0.1": 161,
+          "0.5": 161,
+          "1.0": 161,
+          "2.0": 161
+        },
+        "meanMs": 1.0833854596273291,
+        "p95BucketUpperMs": 5.0,
+        "p99BucketUpperMs": 20.0
+      },
+      "archive_due_delay": {
+        "count": 34,
+        "totalSeconds": 0.886625997,
+        "buckets": {
+          "0.001": 0,
+          "0.005": 1,
+          "0.02": 17,
+          "0.1": 34,
+          "0.5": 34,
+          "1.0": 34,
+          "2.0": 34
+        },
+        "meanMs": 26.077235205882353,
+        "p95BucketUpperMs": 100.0,
+        "p99BucketUpperMs": 100.0
+      },
+      "archive_read": {
+        "count": 83,
+        "totalSeconds": 0.23255769499999998,
+        "buckets": {
+          "0.001": 24,
+          "0.005": 75,
+          "0.02": 82,
+          "0.1": 83,
+          "0.5": 83,
+          "1.0": 83,
+          "2.0": 83
+        },
+        "meanMs": 2.8018999397590356,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      },
+      "archive_transaction": {
+        "count": 161,
+        "totalSeconds": 0.945300788,
+        "buckets": {
+          "0.001": 35,
+          "0.005": 98,
+          "0.02": 156,
+          "0.1": 161,
+          "0.5": 161,
+          "1.0": 161,
+          "2.0": 161
+        },
+        "meanMs": 5.871433465838509,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      },
+      "broadcast_queue": {
+        "count": 20000,
+        "totalSeconds": 5.166278326,
+        "buckets": {
+          "0.001": 19404,
+          "0.005": 19922,
+          "0.02": 19997,
+          "0.1": 19997,
+          "0.5": 20000,
+          "1.0": 20000,
+          "2.0": 20000
+        },
+        "meanMs": 0.2583139163,
+        "p95BucketUpperMs": 1.0,
+        "p99BucketUpperMs": 5.0
+      },
+      "broadcast_write": {
+        "count": 20000,
+        "totalSeconds": 0.572998662,
+        "buckets": {
+          "0.001": 19974,
+          "0.005": 19995,
+          "0.02": 19999,
+          "0.1": 19999,
+          "0.5": 20000,
+          "1.0": 20000,
+          "2.0": 20000
+        },
+        "meanMs": 0.028649933100000004,
+        "p95BucketUpperMs": 1.0,
+        "p99BucketUpperMs": 1.0
+      },
+      "codec_validate": {
+        "count": 1250,
+        "totalSeconds": 2.588097573,
+        "buckets": {
+          "0.001": 353,
+          "0.005": 1185,
+          "0.02": 1239,
+          "0.1": 1250,
+          "0.5": 1250,
+          "1.0": 1250,
+          "2.0": 1250
+        },
+        "meanMs": 2.0704780584,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 20.0
+      },
+      "progress_queue": {
+        "count": 19120,
+        "totalSeconds": 4.720155057,
+        "buckets": {
+          "0.001": 18208,
+          "0.005": 19060,
+          "0.02": 19104,
+          "0.1": 19119,
+          "0.5": 19120,
+          "1.0": 19120,
+          "2.0": 19120
+        },
+        "meanMs": 0.24687003436192467,
+        "p95BucketUpperMs": 1.0,
+        "p99BucketUpperMs": 5.0
+      },
+      "redis_append": {
+        "count": 1250,
+        "totalSeconds": 4.21532153,
+        "buckets": {
+          "0.001": 34,
+          "0.005": 1173,
+          "0.02": 1231,
+          "0.1": 1244,
+          "0.5": 1250,
+          "1.0": 1250,
+          "2.0": 1250
+        },
+        "meanMs": 3.372257224,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      },
+      "watermark_publish_transaction": {
+        "count": 161,
+        "totalSeconds": 0.827542629,
+        "buckets": {
+          "0.001": 44,
+          "0.005": 98,
+          "0.02": 156,
+          "0.1": 161,
+          "0.5": 161,
+          "1.0": 161,
+          "2.0": 161
+        },
+        "meanMs": 5.140016329192546,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      }
+    },
+    "stageAllPositive": true,
+    "cpu": {
+      "process_cpu_usage{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "mean": 0.055174855473482394,
+        "max": 0.2474460839954597
+      },
+      "system_cpu_usage{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "mean": 0.11490756241065139,
+        "max": 0.304635761589404
+      }
+    },
+    "backlogAndRejects": {
+      "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 51
+      },
+      "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 1
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.01\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.05\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"10.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_count{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_sum{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.01\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.05\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"10.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_count{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_sum{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.01\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.05\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"10.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_count{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_sum{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_max{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_max{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_max{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_commit\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_due_delay\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_read\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"archive_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"broadcast_write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"codec_validate\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"progress_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"redis_append\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-0a872022-316a-44\",stage=\"watermark_publish_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\",status=\"pending\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          330,
+          0
+        ],
+        "maxNodeSample": 330
+      },
+      "ccw_document_worker_rejected_total{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\",worker=\"presence\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_worker_rejected_total{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\",worker=\"sync\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_worker_rejected_total{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\",worker=\"write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_write_admission_rejected_total{application=\"collaboration-service\",reason=\"byte_budget\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_write_admission_rejected_total{application=\"collaboration-service\",reason=\"queue_deadline\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-0a872022-316a-44\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 172
+      }
+    },
+    "diagnostic": {
+      "status": "OBSERVED",
+      "scope": "it-0a872022-316a-44",
+      "startedAt": "2026-10-21T02:54:07.973990725Z",
+      "budgetSeconds": 10,
+      "loadCoordinatorStopped": true,
+      "documents": [
+        {
+          "documentId": 10,
+          "snapshotSeq": 1008,
+          "archivedSeq": 1250,
+          "storedUpdates": 1250,
+          "minSeq": 1,
+          "maxSeq": 1250,
+          "deleted": false,
+          "recoveryId": "0",
+          "status": "STRUCTURALLY_CONSISTENT",
+          "missingThroughArchived": 0,
+          "rowsBeyondArchived": 0,
+          "snapshotLag": 242,
+          "expectedUpdates": 1250,
+          "clientCountComparison": "MATCH",
+          "clientCountShortfall": 0
+        }
+      ],
+      "limitations": [
+        "Diagnostic only; does not change load or durability verdict",
+        "One SELECT snapshot per document; archive may advance between documents",
+        "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence",
+        "Missing report/receipt evidence is UNKNOWN, not zero accepted updates"
+      ],
+      "loadCases": [
+        {
+          "case": "hot16-50",
+          "loadStatus": "PASSED",
+          "totalAcceptedIncludingWarmup": 1250,
+          "sentUpdates": 1000,
+          "receipts": 1000
+        }
+      ],
+      "receiptEvidence": "SEE_LOAD_CASES",
+      "finishedAt": "2026-10-21T02:54:07.999612124Z",
+      "elapsedSeconds": 0.025681635
+    },
+    "durableChecks": [
+      {
+        "case": "hot16-50",
+        "verified": true,
+        "updates": 1250,
+        "document": 10
+      }
+    ]
+  },
+  "load-affinity-hot100-100-60": {
+    "load": {
+      "warmupSeconds": 5,
+      "clients": 100,
+      "seconds": 60,
+      "rate": 100,
+      "documents": 1,
+      "mixed": false,
+      "name": "hot100-100",
+      "chars": 32,
+      "status": "PASSED",
+      "startedAt": "2026-10-21T02:54:54.092Z",
+      "generator": {
+        "cpuCores": 0.7514898495553363,
+        "eventLoopUtilization": 0.7132171701285404,
+        "eventLoopDelayP95Ms": 29.376511,
+        "rssMiB": 210.37890625
+      },
+      "verifiedClientDocuments": 100,
+      "totalSentIncludingWarmup": 6500,
+      "totalAcceptedIncludingWarmup": 6500,
+      "elapsedUntilSendingStoppedSeconds": 65.007663454,
+      "offeredUpdates": 6000,
+      "sentUpdates": 6000,
+      "receipts": 6000,
+      "notSent": 0,
+      "unacknowledged": 0,
+      "actualMeasuredWindowSeconds": 60.007663453999996,
+      "acceptedWithinWindow": 6000,
+      "drainSeconds": 1.002395657000001,
+      "unexpectedCloses": 0,
+      "errors": {},
+      "errorExamples": [],
+      "receiptLatencyMs": {
+        "samples": 6000,
+        "p50": 6.539626999998291,
+        "p95": 74.85270500000115,
+        "p99": 165.08283100000335,
+        "max": 412.42594700000336
+      },
+      "crossNodeApplyLatencyMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "remoteApplyLatencyMs": {
+        "samples": 594000,
+        "p50": 18.88300299999537,
+        "p95": 153.57666299999983,
+        "p99": 346.4678290000011,
+        "max": 963.9773829999976
+      },
+      "crossNodeFromScheduleMs": {
+        "samples": 0,
+        "p50": null,
+        "p95": null,
+        "p99": null,
+        "max": null
+      },
+      "scheduleDelayMs": {
+        "samples": 6000,
+        "p50": 1.8636729999998352,
+        "p95": 56.68301899999642,
+        "p99": 145.15968599999906,
+        "max": 333.94411599999876
+      },
+      "durableNotificationLatencyMs": {
+        "samples": 6000,
+        "p50": 551.702446000003,
+        "p95": 1026.8060929999992,
+        "p99": 1163.9832189999997,
+        "max": 1435.096553999996
+      },
+      "minuteWindows": [
+        {
+          "fromSecond": 0,
+          "toSecond": 60,
+          "sent": 6000,
+          "accepted": 6000,
+          "receiptMs": {
+            "samples": 6000,
+            "p50": 6.539626999998291,
+            "p95": 74.85270500000115,
+            "p99": 165.08283100000335,
+            "max": 412.42594700000336
+          },
+          "remoteApplyMs": {
+            "samples": 594000,
+            "p50": 18.88300299999537,
+            "p95": 153.57666299999983,
+            "p99": 346.4678290000011,
+            "max": 963.9773829999976
+          },
+          "durableMs": {
+            "samples": 6000,
+            "p50": 551.702446000003,
+            "p95": 1026.8060929999992,
+            "p99": 1163.9832189999997,
+            "max": 1435.096553999996
+          },
+          "scheduleDelayMs": {
+            "samples": 6000,
+            "p50": 1.8636729999998352,
+            "p95": 56.68301899999642,
+            "p99": 145.15968599999906,
+            "max": 333.94411599999876
+          }
+        }
+      ],
+      "verifiedDeliveries": 650000,
+      "metricSampleErrors": 0,
+      "clientApply": {
+        "calls": 650000,
+        "totalMs": 23976.13073800018,
+        "meanMs": 0.03688635498153874
+      },
+      "generatorWholeCaseCpuCores": 0.7569751674102095,
+      "finishedAt": "2026-10-21T02:56:04.725Z",
+      "achievedAcceptedPerSecond": 99.98722920780632
+    },
+    "stages": {
+      "archive_commit": {
+        "count": 516,
+        "totalSeconds": 0.816750065,
+        "buckets": {
+          "0.001": 272,
+          "0.005": 496,
+          "0.02": 513,
+          "0.1": 516,
+          "0.5": 516,
+          "1.0": 516,
+          "2.0": 516
+        },
+        "meanMs": 1.5828489631782947,
+        "p95BucketUpperMs": 5.0,
+        "p99BucketUpperMs": 20.0
+      },
+      "archive_due_delay": {
+        "count": 84,
+        "totalSeconds": 2.605322999,
+        "buckets": {
+          "0.001": 1,
+          "0.005": 5,
+          "0.02": 38,
+          "0.1": 80,
+          "0.5": 84,
+          "1.0": 84,
+          "2.0": 84
+        },
+        "meanMs": 31.015749988095237,
+        "p95BucketUpperMs": 100.0,
+        "p99BucketUpperMs": 500.0
+      },
+      "archive_read": {
+        "count": 320,
+        "totalSeconds": 0.684420095,
+        "buckets": {
+          "0.001": 141,
+          "0.005": 296,
+          "0.02": 317,
+          "0.1": 320,
+          "0.5": 320,
+          "1.0": 320,
+          "2.0": 320
+        },
+        "meanMs": 2.1388127968750004,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 20.0
+      },
+      "archive_transaction": {
+        "count": 516,
+        "totalSeconds": 3.3886460950000004,
+        "buckets": {
+          "0.001": 115,
+          "0.005": 274,
+          "0.02": 499,
+          "0.1": 516,
+          "0.5": 516,
+          "1.0": 516,
+          "2.0": 516
+        },
+        "meanMs": 6.567143594961241,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      },
+      "broadcast_queue": {
+        "count": 650000,
+        "totalSeconds": 322.047095424,
+        "buckets": {
+          "0.001": 604696,
+          "0.005": 643886,
+          "0.02": 649091,
+          "0.1": 649899,
+          "0.5": 650000,
+          "1.0": 650000,
+          "2.0": 650000
+        },
+        "meanMs": 0.4954570698830769,
+        "p95BucketUpperMs": 5.0,
+        "p99BucketUpperMs": 5.0
+      },
+      "broadcast_write": {
+        "count": 650000,
+        "totalSeconds": 6.051955522,
+        "buckets": {
+          "0.001": 649648,
+          "0.005": 649966,
+          "0.02": 649996,
+          "0.1": 650000,
+          "0.5": 650000,
+          "1.0": 650000,
+          "2.0": 650000
+        },
+        "meanMs": 0.009310700803076923,
+        "p95BucketUpperMs": 1.0,
+        "p99BucketUpperMs": 1.0
+      },
+      "codec_validate": {
+        "count": 6500,
+        "totalSeconds": 12.804822726,
+        "buckets": {
+          "0.001": 3080,
+          "0.005": 6079,
+          "0.02": 6461,
+          "0.1": 6497,
+          "0.5": 6500,
+          "1.0": 6500,
+          "2.0": 6500
+        },
+        "meanMs": 1.969972727076923,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 20.0
+      },
+      "progress_queue": {
+        "count": 357900,
+        "totalSeconds": 148.40508104699998,
+        "buckets": {
+          "0.001": 335264,
+          "0.005": 356105,
+          "0.02": 357743,
+          "0.1": 357900,
+          "0.5": 357900,
+          "1.0": 357900,
+          "2.0": 357900
+        },
+        "meanMs": 0.41465515799664704,
+        "p95BucketUpperMs": 5.0,
+        "p99BucketUpperMs": 5.0
+      },
+      "redis_append": {
+        "count": 6500,
+        "totalSeconds": 22.470387722,
+        "buckets": {
+          "0.001": 295,
+          "0.005": 5518,
+          "0.02": 6409,
+          "0.1": 6499,
+          "0.5": 6500,
+          "1.0": 6500,
+          "2.0": 6500
+        },
+        "meanMs": 3.456982726461539,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      },
+      "watermark_publish_transaction": {
+        "count": 516,
+        "totalSeconds": 3.4214002,
+        "buckets": {
+          "0.001": 133,
+          "0.005": 288,
+          "0.02": 493,
+          "0.1": 514,
+          "0.5": 516,
+          "1.0": 516,
+          "2.0": 516
+        },
+        "meanMs": 6.630620542635659,
+        "p95BucketUpperMs": 20.0,
+        "p99BucketUpperMs": 100.0
+      }
+    },
+    "stageAllPositive": true,
+    "cpu": {
+      "process_cpu_usage{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "mean": 0.0726382933561425,
+        "max": 0.3351648351648352
+      },
+      "system_cpu_usage{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "mean": 0.20514615407913134,
+        "max": 0.4945054945054945
+      }
+    },
+    "backlogAndRejects": {
+      "ccw_document_archive_lag{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 107
+      },
+      "ccw_document_delivery_lag{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 20
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.01\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.05\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"10.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_count{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_sum{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.01\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.05\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"10.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_count{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_sum{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.01\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.05\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"10.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_bucket{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_count{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_sum{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_max{application=\"collaboration-service\",operation=\"append\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_max{application=\"collaboration-service\",operation=\"archive\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_operation_seconds_max{application=\"collaboration-service\",operation=\"sync\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"0.001\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"0.005\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"0.02\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"0.1\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"0.5\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"1.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"2.0\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_bucket{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\",le=\"+Inf\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_count{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_sum{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_commit\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_due_delay\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_read\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"archive_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"broadcast_write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"codec_validate\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"progress_queue\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"redis_append\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_stage_seconds_max{application=\"collaboration-service\",outcome=\"rejected\",scope=\"it-54a7f18b-7ad7-41\",stage=\"watermark_publish_transaction\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_cleanup_pending{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_notifications_pending{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_recovery_tasks{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\",status=\"pending\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_store_snapshot_lag{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          218,
+          26
+        ],
+        "maxNodeSample": 365
+      },
+      "ccw_document_worker_rejected_total{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\",worker=\"presence\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_worker_rejected_total{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\",worker=\"sync\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_worker_rejected_total{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\",worker=\"write\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_write_admission_rejected_total{application=\"collaboration-service\",reason=\"byte_budget\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_write_admission_rejected_total{application=\"collaboration-service\",reason=\"queue_deadline\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 0
+      },
+      "ccw_document_write_pending_bytes{application=\"collaboration-service\",scope=\"it-54a7f18b-7ad7-41\"}": {
+        "firstNodeValues": [
+          0,
+          0
+        ],
+        "lastNodeValues": [
+          0,
+          0
+        ],
+        "maxNodeSample": 1118
+      }
+    },
+    "diagnostic": {
+      "status": "OBSERVED",
+      "scope": "it-54a7f18b-7ad7-41",
+      "startedAt": "2026-10-21T02:56:07.233562013Z",
+      "budgetSeconds": 10,
+      "loadCoordinatorStopped": true,
+      "documents": [
+        {
+          "documentId": 10,
+          "snapshotSeq": 6380,
+          "archivedSeq": 6500,
+          "storedUpdates": 6500,
+          "minSeq": 1,
+          "maxSeq": 6500,
+          "deleted": false,
+          "recoveryId": "0",
+          "status": "STRUCTURALLY_CONSISTENT",
+          "missingThroughArchived": 0,
+          "rowsBeyondArchived": 0,
+          "snapshotLag": 120,
+          "expectedUpdates": 6500,
+          "clientCountComparison": "MATCH",
+          "clientCountShortfall": 0
+        }
+      ],
+      "limitations": [
+        "Diagnostic only; does not change load or durability verdict",
+        "One SELECT snapshot per document; archive may advance between documents",
+        "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence",
+        "Missing report/receipt evidence is UNKNOWN, not zero accepted updates"
+      ],
+      "loadCases": [
+        {
+          "case": "hot100-100",
+          "loadStatus": "PASSED",
+          "totalAcceptedIncludingWarmup": 6500,
+          "sentUpdates": 6000,
+          "receipts": 6000
+        }
+      ],
+      "receiptEvidence": "SEE_LOAD_CASES",
+      "finishedAt": "2026-10-21T02:56:07.277837340Z",
+      "elapsedSeconds": 0.04445019
+    },
+    "durableChecks": [
+      {
+        "document": 10,
+        "updates": 6500,
+        "verified": true,
+        "case": "hot100-100"
+      }
+    ]
+  }
+}

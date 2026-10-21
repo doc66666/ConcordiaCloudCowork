@@ -1,0 +1,18 @@
+{
+  "cases" : [ {
+    "documentChecks" : [ {
+      "id" : 10,
+      "updates" : 5
+    }, {
+      "id" : 20,
+      "updates" : 2
+    } ],
+    "status" : "PASSED",
+    "countsComplete" : true,
+    "receipts" : 7,
+    "totalAcceptedIncludingWarmup" : 7,
+    "name" : "synthetic-count-fixture",
+    "sentUpdates" : 7
+  } ],
+  "syntheticFixture" : true
+}

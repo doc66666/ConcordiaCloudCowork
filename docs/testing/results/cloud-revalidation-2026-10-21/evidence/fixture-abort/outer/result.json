@@ -1,0 +1,15 @@
+{
+  "status": "COMMAND_FAILED",
+  "reason": null,
+  "exit_code": 99,
+  "command_return_code": 99,
+  "elapsed_seconds": 8.031,
+  "peak_tree_rss_bytes": 259604480,
+  "minimum_mem_available_bytes": 9238433792,
+  "minimum_disk_free_bytes": 27209019392,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/runs/fixture-abort/inner/resources.jsonl",
+  "peer_heartbeat_timeout_seconds": 5
+}

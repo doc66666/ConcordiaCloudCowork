@@ -1,0 +1,20 @@
+{
+  "scope": "it-4c88d93b-664f-4d",
+  "fixture": "synthetic-invalid-report-no-updates",
+  "cases": [
+    {
+      "mixed": false,
+      "name": "hot16-50",
+      "warmupSeconds": 0,
+      "clients": 16,
+      "seconds": 5,
+      "rate": 50,
+      "documents": 1,
+      "status": "OVERLOADED_OR_INVALID",
+      "countsComplete": false,
+      "errors": {
+        "EXPECTED_REVALIDATION_INVALID": 1
+      }
+    }
+  ]
+}

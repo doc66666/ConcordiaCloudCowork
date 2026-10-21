@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "method": "sum of last-first success counter per node; includes warmup and drain",
+  "source": "concordia-cloud-revalidation-20261021T023440Z/runs/load-affinity-hot16-50-20/evidence/it-0a872022-316a-44/0-hot16-50-metrics.json",
+  "samples": 27,
+  "success_count_delta": {
+    "archive_commit": 161,
+    "archive_due_delay": 34,
+    "archive_read": 83,
+    "archive_transaction": 161,
+    "broadcast_queue": 20000,
+    "broadcast_write": 20000,
+    "codec_validate": 1250,
+    "progress_queue": 19120,
+    "redis_append": 1250,
+    "watermark_publish_transaction": 161
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "status" : "UNAVAILABLE",
+  "scope" : "it-diag-d58b0b5f-26a6-42bb-a",
+  "startedAt" : "2026-10-21T02:49:36.622504807Z",
+  "budgetSeconds" : 3,
+  "loadCoordinatorStopped" : true,
+  "documents" : [ {
+    "documentId" : 10,
+    "status" : "QUERY_FAILED",
+    "sqlState" : "55P03"
+  } ],
+  "limitations" : [ "Diagnostic only; does not change load or durability verdict", "One SELECT snapshot per document; archive may advance between documents", "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence", "Missing report/receipt evidence is UNKNOWN, not zero accepted updates" ],
+  "loadCases" : [ ],
+  "receiptEvidence" : "UNKNOWN",
+  "errorType" : "PSQLException",
+  "sqlState" : "55P03",
+  "finishedAt" : "2026-10-21T02:49:37.132841477Z",
+  "elapsedSeconds" : 0.510407809
+}

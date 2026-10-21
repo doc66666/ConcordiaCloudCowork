@@ -1,0 +1,20 @@
+{
+  "status" : "OBSERVED",
+  "scope" : "it-4c88d93b-664f-4d",
+  "startedAt" : "2026-10-21T02:51:21.205484899Z",
+  "budgetSeconds" : 10,
+  "loadCoordinatorStopped" : true,
+  "documents" : [ {
+    "documentId" : 10,
+    "status" : "STATE_MISSING"
+  } ],
+  "limitations" : [ "Diagnostic only; does not change load or durability verdict", "One SELECT snapshot per document; archive may advance between documents", "No payload/text validation and no forced archive or snapshot; descendant exit needs outer lifecycle evidence", "Missing report/receipt evidence is UNKNOWN, not zero accepted updates" ],
+  "loadCases" : [ {
+    "case" : "hot16-50",
+    "loadStatus" : "OVERLOADED_OR_INVALID",
+    "countsComplete" : false
+  } ],
+  "receiptEvidence" : "SEE_LOAD_CASES",
+  "finishedAt" : "2026-10-21T02:51:21.237036402Z",
+  "elapsedSeconds" : 0.031623398
+}

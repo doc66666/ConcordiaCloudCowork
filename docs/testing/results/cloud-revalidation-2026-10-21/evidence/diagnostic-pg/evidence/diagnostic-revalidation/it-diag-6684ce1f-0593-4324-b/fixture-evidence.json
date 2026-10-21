@@ -1,0 +1,27 @@
+{
+  "case" : "malformedReportIsPreservedAndMeansUnknownClientCount",
+  "scope" : "it-diag-6684ce1f-0593-4324-b",
+  "startedAt" : "2026-10-21T02:49:36.192653252Z",
+  "purpose" : "Artificial small PostgreSQL diagnostic fixture; not capacity or text validation",
+  "sqlRewritten" : false,
+  "postgresVersion" : "PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "ownershipVerified" : true,
+  "ownerToken" : "it-revalidation-diagnostics",
+  "before" : {
+    "document_state" : "0a701d10dfa3eb67b064231ac555b34d5a42389c68830d64c435f3c88c3e4e59",
+    "document_update" : "803fb593f6affa7ae2dd5cf9b132ba70cfd8c56e63d336c4f0db4f81b7366161",
+    "document_recovery" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "knownRows" : {
+    "recoveries" : 0,
+    "updates" : 7,
+    "documents" : 2
+  },
+  "captureWallSeconds" : 0.017620513,
+  "after" : {
+    "document_state" : "0a701d10dfa3eb67b064231ac555b34d5a42389c68830d64c435f3c88c3e4e59",
+    "document_update" : "803fb593f6affa7ae2dd5cf9b132ba70cfd8c56e63d336c4f0db4f81b7366161",
+    "document_recovery" : "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "databaseRowsUnchanged" : true
+}

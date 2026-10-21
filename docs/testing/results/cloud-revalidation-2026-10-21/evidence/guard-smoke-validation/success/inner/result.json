@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "reason": null,
+  "exit_code": 0,
+  "command_return_code": 0,
+  "elapsed_seconds": 3.058,
+  "peak_tree_rss_bytes": 15859712,
+  "minimum_mem_available_bytes": 9439297536,
+  "minimum_disk_free_bytes": 27389616128,
+  "cleanup_verified": true,
+  "sample_interval_seconds": 1,
+  "hard_memory_limit": false,
+  "peer_heartbeat": "/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/runs/guard-smoke-validation/success/outer/resources.jsonl",
+  "peer_heartbeat_timeout_seconds": 5
+}
