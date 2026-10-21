@@ -6,7 +6,33 @@
 
 根据项目所有者决定，实验路线正式纳入 `backend/development`，不再作为独立候选搁置；保留实验分支与逐步提交历史，`backend/testing` 继续用于后续验收。默认采用软亲和和提示唤醒，跨节点同步始终保留，fixed/spread/纯轮询用于诊断与回退。
 
-**采用设计不等于新版本已经验收。** 2026-10-19 的实验结果只支持其对应版本；本轮快照解耦、真实 Nacos 选路与默认配置尚未编译或运行测试。按用户要求，没有启动 Docker/WSL/Java 服务或执行数据库升级。新默认将在下次启动时生效，当前运行环境没有被改动。
+**验收更新（2026-10-21）：** 业务基线 `aa93985` 已完成云端三阶段验证，报告保留在 `backend/testing-cloud-concurrency` 的 `8df63af`。100 连接/总 100 更新每秒/600 秒、跨节点 32/200/600 和 500/35/60 通过；500/50 无有效通过。客户端/后端同机、受控负载身份、无浏览器渲染，真实 Nacos/MQ 容量和长期内存平台未验证。详见[云端交接](../../../docs/testing/cloud-concurrency-handoff.md)。本轮新增的诊断与计时未本地压测，不把历史成绩自动移用到新改动。
+
+### 验收收尾：失败诊断与分阶段计时（2026-10-21）
+
+`DocumentClusterLoadTest` 在正常结束、无效负载、发压器退出或断言失败的 `finally` 中，先停止发压协调器，再对专用 PG 做有预算的只读诊断，最后清理。输出 `target/cluster-load/<scope>/persistence-diagnostics.json`，独立于仍保留的成功全文验收 `durable-checks.json`。
+
+- 默认预算 10 秒，`-Dload.diagnostic-seconds=0..15`；0 明确标记 DISABLED，不冒充已检查。连接/网络 1 秒、SQL 750ms、锁等待 500ms，不重试、不触发归档/快照、不读正文 bytea。进程被强杀/OOM 时无法保证 finally，必须依赖外层监督器留证，不能延长资源保护期限。
+- 每篇文档同一条 SELECT 返回归档/快照水位、原始更新数量/最小最大序号、已宣布耐久区间的缺口数量、快照滞后、删除与恢复标识。缺少客户端完整证据标 UNKNOWN，不能分摊全局 ACK 数到每篇文档。后台归档仍可能推进，跨文档不是同一时刻。
+- OBSERVED 仅表示诊断执行完成；STRUCTURALLY_CONSISTENT 仅表示计数/水位结构吻合，不是正文校验或容量 PASS。clientCountShortfall 是数量差，不是逐 operation 的丢失鉴定。查询失败、预算耗尽、未初始化和禁用均留显式状态；原负载失败保留，诊断异常不遮盖主异常。
+- Maven 对 FAILED/OVERLOADED_OR_INVALID 也以失败结束；外部正确性、路由、驱动有效性、SLO 门禁仍须执行。无效负载不得继续升档。
+
+新增 `ccw.document.stage` Timer（Prometheus: `ccw_document_stage_seconds_*`），标签仅固定 `stage/outcome`，不带用户或文档 ID，抓取不触发 I/O：
+
+| stage | 计时边界 |
+|---|---|
+| codec_validate / redis_append | 原有追加路径的校验 / Redis 追加调用；不增加 RPC |
+| archive_due_delay | 已有 due 查询中由数据库时钟计算的任务到期滞后；不是单条增量的端到端等待 |
+| archive_read | 读取有界 Redis 待归档批次 |
+| archive_transaction | 原有归档事务开始至提交/失败返回，含读日志、SQL 与提交 |
+| archive_commit | 事务回调成功结束至事务管理器返回，含提交与清理；不是纯 PG 服务端 commit 时间，回滚不计入成功 |
+| watermark_publish_transaction | 归档提交后，原有重新锁行与 Redis 耐久水位发布事务 |
+| broadcast_queue / broadcast_write | 投递到 Channel EventLoop 的等待 / 任务开始到写完成或失败；不是浏览器应用完成 |
+| progress_queue | PROGRESS 通知进入 EventLoop 的等待；不是整个持久化确认延迟 |
+
+总归档计时包含子阶段，不能相加重复计算；未新增逐更新时间戳、每条 SQL、共享状态或缓存。提交失败不增加已归档计数、不发布耐久水位；Redis 发布失败不抹去已经提交的事实。协议、锁、ACK 与快照调度保持不变。
+
+本轮仅编译和离线定向检查：协作 17 项、Core 路由 3 项、Node 工具 40 项通过；没有启动服务、WSL/Docker 或执行负载。新增只读诊断 SQL 的真实依赖验证、指标开销和容量需在后续云端复验，不从 mock 测试推导。
 
 ### 两个持久化进度
 

@@ -1,6 +1,26 @@
 # ConcordiaCloudCowork 云端并发测试交接
 
-将本文全文交给云电脑上的 Dot。目标是在约 8 GiB 内存的 Linux 云机上，验证当前协作架构的正确性和容量，判断下一步瓶颈；不是追求一个忽略失败、发压器瓶颈或数据一致性的漂亮数字。此轮实现尚未本地编译或测试，先验证代码，再逐级加压。
+将本文交给云电脑上的 Dot 时，先读本节当前状态，再选择后续需要补验的范围，不自动重跑全部矩阵。目标是在有资源保护的 Linux 环境中验证正确性和有效容量。本次开发验收收尾不授权启动本地压测。
+
+## 当前结果与代码整理（2026-10-21）
+
+云端业务源码为 `aa93985c918b68183487286a78fee82a4f71925a`。报告及各轮实际测试工具版本保留在 `backend/testing-cloud-concurrency` 的 `8df63afc6f12659b089cb49085fd8c665e707a4b`：
+
+- [阶段一：正确性、故障与 600 秒负载](https://github.com/doc66666/ConcordiaCloudCowork/blob/8df63af/docs/testing/results/cloud-2026-10-20/README.md)：291 项去重正确性检查；100/100/600 affinity、32/200/600 spread 有效通过。
+- [阶段二：500 连接扩档](https://github.com/doc66666/ConcordiaCloudCowork/blob/8df63af/docs/testing/results/cloud-2026-10-20-phase2/README.md)：500/35/60 通过，应用 p95/p99 62/94ms，PG 重构一致；不是 500 人持续高频写。
+- [阶段三：500/50 失败与瓶颈](https://github.com/doc66666/ConcordiaCloudCowork/blob/8df63af/docs/testing/results/cloud-2026-10-21-phase3/README.md)：6 轮均无有效容量通过，模拟客户端 CPU/调度已受限；其中完整 60 秒轮次虽 3000/3000 ACK、500 份文本一致，仍因驱动无效和延迟超线失败，且旧脚本没有独立最终 PG 复核。
+
+格式为连接数/全体更新每秒/秒。测试同机回环、非真实浏览器，负载鉴权为受控替身；真实 Core 单独做了功能验证，不等于全栈压测。长期 RSS 平台、真实 Nacos/MQ 全链路、新增多物理机验证尚未完成，不宣称后端容量上限或优化百分比。
+
+开发分支只移植上述提交的可复用文件：三种进程测试的受限 JVM/可选 Mockito agent、真实 Core 用例、Core 路由 mock 修复、路由原子 ready 与拒绝静默 fallback、负载有效性门禁、分片驱动及离线用例。分片批处理属于测试工具，不改变生产 Yjs/Java 协议。原始日志/CPU profile/云端专用监督与安装脚本留在测试分支；未执行合并整个结果目录、改写历史或强制推送。
+
+本轮新增 `persistence-diagnostics.json` 与 `ccw.document.stage` 分段计时，语义、预算和指标名集中在 [协作服务说明](../../backend/services/collaboration-service/README.md#验收收尾失败诊断与分阶段计时2026-10-21)；发压工具参数与保护边界见 [分片工具说明](../../backend/services/yjs-codec/scripts/sharded/README.md)。不要把旧版本成绩自动视为新增埋点后的成绩。
+
+后续云端执行前须核对当前 checkout 的实际 SHA，以及新增 `LoadPersistenceDiagnostics.java`、`DocumentStageMetricsTest.java`；只检查历史祖先提交不足以证明已包含本轮收尾。任何测试开始前冻结本轮源文件/脚本和哈希，执行过程中不得修改或 pull。旧测试分支已有结果，新的验收使用新的 `backend/testing-*` 分支，不覆盖旧分支。
+
+后续优先验证失败时 PG 不可用/超时/提前退出的留证、计时与提交语义、已有有效档内存趋势，再补多文档及真实 Nacos/MQ。若需要提高 500 连接写入率，应先隔离发压 CPU 并设计跨主机计时；不得放宽全量 Yjs/PG 校验。以下保留原硬保护执行模板，不自动沿用此前另行授权的采样保护或降低内存停止线。
+
+本轮本地轻量检查（不启动服务/数据库/WSL/Docker，不发压）：Java 21 编译及 20 项定向测试通过（协作诊断/计时 17、Core 路由 3）；Node 24.12.0 下 32 项分片/接收批处理离线用例与 8 项报告门禁用例通过，移植脚本语法检查通过。Java 测试用 mock/EmbeddedChannel 检查提交失败不发布、发布失败保留已提交计数、诊断连接/查询失败和中断等；不是实际 PG 故障注入。真实 SQL 超时、Spring 全上下文、多进程负载与生产指标开销留待云端，未把本地轻量检查算作新容量结果。分片 IPC 生命周期 3 项本轮未运行，仍保留云端历史证据。
 
 ## 给 Dot 的任务
 
