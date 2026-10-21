@@ -169,12 +169,14 @@ done
 status=0
 wait "$runner_pid" || status=$?
 systemctl show "$unit.service" -p Result -p MemoryPeak -p ExecMainStatus > "$output/unit-final.txt" || true
-# The load JUnit deliberately records expected overload without failing Maven. Do not treat exit 0
-# as permission to advance the matrix: require this invocation's newly generated report to PASS.
-if [[ $mode == load && $status == 0 && ! -f "$output/ABORTED" ]]; then
-  "$node_bin" --max-old-space-size=128 "$root/backend/services/yjs-codec/scripts/check-cloud-result.mjs" "$module/target/cluster-load" "$output/command.txt" \
-    > "$output/result-check.log" 2>&1 || status=$?
-fi
+# Always retain all load verdicts, including Maven failure or protection abort.
+# JSON output includes correctness, driver, SLO, PG and application cleanup independently.
 [[ ! -f "$output/ABORTED" ]] || status=99
+if [[ $mode == load ]]; then
+  gate_status=0
+  "$node_bin" --max-old-space-size=128 "$root/backend/services/yjs-codec/scripts/check-cloud-result.mjs" "$module/target/cluster-load" "$output/command.txt" \
+    --execution-exit-code "$status" > "$output/acceptance.json" 2> "$output/acceptance.stderr.log" || gate_status=$?
+  if (( status == 0 )); then status=$gate_status; fi
+fi
 echo "Exit=$status. Read $output/command.log and generated target reports."
 exit "$status"

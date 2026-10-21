@@ -126,7 +126,10 @@ class DocumentClusterLoadTest {
             if (snapshotConvergenceSeconds > 0) observeSnapshotConvergence(report, snapshotConvergenceSeconds);
             var durableChecks = new ArrayList<Map<String,Object>>();
             for (var run : report.path("cases")) {
-                if (!"PASSED".equals(run.path("status").asText())) continue;
+                // A slow sharded generator can finish every client text check yet
+                // fail driver validity. Still verify PG, without upgrading that
+                // failed load; the original status assertion below remains.
+                if (!hasCompleteClientEvidence(run)) continue;
                 for (var document : run.has("documentChecks") ? run.path("documentChecks") : run.path("documents")) {
                     long id = document.path("id").asLong(), count = document.path("updates").asLong();
                     var snapshot = fixture.durableSnapshot(id);
@@ -189,6 +192,24 @@ class DocumentClusterLoadTest {
         }
     }
 
+
+    /** Full client evidence can justify PG verification, never a capacity PASS by itself. */
+    static boolean hasCompleteClientEvidence(JsonNode run) {
+        boolean eligible = "PASSED".equals(run.path("status").asText())
+                || ("OVERLOADED_OR_INVALID".equals(run.path("status").asText())
+                    && "PASSED".equals(run.path("clientValidationStatus").asText()));
+        return eligible && run.path("clients").asInt(0) > 0
+                && run.path("verifiedClientDocuments").asInt(-1) == run.path("clients").asInt()
+                && run.path("documentChecks").isArray() && !run.path("documentChecks").isEmpty()
+                && run.path("errors").isObject() && run.path("errors").isEmpty()
+                && run.path("notSent").asInt(-1) == 0
+                && run.path("unacknowledged").asInt(-1) == 0
+                && run.path("unexpectedCloses").asInt(-1) == 0
+                && run.path("sentUpdates").asLong(-1) > 0
+                && run.path("sentUpdates").asLong(-1) == run.path("receipts").asLong(-2)
+                && run.path("totalSentIncludingWarmup").asLong(-1)
+                    == run.path("totalAcceptedIncludingWarmup").asLong(-2);
+    }
 
     /** Optional read-only idle check, outside generator measurements and its delivery/archive drain. */
     private void observeSnapshotConvergence(JsonNode report, int seconds) throws Exception {

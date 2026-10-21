@@ -1,45 +1,53 @@
-// Historical harnesses could measure overload and exit 0. Current Maven also rejects invalid cases,
-// but this independent correctness/driver gate remains mandatory. Never select an older passing run.
+// Always emit one JSON verdict, even on missing/malformed reports or nonzero Maven exit.
+// Usage: node check-cloud-result.mjs REPORT_ROOT MARKER --execution-exit-code N [--expected plan.json]
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-const [directory, marker] = process.argv.slice(2);
-const since = (await stat(marker)).mtimeMs;
-const candidates = [];
-for (const entry of await readdir(directory, { withFileTypes: true })) {
-  if (!entry.isDirectory() || !entry.name.startsWith('it-')) continue;
-  const file = path.join(directory, entry.name, 'report.json');
-  try { if ((await stat(file)).mtimeMs >= since) candidates.push(file); }
-  catch (e) { if (e.code !== 'ENOENT') throw e; }
+import { evaluateAcceptance } from './cloud-acceptance.mjs';
+
+const input = { inputErrors: {} };
+async function json(file, name) {
+  try {
+    if ((await stat(file)).size > 32 * 1024 * 1024) throw new Error('Evidence exceeds 32 MiB read budget');
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch (e) { input.inputErrors[name] = name + ': ' + e.message; return undefined; }
 }
-if (candidates.length !== 1) throw new Error(`Expected one fresh report, found ${candidates.length}`);
-const report = JSON.parse(await readFile(candidates[0], 'utf8'));
-const durable = JSON.parse(await readFile(path.join(path.dirname(candidates[0]), 'durable-checks.json'), 'utf8'));
-const cleanup = JSON.parse(await readFile(path.join(path.dirname(candidates[0]), 'cleanup.json'), 'utf8'));
-if (!cleanup.completed || report.cases.length !== 1) throw new Error('Incomplete cleanup or unexpected case count');
-for (const result of report.cases) {
-  if (['affinity','spread'].includes(report.routing)) {
-    const placements=Object.values(result.placement ?? {});
-    if (!report.router || report.router.routing !== report.routing || !placements.length ||
-        placements.length !== result.documentChecks?.length ||
-        placements.reduce((sum,indices)=>sum+indices.length,0) !== result.clients ||
-        placements.some(indices=>indices.some(index=>!Number.isInteger(index) || index<0 || index>=report.nodes.length) ||
-          (report.routing==='affinity' ? new Set(indices).size!==1 : new Set(indices).size!==report.nodes.length)))
-      throw new Error('Routing evidence missing/mismatched; cannot count requested scenario as passed');
+try {
+  const [directory, marker, ...args] = process.argv.slice(2);
+  if (!directory || !marker || args.length % 2) throw new Error('Require REPORT_ROOT MARKER --execution-exit-code N [--expected plan.json]');
+  const options = new Map();
+  for (let i = 0; i < args.length; i += 2) {
+    if (!['--execution-exit-code', '--expected'].includes(args[i]) || options.has(args[i])) throw new Error('Unknown/duplicate argument');
+    options.set(args[i], args[i + 1]);
   }
-  const expectedDocuments = result.documentChecks?.length ?? 0;
-  const checks = durable.filter(d => d.case === result.name && d.verified);
-  if (result.status !== 'PASSED' || !expectedDocuments || checks.length !== expectedDocuments ||
-      result.verifiedClientDocuments !== result.clients || result.unacknowledged || result.notSent ||
-      result.unexpectedCloses || Object.keys(result.errors ?? {}).length)
-    throw new Error(`Capacity/correctness gate failed: ${result.name}; preserve ${candidates[0]}`);
-  if (!Number.isFinite(result.generator?.eventLoopUtilization) || result.generator.eventLoopUtilization < 0 ||
-      result.generator.eventLoopUtilization > 0.85 || !Number.isFinite(result.scheduleDelayMs?.p95) ||
-      result.scheduleDelayMs.p95 < 0 || result.scheduleDelayMs.p95 > 50 || result.metricSampleErrors !== 0)
-    throw new Error('Driver/metrics limited: do not call this a backend capacity result');
-  if (report.sharding && (report.workerCleanup?.completed !== true || result.workerCleanup?.completed !== true ||
-      result.driverValidity?.passed !== true || result.workerLifecycle?.length !== report.sharding.workers ||
-      new Set(result.workerLifecycle?.map(w=>w.worker)).size !== report.sharding.workers ||
-      result.workerLifecycle.some(w=>w.exited !== true || w.exitCode !== 0 || w.signal !== null)))
-    throw new Error('Incomplete sharded driver validity/worker cleanup evidence');
+  if (options.has('--execution-exit-code')) {
+    const value = options.get('--execution-exit-code');
+    if (!/^\d{1,3}$/.test(value) || Number(value) > 255) throw new Error('Invalid exit code');
+    input.executionExitCode = Number(value);
+  }
+  if (options.has('--expected')) input.expected = await json(options.get('--expected'), 'expected');
+  if (input.expected !== undefined && (!input.expected || typeof input.expected !== 'object' || Array.isArray(input.expected)))
+    throw new Error('Expected scenario must be an object');
+  const since = (await stat(marker)).mtimeMs, candidates = [];
+  // Use the freshly created RUN directory, not report mtime: a new run without a
+  // report must not fall back to an older passing report touched by other tooling.
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !entry.name.startsWith('it-')) continue;
+    const run = path.join(directory, entry.name);
+    if ((await stat(run)).mtimeMs >= since) candidates.push(run);
+  }
+  if (candidates.length !== 1) throw new Error('Expected exactly one fresh run directory, found ' + candidates.length);
+  input.source = path.resolve(candidates[0], 'report.json');
+  input.report = await json(input.source, 'report');
+  input.durable = await json(path.join(candidates[0], 'durable-checks.json'), 'durable');
+  input.cleanup = await json(path.join(candidates[0], 'cleanup.json'), 'cleanup');
+} catch (e) { input.inputErrors.report = e.message; input.report = undefined; }
+let result;
+try { result = evaluateAcceptance(input); }
+catch (e) {
+  result = { schemaVersion: 1, status: 'FAIL', passed: false, report: input.source ?? null,
+    executionExitCode: input.executionExitCode ?? null,
+    checks: { evidence: { status: 'UNKNOWN', reasons: ['Malformed evidence: ' + e.message] } },
+    failedChecks: ['evidence'] };
 }
-console.log(JSON.stringify({ report: candidates[0], passed: true }));
+console.log(JSON.stringify(result, null, 2));
+process.exitCode = result.passed ? 0 : 1;
