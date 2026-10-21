@@ -30,6 +30,7 @@ case "$1" in
  codec-typecheck) cd "$REPO/backend/services/yjs-codec"; exec npm run build;;
  codec-unit) cd "$REPO/backend/services/yjs-codec"; exec node --import tsx --test --test-concurrency=1 test/codec.test.ts;;
  collaboration-compile) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" -DskipTests test-compile;;
+ metrics-unit) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=DocumentMetricsTest test;;
  revalidation-unit) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=LoadPersistenceDiagnosticsTest,DocumentStageMetricsTest test;;
  node-tools) cd "$REPO/backend/services/yjs-codec"; exec node --max-old-space-size=192 --test --test-concurrency=1 scripts/sharded/candidate.test.mjs scripts/sharded/receive-batcher.test.mjs scripts/sharded/lifecycle.test.mjs scripts/cloud-result-gate.test.mjs;;
  collaboration-unit) cd "$REPO/backend/services/collaboration-service"; exec mvn "${mvn_args[@]}" "${test_args[@]}" -Dtest=DocumentReadCoalescingTest,DocumentCatchupSchedulingTest,DocumentWakeupTest,DocumentWriteAdmissionTest,DocumentSyncBatchTest,DocumentOptimizationTest,DocumentProgressTest,DocumentMetricsTest,RealtimeBinaryCodecTest,WsTicketServiceTest,DocumentSessionServiceTest,ConnectionRegistryTest,PermissionEventListenerTest test;;
