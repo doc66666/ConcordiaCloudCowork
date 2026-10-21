@@ -1,0 +1,14 @@
+2026-10-20 19:49:51.192 PDT [34] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-20 19:49:51.192 PDT [34] LOG:  listening on IPv4 address "127.0.0.1", port 15433
+2026-10-20 19:49:51.194 PDT [41] LOG:  database system was shut down at 2026-10-20 19:49:50 PDT
+2026-10-20 19:49:51.197 PDT [34] LOG:  database system is ready to accept connections
+2026-10-20 19:49:58.968 PDT [166] ERROR:  duplicate key value violates unique constraint "ccw_archive_commit_failure_unique"
+2026-10-20 19:49:58.968 PDT [166] DETAIL:  Key (value)=(1) already exists.
+2026-10-20 19:49:58.968 PDT [166] STATEMENT:  COMMIT
+2026-10-20 19:49:59.518 PDT [34] LOG:  received fast shutdown request
+2026-10-20 19:49:59.521 PDT [34] LOG:  aborting any active transactions
+2026-10-20 19:49:59.521 PDT [34] LOG:  background worker "logical replication launcher" (PID 44) exited with exit code 1
+2026-10-20 19:49:59.521 PDT [39] LOG:  shutting down
+2026-10-20 19:49:59.522 PDT [39] LOG:  checkpoint starting: shutdown immediate
+2026-10-20 19:49:59.724 PDT [39] LOG:  checkpoint complete: wrote 940 buffers (5.7%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.188 s, total=0.203 s; sync files=321, longest=0.006 s, average=0.001 s; distance=4308 kB, estimate=4308 kB; lsn=0/1B3B3C8, redo lsn=0/1B3B3C8
+2026-10-20 19:49:59.732 PDT [34] LOG:  database system is shut down

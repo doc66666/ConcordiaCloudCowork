@@ -1,0 +1,49 @@
+COMMENT
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------< com.concordia.cloudcowork:collaboration-service >-----------
+[INFO] Building collaboration-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ collaboration-service ---
+[INFO] Copying 7 resources from src/main/resources to target/classes
+[INFO] Copying 3 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ collaboration-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ collaboration-service ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ collaboration-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ collaboration-service ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.concordia.cloudcowork.collaborationservice.LoadPersistenceDiagnosticsPostgresTest
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-e8db482c-59f6-4e62-b
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-c0368486-d3ab-4b59-b
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-70401fa7-9458-46a2-a
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-11c2b210-ac30-4bfe-a
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-6684ce1f-0593-4324-b
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-9071e19c-761c-4361-b
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-e6459813-a925-4ec9-9
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-d58b0b5f-26a6-42bb-a
+PostgreSQL diagnostic fixture evidence: /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/diagnostic-revalidation/it-diag-98842bed-8e6d-4324-9
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.190 s -- in com.concordia.cloudcowork.collaborationservice.LoadPersistenceDiagnosticsPostgresTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.905 s
+[INFO] Finished at: 2026-10-20T19:49:38-07:00
+[INFO] ------------------------------------------------------------------------

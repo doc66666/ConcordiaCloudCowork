@@ -1,0 +1,132 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-20T19:51:44.541-07:00  INFO 169 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : Starting ProcessCollaborationNode using Java 21.0.12.1 with PID 169 (/workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service/target/test-classes started by agent in /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/collaboration-service)
+2026-10-20T19:51:44.546-07:00  INFO 169 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : The following 1 profile is active: "realtime-dev"
+2026-10-20T19:51:45.948-07:00  INFO 169 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=6bf29168-981c-3bcf-8154-698f8c63e16c
+2026-10-20T19:51:46.374-07:00  INFO 169 --- [collaboration-service] [           main] o.s.c.openfeign.FeignClientFactoryBean   : For 'core-service' URL not provided. Will try picking an instance via load-balancing.
+2026-10-20T19:51:46.771-07:00  INFO 169 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-20T19:51:46.960-07:00  INFO 169 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@5b5f9003
+2026-10-20T19:51:46.962-07:00  INFO 169 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-10-20T19:51:48.576-07:00  WARN 169 --- [collaboration-service] [           main] io.netty.util.internal.MacAddressUtil    : Failed to find a usable hardware address from the network interfaces; using random bytes: cb:c9:c2:73:5c:2b:f2:a9
+Local realtime listener started at /127.0.0.1:46705/realtime (document content enabled=true)
+2026-10-20T19:51:49.223-07:00  WARN 169 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-10-20T19:51:49.289-07:00  INFO 169 --- [collaboration-service] [           main] c.c.c.c.ProcessCollaborationNode         : Started ProcessCollaborationNode in 5.409 seconds (process running for 6.326)
+2026-10-20T19:52:05.553-07:00  WARN 169 --- [collaboration-service] [ocument-archive] c.c.c.c.s.i.DocumentArchiveServiceImpl   : Document 11 archive failed; will retry
+
+java.lang.IllegalStateException: LettuceConnectionFactory is STOPPING
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.assertStarted(LettuceConnectionFactory.java:1461) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getConnection(LettuceConnectionFactory.java:1048) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.fetchConnection(RedisConnectionUtils.java:195) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.doGetConnection(RedisConnectionUtils.java:144) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.getConnection(RedisConnectionUtils.java:105) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:401) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:369) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.markArchived(DocumentUpdateLogServiceImpl.java:210) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$archiveAndPublish$5(DocumentArchiveServiceImpl.java:144) ~[classes/:na]
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.9.jar:7.0.9]
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67) ~[spring-tx-7.0.9.jar:7.0.9]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$archiveAndPublish$6(DocumentArchiveServiceImpl.java:140) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.monitoring.DocumentMetrics.measure(DocumentMetrics.java:92) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveAndPublish(DocumentArchiveServiceImpl.java:139) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveOnce(DocumentArchiveServiceImpl.java:107) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$start$1(DocumentArchiveServiceImpl.java:60) ~[classes/:na]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-10-20T19:52:05.570-07:00  WARN 169 --- [collaboration-service] [esence-worker-2] c.c.c.c.s.i.DocumentPresenceServiceImpl  : Document 10 presence unavailable; reporting unknown presence and retrying
+
+java.lang.IllegalStateException: LettuceConnectionFactory is STOPPING
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.assertStarted(LettuceConnectionFactory.java:1461) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getConnection(LettuceConnectionFactory.java:1048) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.fetchConnection(RedisConnectionUtils.java:195) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.doGetConnection(RedisConnectionUtils.java:144) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.getConnection(RedisConnectionUtils.java:105) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:401) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:369) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:65) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:58) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:514) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.sync(DocumentPresenceServiceImpl.java:124) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.lambda$submit$4(DocumentPresenceServiceImpl.java:115) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-10-20T19:52:05.572-07:00  WARN 169 --- [collaboration-service] [esence-worker-2] c.c.c.c.s.i.DocumentPresenceServiceImpl  : Document 11 presence unavailable; reporting unknown presence and retrying
+
+java.lang.IllegalStateException: LettuceConnectionFactory is STOPPING
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.assertStarted(LettuceConnectionFactory.java:1461) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getConnection(LettuceConnectionFactory.java:1048) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.fetchConnection(RedisConnectionUtils.java:195) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.doGetConnection(RedisConnectionUtils.java:144) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.getConnection(RedisConnectionUtils.java:105) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:401) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:369) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:65) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:58) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:514) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.sync(DocumentPresenceServiceImpl.java:124) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.lambda$submit$4(DocumentPresenceServiceImpl.java:115) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-10-20T19:52:05.573-07:00  WARN 169 --- [collaboration-service] [esence-worker-1] c.c.c.c.s.i.DocumentPresenceServiceImpl  : Document 13 presence unavailable; reporting unknown presence and retrying
+
+java.lang.IllegalStateException: LettuceConnectionFactory is STOPPING
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.assertStarted(LettuceConnectionFactory.java:1461) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getConnection(LettuceConnectionFactory.java:1048) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.fetchConnection(RedisConnectionUtils.java:195) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.doGetConnection(RedisConnectionUtils.java:144) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.getConnection(RedisConnectionUtils.java:105) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:401) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:369) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:65) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:58) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:514) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.sync(DocumentPresenceServiceImpl.java:124) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.lambda$submit$4(DocumentPresenceServiceImpl.java:115) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-10-20T19:52:05.574-07:00  WARN 169 --- [collaboration-service] [esence-worker-2] c.c.c.c.s.i.DocumentPresenceServiceImpl  : Document 12 presence unavailable; reporting unknown presence and retrying
+
+java.lang.IllegalStateException: LettuceConnectionFactory is STOPPING
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.assertStarted(LettuceConnectionFactory.java:1461) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory.getConnection(LettuceConnectionFactory.java:1048) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.fetchConnection(RedisConnectionUtils.java:195) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.doGetConnection(RedisConnectionUtils.java:144) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisConnectionUtils.getConnection(RedisConnectionUtils.java:105) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:401) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:369) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:65) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.script.DefaultScriptExecutor.execute(DefaultScriptExecutor.java:58) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:514) ~[spring-data-redis-4.0.7.jar:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.sync(DocumentPresenceServiceImpl.java:124) ~[classes/:na]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentPresenceServiceImpl.lambda$submit$4(DocumentPresenceServiceImpl.java:115) ~[classes/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-10-20T19:52:05.593-07:00  INFO 169 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown initiated...
+2026-10-20T19:52:05.598-07:00  INFO 169 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Shutdown completed.

@@ -1,0 +1,31 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.concordia.cloudcowork:core-service >---------------
+[INFO] Building core-service 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core-service ---
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO] Copying 8 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 119 source files with javac [debug parameters release 21] to target/classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core-service ---
+[INFO] skip non existing resourceDirectory /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 35 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/config/RocketMqSmokeTest.java: Some input files use or override a deprecated API.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/shared/config/RocketMqSmokeTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentMoveServiceTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /workspace/scratch/3c22ec760083/concordia-cloud-revalidation-20261021T023440Z/repo/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentMoveServiceTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  16.720 s
+[INFO] Finished at: 2026-10-20T19:47:28-07:00
+[INFO] ------------------------------------------------------------------------

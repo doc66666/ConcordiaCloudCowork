@@ -1,0 +1,31 @@
+2026-10-20 19:49:27.330 PDT [119] LOG:  starting PostgreSQL 18.6 on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-10-20 19:49:27.330 PDT [119] LOG:  listening on IPv4 address "127.0.0.1", port 15433
+2026-10-20 19:49:27.333 PDT [126] LOG:  database system was shut down at 2026-10-20 19:49:26 PDT
+2026-10-20 19:49:27.337 PDT [119] LOG:  database system is ready to accept connections
+2026-10-20 19:49:35.968 PDT [255] ERROR:  cannot execute INSERT in a read-only transaction
+2026-10-20 19:49:35.968 PDT [255] STATEMENT:  INSERT INTO collaboration.document_state(scope,document_id) VALUES ($1,999)
+2026-10-20 19:49:37.132 PDT [287] ERROR:  canceling statement due to lock timeout at character 315
+2026-10-20 19:49:37.132 PDT [287] STATEMENT:  SELECT s.snapshot_seq,s.archived_seq,s.deleted,s.recovery_id,
+	       count(u.server_seq) AS stored_count,min(u.server_seq) AS min_seq,max(u.server_seq) AS max_seq,
+	       count(u.server_seq) FILTER (WHERE u.server_seq BETWEEN 1 AND s.archived_seq) AS through_archived
+	FROM collaboration.document_state s LEFT JOIN collaboration.document_update u
+	  ON u.scope=s.scope AND u.document_id=s.document_id
+	WHERE s.scope=$1 AND s.document_id=$2
+	GROUP BY s.snapshot_seq,s.archived_seq,s.deleted,s.recovery_id
+	
+2026-10-20 19:49:38.009 PDT [295] ERROR:  canceling statement due to statement timeout
+2026-10-20 19:49:38.009 PDT [295] STATEMENT:  SELECT s.snapshot_seq,s.archived_seq,s.deleted,s.recovery_id,
+	       count(u.server_seq) AS stored_count,min(u.server_seq) AS min_seq,max(u.server_seq) AS max_seq,
+	       count(u.server_seq) FILTER (WHERE u.server_seq BETWEEN 1 AND s.archived_seq) AS through_archived
+	FROM collaboration.document_state s LEFT JOIN collaboration.document_update u
+	  ON u.scope=s.scope AND u.document_id=s.document_id
+	WHERE s.scope=$1 AND s.document_id=$2
+	GROUP BY s.snapshot_seq,s.archived_seq,s.deleted,s.recovery_id
+	
+2026-10-20 19:49:38.405 PDT [119] LOG:  received fast shutdown request
+2026-10-20 19:49:38.407 PDT [119] LOG:  aborting any active transactions
+2026-10-20 19:49:38.408 PDT [119] LOG:  background worker "logical replication launcher" (PID 129) exited with exit code 1
+2026-10-20 19:49:38.408 PDT [124] LOG:  shutting down
+2026-10-20 19:49:38.409 PDT [124] LOG:  checkpoint starting: shutdown immediate
+2026-10-20 19:49:38.609 PDT [124] LOG:  checkpoint complete: wrote 991 buffers (6.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.011 s, sync=0.185 s, total=0.201 s; sync files=467, longest=0.003 s, average=0.001 s; distance=5739 kB, estimate=5739 kB; lsn=0/1CA0CB0, redo lsn=0/1CA0CB0
+2026-10-20 19:49:38.617 PDT [119] LOG:  database system is shut down

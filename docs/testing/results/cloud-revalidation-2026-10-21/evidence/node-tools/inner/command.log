@@ -1,0 +1,278 @@
+(node:354) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+# (node:363) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: valid original report still passes
+ok 1 - valid original report still passes
+  ---
+  duration_ms: 164.324109
+  type: 'test'
+  ...
+# Subtest: invalid capacity status never passes despite final client equality
+ok 2 - invalid capacity status never passes despite final client equality
+  ---
+  duration_ms: 149.648953
+  type: 'test'
+  ...
+# Subtest: missing ELU cannot silently pass a numerical comparison
+ok 3 - missing ELU cannot silently pass a numerical comparison
+  ---
+  duration_ms: 137.859575
+  type: 'test'
+  ...
+# Subtest: missing scheduling or metric evidence is rejected
+ok 4 - missing scheduling or metric evidence is rejected
+  ---
+  duration_ms: 300.604013
+  type: 'test'
+  ...
+# Subtest: requested affinity cannot silently become spread
+ok 5 - requested affinity cannot silently become spread
+  ---
+  duration_ms: 125.342162
+  type: 'test'
+  ...
+# Subtest: missing PG validation or cleanup is not success
+ok 6 - missing PG validation or cleanup is not success
+  ---
+  duration_ms: 348.148712
+  type: 'test'
+  ...
+# Subtest: complete sharded lifecycle passes
+ok 7 - complete sharded lifecycle passes
+  ---
+  duration_ms: 278.166296
+  type: 'test'
+  ...
+# Subtest: missing or duplicate shard lifecycle cannot pass
+ok 8 - missing or duplicate shard lifecycle cannot pass
+  ---
+  duration_ms: 387.518587
+  type: 'test'
+  ...
+# (node:503) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: external nearest-rank sort is exact across many bounded chunks and ties
+ok 9 - external nearest-rank sort is exact across many bounded chunks and ties
+  ---
+  duration_ms: 9.710981
+  type: 'test'
+  ...
+# Subtest: empty exact series and invalid latency fail closed
+ok 10 - empty exact series and invalid latency fail closed
+  ---
+  duration_ms: 1.029725
+  type: 'test'
+  ...
+# Subtest: global deterministic payloads and real Yjs materialization are shard independent
+ok 11 - global deterministic payloads and real Yjs materialization are shard independent
+  ---
+  duration_ms: 32.241207
+  type: 'test'
+  ...
+# Subtest: frame identity, CRC and payload validation retained
+ok 12 - frame identity, CRC and payload validation retained
+  ---
+  duration_ms: 3.804707
+  type: 'test'
+  ...
+# Subtest: serialized actual placement rejects fallback/mismatched resolver
+ok 13 - serialized actual placement rejects fallback/mismatched resolver
+  ---
+  duration_ms: 0.437525
+  type: 'test'
+  ...
+# Subtest: global merge retains exact measured/warmup/remote/cross/own durable counts
+ok 14 - global merge retains exact measured/warmup/remote/cross/own durable counts
+  ---
+  duration_ms: 9.808268
+  type: 'test'
+  ...
+# Subtest: slowest worker ELU invalidates whole case, never averaged away
+ok 15 - slowest worker ELU invalidates whole case, never averaged away
+  ---
+  duration_ms: 4.964725
+  type: 'test'
+  ...
+# Subtest: missing worker schedule percentile invalidates despite valid merged percentile
+ok 16 - missing worker schedule percentile invalidates despite valid merged percentile
+  ---
+  duration_ms: 4.119151
+  type: 'test'
+  ...
+# Subtest: missing receiver rejects rather than normalizing counts
+ok 17 - missing receiver rejects rather than normalizing counts
+  ---
+  duration_ms: 4.932682
+  type: 'test'
+  ...
+# Subtest: receipt/delivery server sequence mismatch rejects
+ok 18 - receipt/delivery server sequence mismatch rejects
+  ---
+  duration_ms: 3.516201
+  type: 'test'
+  ...
+# Subtest: receive before actual sender timestamp rejects
+ok 19 - receive before actual sender timestamp rejects
+  ---
+  duration_ms: 4.115404
+  type: 'test'
+  ...
+# Subtest: durable must be first covering watermark on own connection
+ok 20 - durable must be first covering watermark on own connection
+  ---
+  duration_ms: 4.032012
+  type: 'test'
+  ...
+# Subtest: multiple documents and uneven four-shard measured slots preserve exact attribution
+ok 21 - multiple documents and uneven four-shard measured slots preserve exact attribution
+  ---
+  duration_ms: 5.734055
+  type: 'test'
+  ...
+# Subtest: sixteen shards preserve uneven global slots
+ok 22 - sixteen shards preserve uneven global slots
+  ---
+  duration_ms: 12.939885
+  type: 'test'
+  ...
+# Subtest: sixteenth worker overload invalidates global result
+ok 23 - sixteenth worker overload invalidates global result
+  ---
+  duration_ms: 14.756945
+  type: 'test'
+  ...
+# (node:511) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two workers share monotonic brackets and exit cleanly after owned shutdown
+ok 24 - two workers share monotonic brackets and exit cleanly after owned shutdown
+  ---
+  duration_ms: 251.900533
+  type: 'test'
+  ...
+# Subtest: lost coordinator IPC exits worker nonzero, no orphan
+ok 25 - lost coordinator IPC exits worker nonzero, no orphan
+  ---
+  duration_ms: 240.321115
+  type: 'test'
+  ...
+# Subtest: initialized failure emits fatal and preserves incomplete raw diagnostics without services
+ok 26 - initialized failure emits fatal and preserves incomplete raw diagnostics without services
+  ---
+  duration_ms: 174.833835
+  type: 'test'
+  ...
+# (node:540) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all payloads and ordered ACKs complete only after outer cleanup
+ok 27 - all payloads and ordered ACKs complete only after outer cleanup
+  ---
+  duration_ms: 5.174408
+  type: 'test'
+  ...
+# Subtest: max eight frames flush immediately without waiting for a ninth or a timer
+ok 28 - max eight frames flush immediately without waiting for a ninth or a timer
+  ---
+  duration_ms: 0.966544
+  type: 'test'
+  ...
+# Subtest: byte cap flushes existing frames and never expands the bounded peer queue
+ok 29 - byte cap flushes existing frames and never expands the bounded peer queue
+  ---
+  duration_ms: 0.709411
+  type: 'test'
+  ...
+# Subtest: pending duplicate identity is rejected before any false completion
+ok 30 - pending duplicate identity is rejected before any false completion
+  ---
+  duration_ms: 0.478288
+  type: 'test'
+  ...
+# Subtest: gaps and committed duplicates invalidate rather than being normalized
+ok 31 - gaps and committed duplicates invalidate rather than being normalized
+  ---
+  duration_ms: 1.546927
+  type: 'test'
+  ...
+# Subtest: worker-wide sequence reservation catches conflicting not-yet-applied receivers
+ok 32 - worker-wide sequence reservation catches conflicting not-yet-applied receivers
+  ---
+  duration_ms: 0.249152
+  type: 'test'
+  ...
+# Subtest: server FIFO is retained even when global slot order differs
+ok 33 - server FIFO is retained even when global slot order differs
+  ---
+  duration_ms: 0.336011
+  type: 'test'
+  ...
+# Subtest: next-turn scheduling yields between bounded peer transactions
+ok 34 - next-turn scheduling yields between bounded peer transactions
+  ---
+  duration_ms: 0.225837
+  type: 'test'
+  ...
+# Subtest: forced peer/all flushes cancel callbacks and preserve local-work ordering
+ok 35 - forced peer/all flushes cancel callbacks and preserve local-work ordering
+  ---
+  duration_ms: 0.374129
+  type: 'test'
+  ...
+# Subtest: failure on second apply never commits or retries the partially mutated document
+ok 36 - failure on second apply never commits or retries the partially mutated document
+  ---
+  duration_ms: 0.530882
+  type: 'test'
+  ...
+# Subtest: outer cleanup failure is terminal and cannot be timed as a successful apply
+ok 37 - outer cleanup failure is terminal and cannot be timed as a successful apply
+  ---
+  duration_ms: 0.244977
+  type: 'test'
+  ...
+# Subtest: close cancels callbacks; even a retained stale callback cannot mutate or ACK
+ok 38 - close cancels callbacks; even a retained stale callback cannot mutate or ACK
+  ---
+  duration_ms: 0.189299
+  type: 'test'
+  ...
+# Subtest: asynchronous and reentrant transactions fail closed
+ok 39 - asynchronous and reentrant transactions fail closed
+  ---
+  duration_ms: 1.40852
+  type: 'test'
+  ...
+# Subtest: closing from transaction or commit prevents later commits and negative queue accounting
+ok 40 - closing from transaction or commit prevents later commits and negative queue accounting
+  ---
+  duration_ms: 0.284827
+  type: 'test'
+  ...
+# Subtest: real Yjs mixed multi-writer histories, sender preapply/echo and relative positions match eager
+ok 41 - real Yjs mixed multi-writer histories, sender preapply/echo and relative positions match eager
+  ---
+  duration_ms: 21.340392
+  type: 'test'
+  ...
+# Subtest: existing exact payload/CRC validation still rejects corruption before admission
+ok 42 - existing exact payload/CRC validation still rejects corruption before admission
+  ---
+  duration_ms: 2.483723
+  type: 'test'
+  ...
+# Subtest: candidate worker wiring keeps latency, frame validation and fail-closed boundaries explicit
+ok 43 - candidate worker wiring keeps latency, frame validation and fail-closed boundaries explicit
+  ---
+  duration_ms: 0.98861
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3593.154431
