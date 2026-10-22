@@ -1,0 +1,89 @@
+{
+  "caseId": 416771294,
+  "sourceFile": "apifox-416771294.json",
+  "sourceSha256": "546b8f3feed6640a1f9532c4d80556a6f213edcb290b90ea3055bdb4d05d1de9",
+  "redaction": "Only result retained; request, environment, account and run configuration excluded",
+  "result": {
+    "stats": {
+      "steps": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {},
+      "scripts": {
+        "total": 3,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "socketRequests": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 2,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseTime": 31,
+      "responseAverage": 31,
+      "responseMin": 31,
+      "responseMax": 31,
+      "responseSd": 0,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1792681525682,
+      "completed": 1792681525876
+    },
+    "transfers": {
+      "responseTotal": 762
+    },
+    "failures": [],
+    "stepTree": [
+      {
+        "ref": "f52ed9bc-c0f7-42a6-b656-785dc2709371",
+        "type": "http"
+      }
+    ],
+    "error": null
+  }
+}

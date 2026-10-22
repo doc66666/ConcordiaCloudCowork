@@ -1,0 +1,66 @@
+{
+  "runId": "3eba9cb49a7b",
+  "startedAt": "2026-10-22T14:54:16.705Z",
+  "scope": "real-core-rust-postgres-redis; no browser or load test",
+  "cases": [
+    {
+      "name": "real registration/login and JWT issuer",
+      "status": "passed",
+      "elapsedMs": 3714
+    },
+    {
+      "name": "unique direct chat, durable text, retry dedupe, private authorization",
+      "status": "passed",
+      "elapsedMs": 974
+    },
+    {
+      "name": "forged/expired tokens and internal service boundary",
+      "status": "passed",
+      "elapsedMs": 48
+    },
+    {
+      "name": "invitation outbox -> card -> accept -> group access",
+      "status": "passed",
+      "elapsedMs": 3968
+    },
+    {
+      "name": "duplicate event delivery does not duplicate cards",
+      "status": "passed",
+      "elapsedMs": 1516
+    },
+    {
+      "name": "decline, expiry, revocation and business rejection",
+      "status": "passed",
+      "elapsedMs": 940
+    },
+    {
+      "name": "membership removal blocks subsequent group reads and writes",
+      "status": "passed",
+      "elapsedMs": 55
+    },
+    {
+      "name": "Chat outage persists pending delivery, restart recovers once and preserves history",
+      "status": "passed",
+      "elapsedMs": 9326
+    },
+    {
+      "name": "logout blacklists the real bearer for Chat and invalidates refresh cookie",
+      "status": "passed",
+      "elapsedMs": 32
+    },
+    {
+      "name": "existing Apifox authentication/health regression (4 cases)",
+      "status": "passed",
+      "elapsedMs": 15452
+    },
+    {
+      "name": "Core outage fails closed instead of bypassing authorization",
+      "status": "passed",
+      "elapsedMs": 2045
+    }
+  ],
+  "status": "passed",
+  "cleanupErrors": [],
+  "finishedAt": "2026-10-22T14:55:14.075Z",
+  "httpRequests": 73
+}

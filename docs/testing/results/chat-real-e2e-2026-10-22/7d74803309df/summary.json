@@ -1,0 +1,338 @@
+{
+  "runId": "7d74803309df",
+  "startedAt": "2026-10-22T15:04:31.579Z",
+  "scope": "real-core-rust-postgres-redis; no browser or load test",
+  "cases": [
+    {
+      "name": "real registration/login and JWT issuer",
+      "status": "passed",
+      "elapsedMs": 3438
+    },
+    {
+      "name": "unique direct chat, durable text, retry dedupe, private authorization",
+      "status": "passed",
+      "elapsedMs": 1777
+    },
+    {
+      "name": "forged/expired tokens and internal service boundary",
+      "status": "passed",
+      "elapsedMs": 48
+    },
+    {
+      "name": "invitation outbox -> card -> accept -> group access",
+      "status": "passed",
+      "elapsedMs": 5717
+    },
+    {
+      "name": "duplicate event delivery does not duplicate cards",
+      "status": "passed",
+      "elapsedMs": 2050
+    },
+    {
+      "name": "decline, expiry, revocation and business rejection",
+      "status": "passed",
+      "elapsedMs": 1755
+    },
+    {
+      "name": "membership removal blocks subsequent group reads and writes",
+      "status": "passed",
+      "elapsedMs": 214
+    },
+    {
+      "name": "Chat outage persists pending delivery, restart recovers once and preserves history",
+      "status": "passed",
+      "elapsedMs": 9887
+    },
+    {
+      "name": "logout blacklists the real bearer for Chat and invalidates refresh cookie",
+      "status": "passed",
+      "elapsedMs": 70
+    },
+    {
+      "name": "existing Apifox authentication/health regression (4 cases)",
+      "status": "passed",
+      "elapsedMs": 17364
+    },
+    {
+      "name": "Core outage fails closed instead of bypassing authorization",
+      "status": "passed",
+      "elapsedMs": 2064
+    }
+  ],
+  "source": {
+    "commit": "d928046fcedaf6188fefc9d50fa2adb39db1e3ae",
+    "workingTree": ""
+  },
+  "artifacts": [
+    {
+      "file": "backend/services/core-service/target/core-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "f20de3cbc1430b015eb6065e537915d3c53798256764b1c8049bc2876d2efbf3"
+    },
+    {
+      "file": "backend/services/chat-service/target/debug/chat-service.exe",
+      "sha256": "6761dd02109ba9d4802499f567e83f957d250e9f8a4a2d2c75c6a365cf84e394"
+    }
+  ],
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.12.0",
+    "wslDistro": "FedoraLinux-43",
+    "coreHeapMiB": 320,
+    "coreDirectMemoryMiB": 96,
+    "redisContainerMiB": 96,
+    "corePort": 8080,
+    "chatPort": 8092,
+    "redisPort": 16381,
+    "nacosEnabled": false,
+    "rocketMqEnabled": false
+  },
+  "skipped": [],
+  "apifox": [
+    {
+      "caseId": 416771236,
+      "exitCode": 0,
+      "stats": {
+        "steps": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "iterations": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "items": {},
+        "scripts": {
+          "total": 3,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "requests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "socketRequests": {
+          "total": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "tests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "assertions": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "testScripts": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequestScripts": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        }
+      },
+      "failures": [],
+      "error": null
+    },
+    {
+      "caseId": 416771258,
+      "exitCode": 0,
+      "stats": {
+        "steps": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "iterations": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "items": {},
+        "scripts": {
+          "total": 3,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "requests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "socketRequests": {
+          "total": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "tests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "assertions": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "testScripts": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequestScripts": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        }
+      },
+      "failures": [],
+      "error": null
+    },
+    {
+      "caseId": 416771272,
+      "exitCode": 0,
+      "stats": {
+        "steps": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "iterations": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "items": {},
+        "scripts": {
+          "total": 3,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "requests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "socketRequests": {
+          "total": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "tests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "assertions": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "testScripts": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequestScripts": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        }
+      },
+      "failures": [],
+      "error": null
+    },
+    {
+      "caseId": 416771294,
+      "exitCode": 0,
+      "stats": {
+        "steps": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0
+        },
+        "iterations": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "items": {},
+        "scripts": {
+          "total": 3,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "requests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "socketRequests": {
+          "total": 0,
+          "pending": 0,
+          "failed": 0
+        },
+        "tests": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        },
+        "assertions": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "testScripts": {
+          "total": 2,
+          "pending": 0,
+          "failed": 0
+        },
+        "prerequestScripts": {
+          "total": 1,
+          "pending": 0,
+          "failed": 0
+        }
+      },
+      "failures": [],
+      "error": null
+    }
+  ],
+  "status": "passed",
+  "cleanupErrors": [],
+  "cleanupVerification": {
+    "databasesAbsent": true,
+    "redisContainerAbsent": true,
+    "ownedServicesStopped": true
+  },
+  "finishedAt": "2026-10-22T15:05:37.550Z",
+  "httpRequests": 71
+}

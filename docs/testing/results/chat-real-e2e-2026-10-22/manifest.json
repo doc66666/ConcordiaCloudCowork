@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "scope": "Bounded real chat integration; no browser or load test",
+  "baseline": "a2f237ed2529e95c11da80c061b20bcb7fe91de3",
+  "testedCommit": "d928046fcedaf6188fefc9d50fa2adb39db1e3ae",
+  "resultBranch": "backend/testing-chat-e2e-20261022",
+  "runs": [
+    {
+      "runId": "fd4eecef9a4d",
+      "exitCode": 1,
+      "status": "failed",
+      "source": "uncommitted working tree based on baseline",
+      "reason": "Windows signal exit misclassified by harness"
+    },
+    {
+      "runId": "3eba9cb49a7b",
+      "exitCode": 0,
+      "status": "passed",
+      "source": "uncommitted working tree based on baseline"
+    },
+    {
+      "runId": "7d74803309df",
+      "exitCode": 0,
+      "status": "passed",
+      "source": "d928046fcedaf6188fefc9d50fa2adb39db1e3ae",
+      "workingTreeClean": true
+    }
+  ],
+  "postRunObservations": {
+    "ports8080_8092_16381": "no listeners",
+    "wslFedoraLinux43": "Stopped; same as initial state"
+  },
+  "sourceEvidence": [
+    {
+      "file": "fd4eecef9a4d/summary.json",
+      "sourceFile": "summary.json",
+      "sourceSha256": "b51fd5c6df69eb5754f100cbb0f636bd87e5b198b5e56fb9385cf550b36b1729",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771236.result.json",
+      "sourceFile": "apifox-416771236.json",
+      "sourceSha256": "e62626f3bc2bffb5479c256865e53978949039e58fae3461a9455faef55076ea",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771258.result.json",
+      "sourceFile": "apifox-416771258.json",
+      "sourceSha256": "759f757c9d245493662fe7d92d7d391bb809540dcdb3d7ad0dd8380d86377f8d",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771272.result.json",
+      "sourceFile": "apifox-416771272.json",
+      "sourceSha256": "5f76f6e064a3e5eb1c5c8c7eaf7381b3625e882263af70c096c40861ad44ab18",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771294.result.json",
+      "sourceFile": "apifox-416771294.json",
+      "sourceSha256": "9de7aaaaca2a6b15cdc288e1ee7d92a38050e578a303179f260ce3fb9168de25",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "3eba9cb49a7b/chat-13212.txt",
+      "sourceFile": "chat-13212.log",
+      "sourceSha256": "40cc7c699859f3719aa7c8530e7f42188fe4fb8c6bef8fd88804dd03885bb939",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "3eba9cb49a7b/chat-15136.txt",
+      "sourceFile": "chat-15136.log",
+      "sourceSha256": "37d60ab41436d6c877214de3109e96e752bd5f337cb514c8817bb9e673299a74",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "3eba9cb49a7b/core-8940.txt",
+      "sourceFile": "core-8940.log",
+      "sourceSha256": "2ef0cddb1dce247f8c5802048cf694b5d79224c8402b091a6ab02d734ea9b2dd",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "3eba9cb49a7b/summary.json",
+      "sourceFile": "summary.json",
+      "sourceSha256": "24a0f6339a8f09823a4a16c50966e92c247980d49d372411cd1428f5bbe54c85",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "7d74803309df/apifox-416771236.result.json",
+      "sourceFile": "apifox-416771236.json",
+      "sourceSha256": "fc6bc4b4e74ddc66ff662baae38723ecd15a5bd3ec89ae414e0644dcc3244d14",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "7d74803309df/apifox-416771258.result.json",
+      "sourceFile": "apifox-416771258.json",
+      "sourceSha256": "055b964153c2bc6a72732b0448fc30782e6c57781dc77b6d3ae06a4a7fbfc422",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "7d74803309df/apifox-416771272.result.json",
+      "sourceFile": "apifox-416771272.json",
+      "sourceSha256": "caa53cd1244f878eaf2ff2696e3c5f763f35da53869ba1cfcad6695fa2d305c5",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "7d74803309df/apifox-416771294.result.json",
+      "sourceFile": "apifox-416771294.json",
+      "sourceSha256": "546b8f3feed6640a1f9532c4d80556a6f213edcb290b90ea3055bdb4d05d1de9",
+      "transformation": "result-only projection; LF JSON"
+    },
+    {
+      "file": "7d74803309df/chat-31932.txt",
+      "sourceFile": "chat-31932.log",
+      "sourceSha256": "b72357584ba2c4e2de2e1944c40914402fb3da9443c1d797b0a02786b6cb9960",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "7d74803309df/chat-38256.txt",
+      "sourceFile": "chat-38256.log",
+      "sourceSha256": "3014bb7cf2885530206592fb2dec233c3604eb8c16e68b372e0cf5eb0f8fc4a7",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "7d74803309df/core-33444.txt",
+      "sourceFile": "core-33444.log",
+      "sourceSha256": "f342cf1a3b7ddc19b83d8252755e2e54db3d6105527aa7ebe0b733a7bacad86a",
+      "transformation": "LF normalization"
+    },
+    {
+      "file": "7d74803309df/summary.json",
+      "sourceFile": "summary.json",
+      "sourceSha256": "059d46081adaaf4e554913e5aeed4528bd2b0699cf87b69959d5bc889106ac5c",
+      "transformation": "LF normalization"
+    }
+  ],
+  "archiveFiles": [
+    {
+      "file": ".gitattributes",
+      "bytes": 18,
+      "sha256": "667b93be6ede617192a0c6ac9e3664b1727402239531277b6cd47b53e73a6535"
+    },
+    {
+      "file": "README.md",
+      "bytes": 5395,
+      "sha256": "62bb958053cac63d7121a70cb98751ec0e093ac8f3ebc37b5d7e04b84c60b96a"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771236.result.json",
+      "bytes": 1848,
+      "sha256": "a2e229dc1bbe0f3f310f0a174ca56849c8b0d6a00b3713eec3c6cc3071f6a809"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771258.result.json",
+      "bytes": 1848,
+      "sha256": "a10596abe511d1867c7e03a41e04c4efb7d7163323d3552e8210b9b9b44e12c6"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771272.result.json",
+      "bytes": 1849,
+      "sha256": "030050237d3ed09ce1ccdaeb1a026531d2e102be37f5b47dfb2e715e4643b84f"
+    },
+    {
+      "file": "3eba9cb49a7b/apifox-416771294.result.json",
+      "bytes": 1849,
+      "sha256": "59ce3eb05b29c88406b4c1e62d184e3b0698bf1929efa56a09a57c0bac4c16f7"
+    },
+    {
+      "file": "3eba9cb49a7b/chat-13212.txt",
+      "bytes": 113,
+      "sha256": "40cc7c699859f3719aa7c8530e7f42188fe4fb8c6bef8fd88804dd03885bb939"
+    },
+    {
+      "file": "3eba9cb49a7b/chat-15136.txt",
+      "bytes": 113,
+      "sha256": "37d60ab41436d6c877214de3109e96e752bd5f337cb514c8817bb9e673299a74"
+    },
+    {
+      "file": "3eba9cb49a7b/core-8940.txt",
+      "bytes": 6382,
+      "sha256": "cb16e95f896a929041ca3f3e3cbc3e46d9ab909ea78e540e16cdb601346d0d39"
+    },
+    {
+      "file": "3eba9cb49a7b/summary.json",
+      "bytes": 1793,
+      "sha256": "24a0f6339a8f09823a4a16c50966e92c247980d49d372411cd1428f5bbe54c85"
+    },
+    {
+      "file": "7d74803309df/apifox-416771236.result.json",
+      "bytes": 1852,
+      "sha256": "103189f79d36ea576c5fad17c22e5173bd142ddd55bcb528b78ac4cbf7c71843"
+    },
+    {
+      "file": "7d74803309df/apifox-416771258.result.json",
+      "bytes": 1848,
+      "sha256": "77001ade38647e810b174c6d6ed0ad2f1df24b3aa2e9b33265f7fcf29dc428db"
+    },
+    {
+      "file": "7d74803309df/apifox-416771272.result.json",
+      "bytes": 1849,
+      "sha256": "cf9c396da717911d2da46017521b4fd99431c1e84b2584f7791c266dd2426be4"
+    },
+    {
+      "file": "7d74803309df/apifox-416771294.result.json",
+      "bytes": 1849,
+      "sha256": "d3eec138c873ebd7c46783056171a72557c1526bfeb93f3a545e9014a465ef99"
+    },
+    {
+      "file": "7d74803309df/chat-31932.txt",
+      "bytes": 113,
+      "sha256": "b72357584ba2c4e2de2e1944c40914402fb3da9443c1d797b0a02786b6cb9960"
+    },
+    {
+      "file": "7d74803309df/chat-38256.txt",
+      "bytes": 113,
+      "sha256": "3014bb7cf2885530206592fb2dec233c3604eb8c16e68b372e0cf5eb0f8fc4a7"
+    },
+    {
+      "file": "7d74803309df/core-33444.txt",
+      "bytes": 6416,
+      "sha256": "5e1e1a902bdc363879387100370ffb9766782dbfc7500a1ce193e9a9fca0f9b8"
+    },
+    {
+      "file": "7d74803309df/summary.json",
+      "bytes": 7473,
+      "sha256": "059d46081adaaf4e554913e5aeed4528bd2b0699cf87b69959d5bc889106ac5c"
+    },
+    {
+      "file": "fd4eecef9a4d/summary.json",
+      "bytes": 1457,
+      "sha256": "b51fd5c6df69eb5754f100cbb0f636bd87e5b198b5e56fb9385cf550b36b1729"
+    }
+  ]
+}
