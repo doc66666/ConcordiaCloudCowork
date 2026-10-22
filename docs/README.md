@@ -1,14 +1,14 @@
 # ConcordiaCloudCowork 开发文档索引
 
-> 状态：执行基线，2026-10-20 接纳软亲和路线
+> 状态：执行基线；2026-10-22 完成测试记录与开发入口整理
 >
-> 当前阶段：实时协作架构整合；新版本待外部环境验收
+> 当前阶段：软亲和路线固定范围云端对照已通过，继续功能开发
 >
 > 更新规则：代码、接口和数据结构发生变化时，同一提交必须更新对应文档
 
 当前正式设计请先读 [总体架构](03-architecture.md)，具体升级与配置看 [collaboration-service README](../backend/services/collaboration-service/README.md)。早期调研中的严格 Single Writer、owner epoch 和逐更新 SQL 写入等设想已经被本次决策替代，不再是当前开发要求。历史路线图与启动教学保留供回顾。
 
-下一次外部验收使用 [8 GiB 云端并发测试交接 prompt](testing/cloud-concurrency-handoff.md)：包含环境准备、受限容器、资源保护脚本和分级测试要求。本地不启动服务或压测。
+继续开发使用 `backend/development`。所有已提交的成功、失败与跳过记录统一从[测试记录索引](testing/README.md)进入，保留原测试分支并用归档标签固定提交。[云端交接文档](testing/cloud-concurrency-handoff.md)现为已完成任务的历史执行说明，不是新任务；当前不追加压测，也不在本地启动服务。
 
 ## 建议阅读顺序
 
@@ -59,4 +59,4 @@
 - `Verified`：还经过集成、故障或性能验证。
 - `Deprecated`：只为迁移保留，不得新增依赖。
 
-总体架构为 Accepted 决策；2026-10-20 新代码为已实现待验收，不标为 Verified。历史报告只证明各自注明的源码版本。
+总体架构为 Accepted 决策；具体场景按[测试记录索引](testing/README.md)中的源码版本与报告标记 Verified。最新六轮对照通过不代表整个生产系统、所有负载档位或长期稳定性已经验收；历史报告只证明各自注明的源码版本。

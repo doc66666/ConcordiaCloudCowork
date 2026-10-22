@@ -6,9 +6,11 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 2026-10-20 架构更新：文档软亲和实验路线正式接纳到日常开发主干 `backend/development`，采用 **Core/Nacos 软亲和选路 + 跨节点共享 Redis 日志 + 提示唤醒/轮询兜底 + PostgreSQL 增量耐久与周期快照分离**。默认 `REALTIME_ROUTING_MODE=soft-affinity`、`DOCUMENT_WAKEUP_ENABLED=true`；无需 Nacos 的单节点调试可显式设置 `REALTIME_ROUTING_MODE=fixed`。不做严格文档单主、强迁已有连接或一台 Java 配一台 PG。
 
-2026-10-21 验收更新：云端以 `aa93985` 业务基线完成三阶段测试，证据保留在 `backend/testing-cloud-concurrency`（报告提交 `8df63af`），旧实验与分支历史不改写。已验证 100 连接/总 100 更新每秒/600 秒、32 连接跨节点/总 200 更新每秒/600 秒，以及 500 连接/总 35 更新每秒/60 秒；500/50 档无有效通过，不能宣称 500 人高频编辑或长期内存稳定。详见[云端验收与后续交接](docs/testing/cloud-concurrency-handoff.md)。
+2026-10-22 验收收尾：最新原驱动/两分片对照六轮全部通过，正式档固定 100 连接/全体合计 100 更新每秒/60 秒；客户端与 PG 全文一致。当前固定范围验收完成，可以继续功能开发，不再默认追加压测。这不是生产容量上限或长期内存稳定结论；早期 500/50 失败等记录仍完整保留。各批次源码、结论和原始报告统一见[测试记录索引](docs/testing/README.md)。
 
-本轮验收收尾纳入可复用测试工具，新增失败后的只读 PG 诊断和分阶段计时；没有在本地启动压测、服务或升级数据库。当前决策及边界以[总体架构](docs/03-architecture.md)为准，迁移说明见[实时服务说明](backend/services/collaboration-service/README.md)；升级须停止全部旧版 collaboration 并正常重建 codec，禁止新旧水位语义混跑。
+此前验收收尾已纳入可复用测试工具、失败后的只读 PG 诊断和分阶段计时。此次仅整理文档和归档入口，没有修改业务或在本地启动压测、服务。当前决策及边界以[总体架构](docs/03-architecture.md)为准，迁移说明见[实时服务说明](backend/services/collaboration-service/README.md)；升级须停止全部旧版 collaboration 并正常重建 codec，禁止新旧水位语义混跑。
+
+继续开发请选择 **`backend/development`**；GitHub 默认 `main` 仍是早期基线，本次未更改默认分支。历史测试留在各自 `backend/testing*` 分支，并增加 `archive/tests/*` 归档标签；具体角色、固定提交与使用规则见[测试记录与开发入口](docs/testing/README.md)。
 
 现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。聊天与对象存储附件等产品能力仍待实现。下方早期功能记录不能理解为“项目仍只有认证/会话接入”。
 
