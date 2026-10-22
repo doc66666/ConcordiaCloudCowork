@@ -1,5 +1,7 @@
 # ConcordiaCloudCowork 数据模型与持久化边界
 
+> 2026-10-22 聊天实施更新：Core `V007` 增加邀请 `DECLINED` 状态和 `core.chat_delivery`（与创建邀请同事务）；独立 Chat 库由 Rust SQLx 管理 `chat_conversation/chat_message/chat_event_inbox`。Chat 不复制空间成员表，群读写委托 Core 校验当前成员。下文早期邀请/群聊 TODO 已由这套最小实现替代，具体字段和事实边界以 [Chat README](../backend/services/chat-service/README.md) 为准；未实现 WS、未读表和系统恢复通知。
+
 > 文档状态：初始设计基线 v0.1  
 > 适用阶段：Phase 1～Phase 9  
 > 数据库基线：PostgreSQL 18.6、Flyway、MyBatis  

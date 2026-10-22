@@ -16,6 +16,7 @@ import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
+import com.concordia.cloudcowork.core.chat.ChatDeliveryService;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -30,17 +31,43 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
     private final Clock clock;
     private final WorkspaceMemberMapper memberMapper;
     private final ReferenceDataService references;
+    private final ChatDeliveryService chat;
 
     public WorkspaceInvitationServiceImpl(
             WorkspaceInvitationMapper invitationMapper,
             WorkspaceMapper workspaceMapper,
             Clock clock,
-            WorkspaceMemberMapper memberMapper, ReferenceDataService references) {
+            WorkspaceMemberMapper memberMapper, ReferenceDataService references, ChatDeliveryService chat) {
         this.invitationMapper = invitationMapper;
         this.workspaceMapper = workspaceMapper;
         this.clock = clock;
         this.memberMapper = memberMapper;
         this.references = references;
+        this.chat = chat;
+    }
+
+    @Override
+    public WorkspaceInvitation getInvitation(Long userId, UUID invitationId) {
+        WorkspaceInvitation invitation = invitationMapper.findByInvitationId(invitationId)
+                .orElseThrow(InvitationNotFoundException::new);
+        if (!Objects.equals(invitation.getInviteeUserId(), userId)
+                && !Objects.equals(invitation.getInvitedBy(), userId)) throw new InvitationNotFoundException();
+        if (invitation.getStatus() == WorkspaceInvitationStatus.PENDING
+                && !clock.instant().isBefore(invitation.getExpiresAt()))
+            invitation.setStatus(WorkspaceInvitationStatus.EXPIRED);
+        return invitation;
+    }
+
+    @Override
+    @Transactional
+    public boolean declineInvitation(Long userId, UUID invitationId) {
+        WorkspaceInvitation invitation = getInvitation(userId, invitationId);
+        if (!Objects.equals(invitation.getInviteeUserId(), userId)) throw new InvitationNotFoundException();
+        if (invitation.getStatus() == WorkspaceInvitationStatus.DECLINED) return true;
+        if (invitation.getStatus() != WorkspaceInvitationStatus.PENDING) throw new InvitationUnavailableException();
+        if (invitationMapper.declinePending(invitationId, userId, clock.instant()) == 1) return true;
+        if (getInvitation(userId, invitationId).getStatus() == WorkspaceInvitationStatus.DECLINED) return true;
+        throw new InvitationUnavailableException();
     }
 
     @Override
@@ -80,9 +107,8 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
             throw new InvitationConflictException(
                 "An invitation is already pending or the user is already a member");
         }
-        // TODO(chat-service): after this transaction commits, send a private invitation
-        // card containing invitation.getId() to inviteeUserId. The chat message is
-        // only a notification; this row remains the invitation's source of truth.
+        // 同事务写入投递记录。Chat 未启动也不丢邀请，后台投递失败不会回滚已成功的邀请。
+        chat.invitationCreated(invitation, manager.getName());
         return invitation;
     }
 
@@ -184,7 +210,7 @@ public class WorkspaceInvitationServiceImpl implements WorkspaceInvitationServic
         }
         references.memberChanged(workspaceId, userId);
         references.workspaceChanged(workspaceId);
-        // TODO(chat-service): after commit, join this member to the workspace group chat.
+        // Chat 群聊直接以当前有效空间成员为准，无第二份群成员表需要同步。
         return true;
     }
 

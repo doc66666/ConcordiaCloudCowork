@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,6 +50,18 @@ public class WorkspaceInvitationController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID invitationId) {
         return ApiResponse.ok(invitationService.acceptInvitation(userId(jwt), invitationId));
+    }
+
+    @GetMapping("/api/v1/invitations/{invitationId}")
+    public ApiResponse<WorkspaceInvitation> detail(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID invitationId) {
+        return ApiResponse.ok(invitationService.getInvitation(userId(jwt), invitationId));
+    }
+
+    @PostMapping("/api/v1/invitations/{invitationId}/decline")
+    public ApiResponse<Boolean> decline(@AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID invitationId) {
+        return ApiResponse.ok(invitationService.declineInvitation(userId(jwt), invitationId));
     }
 
     private Long userId(Jwt jwt) {

@@ -29,6 +29,8 @@
 | core-service / Java | 登录会话、空间、成员、邀请、文件树、权限缓存、签发 WS ticket 与新连接选路、业务 Outbox | Yjs 正文事实与逐次广播 |
 | collaboration-service / Java + Netty | WS 鉴权/会话、本机 Channel、增量接收与分发、背压、权限失效、归档、快照任务、恢复、Presence | 自行实现 CRDT 算法；跨服务直读 Core 数据库 |
 | yjs-codec / TypeScript + 官方 Yjs | 校验 Yjs 二进制、合并更新与快照、物化文本 | 用户权限、ticket、路由、serverSeq、持久化决策 |
+| chat-service / Rust + Axum | 文本私聊、空间群聊、邀请卡片、聊天历史；HTTP 轮询初版 | 自建身份系统、独立群成员副本、Yjs 正文、WS/多节点验收 |
+| Chat PostgreSQL 逻辑库 | 会话、JSONB 消息、内部投递 inbox | Core 用户/空间/成员事实；每 Chat 节点一份不同历史 |
 | 浏览器 / React + Yjs | 本地编辑/合并、IndexedDB 待确认更新、重连、相对光标、恢复草稿 | 决定权限或伪造云端耐久确认 |
 | Core PostgreSQL | 用户/凭据/refresh session、空间/成员/邀请、document_node、业务 Outbox | 实时正文增量 |
 | 独立文档 PostgreSQL | document_update、document_state、document_recovery，全部 collaboration 节点共享 | 每个应用实例一份不同的权威正文 |
@@ -39,7 +41,7 @@
 
 登录与用户/权限暂不进一步拆服务，workspace 与 document 属于同一 Core 部署单元。服务内部应用接口可以协作，跨服务不共享 Mapper、实体 JAR 或数据库表。Java 仍掌握业务与基础设施主控；不增加纯转发的 Java→TS 包裹服务。
 
-聊天邀请卡片、空间群聊、对象存储附件、搜索与更完整编辑器属于后续产品阶段，不能写成已交付。Gateway、Kubernetes、分片、多地域不是当前必需前置条件。
+2026-10-22 新增最小聊天与邀请卡片，契约、鉴权委托与明确验证边界见 [Chat README](../backend/services/chat-service/README.md)。聊天暂不注册 Nacos，不消费 RocketMQ；Core 同事务 outbox 经 HTTP 可靠投递，Rust 幂等入库。对象存储附件、搜索与更完整编辑器仍属后续阶段。Gateway、Kubernetes、分片、多地域不是当前必需前置条件。
 
 ## 3. 选路：软亲和不是严格单主
 

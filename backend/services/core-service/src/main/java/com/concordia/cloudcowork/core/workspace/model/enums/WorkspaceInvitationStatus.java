@@ -4,6 +4,7 @@ package com.concordia.cloudcowork.core.workspace.model.enums;
 public enum WorkspaceInvitationStatus {
     PENDING,
     ACCEPTED,
+    DECLINED,
     REVOKED,
     EXPIRED
 }

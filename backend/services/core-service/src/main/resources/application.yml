@@ -32,6 +32,11 @@ outbox:
     retry-delay-seconds: ${OUTBOX_RETRY_DELAY_SECONDS:5}
 
 app:
+  chat:
+    base-url: ${CHAT_BASE_URL:http://127.0.0.1:8092}
+    internal-service-token: ${CHAT_INTERNAL_TOKEN:}
+    delivery-enabled: ${CHAT_DELIVERY_ENABLED:false}
+    delivery-interval-ms: ${CHAT_DELIVERY_INTERVAL_MS:1000}
   lookup-cache:
     # 仅基础数据查询缓存；不是 JWT、刷新令牌或 WebSocket 票据有效期。
     ttl-seconds: ${LOOKUP_CACHE_TTL_SECONDS:30}

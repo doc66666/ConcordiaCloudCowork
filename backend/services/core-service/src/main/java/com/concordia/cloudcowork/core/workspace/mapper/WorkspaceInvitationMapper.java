@@ -13,6 +13,13 @@ import java.util.UUID;
 
 @Mapper
 public interface WorkspaceInvitationMapper {
+    @Update("""
+            UPDATE core.workspace_invitation SET status = 'DECLINED', updated_at = #{now}
+            WHERE id = #{invitationId,typeHandler=org.apache.ibatis.type.ObjectTypeHandler}
+              AND invitee_user_id = #{userId} AND status = 'PENDING' AND expires_at > #{now}
+            """)
+    int declinePending(@Param("invitationId") UUID invitationId,
+            @Param("userId") long userId, @Param("now") Instant now);
 
     @Select("""
             SELECT EXISTS (

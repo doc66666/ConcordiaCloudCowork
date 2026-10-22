@@ -56,6 +56,8 @@ class WorkspaceInvitationServiceImplTest {
     private WorkspaceMapper workspaceMapper;
     @Mock
     private WorkspaceMemberMapper memberMapper;
+    @Mock
+    private com.concordia.cloudcowork.core.chat.ChatDeliveryService chat;
 
     private WorkspaceInvitationServiceImpl service;
 
@@ -63,7 +65,7 @@ class WorkspaceInvitationServiceImplTest {
     void setUp() {
         service = new WorkspaceInvitationServiceImpl(
                 invitationMapper, workspaceMapper, Clock.fixed(NOW, ZoneOffset.UTC),
-                memberMapper, references(userMapper, workspaceMapper, memberMapper, null));
+                memberMapper, references(userMapper, workspaceMapper, memberMapper, null), chat);
     }
 
     @Test
@@ -78,6 +80,7 @@ class WorkspaceInvitationServiceImplTest {
         ArgumentCaptor<WorkspaceInvitation> inserted =
                 ArgumentCaptor.forClass(WorkspaceInvitation.class);
         verify(invitationMapper).insertInvitation(inserted.capture());
+        verify(chat).invitationCreated(created, "Test space");
         InOrder order = inOrder(invitationMapper);
         order.verify(invitationMapper).expirePendingForInvitee(42L, 8L, NOW);
         order.verify(invitationMapper).insertInvitation(any(WorkspaceInvitation.class));
@@ -381,8 +384,22 @@ class WorkspaceInvitationServiceImplTest {
         verify(workspaceMapper, never()).bumpPermissionVersion(anyLong(), any());
     }
 
+    @Test
+    void declineIsRecipientOnlyAndIdempotent() {
+        WorkspaceInvitation invitation = pendingInvitation();
+        when(invitationMapper.findByInvitationId(invitation.getId())).thenReturn(Optional.of(invitation));
+        assertThatThrownBy(() -> service.declineInvitation(99L, invitation.getId()))
+                .isInstanceOf(InvitationNotFoundException.class);
+        when(invitationMapper.declinePending(invitation.getId(), 8L, NOW)).thenReturn(1);
+        assertThat(service.declineInvitation(8L, invitation.getId())).isTrue();
+        invitation.setStatus(WorkspaceInvitationStatus.DECLINED);
+        assertThat(service.declineInvitation(8L, invitation.getId())).isTrue();
+        verify(invitationMapper).declinePending(invitation.getId(), 8L, NOW);
+    }
+
     private void allowManager(String role) {
         Workspace workspace = new Workspace();
+        workspace.setName("Test space");
         workspace.setId(42L);
         workspace.setCurrentUserRole(role);
         when(workspaceMapper.findVisibleById(42L, 7L)).thenReturn(Optional.of(workspace));

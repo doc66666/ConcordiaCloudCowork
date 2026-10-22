@@ -8,7 +8,9 @@
 
 当前正式设计请先读 [总体架构](03-architecture.md)，具体升级与配置看 [collaboration-service README](../backend/services/collaboration-service/README.md)。早期调研中的严格 Single Writer、owner epoch 和逐更新 SQL 写入等设想已经被本次决策替代，不再是当前开发要求。历史路线图与启动教学保留供回顾。
 
-继续开发使用 `backend/development`。所有已提交的成功、失败与跳过记录统一从[测试记录索引](testing/README.md)进入，保留原测试分支并用归档标签固定提交。[云端交接文档](testing/cloud-concurrency-handoff.md)现为已完成任务的历史执行说明，不是新任务；当前不追加压测，也不在本地启动服务。
+继续开发使用 `backend/development`。所有已提交的成功、失败与跳过记录统一从[测试记录索引](testing/README.md)进入，保留原测试分支并用归档标签固定提交。[云端交接文档](testing/cloud-concurrency-handoff.md)现为已完成任务的历史执行说明，不是新任务；当前不追加压测。聊天阶段仅进行本地有界功能测试，没有重跑协作压力场景。
+
+聊天最小实现已加入：Rust HTTP 服务、文本私聊、空间群聊、邀请卡片与可靠投递，见 [Chat Service 启动与接口说明](../backend/services/chat-service/README.md)。原 [Rust 聊天调研计划](rust-chat-plan.md) 保留作方案背景；WS 推送、多节点部署、未读回执未实现。未重写 Java 协作链路，未启动新一轮压测。
 
 ## 建议阅读顺序
 
@@ -39,9 +41,9 @@
 
 ## 当前固定决策
 
-- 所有业务服务、网关、协作路由、持久化与微服务治理使用 Java。
+- 已实现的 Core、实时协作、协作路由和正文持久化继续使用 Java；新增 Chat 主体按用户 2026-10-22 的决定采用 Rust，实施方案见上述计划。
 - 浏览器使用 TypeScript、Tiptap 和 Yjs。
-- `collab-codec-service` 是唯一允许的 TypeScript 服务端组件，只做 Yjs 合并、压缩、物化和校验；它不拥有业务数据和决策权。
+- `yjs-codec` 是 TypeScript 服务端组件，只做 Yjs 合并、压缩、物化和校验；它不拥有业务数据和决策权。新增 Rust Chat 不改变这项边界。
 - 初期从 `core-service` 模块化单体开始，服务边界被代码和测试证明后再逐个提取。
 - `collaboration-service` 是部署单元名称；文档中的 “collaboration node” 仅指它的某个运行实例，不是另一个服务。
 - 实时编辑热路径不经过 RocketMQ 或 SQL；当前仍通过 codec 验证每条新更新，不能宣称完全不依赖 codec。

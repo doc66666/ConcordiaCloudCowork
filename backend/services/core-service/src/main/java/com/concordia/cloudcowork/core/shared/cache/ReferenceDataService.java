@@ -12,6 +12,7 @@ import java.util.List;
 
 /** 用户/空间/成员/节点的公共查询入口。缓存原有实体，不增加 snapshot DTO。 */
 public interface ReferenceDataService {
+    Optional<User> findUser(long userId);
     Optional<User> findUserByEmail(String email);
     Optional<Workspace> findVisibleWorkspace(long workspaceId, long userId);
     Optional<WorkspaceMember> findMember(long workspaceId, long userId);

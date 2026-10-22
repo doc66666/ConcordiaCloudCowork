@@ -104,7 +104,8 @@ class ReferenceDataCacheIntegrationTest {
         memberService = new WorkspaceMemberServiceImpl(members, workspaces, Clock.systemUTC(), references,
                 sql.getMapper(PermissionOutboxMapper.class));
         invitationService = new WorkspaceInvitationServiceImpl(sql.getMapper(WorkspaceInvitationMapper.class),
-                workspaces, Clock.systemUTC(), members, references);
+                workspaces, Clock.systemUTC(), members, references,
+                mock(com.concordia.cloudcowork.core.chat.ChatDeliveryService.class));
         documentService = new DocumentServiceImpl(documents, workspaceService, Clock.systemUTC(), 1000, references);
         ownerEmail = "lookup-owner-" + UUID.randomUUID() + "@example.test";
         editorEmail = "lookup-editor-" + UUID.randomUUID() + "@example.test";

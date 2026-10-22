@@ -94,7 +94,7 @@ export class ApiClient {
       throw new ApiError(
         "SERVICE_UNAVAILABLE",
         response.status,
-        "后端服务未就绪，请检查 Java 应用是否启动。",
+        "后端服务未就绪，请检查对应服务是否启动。",
       );
     }
     if (!response.ok || result.code !== "OK")

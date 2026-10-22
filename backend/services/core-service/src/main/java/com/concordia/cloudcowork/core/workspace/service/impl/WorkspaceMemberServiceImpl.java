@@ -113,7 +113,7 @@ public class WorkspaceMemberServiceImpl implements WorkspaceMemberService {
         bumpWorkspacePermissionVersion(workspaceId, now);
         recordPermissionEvent(workspaceId, targetUserId, PermissionEventType.WORKSPACE_MEMBER_REMOVED, now);
         references.memberChanged(workspaceId, targetUserId);
-        // TODO(chat-service): after commit, remove the user from the workspace group chat.
+        // Chat 每次群读写都校验当前有效空间成员；无需同步另一份群成员表。
         return true;
     }
 

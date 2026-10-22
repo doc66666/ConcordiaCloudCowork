@@ -3,6 +3,7 @@ import { api, ApiError, errorText, json } from "./api";
 import type { Session, Workspace } from "./types";
 import { Alert, Icon, Logo, Modal } from "./components";
 import FileBrowser from "./FileBrowser";
+import ChatPanel from "./ChatPanel";
 
 const roleLabels = {
   OWNER: "所有者",
@@ -144,6 +145,7 @@ function Login({ initialError }: { initialError: string }) {
 }
 
 function WorkspaceApp({ session }: { session: Session }) {
+  const [chatOpen, setChatOpen] = useState(false);
   const [spaces, setSpaces] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(true);
@@ -196,7 +198,7 @@ function WorkspaceApp({ session }: { session: Session }) {
     setError("");
     try {
       const current = await api.request<Workspace>(`/workspaces/${space.id}`);
-      if (request === openRequest.current) setSelected(current);
+      if (request === openRequest.current) { setSelected(current); setChatOpen(false); }
     } catch (e) {
       if (request === openRequest.current) setError(errorText(e));
     }
@@ -213,11 +215,13 @@ function WorkspaceApp({ session }: { session: Session }) {
           onClick={() => {
             openRequest.current++;
             setSelected(null);
+            setChatOpen(false);
           }}
         >
           <Icon name="grid" />
           全部空间
         </button>
+        <button className={`nav-item ${chatOpen ? "active" : ""}`} onClick={() => setChatOpen(true)}>聊天与邀请</button>
         <div className="nav-section">
           <span>我的协作空间</span>
           <button
@@ -290,7 +294,7 @@ function WorkspaceApp({ session }: { session: Session }) {
         <div className="global-error">
           <Alert message={error} />
         </div>
-        {selected ? (
+        {chatOpen ? <ChatPanel workspace={selected} onJoined={() => setRevision(value => value + 1)} /> : selected ? (
           <FileBrowser key={selected.id} workspace={selected} />
         ) : (
           <main className="workspace-home">

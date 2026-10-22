@@ -43,6 +43,12 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
     }
 
     @Override
+    public Optional<User> findUser(long userId) {
+        if (inWriteTransaction()) return users.findById(userId);
+        return cache.get(LookupCacheKeys.user(userId), User.class, () -> users.findById(userId));
+    }
+
+    @Override
     public Optional<User> findUserByEmail(String email) {
         String normalized = email.strip().toLowerCase(Locale.ROOT);
         return cache.get(LookupCacheKeys.userEmail(normalized), User.class, () -> users.findByEmailNormalized(normalized));

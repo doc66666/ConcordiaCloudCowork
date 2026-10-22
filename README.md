@@ -8,11 +8,11 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 2026-10-22 验收收尾：最新原驱动/两分片对照六轮全部通过，正式档固定 100 连接/全体合计 100 更新每秒/60 秒；客户端与 PG 全文一致。当前固定范围验收完成，可以继续功能开发，不再默认追加压测。这不是生产容量上限或长期内存稳定结论；早期 500/50 失败等记录仍完整保留。各批次源码、结论和原始报告统一见[测试记录索引](docs/testing/README.md)。
 
-此前验收收尾已纳入可复用测试工具、失败后的只读 PG 诊断和分阶段计时。此次仅整理文档和归档入口，没有修改业务或在本地启动压测、服务。当前决策及边界以[总体架构](docs/03-architecture.md)为准，迁移说明见[实时服务说明](backend/services/collaboration-service/README.md)；升级须停止全部旧版 collaboration 并正常重建 codec，禁止新旧水位语义混跑。
+此前验收收尾已纳入可复用测试工具、失败后的只读 PG 诊断和分阶段计时；归档整理本身未修改业务或启动服务。随后新增聊天功能及有界联调，没有重跑协作压测。当前决策及边界以[总体架构](docs/03-architecture.md)为准，迁移说明见[实时服务说明](backend/services/collaboration-service/README.md)；升级须停止全部旧版 collaboration 并正常重建 codec，禁止新旧水位语义混跑。
 
 继续开发请选择 **`backend/development`**；GitHub 默认 `main` 仍是早期基线，本次未更改默认分支。历史测试留在各自 `backend/testing*` 分支，并增加 `archive/tests/*` 归档标签；具体角色、固定提交与使用规则见[测试记录与开发入口](docs/testing/README.md)。
 
-现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。聊天与对象存储附件等产品能力仍待实现。下方早期功能记录不能理解为“项目仍只有认证/会话接入”。
+现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。2026-10-22 新增 [Rust 最小聊天](backend/services/chat-service/README.md)：私聊、空间群聊、邀请卡片与历史，暂用页面轮询，不含 WS 推送/多节点验收；对象存储附件仍待实现。下方早期功能记录不能理解为“项目仍只有认证/会话接入”。
 
 第一阶段已经完成 `core-service` 的认证基础能力：
 
@@ -59,7 +59,7 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 | `PATCH` | `/api/v1/workspaces/{id}/members/{userId}` | 修改成员角色；请求体 `{ "role": "EDITOR" }`，角色限 `ADMIN/EDITOR/VIEWER`；返回更新后的成员 |
 | `DELETE` | `/api/v1/workspaces/{id}/members/{userId}` | 将成员标记为 `LEFT`，不物理删除；成功及重复移除均返回 `data: true` |
 
-没有直接添加成员的 `POST` 接口：新成员通过接受邀请加入；`LEFT` 用户重新接受新邀请时恢复原成员行。角色或状态真正改变时，同一事务递增成员和空间各自的 `permission_version`；同角色修改、重复移除不递增。空间群聊成员同步仍是聊天微服务的 TODO。
+没有直接添加成员的 `POST` 接口：新成员通过接受邀请加入；`LEFT` 用户重新接受新邀请时恢复原成员行。角色或状态真正改变时，同一事务递增成员和空间各自的 `permission_version`；同角色修改、重复移除不递增。Chat 以当前有效空间成员为群成员，不另建群名单或同步副本。
 
 成员邀请以已注册用户为对象。以下接口均需 Access Token；创建和撤销仅限 Workspace 的 `OWNER/ADMIN`，但 `ADMIN` 只能邀请 `EDITOR/VIEWER`，不能授予 `ADMIN`；接收仅限被邀请人本人：
 
@@ -69,7 +69,7 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 | `DELETE` | `/api/v1/workspaces/{id}/invitations/{invitationId}` | 撤销待处理邀请，重复撤销返回成功 |
 | `POST` | `/api/v1/invitations/{invitationId}/accept` | 被邀请人用自己的 Access Token 接受邀请；无请求体，成功返回 `{"code":"OK","message":"success","data":true}` |
 
-邀请 ID 为 UUID。`V003` 邀请表保存被邀请人的 `invitee_user_id`，不保存邀请 token；请求邮箱仅用于查找账号。创建响应返回邀请元数据，不代表通知已送达。接收时服务端核对 JWT 用户 ID 与 `invitee_user_id`；不存在或不是指定接收人返回 `404`，已撤销、已过期或空间/用户不再可用返回 `409`。首次成功会在同一数据库事务中将邀请改为 `ACCEPTED`，新增 `ACTIVE` 成员或恢复该用户原有的 `LEFT` 成员行，并递增空间的 `permission_version`；同一人重复点击且仍为有效成员，仍返回 `200` 和 `data: true`。当前没有邀请列表接口。聊天微服务的私信邀请卡片发送及加入空间群聊均为 TODO，**目前创建邀请不会实际投递消息**；邮箱验证和邮件投递不在当前阶段。
+邀请 ID 为 UUID。`V003` 保存被邀请人的 `invitee_user_id`，不保存邀请 token；请求邮箱只用于找账号。接收时核对 JWT 与指定接收人，拒绝越权、过期和不可用邀请。首次接受在同一事务修改邀请、新增/恢复成员并递增权限版本；有效成员重复接受返回 `data:true`。V007 新增 `DECLINED` 和聊天投递表，创建邀请不代表卡片已经送达。启用 `CHAT_DELIVERY_ENABLED` 并启动 Rust 后，后台可靠投递私聊卡片；详情、接受/拒绝与配置见 Chat README。不提供冗余邀请列表，邮件不在当前阶段。
 
 ## 项目结构
 
@@ -77,6 +77,7 @@ Workspace 接口均需 `Authorization: Bearer <access-token>`：
 backend/services/core-service/   当前 Java 21 Spring Boot 服务
 backend/services/collaboration-service/ 独立实时集群（WS、正文同步、归档、快照、恢复）
 backend/services/yjs-codec/      TypeScript 官方 Yjs 算法适配服务
+backend/services/chat-service/   Rust 最小聊天服务（HTTP、独立聊天库、邀请卡片）
 frontend/web/                   React + TypeScript 基础工作台
 deploy/compose/local/            PostgreSQL、Redis、Nacos 本地环境
 docs/                            架构、实施计划和 API 文档
@@ -86,7 +87,7 @@ docs/                            架构、实施计划和 API 文档
 
 实时接入与正文链路已实现：Core 鉴权并选择 WS 节点，签发 30 秒一次性票据；Netty 消费票据后，JOIN 经 OpenFeign 向 Core 复核权限，再加载快照和追赶日志。各节点保存本机 Channel，共享 Redis/PG 正文数据；正文、权限撤销、Presence 与后台持久化均有对应实现。非本机部署必须配置服务凭据、可达的 wss 入口并隔离内部接口。流程、默认配置及新版本尚未验收的边界见 [实时服务说明](backend/services/collaboration-service/README.md)。
 
-最小前端已接入登录/会话恢复、空间与文件树 CRUD、Y.Text 正文协作、在线状态及本地草稿；上传、聊天与编辑器交互完善仍是后续工作。
+最小前端已接入登录/会话恢复、空间与文件树 CRUD、Y.Text 正文协作、在线状态、本地草稿及最小聊天与邀请面板；上传与编辑器交互完善仍是后续工作。
 
 Java 服务启动到 8080 后，在 `frontend/web` 运行 `npm ci`、`npm run dev`，访问 <http://127.0.0.1:5173/>。开发账号、测试命令及功能边界见 [前端使用说明](frontend/web/README.md)。
 
