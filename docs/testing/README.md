@@ -47,6 +47,7 @@
 
 ## 工具放在哪里
 
+- 聊天的[有界真实联调脚本](../../backend/services/chat-service/scripts/real-e2e.mjs)和[运行说明](chat-real-e2e.md)保留在开发分支；实际启动 Core/Rust/PG/Redis 验证功能及故障，不是压测。2026-10-22 结果独立保留在 `backend/testing-chat-e2e-20261022`，没有合并或移动旧云端结果。
 - 开发分支已有[统一验收器](../../backend/services/yjs-codec/scripts/cloud-acceptance.mjs)、[报告检查入口](../../backend/services/yjs-codec/scripts/check-cloud-result.mjs)、[对照计划与离线汇总](../../backend/services/yjs-codec/scripts/cloud-driver-comparison.mjs)和[两分片工具说明](../../backend/services/yjs-codec/scripts/sharded/README.md)。后续开发可直接维护，不需要合并整批云端日志。
 - 云端六份 Python 监督/生命周期/冻结工具留在[最新归档提交的 scripts 目录](https://github.com/doc66666/ConcordiaCloudCowork/tree/94c482c73bc748b37790294736baff56a36440aa/backend/services/yjs-codec/scripts)。它们依赖 Linux、专用 `repo/`、`tools/` 布局和隔离依赖，不作为 Windows 日常启动入口。本次不复制、改写或执行。
 - [云端交接文档](cloud-concurrency-handoff.md)改为已完成的执行记录，保留原始六轮流程以便复现；不是下一次任务的自动授权。未来确需测试时重新明确场景、资源预算和停止条件，再从最新开发代码建立独立测试分支。
@@ -55,4 +56,4 @@
 
 业务代码、通用测试工具与原始测试结果分开提交；结果继续放独立测试分支。每次测试记录开发基线、冻结实测 SHA、实际环境/参数、失败和跳过、原始退出码、一致性与清理证据，最后用普通提交和推送保存。可复用工具经检查后单独移入开发分支，并注明来源；不把测试分支整体合并当作“更新开发代码”。
 
-本次整理不启动 WSL、Docker、服务或发压器，也不自动安排下一轮测试。
+此前归档整理没有启动 WSL、Docker、服务或发压器；后续聊天联调按明确任务独立执行，不意味着自动安排下一轮压测。

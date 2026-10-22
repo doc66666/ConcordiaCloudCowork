@@ -12,6 +12,8 @@
 
 聊天最小实现已加入：Rust HTTP 服务、文本私聊、空间群聊、邀请卡片与可靠投递，见 [Chat Service 启动与接口说明](../backend/services/chat-service/README.md)。原 [Rust 聊天调研计划](rust-chat-plan.md) 保留作方案背景；WS 推送、多节点部署、未读回执未实现。未重写 Java 协作链路，未启动新一轮压测。
 
+聊天真实接口联调已完成：实际 Core JWT、Rust、Redis、PostgreSQL 共 11 个场景通过，包含停机恢复和现有 Apifox 回归；没有操作浏览器。复跑入口与未验证范围见[聊天联调说明](testing/chat-real-e2e.md)，结果单独归档到测试分支。
+
 ## 建议阅读顺序
 
 1. [从空目录到第一次启动](10-day-1-bootstrap.md)：分五关搭起 Windows IDEA + WSL Docker 开发底座，每关单独验收。
