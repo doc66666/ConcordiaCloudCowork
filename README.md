@@ -14,6 +14,8 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。2026-10-22 新增 [Rust 最小聊天](backend/services/chat-service/README.md)：私聊、空间群聊、邀请卡片与历史，暂用页面轮询，不含 WS 推送/多节点验收；对象存储附件仍待实现。下方早期功能记录不能理解为“项目仍只有认证/会话接入”。
 
+聊天真实接口联调已完成：Core JWT、Rust、PG、Redis 的 11 个场景全部通过，包含撤权、注销、投递去重及服务停机恢复；没有浏览器联调或压测。固定源码和独立测试分支中的完整结论见[测试索引](docs/testing/README.md)，复跑见[聊天联调说明](docs/testing/chat-real-e2e.md)。
+
 第一阶段已经完成 `core-service` 的认证基础能力：
 
 - 用户注册、登录和 BCrypt 密码校验

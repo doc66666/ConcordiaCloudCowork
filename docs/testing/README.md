@@ -25,6 +25,7 @@
 | [云端阶段三](https://github.com/doc66666/ConcordiaCloudCowork/blob/8df63afc6f12659b089cb49085fd8c665e707a4b/docs/testing/results/cloud-2026-10-21-phase3/README.md) | 同上 | 500/50 没有有效容量通过；失败、过载与工具限制原样保留。 |
 | [诊断与计时复验](https://github.com/doc66666/ConcordiaCloudCowork/blob/e45887541df39a4efac83423f852a57677cec5ad/docs/testing/results/cloud-revalidation-2026-10-21/README.md) | `backend/testing-cloud-revalidation-20261021` / `e458875` | 16/50/20 通过；100/100/60 虽客户端与 PG 全文一致，仍因驱动调度和延迟失败；后续跳过记录保留。 |
 | [原驱动 / 两分片固定对照](https://github.com/doc66666/ConcordiaCloudCowork/blob/94c482c73bc748b37790294736baff56a36440aa/docs/testing/results/cloud-driver-ab-2026-10-21/README.md) | `backend/testing-driver-ab-20261021-082105` / `94c482c` | 两轮 smoke 与四轮 ABBA 全部通过；正式档固定 100/100/60，850 份证据及哈希清单已保留。 |
+| [Rust Chat 真实接口与停机恢复](https://github.com/doc66666/ConcordiaCloudCowork/blob/ed3352020d1fd8f31e43e596dda1c3b10d093203/docs/testing/results/chat-real-e2e-2026-10-22/README.md) | `backend/testing-chat-e2e-20261022` / `ed33520` | 冻结 `d928046`：11/11 场景通过，71 次应用请求 + Apifox 4 用例/8 断言。真实 Core/Rust/PG/Redis，无浏览器/压测；保留首次工具失败与后续成功证据。 |
 
 最新对照的开发基线是 `5da10f7633474c46309c364e781473cc3672b0bd`，冻结实测提交是 `79c226c2210b3674c8d6c00898bc1dfe10eb3e6d`，最终报告提交是 `94c482c73bc748b37790294736baff56a36440aa`。三者用途不同，不能把报告提交日期当作重新测试日期。最新测试分支相对该开发基线没有生产业务代码差异。
 
