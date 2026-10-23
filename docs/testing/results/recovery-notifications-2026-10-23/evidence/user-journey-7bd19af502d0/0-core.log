@@ -1,0 +1,47 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-23T22:54:35.915+08:00  INFO 6336 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Starting CoreServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 6336 (D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-10-23T22:54:35.918+08:00  INFO 6336 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : The following 2 profiles are active: "local", "mq-dev"
+2026-10-23T22:54:36.997+08:00  INFO 6336 --- [core-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=8b0eee56-ffb1-3858-835b-57d39520c0bb
+2026-10-23T22:54:37.576+08:00  INFO 6336 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-10-23T22:54:37.590+08:00  INFO 6336 --- [core-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-23T22:54:37.590+08:00  INFO 6336 --- [core-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-23T22:54:37.625+08:00  INFO 6336 --- [core-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1653 ms
+2026-10-23T22:54:38.075+08:00  INFO 6336 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-23T22:54:38.239+08:00  INFO 6336 --- [core-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@77ec9fdb
+2026-10-23T22:54:38.240+08:00  INFO 6336 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-23T22:54:38.262+08:00  INFO 6336 --- [core-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15432/ccw_journey_7bd19af502d0_core (PostgreSQL 18.6)
+2026-10-23T22:54:38.299+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.database.base.Schema   : Creating schema "core" ...
+2026-10-23T22:54:38.308+08:00  INFO 6336 --- [core-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "core"."flyway_schema_history" ...
+2026-10-23T22:54:38.383+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "core": null
+2026-10-23T22:54:38.393+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "001 - create identity tables"
+2026-10-23T22:54:38.437+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "002 - create workspace tables"
+2026-10-23T22:54:38.461+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "003 - create workspace invitations"
+2026-10-23T22:54:38.476+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "004 - create document nodes"
+2026-10-23T22:54:38.506+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "005 - create permission event outbox"
+2026-10-23T22:54:38.519+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "006 - document deletion outbox"
+2026-10-23T22:54:38.533+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "007 - chat delivery and declined invitation"
+2026-10-23T22:54:38.546+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "008 - ordinary files"
+2026-10-23T22:54:38.563+08:00  INFO 6336 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 8 migrations to schema "core", now at version v008 (execution time 00:00.068s)
+2026-10-23T22:54:39.374+08:00  INFO 6336 --- [core-service] [           main] org.redisson.Version                     : Redisson 4.7.0
+2026-10-23T22:54:39.643+08:00  INFO 6336 --- [core-service] [isson-netty-4-5] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16382
+2026-10-23T22:54:39.644+08:00  INFO 6336 --- [core-service] [isson-netty-4-4] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16382
+2026-10-23T22:54:41.534+08:00  INFO 6336 --- [core-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-10-23T22:54:41.601+08:00  INFO 6336 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-10-23T22:54:41.623+08:00  INFO 6336 --- [core-service] [           main] o.s.s.config.TaskSchedulerRouter         : More than one TaskScheduler bean exists within the context, and none is named 'taskScheduler'. Mark one of them as primary or name it 'taskScheduler' (possibly as an alias); or implement the SchedulingConfigurer interface and call ScheduledTaskRegistrar#setScheduler explicitly within the configureTasks() callback: [chatDeliveryScheduler, fileCleanupScheduler]
+2026-10-23T22:54:41.628+08:00  INFO 6336 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Started CoreServiceApplication in 6.208 seconds (process running for 6.709)
+2026-10-23T22:54:41.681+08:00  INFO 6336 --- [core-service] [0.1-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-23T22:54:41.681+08:00  INFO 6336 --- [core-service] [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-23T22:54:41.682+08:00  INFO 6336 --- [core-service] [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-10-23T22:55:17.198+08:00  WARN 6336 --- [core-service] [chat-delivery-1] c.c.c.core.chat.ChatDeliveryDispatcher   : Chat delivery deferred: event=a1cb6a46-c53c-4b78-bd89-0191993c26ec, attempt=1, error=ConnectException
+2026-10-23T22:55:35.242+08:00  INFO 6336 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=b6f575a8-37e4-49d3-9c81-d818578a3a68, messageId=0140C2BA57BE5F18C00AED0F6700000000
+2026-10-23T22:55:37.210+08:00  INFO 6336 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=99d8b8a1-923c-44df-a9fd-d61efa4feb4c, messageId=0140C2BA57BE5F18C00AED0F6900000001
+2026-10-23T22:55:37.739+08:00  INFO 6336 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=99cb0c7d-0773-4e62-a01b-e9081c697291, messageId=0140C2BA57BE5F18C00AED0F6A00000002
