@@ -4,6 +4,7 @@ import type { Session, Workspace } from "./types";
 import { Alert, Icon, Logo, Modal } from "./components";
 import FileBrowser from "./FileBrowser";
 import ChatPanel from "./ChatPanel";
+import MemberPanel from "./MemberPanel";
 
 const roleLabels = {
   OWNER: "所有者",
@@ -44,6 +45,9 @@ export default function App() {
 }
 
 function Login({ initialError }: { initialError: string }) {
+  const [registering, setRegistering] = useState(false);
+  const [displayName, setDisplayName] = useState("");
+  const [notice, setNotice] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(initialError);
@@ -84,16 +88,24 @@ function Login({ initialError }: { initialError: string }) {
       <section className="login-form">
         <div className="login-form-inner">
           <span className="eyebrow">欢迎回来</span>
-          <h2>登录协作空间</h2>
-          <p className="muted">使用你的账号，继续今天的工作。</p>
+          <h2>{registering ? "创建账号" : "登录协作空间"}</h2>
+          <p className="muted">{registering ? "注册后请使用邮箱和密码登录。" : "使用你的账号，继续今天的工作。"}</p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
               if (busy) return;
               setBusy(true);
               setError("");
+              setNotice("");
               try {
-                await api.login(email, password);
+                if (registering) {
+                  await api.register(email, password, displayName);
+                  setRegistering(false);
+                  setPassword("");
+                  setNotice("注册成功，请登录。邮箱已为你保留。");
+                } else {
+                  await api.login(email, password);
+                }
               } catch (e) {
                 setError(errorText(e));
               } finally {
@@ -101,6 +113,8 @@ function Login({ initialError }: { initialError: string }) {
               }
             }}
           >
+            {registering && <label>显示名称<input required maxLength={80} autoComplete="nickname"
+              value={displayName} onChange={e => setDisplayName(e.target.value)} disabled={busy} /></label>}
             <label>
               邮箱
               <input
@@ -118,9 +132,10 @@ function Login({ initialError }: { initialError: string }) {
               密码
               <input
                 type="password"
-                autoComplete="current-password"
-                placeholder="输入你的密码"
+                autoComplete={registering ? "new-password" : "current-password"}
+                placeholder={registering ? "设置 12–128 位密码" : "输入你的密码"}
                 required
+                minLength={registering ? 12 : undefined}
                 maxLength={128}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -128,15 +143,19 @@ function Login({ initialError }: { initialError: string }) {
               />
             </label>
             <Alert message={error} />
+            {notice && <p role="status">{notice}</p>}
             <button className="primary wide" disabled={busy}>
-              {busy ? "正在登录…" : "登录并进入空间"}
+              {busy ? "正在提交…" : registering ? "注册账号" : "登录并进入空间"}
               <Icon name="arrow" />
             </button>
           </form>
+          <button type="button" disabled={busy} onClick={() => {
+            setRegistering(!registering); setError(""); setNotice(""); setPassword("");
+          }}>{registering ? "已有账号，返回登录" : "没有账号？注册"}</button>
           <p className="login-note">
-            账号由现有后端管理。本阶段验证文件树操作，
+            支持实时文本协作、聊天邀请与文件上传下载。
             <br />
-            实时编辑与文件上传将在下一阶段接入。
+            当前为开发版，请勿上传敏感或不可替代的数据。
           </p>
         </div>
       </section>
@@ -145,6 +164,7 @@ function Login({ initialError }: { initialError: string }) {
 }
 
 function WorkspaceApp({ session }: { session: Session }) {
+  const [membersOpen, setMembersOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [spaces, setSpaces] = useState<Workspace[]>([]);
   const [selected, setSelected] = useState<Workspace | null>(null);
@@ -198,7 +218,7 @@ function WorkspaceApp({ session }: { session: Session }) {
     setError("");
     try {
       const current = await api.request<Workspace>(`/workspaces/${space.id}`);
-      if (request === openRequest.current) { setSelected(current); setChatOpen(false); }
+      if (request === openRequest.current) { setSelected(current); setChatOpen(false); setMembersOpen(false); }
     } catch (e) {
       if (request === openRequest.current) setError(errorText(e));
     }
@@ -216,12 +236,17 @@ function WorkspaceApp({ session }: { session: Session }) {
             openRequest.current++;
             setSelected(null);
             setChatOpen(false);
+            setMembersOpen(false);
           }}
         >
           <Icon name="grid" />
           全部空间
         </button>
-        <button className={`nav-item ${chatOpen ? "active" : ""}`} onClick={() => setChatOpen(true)}>聊天与邀请</button>
+        <button className={`nav-item ${chatOpen ? "active" : ""}`} onClick={() => { setChatOpen(true); setMembersOpen(false); }}>聊天与邀请</button>
+        {selected && <>
+          <button className="nav-item" onClick={() => void open(selected)}>空间文件</button>
+          <button className={`nav-item ${membersOpen ? "active" : ""}`} onClick={() => { setMembersOpen(true); setChatOpen(false); }}>成员与权限</button>
+        </>}
         <div className="nav-section">
           <span>我的协作空间</span>
           <button
@@ -250,7 +275,7 @@ function WorkspaceApp({ session }: { session: Session }) {
         <div className="sidebar-bottom">
           <div className="phase-note">
             <span className="status-dot" />
-            文件管理已就绪<small>实时协作即将开始</small>
+            协作工作台<small>文档 · 聊天 · 文件 · 成员</small>
           </div>
           <div className="user-row">
             <span className="avatar">
@@ -294,7 +319,10 @@ function WorkspaceApp({ session }: { session: Session }) {
         <div className="global-error">
           <Alert message={error} />
         </div>
-        {chatOpen ? <ChatPanel workspace={selected} onJoined={() => setRevision(value => value + 1)} /> : selected ? (
+        {membersOpen && selected ? <MemberPanel key={selected.id} workspace={selected}
+          onWorkspace={current => { setSelected(current); setSpaces(old => old.map(s => s.id === current.id ? current : s)); }}
+          onAccessLost={() => { setSelected(null); setMembersOpen(false); setRevision(v => v + 1); setError("空间不存在或你已被移出，请重新确认权限。"); }} />
+        : chatOpen ? <ChatPanel workspace={selected} onJoined={() => setRevision(value => value + 1)} /> : selected ? (
           <FileBrowser key={selected.id} workspace={selected} />
         ) : (
           <main className="workspace-home">
@@ -398,6 +426,8 @@ function WorkspaceApp({ session }: { session: Session }) {
             setCreating(false);
             setRevision((v) => v + 1);
             setSelected(space);
+            setMembersOpen(false);
+            setChatOpen(false);
           }}
         />
       )}

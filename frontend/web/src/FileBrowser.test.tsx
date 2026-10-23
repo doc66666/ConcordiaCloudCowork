@@ -8,7 +8,7 @@ import type { DocumentNode, Workspace } from "./types";
 
 vi.mock("./api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./api")>()),
-  api: { request: vi.fn() },
+  api: { request: vi.fn(), download: vi.fn() },
 }));
 const request = vi.mocked(api.request);
 const workspace: Workspace = {
@@ -32,6 +32,7 @@ const node: DocumentNode = {
 };
 beforeEach(() => {
   request.mockReset();
+  vi.mocked(api.download).mockReset();
   request.mockResolvedValue([node]);
   HTMLDialogElement.prototype.showModal = function () {
     this.setAttribute("open", "");
@@ -43,6 +44,41 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("file manager interactions", () => {
+  it("blocks repeated filename/download clicks while a download is pending", async () => {
+    const user = userEvent.setup(); request.mockResolvedValue([{ ...node, type: "FILE" }]);
+    let reject!: (error: Error) => void;
+    vi.mocked(api.download).mockImplementation(() => new Promise((_resolve, fail) => { reject = fail; }));
+    render(<FileBrowser workspace={workspace} />);
+    const name = await screen.findByRole("button", { name: "项目说明" });
+    const download = screen.getByRole("button", { name: "下载 项目说明" });
+    await user.click(name);
+    expect(name).toHaveProperty("disabled", true);
+    expect(download).toHaveProperty("disabled", true);
+    await user.click(name); await user.click(download);
+    expect(api.download).toHaveBeenCalledTimes(1);
+    reject(new Error("暂时不可用"));
+    await screen.findByRole("alert");
+    expect(name).toHaveProperty("disabled", false);
+  });
+  it("uploads one selected file as multipart and refreshes the directory", async () => {
+    const user = userEvent.setup();
+    request.mockImplementation(async (_path, options) => options?.method === "POST" ? { ...node, type: "FILE" } : [node]);
+    render(<FileBrowser workspace={workspace} />);
+    await screen.findByRole("button", { name: "项目说明" });
+    await user.upload(screen.getByLabelText("上传文件"), new File(["hello"], "hello.txt", { type: "text/plain" }));
+    await waitFor(() => expect(request).toHaveBeenCalledWith("/workspaces/7/files", { method: "POST", body: expect.any(FormData) }));
+    expect(await screen.findByRole("status")).toHaveProperty("textContent", expect.stringContaining("文件已上传"));
+  });
+  it("ordinary files download without entering the collaboration editor and viewers cannot upload", async () => {
+    const user = userEvent.setup(); request.mockResolvedValue([{ ...node, type: "FILE" }]);
+    vi.mocked(api.download).mockRejectedValueOnce(new ApiError("FILE_STORAGE_UNAVAILABLE", 503, "offline"));
+    render(<FileBrowser workspace={{ ...workspace, currentUserRole: "VIEWER" }} />);
+    await user.click(await screen.findByRole("button", { name: "下载 项目说明" }));
+    expect(api.download).toHaveBeenCalledWith("/workspaces/7/files/10/content");
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.queryByLabelText("上传文件")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "协作正文" })).toBeNull();
+  });
   it("shows actual metadata and the collaboration entry, and viewers have no write actions", async () => {
     const user = userEvent.setup();
     render(

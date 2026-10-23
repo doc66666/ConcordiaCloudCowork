@@ -6,7 +6,7 @@ import { Alert, Icon, Modal } from "./components";
 import RealtimeConnection from "./RealtimeConnection";
 
 type Action =
-  | { kind: "create"; type: DocumentNode["type"] }
+  | { kind: "create"; type: "FOLDER" | "DOCUMENT" }
   | { kind: "rename" | "move" | "delete"; node: DocumentNode };
 const nodesPath = (workspaceId: number) => `/workspaces/${workspaceId}/nodes`;
 
@@ -140,6 +140,32 @@ function Directory({
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<DocumentNode | null>(null);
   const [action, setAction] = useState<Action | null>(null);
+  const [fileBusy, setFileBusy] = useState(false);
+  const [fileError, setFileError] = useState("");
+  async function upload(file: File) {
+    setFileError("");
+    if (file.size > 10 * 1024 * 1024) { setFileError("单个文件不能超过 10 MiB。"); return; }
+    setFileBusy(true);
+    try {
+      const form = new FormData(); form.append("file", file);
+      if (parent) form.append("parentId", String(parent.id));
+      await api.request<DocumentNode>(`/workspaces/${workspace.id}/files`, { method: "POST", body: form });
+      completed("文件已上传。同名文件不会被覆盖。");
+    } catch (e) { setFileError(errorText(e)); }
+    finally { setFileBusy(false); }
+  }
+  async function download(node: DocumentNode) {
+    if (fileBusy) return;
+    setFileBusy(true); setFileError("");
+    try {
+      const blob = await api.download(`/workspaces/${workspace.id}/files/${node.id}/content`);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a"); link.href = url; link.download = node.name;
+      document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) { setFileError(errorText(e)); }
+    finally { setFileBusy(false); }
+  }
   const editable = canEdit(workspace.currentUserRole);
   const filtered = nodes.filter((node) =>
     node.name.toLocaleLowerCase().includes(filter.toLocaleLowerCase()),
@@ -182,6 +208,11 @@ function Directory({
           </button>
           {editable && (
             <>
+              <label className="secondary">
+                {fileBusy ? "正在传输…" : "上传文件（≤10 MiB）"}
+                <input aria-label="上传文件" type="file" disabled={loading || !!error || fileBusy}
+                  onChange={event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void upload(file); }} />
+              </label>
               <button
                 className="secondary"
                 disabled={loading || !!error}
@@ -203,6 +234,7 @@ function Directory({
         </div>
       </div>
       <Alert message={error} />
+      <Alert message={fileError} />
       <div className="table-scroll">
         <table className="file-table">
           <thead>
@@ -221,9 +253,9 @@ function Directory({
                 <td>
                   <button
                     className="file-name"
-                    disabled={loading}
+                    disabled={loading || (node.type === "FILE" && fileBusy)}
                     onClick={() =>
-                      node.type === "FOLDER" ? enter(node) : setSelected(node)
+                      node.type === "FOLDER" ? enter(node) : node.type === "FILE" ? void download(node) : setSelected(node)
                     }
                   >
                     <span className={`file-symbol ${node.type.toLowerCase()}`}>
@@ -237,11 +269,12 @@ function Directory({
                   </button>
                 </td>
                 <td className="muted">
-                  {node.type === "FOLDER" ? "文件夹" : "协作文档"}
+                  {node.type === "FOLDER" ? "文件夹" : node.type === "FILE" ? "普通文件" : "协作文档"}
                 </td>
                 <td className="muted">{time(node.updatedAt)}</td>
                 <td>
                   <div className="row-actions">
+                    {node.type === "FILE" && <button disabled={fileBusy} onClick={() => void download(node)} aria-label={`下载 ${node.name}`}>下载</button>}
                     {editable && (
                       <>
                         <button

@@ -1206,3 +1206,8 @@ button svg {
     transition: none !important;
   }
 }
+.member-list { list-style: none; padding: 0; }
+.member-list > li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 0; border-bottom: 1px solid #e2e8f0; }
+.member-list p { margin: 6px 0; color: #64748b; }
+.member-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.modal select { display: block; width: 100%; padding: 10px; margin: 8px 0; font: inherit; }

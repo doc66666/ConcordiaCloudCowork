@@ -1,5 +1,7 @@
 # Concordia 最小前端
 
+> 当前状态（2026-10-23）：已具备注册登录、Y.Text 正文、断线草稿、聊天邀请和普通文件上传/下载。聊天配置见 [Chat README](../../backend/services/chat-service/README.md)，文件配置见 [FILES.md](../../backend/services/core-service/FILES.md)，跨服务验收见[两人用户旅程](../../docs/testing/two-user-journey.md)。
+
 React + TypeScript + Vite；当前连接真实 Java API，不使用假空间或假文件数据。
 
 ## 本地启动
@@ -20,15 +22,18 @@ npm run dev
 
 ## 已实现
 
-- 登录、退出、通过 HttpOnly Refresh Cookie 恢复页面刷新后的会话。
+- 注册、登录、退出、通过 HttpOnly Refresh Cookie 恢复页面刷新后的会话。注册要求显示名称、邮箱及 12–128 位密码；成功后回到登录，不自动登录。
 - Access Token 仅在内存，不写 localStorage/sessionStorage。单页并发刷新合并，同源多页通过 Web Locks 串行轮换 Cookie（支持该 API 的浏览器）。
 - 空间列表分页、新建空间、切换空间。
+- 选中空间后进入左侧“成员与权限”：每页 50 人、刷新、修改角色、确认移除。OWNER 管理非 OWNER；ADMIN 仅管理 EDITOR/VIEWER，不能授予 ADMIN；其他成员只查看。现有接口仅含用户 ID，暂不扩展昵称/邮箱查询，也不增加转让所有权、暂停/恢复或退出空间功能。
 - 逐层目录浏览、面包屑、按 ID 翻页、筛选已加载名称（不是全空间搜索）。
 - 创建文件夹/文档条目、重命名、目录选择式移动。
 - 永久删除前要求输入完整名称；删除包含文件夹全部后代，无恢复入口。
 - VIEWER 隐藏修改按钮；后端仍是最终授权依据。
 - 版本冲突保留报错，不自动覆盖、不自动重试；网络失败提示先确认服务端结果。
-- 文档弹窗展示元数据与实时连接诊断：申请票据 → WebSocket 握手 → 自动 JOIN 与当前权限复核 → 确认加入后手动发送 PING 并显示 PONG。不是正文编辑器。
+- 文档弹窗提供纯文本 Y.Text 协作：票据 → WebSocket → JOIN → 正文与在线状态；支持自动重连、IndexedDB 待发送更新和恢复草稿。
+- 普通 FILE 上传上限 10 MiB，下载作为附件；不是 Yjs 文档，不进入协作编辑器。
+- Rust Chat 私聊、空间群聊和邀请卡片；当前使用有界 HTTP 轮询，不是聊天 WebSocket。
 
 ## 验证
 
@@ -48,9 +53,13 @@ npm run test:api
 
 ## 边界
 
-没有成员管理页面、注册页、上传/下载、正文编辑或 Yjs。WebSocket 仅验证鉴权、JOIN 和 PING，不修改文档。原有后端接口仍可独立使用。不要把当前页面当成完整协作产品。
+仍没有富文本编辑器、文件预览、分片上传或聊天已读回执。当前是最小可用开发前端，不是生产产品。
 
-实时诊断需同时启动 core（local，8080）和 collaboration（local,realtime-dev，HTTP 8081 / WS 8082），以及 Redis。打开文档后点击“建立实时连接”再“发送测试消息”；关闭弹窗/切换空间/退出登录会断开，不自动重连。失败后手动重连始终重新申请票据。票据和 URL 仅在内存中，localStorage 只保存随机 deviceId。默认 Origin 白名单为 http://127.0.0.1:5173 与 http://localhost:5173；浏览器不提供握手 HTTP 错误详情，页面显示通用失败提示。
+成员页面仅接现有接口：`GET /workspaces/{id}` 复核本人角色，`GET /workspaces/{id}/members?limit=50&offset=...` 列表，`PATCH /workspaces/{id}/members/{userId}` 提交 `{role}`，`DELETE` 同路径移除。修改成功后重新拉取数据，失败不自动重复修改，要求刷新核实。后端仍做最终授权，并沿用现有 Outbox/MQ 使旧连接失效。
+
+完整正文需要 Core、Collaboration（`local,realtime-dev,content`，HTTP 8081 / WS 8082）、codec、Redis 和正文 PostgreSQL；即时撤权/删除清理还需要真实 RocketMQ 和 `mq-dev`，按 [Collaboration README](../../backend/services/collaboration-service/README.md) 配置。聊天使用 8092，Vite 的 `/api/v1/chat` 单独代理过去（可用 `CHAT_TARGET` 覆盖）。文件存储还需启用 FILES.md 中的配置。
+
+关闭文档弹窗、切换空间或退出登录会断开；异常断线按客户端策略重连并申请新票据，终止性权限拒绝不会无限重试。票据 URL 仅在内存，localStorage 只保存随机 deviceId。默认 Origin 白名单为 http://127.0.0.1:5173 与 http://localhost:5173。
 
 `rowVersion` 是源节点版本，不是目录快照版本；删除以服务端执行时的全部后代为准。当前 Java API 返回数字 Long，暂时遵循这一契约，未来超出 JavaScript 安全整数范围时必须统一升级 ID 序列化。
 

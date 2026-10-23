@@ -5,6 +5,23 @@ import type { DocumentNode } from "./types";
 
 const ok = (data: unknown) =>
   new Response(JSON.stringify({ code: "OK", message: "success", data }));
+
+describe("ordinary file transport", () => {
+  it("keeps browser multipart boundaries and sends a file without JSON encoding", async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(ok({ id: 1, type: "FILE" }));
+    const body = new FormData(); body.append("file", new Blob(["hello"]), "hello.txt");
+    await new ApiClient(transport).request("/workspaces/1/files", { method: "POST", body });
+    expect(new Headers(transport.mock.calls[0][1]?.headers).has("Content-Type")).toBe(false);
+    expect(transport.mock.calls[0][1]?.body).toBe(body);
+  });
+  it("returns binary downloads but still handles JSON authorization failures", async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(new Uint8Array([0, 255, 13])))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ code: "WORKSPACE_NOT_FOUND", message: "denied" }), { status: 404 }));
+    const client = new ApiClient(transport);
+    expect(new Uint8Array(await (await client.download("/workspaces/1/files/2/content")).arrayBuffer())).toEqual(new Uint8Array([0, 255, 13]));
+    await expect(client.download("/workspaces/1/files/2/content")).rejects.toMatchObject({ status: 404 });
+  });
+});
 const fail = (status: number, code: string) =>
   new Response(JSON.stringify({ code, message: code, data: null }), { status });
 const session = {
@@ -16,6 +33,19 @@ const session = {
 };
 
 describe("API contract", () => {
+  it("registers without publishing a session or retrying via refresh", async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValueOnce(ok(true))
+      .mockResolvedValueOnce(fail(409, "EMAIL_ALREADY_EXISTS"));
+    const client = new ApiClient(transport); client.onSession = vi.fn();
+    expect(await client.register(" new@example.test ", " password-123 ", " Alice ")).toBe(true);
+    expect(transport.mock.calls[0][0]).toBe("/api/v1/auth/register");
+    expect(JSON.parse(String(transport.mock.calls[0][1]?.body))).toEqual({
+      email:"new@example.test", password:" password-123 ", displayName:"Alice",
+    });
+    await expect(client.register("new@example.test", "password-123", "Alice")).rejects.toMatchObject({ status:409 });
+    expect(client.onSession).not.toHaveBeenCalled();
+    expect(transport).toHaveBeenCalledTimes(2);
+  });
   it("bounds stalled requests without replaying writes or clearing a valid login", async () => {
     vi.useFakeTimers();
     const transport=vi.fn<typeof fetch>().mockResolvedValueOnce(ok(session)).mockImplementation((_url,options)=>new Promise((_resolve,reject)=>{

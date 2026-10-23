@@ -18,7 +18,7 @@ export interface DocumentNode {
   workspaceId: number;
   parentId: number | null;
   name: string;
-  type: "FOLDER" | "DOCUMENT";
+  type: "FOLDER" | "DOCUMENT" | "FILE";
   path: string;
   rowVersion: number;
   createdAt: string;

@@ -10,7 +10,11 @@ export class ApiError extends Error {
   }
 }
 const messages: Record<string, string> = {
+  EMAIL_ALREADY_EXISTS: "这个邮箱已经注册，请直接登录。",
   INVALID_CREDENTIALS: "邮箱或密码不正确。",
+  FILE_TOO_LARGE: "单个文件不能超过 10 MiB。",
+  FILE_STORAGE_UNAVAILABLE: "文件存储暂时不可用，请稍后再试。",
+  INVALID_FILE_UPLOAD: "请选择一个需要上传的文件。",
   INVALID_REFRESH_TOKEN: "登录已过期，请重新登录。",
   REFRESH_TOKEN_REUSED: "会话已失效，请重新登录。",
   UNAUTHORIZED: "登录已过期，请重新登录。",
@@ -24,6 +28,9 @@ const messages: Record<string, string> = {
   DOCUMENT_TREE_BUSY: "空间正在处理其他操作，请稍后再试。",
   DOCUMENT_LOCK_UNAVAILABLE: "锁服务暂时不可用，此次操作未执行。",
   WORKSPACE_FORBIDDEN: "你没有此操作的权限。",
+  WORKSPACE_MEMBER_NOT_FOUND: "该成员已不在空间中，请刷新列表。",
+  WORKSPACE_MEMBER_CONFLICT: "成员信息已发生变化，请刷新后再操作。",
+  INVALID_MEMBER_ROLE: "不支持该角色，不能通过此操作转让所有权。",
   WORKSPACE_NOT_FOUND: "空间不存在或你已无权访问。",
   VALIDATION_ERROR: "请检查输入内容。",
   INVALID_DOCUMENT_REQUEST: "名称、节点或版本不符合要求。",
@@ -55,18 +62,19 @@ export class ApiClient {
     path: string,
     options: RequestInit = {},
     token?: string,
+    binary = false,
   ): Promise<T> {
     const controller = new AbortController();
     let timedOut = false;
     const abort = () => controller.abort();
     if (options.signal?.aborted) abort();
     options.signal?.addEventListener("abort", abort, { once: true });
-    const deadline = setTimeout(() => { timedOut = true; controller.abort(); }, 12000);
+    const deadline = setTimeout(() => { timedOut = true; controller.abort(); }, binary || options.body instanceof FormData ? 60000 : 12000);
     const timeoutError = () => new ApiError("REQUEST_TIMEOUT", 0,
       "请求超时。输入内容仍保留；如果刚才执行了修改，请先刷新确认结果，再决定是否重试。");
     try {
     const headers = new Headers(options.headers);
-    if (options.body) headers.set("Content-Type", "application/json");
+    if (typeof options.body === "string") headers.set("Content-Type", "application/json");
     if (token) headers.set("Authorization", `Bearer ${token}`);
     let response: Response;
     try {
@@ -84,6 +92,10 @@ export class ApiClient {
       throw new Error(
         "无法连接服务。若正在执行修改，请先刷新确认结果，不要连续重复提交。",
       );
+    }
+    if (binary && response.ok) {
+      try { return await response.blob() as T; }
+      catch (error) { if (timedOut) throw timeoutError(); throw error; }
     }
     let result: Envelope<T>;
     try {
@@ -143,6 +155,12 @@ export class ApiClient {
     }
     return this.refreshing;
   }
+  register(email: string, password: string, displayName: string) {
+    // Registration does not publish a session or rotate a login cookie.
+    return this.send<boolean>("/auth/register", json("POST", {
+      email: email.trim(), password, displayName: displayName.trim(),
+    }));
+  }
   async login(email: string, password: string) {
     const session = await this.withSessionLock(() =>
       this.send<Session>("/auth/login", {
@@ -172,10 +190,11 @@ export class ApiClient {
     this.generation++;
     this.publish(null);
   }
-  async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  download(path: string): Promise<Blob> { return this.request<Blob>(path, {}, true); }
+  async request<T>(path: string, options: RequestInit = {}, binary = false): Promise<T> {
     const token = this.session?.accessToken;
     try {
-      return await this.send<T>(path, options, token);
+      return await this.send<T>(path, options, token, binary);
     } catch (error) {
       if (
         !(error instanceof ApiError) ||
@@ -187,7 +206,7 @@ export class ApiClient {
       if (!this.session || token === this.session.accessToken)
         await this.refresh();
       try {
-        return await this.send<T>(path, options, this.session?.accessToken);
+        return await this.send<T>(path, options, this.session?.accessToken, binary);
       } catch (retryError) {
         if (retryError instanceof ApiError && retryError.status === 401)
           this.publish(null);
