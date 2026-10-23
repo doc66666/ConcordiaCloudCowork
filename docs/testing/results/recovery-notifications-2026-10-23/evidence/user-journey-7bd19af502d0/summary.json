@@ -1,0 +1,133 @@
+{
+  "runId": "7bd19af502d0",
+  "startedAt": "2026-10-23T14:54:05.812Z",
+  "cases": [
+    {
+      "name": "register, login, refresh and workspace creation through Vite",
+      "status": "passed",
+      "elapsedMs": 2985
+    },
+    {
+      "name": "invitation is delivered as a private card, accepted and opens workspace chat",
+      "status": "passed",
+      "elapsedMs": 1227
+    },
+    {
+      "name": "two real tickets, concurrent edits converge and PostgreSQL confirms saved",
+      "status": "passed",
+      "elapsedMs": 2191
+    },
+    {
+      "name": "remote selection follows insertion rather than a stale character offset",
+      "status": "passed",
+      "elapsedMs": 1012
+    },
+    {
+      "name": "offline draft and online edit merge on reconnect without losing either",
+      "status": "passed",
+      "elapsedMs": 1291
+    },
+    {
+      "name": "both users upload/download exact bytes; rename and move preserve content",
+      "status": "passed",
+      "elapsedMs": 2073
+    },
+    {
+      "name": "fresh clients after restart and loss of disposable Redis document log recover from PostgreSQL",
+      "status": "passed",
+      "elapsedMs": 13632
+    },
+    {
+      "name": "real cold-log recovery emits one durable DEGRADED group card visible to both members",
+      "status": "passed",
+      "elapsedMs": 3086
+    },
+    {
+      "name": "Chat outage retains FAILED notification and retries successfully after Chat restart",
+      "status": "passed",
+      "elapsedMs": 6916
+    },
+    {
+      "name": "expired claims and lost acknowledgements replay without duplicate cards; forged events rejected",
+      "status": "passed",
+      "elapsedMs": 12154
+    },
+    {
+      "name": "role downgrade through Outbox/MQ closes old editor and reconnects read-only",
+      "status": "passed",
+      "elapsedMs": 2218
+    },
+    {
+      "name": "member removal revokes live channel, new tickets, files and group chat only",
+      "status": "passed",
+      "elapsedMs": 588
+    },
+    {
+      "name": "delete live document closes owner and cleans durable content; delete attachment cleans object",
+      "status": "passed",
+      "elapsedMs": 3521
+    },
+    {
+      "name": "logout invalidates bearer and refresh session",
+      "status": "passed",
+      "elapsedMs": 62
+    }
+  ],
+  "scope": "Two-account functional journey; real HTTP, WS, Yjs, PG, Redis, RocketMQ, S3 and Vite proxy",
+  "limitations": [
+    "One collaboration instance, not a cluster or load test",
+    "Production YjsDocument in Node; in-memory Outbox substitutes browser IndexedDB, no DOM/browser rendering",
+    "Nacos disabled; explicit local Feign target. Three isolated databases share one local PostgreSQL server",
+    "Shared local RocketMQ broker, isolated disposable topic and consumer group"
+  ],
+  "source": {
+    "commit": "9a6768ede9345a3e3e8b6f2bb3e6e8c2ab0ba110",
+    "workingTree": "M backend/services/chat-service/src/model.rs\n M backend/services/chat-service/src/routes.rs\n M backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentFeignClient.java\n M backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/mapper/DocumentRecoveryMapper.java\n M backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentRecoveryServiceImpl.java\n M backend/services/collaboration-service/src/main/resources/db/document-store.sql\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/chat/ChatDeliveryMapper.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/chat/ChatDeliveryService.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/chat/ChatDeliveryServiceImpl.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/controller/InternalDocumentAccessController.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/identity/config/SecurityConfig.java\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/InternalDocumentAccessControllerTest.java\n M backend/services/yjs-codec/scripts/user-journey.mjs\n M frontend/web/src/ChatPanel.test.tsx\n M frontend/web/src/ChatPanel.tsx\n M frontend/web/src/chat.ts\n?? backend/services/chat-service/migrations/0002_recovery_card.sql\n?? backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/RecoveryNotificationDispatcher.java\n?? backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RecoveryNotificationDispatcherTest.java\n?? backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/chat/RecoveryNotificationDto.java\n?? backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/chat/RecoveryNotificationServiceTest.java"
+  },
+  "artifacts": [
+    {
+      "file": "backend/services/core-service/target/core-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "304a040ad2286422f66a14a01692c52849d3810b10a32b148857bc0209a0ee42"
+    },
+    {
+      "file": "backend/services/collaboration-service/target/collaboration-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "b085e621226cc8e30ac87b165c6a1fdcac405b33f54604c37a0cfb7683611aaa"
+    },
+    {
+      "file": "backend/services/chat-service/target/debug/chat-service.exe",
+      "sha256": "b558cb4e11c05c3340221e9c82a91c15c95cd42f16107007f6f6b8fe7a010a04"
+    },
+    {
+      "file": "backend/services/yjs-codec/scripts/user-journey.mjs",
+      "sha256": "7f44ddb86ed8e73d498da9da4353a5baf529cbdeb75aa10ddbc3d828d128c038"
+    },
+    {
+      "file": "frontend/web/src/realtime/YjsDocument.ts",
+      "sha256": "2fae6afdb666655d47a1916ce28e590ecd3e0f56d8172c171f421056a71a7ba7"
+    },
+    {
+      "file": "frontend/web/src/realtime/binary.ts",
+      "sha256": "1efbcb9afe11936509e484c9c7b742fae292efaec369fb777174a26f1895dd99"
+    },
+    {
+      "file": "frontend/web/src/realtime/presence.ts",
+      "sha256": "919729bf71cebefe6201d19ffbfb9093375f1961d8a966fea1f0a2b500cd1f10"
+    }
+  ],
+  "collaboration": {
+    "initialText": "乙的建议\n甲的目标\n",
+    "archivedSeq": 2,
+    "recoveredText": "前缀乙的建议\n甲的目标\n离线补充\n在线补充\n"
+  },
+  "redisDocumentKeysRemoved": 5,
+  "recoveryReconnects": 2,
+  "recoveryNotification": {
+    "failedRecoveryId": "a1cb6a46-c53c-4b78-bd89-0191993c26ec",
+    "documentId": 4
+  },
+  "mqRoleInvalidationMs": 850,
+  "status": "passed",
+  "finishedAt": "2026-10-23T14:55:55.234Z",
+  "httpRequests": 73,
+  "cleanupErrors": []
+}

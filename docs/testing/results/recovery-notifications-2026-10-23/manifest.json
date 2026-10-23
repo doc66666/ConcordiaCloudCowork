@@ -1,0 +1,80 @@
+{
+  "archivedAt": "2026-10-23",
+  "developmentBase": "8d99d0d2159d4e7fff4b28f555755d0bc5eb4cc9",
+  "testExecutionHead": "9a6768ede9345a3e3e8b6f2bb3e6e8c2ab0ba110",
+  "executionNote": "Tests ran on the uncommitted working tree; archiving is not a rerun against the committed development base.",
+  "files": [
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/unit/com.concordia.cloudcowork.collaborationservice.RecoveryNotificationDispatcherTest.txt",
+      "source": "backend/services/collaboration-service/target/surefire-reports/com.concordia.cloudcowork.collaborationservice.RecoveryNotificationDispatcherTest.txt",
+      "bytes": 416,
+      "sha256": "54af495029d92785d6a4ba5d293cd1b596cf5974ed100ecb82bccc209fa1e18a"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/unit/com.concordia.cloudcowork.core.chat.RecoveryNotificationServiceTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.chat.RecoveryNotificationServiceTest.txt",
+      "bytes": 388,
+      "sha256": "3a352695b2baff79baa944e0870c4770c29874d66e411c58d1156ff4db0edddc"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/unit/com.concordia.cloudcowork.core.document.InternalDocumentAccessControllerTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.document.InternalDocumentAccessControllerTest.txt",
+      "bytes": 406,
+      "sha256": "8470aebc013e4d3763ffea629d60481168d133163013cbf129ed386fddacdb37"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/unit/results.json",
+      "source": "frontend/web/node_modules/.vite/vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+      "bytes": 675,
+      "sha256": "0a8cc16deb127f4006fde39283588f0b82fbe6a319a87909775f3ad66f9589f4"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/0-core.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/0-core.log",
+      "bytes": 7632,
+      "sha256": "120e7e4d91f45cbbabda23d2f7fd7d3fbc4d47fac4293ec840a44b2d3b00352e"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/1-chat.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/1-chat.log",
+      "bytes": 113,
+      "sha256": "202864ed45470341009cc9a3fc83b0f6f1be023cd1958a4f7c100c1d7a8244f6"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/2-codec.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/2-codec.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/3-collab.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/3-collab.log",
+      "bytes": 3991,
+      "sha256": "6c188d8e54a523e5ab8d6eee480d80dd2132b7ebcf700ff86fe6347fe86af147"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/4-web.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/4-web.log",
+      "bytes": 72,
+      "sha256": "f8301fd74fea8af1829f5428ad6e97e118c70383a831af55f45dc20f9fa071fc"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/5-collab.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/5-collab.log",
+      "bytes": 4836,
+      "sha256": "747e7e8d1ee75d66343476c61f9be50bea5578a7a2d7f9b02915632fdaebfc0f"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/6-chat.log",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/6-chat.log",
+      "bytes": 113,
+      "sha256": "06f8eca2026f69afd7cdea3439250490bd449f3debebe47c2f28eb0bf9a27c1e"
+    },
+    {
+      "path": "docs/testing/results/recovery-notifications-2026-10-23/evidence/user-journey-7bd19af502d0/summary.json",
+      "source": "backend/services/yjs-codec/target/user-journey-7bd19af502d0/summary.json",
+      "bytes": 6656,
+      "sha256": "931565f20ffb1c7eda96939893e50723335c2738e2a60fb86c72ef60a2c68bbc"
+    }
+  ]
+}
