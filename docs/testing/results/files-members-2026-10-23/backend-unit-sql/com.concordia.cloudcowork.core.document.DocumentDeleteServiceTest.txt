@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.concordia.cloudcowork.core.document.DocumentDeleteServiceTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.043 s -- in com.concordia.cloudcowork.core.document.DocumentDeleteServiceTest

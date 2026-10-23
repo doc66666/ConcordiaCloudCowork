@@ -1,0 +1,46 @@
+{
+  "runId": "f9d417503081",
+  "startedAt": "2026-10-23T01:55:40.834Z",
+  "scope": "functional only; real Core/PG/Redis/RustFS; no browser",
+  "cases": [
+    {
+      "name": "multipart upload, tree FILE metadata, exact download and private bucket",
+      "status": "passed",
+      "elapsedMs": 1199
+    },
+    {
+      "name": "anonymous and cross-workspace/nonmember access denied",
+      "status": "passed",
+      "elapsedMs": 80
+    },
+    {
+      "name": "invalid filename/type/parent and oversized upload never publish nodes",
+      "status": "passed",
+      "elapsedMs": 3262
+    },
+    {
+      "name": "zero bytes and exact 10 MiB boundary; bounded binary integrity",
+      "status": "passed",
+      "elapsedMs": 506
+    },
+    {
+      "name": "duplicate name rolls back metadata and orphan upload is reclaimable",
+      "status": "passed",
+      "elapsedMs": 4813
+    },
+    {
+      "name": "editor upload, viewer download, viewer mutations and removed member denied",
+      "status": "failed",
+      "error": "POST /workspaces/1/invitations: expected 201, got 400: {\"code\":\"VALIDATION_ERROR\",\"data\":null,\"message\":\"Request parameters are invalid\"}"
+    }
+  ],
+  "source": {
+    "commit": "a2b8ad554cf10a7a7145dcaaf837560015f3cf87",
+    "workingTree": "M backend/services/core-service/pom.xml\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/mapper/DocumentMapper.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/entity/DocumentNode.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/enums/DocumentNodeType.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/DocumentService.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/DocumentServiceImpl.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/WsTicketServiceImpl.java\n M backend/services/core-service/src/main/resources/application.yml\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentDeleteServiceTest.java\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentNodeSchemaTest.java\n M deploy/compose/local/compose.yml\n M frontend/web/src/FileBrowser.test.tsx\n M frontend/web/src/FileBrowser.tsx\n M frontend/web/src/api.test.ts\n M frontend/web/src/api.ts\n M frontend/web/src/types.ts\n?? backend/services/core-service/scripts/\n?? backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/file/\n?? backend/services/core-service/src/main/resources/db/migration/V008__ordinary_files.sql\n?? backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/file/"
+  },
+  "status": "failed",
+  "error": "POST /workspaces/1/invitations: expected 201, got 400: {\"code\":\"VALIDATION_ERROR\",\"data\":null,\"message\":\"Request parameters are invalid\"}",
+  "cleanupErrors": [],
+  "finishedAt": "2026-10-23T01:56:17.648Z",
+  "httpRequests": 33
+}

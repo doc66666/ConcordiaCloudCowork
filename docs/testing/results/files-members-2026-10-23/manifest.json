@@ -1,0 +1,276 @@
+{
+  "archivedFromCommit": "a3549c8600a83b13a9e4a390e375f2fa0817c20f",
+  "note": "Tests ran on dirty working trees based on a2b8ad5. This is an archive, not a fresh execution of the commit. Original runner-redacted logs preserved byte-for-byte. No keys, binaries, databases or XML environment properties included.",
+  "files": [
+    {
+      "path": "file-e2e-214fd2f4d8b0/core-33304.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-214fd2f4d8b0\\core-33304.log",
+      "bytes": 33158,
+      "sha256": "4fed88aeca44b0431b5535bb141ebb2569440420a1c5bd8ad11d296b592fbaf4"
+    },
+    {
+      "path": "file-e2e-214fd2f4d8b0/core-39588.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-214fd2f4d8b0\\core-39588.log",
+      "bytes": 6179,
+      "sha256": "1cfbe5c10813fe876a8d9c2fd899dd2e21979e8798e2f6045ec317ccc7d6895e"
+    },
+    {
+      "path": "file-e2e-214fd2f4d8b0/rustfs.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-214fd2f4d8b0\\rustfs.log",
+      "bytes": 205,
+      "sha256": "41ed14b602029c20185fc1f9ae01ef1bca7114805b0c0b35afe536353f1de03b"
+    },
+    {
+      "path": "file-e2e-214fd2f4d8b0/summary.json",
+      "source": "backend\\services\\core-service\\target\\file-e2e-214fd2f4d8b0\\summary.json",
+      "bytes": 3568,
+      "sha256": "fc3d31b7ecebc31de61a348bc37433e9f56179b742d3dee1db1aca7a43c1b4fc"
+    },
+    {
+      "path": "file-e2e-ad15ec21762e/core-6268.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-ad15ec21762e\\core-6268.log",
+      "bytes": 6145,
+      "sha256": "d1f029961087fa2a06648df49325896b62d21f6312efd007c195533f4848a897"
+    },
+    {
+      "path": "file-e2e-ad15ec21762e/rustfs.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-ad15ec21762e\\rustfs.log",
+      "bytes": 102,
+      "sha256": "cadfac1e4b35bbb21d4d6cf501a8c909f9ebe33e9253acd54bcfb1a2ff385eae"
+    },
+    {
+      "path": "file-e2e-ad15ec21762e/summary.json",
+      "source": "backend\\services\\core-service\\target\\file-e2e-ad15ec21762e\\summary.json",
+      "bytes": 2579,
+      "sha256": "19395e0866fc27671dee98c91eb7c2f03dee7d77f52b33d329a16ff84fe34de9"
+    },
+    {
+      "path": "file-e2e-f9d417503081/core-23084.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-f9d417503081\\core-23084.log",
+      "bytes": 6179,
+      "sha256": "0b797efcaf917290a267ffdc9da402bc66607352f009160fffc15cb5f5fe6400"
+    },
+    {
+      "path": "file-e2e-f9d417503081/rustfs.log",
+      "source": "backend\\services\\core-service\\target\\file-e2e-f9d417503081\\rustfs.log",
+      "bytes": 102,
+      "sha256": "cadfac1e4b35bbb21d4d6cf501a8c909f9ebe33e9253acd54bcfb1a2ff385eae"
+    },
+    {
+      "path": "file-e2e-f9d417503081/summary.json",
+      "source": "backend\\services\\core-service\\target\\file-e2e-f9d417503081\\summary.json",
+      "bytes": 3130,
+      "sha256": "7abf4ce2358856d050f2d569c55dde0ffe2173590125da5ca833845a56d979f6"
+    },
+    {
+      "path": "user-journey-26574d42a19a/0-core.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\0-core.log",
+      "bytes": 7408,
+      "sha256": "88db4077ad5ec5290f32cb4298da2cdcd2ccabf4ccd05e42def276973afcdc62"
+    },
+    {
+      "path": "user-journey-26574d42a19a/1-chat.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\1-chat.log",
+      "bytes": 113,
+      "sha256": "d9c73c872b75fb6e15e4ac54b2938d2d9b1661c6da1377a7ba35e15c37c445c2"
+    },
+    {
+      "path": "user-journey-26574d42a19a/2-codec.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\2-codec.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "user-journey-26574d42a19a/3-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\3-collab.log",
+      "bytes": 3993,
+      "sha256": "2fb135525a77a8e0219b09b0476789e0b471f0961bdd2e92e289b45488dd2f20"
+    },
+    {
+      "path": "user-journey-26574d42a19a/4-web.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\4-web.log",
+      "bytes": 153,
+      "sha256": "b442f539fe211ea1992c4ec94c0a4986016cac3afdd6fdf760687d43d7407971"
+    },
+    {
+      "path": "user-journey-26574d42a19a/5-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\5-collab.log",
+      "bytes": 4857,
+      "sha256": "6feac37e9568f18222cc552130cb191bcad07bc98ccc906762dba7120890a35f"
+    },
+    {
+      "path": "user-journey-26574d42a19a/summary.json",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-26574d42a19a\\summary.json",
+      "bytes": 5160,
+      "sha256": "7ef34412220b03ac3186954c8cb75c6304abbfdad1d3e749cc4ac8d03f0245e1"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/0-core.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\0-core.log",
+      "bytes": 7408,
+      "sha256": "618771f4d678b787bdddca3975b96336715552b2f43135a9caecde509ce6a82b"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/1-chat.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\1-chat.log",
+      "bytes": 113,
+      "sha256": "e5f1c1d861c0e625c17e7805646ec9ade4db56bf6f4ccc0eaa8377a6ac1fb380"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/2-codec.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\2-codec.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/3-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\3-collab.log",
+      "bytes": 3991,
+      "sha256": "81bb456f7fdaf1d8eb38e0255113eed742d3d2ae953362de9a7f66f1ef75e264"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/4-web.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\4-web.log",
+      "bytes": 72,
+      "sha256": "da96da00d3444d9296f24ac2dc3c8cfb82a39be5f4c27691e6e34908b422576a"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/5-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\5-collab.log",
+      "bytes": 4836,
+      "sha256": "41837eb1d71dfe81ae82f8102ac13c9425095c6931b4e502d384cb98b1c59b02"
+    },
+    {
+      "path": "user-journey-307e58d7d1e2/summary.json",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-307e58d7d1e2\\summary.json",
+      "bytes": 6033,
+      "sha256": "5434d8357ec3e5653ebcb49332e2138c3eb903643f028ba39d8b9f427f315bcd"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/0-core.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\0-core.log",
+      "bytes": 6680,
+      "sha256": "5d8575f91f39e02b2662ad1a77a11edd8426d6a74ccf08b83e700c9e9416c055"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/1-chat.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\1-chat.log",
+      "bytes": 113,
+      "sha256": "05bfbf22491c9dc15bc4caa6d7494fd465de25a1227eb8b69d25e71a4f7fa03b"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/2-codec.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\2-codec.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/3-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\3-collab.log",
+      "bytes": 3975,
+      "sha256": "039b1bc203a5cf696ba30e3a8279746cc8b0555f51c21fa1b770dd03dd7fd428"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/4-web.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\4-web.log",
+      "bytes": 72,
+      "sha256": "19bad855b6ff81a16fe894f9717769e9c1788059209dc35df472b5f0a46dafdf"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/5-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\5-collab.log",
+      "bytes": 3993,
+      "sha256": "a9439762d0fb51ade575d5f522e735d3a5c2d838b662f8b183a2d37affcb3942"
+    },
+    {
+      "path": "user-journey-740eb35c3c65/summary.json",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-740eb35c3c65\\summary.json",
+      "bytes": 5334,
+      "sha256": "6b2f41772f1b2ea379edd6ecd8a2d6fec11769219d0c2ef2a532d402fece9c8a"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/0-core.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\0-core.log",
+      "bytes": 7445,
+      "sha256": "e4b5a16e0ac97bfb66d1920598db370e3c314f4379705dc5740048c9286aa402"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/1-chat.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\1-chat.log",
+      "bytes": 113,
+      "sha256": "da2f61b124383ea415f369478f8caa83da907b4ad1761e99d5199542c8d7dbc8"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/2-codec.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\2-codec.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/3-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\3-collab.log",
+      "bytes": 3993,
+      "sha256": "5f2615baf54c4c5b5b0b6f506efca8668b4d3beec795c4b2aa7cdd4db59373ce"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/4-web.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\4-web.log",
+      "bytes": 72,
+      "sha256": "fcc72d97e37607731981b9bd61852fbab8a1f790e0c4d7583ceed492e823aa87"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/5-collab.log",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\5-collab.log",
+      "bytes": 4856,
+      "sha256": "5df2092f2a41c136ddd752044108c3e71edbef7b9c46f99bf25d607adad933dc"
+    },
+    {
+      "path": "user-journey-87c9004a3ef2/summary.json",
+      "source": "backend\\services\\yjs-codec\\target\\user-journey-87c9004a3ef2\\summary.json",
+      "bytes": 5922,
+      "sha256": "15b639902b696110c04230be7f8e7f80270f80b0434dbb8f365a210f9e4199c6"
+    },
+    {
+      "path": "backend-unit-sql/com.concordia.cloudcowork.core.document.DocumentDeleteServiceTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.document.DocumentDeleteServiceTest.txt",
+      "bytes": 384,
+      "sha256": "dea8e26067651d67f36da8de5fd3a3430e04312bdb783018c88e2108f9cc6910"
+    },
+    {
+      "path": "backend-unit-sql/com.concordia.cloudcowork.core.document.DocumentMoveServiceTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.document.DocumentMoveServiceTest.txt",
+      "bytes": 381,
+      "sha256": "84ac148907a5927590a27969601493411655b3f7be0dfe481edf914e8cd0b8e0"
+    },
+    {
+      "path": "backend-unit-sql/com.concordia.cloudcowork.core.document.DocumentNodeSchemaTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.document.DocumentNodeSchemaTest.txt",
+      "bytes": 379,
+      "sha256": "e3cde4de002d222a091d96b3313bcd4494b3568383c5b6f79cf33a3f2d876f4e"
+    },
+    {
+      "path": "backend-unit-sql/com.concordia.cloudcowork.core.document.DocumentServiceImplTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.document.DocumentServiceImplTest.txt",
+      "bytes": 381,
+      "sha256": "dca4c24939ddcb43d520781205f6a149d43dc2f57f7df98322ca13e3b6b09de6"
+    },
+    {
+      "path": "backend-unit-sql/com.concordia.cloudcowork.core.document.WsTicketServiceTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.document.WsTicketServiceTest.txt",
+      "bytes": 372,
+      "sha256": "d5a0828008c90de49dd9d546d55960e5a4690df2a33a8066cdcad34f92731559"
+    },
+    {
+      "path": "backend-unit-sql/com.concordia.cloudcowork.core.file.FileServiceTest.txt",
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.file.FileServiceTest.txt",
+      "bytes": 356,
+      "sha256": "53d6b681c0529416c3e18ffa38e460c194acc43ce9593d1cdff9e0e38b169a6d"
+    },
+    {
+      "path": "frontend-vitest/da39a3ee5e6b4b0d3255bfef95601890afd80709/results.json",
+      "source": "frontend\\web\\node_modules\\.vite\\vitest\\da39a3ee5e6b4b0d3255bfef95601890afd80709\\results.json",
+      "bytes": 702,
+      "sha256": "288bd4c2d05145968d5a28dcaf7216db8cb65ee3deb250332d45b1e4af6153db"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-23T19:37:28.076+08:00  INFO 13072 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : Starting CollaborationServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 13072 (D:\ConcordiaCloudCowork\backend\services\collaboration-service\target\collaboration-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-10-23T19:37:28.079+08:00  INFO 13072 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : The following 4 profiles are active: "local", "realtime-dev", "content", "mq-dev"
+2026-10-23T19:37:28.928+08:00  INFO 13072 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=627815b7-8191-32c1-b2e8-79773f670ecb
+2026-10-23T19:37:29.210+08:00  INFO 13072 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8081 (http)
+2026-10-23T19:37:29.222+08:00  INFO 13072 --- [collaboration-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-23T19:37:29.222+08:00  INFO 13072 --- [collaboration-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-23T19:37:29.259+08:00  INFO 13072 --- [collaboration-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1133 ms
+2026-10-23T19:37:29.784+08:00  INFO 13072 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-10-23T19:37:29.890+08:00  INFO 13072 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@1ddf42dd
+2026-10-23T19:37:29.891+08:00  INFO 13072 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:8082/realtime (document content enabled=true)
+2026-10-23T19:37:31.397+08:00  WARN 13072 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-10-23T19:37:31.407+08:00  INFO 13072 --- [collaboration-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-10-23T19:37:31.447+08:00  INFO 13072 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8081 (http) with context path '/'
+2026-10-23T19:37:31.527+08:00  INFO 13072 --- [collaboration-service] [0.1-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-23T19:37:31.527+08:00  INFO 13072 --- [collaboration-service] [0.1-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-23T19:37:31.529+08:00  INFO 13072 --- [collaboration-service] [0.1-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+2026-10-23T19:37:31.770+08:00  INFO 13072 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : Started CollaborationServiceApplication in 4.082 seconds (process running for 4.532)

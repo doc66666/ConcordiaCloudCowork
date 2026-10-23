@@ -1,0 +1,70 @@
+{
+  "runId": "214fd2f4d8b0",
+  "startedAt": "2026-10-23T01:57:14.413Z",
+  "scope": "functional only; real Core/PG/Redis/RustFS; no browser",
+  "cases": [
+    {
+      "name": "multipart upload, tree FILE metadata, exact download and private bucket",
+      "status": "passed",
+      "elapsedMs": 1336
+    },
+    {
+      "name": "anonymous and cross-workspace/nonmember access denied",
+      "status": "passed",
+      "elapsedMs": 82
+    },
+    {
+      "name": "invalid filename/type/parent and oversized upload never publish nodes",
+      "status": "passed",
+      "elapsedMs": 2156
+    },
+    {
+      "name": "zero bytes and exact 10 MiB boundary; bounded binary integrity",
+      "status": "passed",
+      "elapsedMs": 525
+    },
+    {
+      "name": "duplicate name rolls back metadata and orphan upload is reclaimable",
+      "status": "passed",
+      "elapsedMs": 5104
+    },
+    {
+      "name": "editor upload, viewer download, viewer mutations and removed member denied",
+      "status": "passed",
+      "elapsedMs": 250
+    },
+    {
+      "name": "rename/move keep object identity; stale delete preserves content",
+      "status": "passed",
+      "elapsedMs": 846
+    },
+    {
+      "name": "Core restart preserves metadata and bytes",
+      "status": "passed",
+      "elapsedMs": 6223
+    },
+    {
+      "name": "failed database deletion rolls back cleanup enqueue with the file tree",
+      "status": "passed",
+      "elapsedMs": 4087
+    },
+    {
+      "name": "deleting a folder removes nested file metadata and objects, but not moved file",
+      "status": "passed",
+      "elapsedMs": 2782
+    },
+    {
+      "name": "storage outage returns 503 on read/upload; delete durable task retries after recovery",
+      "status": "passed",
+      "elapsedMs": 9275
+    }
+  ],
+  "source": {
+    "commit": "a2b8ad554cf10a7a7145dcaaf837560015f3cf87",
+    "workingTree": "M backend/services/core-service/pom.xml\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/mapper/DocumentMapper.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/entity/DocumentNode.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/enums/DocumentNodeType.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/DocumentService.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/DocumentServiceImpl.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/WsTicketServiceImpl.java\n M backend/services/core-service/src/main/resources/application.yml\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentDeleteServiceTest.java\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentNodeSchemaTest.java\n M deploy/compose/local/compose.yml\n M frontend/web/src/FileBrowser.test.tsx\n M frontend/web/src/FileBrowser.tsx\n M frontend/web/src/api.test.ts\n M frontend/web/src/api.ts\n M frontend/web/src/types.ts\n?? backend/services/core-service/scripts/\n?? backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/file/\n?? backend/services/core-service/src/main/resources/db/migration/V008__ordinary_files.sql\n?? backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/file/"
+  },
+  "status": "passed",
+  "cleanupErrors": [],
+  "finishedAt": "2026-10-23T01:58:13.432Z",
+  "httpRequests": 59
+}

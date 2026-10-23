@@ -1,0 +1,92 @@
+{
+  "runId": "740eb35c3c65",
+  "startedAt": "2026-10-23T11:36:35.977Z",
+  "cases": [
+    {
+      "name": "register, login, refresh and workspace creation through Vite",
+      "status": "passed",
+      "elapsedMs": 1299
+    },
+    {
+      "name": "invitation is delivered as a private card, accepted and opens workspace chat",
+      "status": "passed",
+      "elapsedMs": 829
+    },
+    {
+      "name": "two real tickets, concurrent edits converge and PostgreSQL confirms saved",
+      "status": "passed",
+      "elapsedMs": 1523
+    },
+    {
+      "name": "remote selection follows insertion rather than a stale character offset",
+      "status": "passed",
+      "elapsedMs": 1216
+    },
+    {
+      "name": "offline draft and online edit merge on reconnect without losing either",
+      "status": "passed",
+      "elapsedMs": 1071
+    },
+    {
+      "name": "both users upload/download exact bytes; rename and move preserve content",
+      "status": "passed",
+      "elapsedMs": 1387
+    },
+    {
+      "name": "fresh clients after restart and loss of disposable Redis document log recover from PostgreSQL",
+      "status": "failed",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'RECOVERY_IN_PROGRESS'\n+ ]\n- []\n"
+    }
+  ],
+  "scope": "Two-account functional journey; real HTTP, WS, Yjs, PG, Redis, RocketMQ, S3 and Vite proxy",
+  "limitations": [
+    "One collaboration instance, not a cluster or load test",
+    "Production YjsDocument in Node; in-memory Outbox substitutes browser IndexedDB, no DOM/browser rendering",
+    "Nacos disabled; explicit local Feign target. Three isolated databases share one local PostgreSQL server",
+    "Shared local RocketMQ broker, isolated disposable topic and consumer group"
+  ],
+  "source": {
+    "commit": "a2b8ad554cf10a7a7145dcaaf837560015f3cf87",
+    "workingTree": "M README.md\n M backend/services/core-service/pom.xml\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/mapper/DocumentMapper.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/entity/DocumentNode.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/model/enums/DocumentNodeType.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/DocumentService.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/DocumentServiceImpl.java\n M backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/document/service/impl/WsTicketServiceImpl.java\n M backend/services/core-service/src/main/resources/application.yml\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentDeleteServiceTest.java\n M backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentNodeSchemaTest.java\n M deploy/compose/local/.env.example\n M deploy/compose/local/README.md\n M deploy/compose/local/compose.yml\n M docs/03-architecture.md\n M docs/README.md\n M frontend/web/README.md\n M frontend/web/src/App.tsx\n M frontend/web/src/FileBrowser.test.tsx\n M frontend/web/src/FileBrowser.tsx\n M frontend/web/src/api.test.ts\n M frontend/web/src/api.ts\n M frontend/web/src/types.ts\n?? backend/services/core-service/FILES.md\n?? backend/services/core-service/scripts/\n?? backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/file/\n?? backend/services/core-service/src/main/resources/db/migration/V008__ordinary_files.sql\n?? backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/file/\n?? backend/services/yjs-codec/scripts/user-journey.mjs\n?? frontend/web/src/App.test.tsx"
+  },
+  "artifacts": [
+    {
+      "file": "backend/services/core-service/target/core-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "36db7d2ffd73f11497d3adf267d93c12fa98d7289d1189a14b29caa4a8733eb7"
+    },
+    {
+      "file": "backend/services/collaboration-service/target/collaboration-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "28471d1c8fcacdfa675c127faf57656d39ad83e851a2034c453cbfc69f94f71d"
+    },
+    {
+      "file": "backend/services/chat-service/target/debug/chat-service.exe",
+      "sha256": "6761dd02109ba9d4802499f567e83f957d250e9f8a4a2d2c75c6a365cf84e394"
+    },
+    {
+      "file": "backend/services/yjs-codec/scripts/user-journey.mjs",
+      "sha256": "f82c86d1089f773b657bce0f619aad7165594130940b73409894da9bd668f3f2"
+    },
+    {
+      "file": "frontend/web/src/realtime/YjsDocument.ts",
+      "sha256": "2fae6afdb666655d47a1916ce28e590ecd3e0f56d8172c171f421056a71a7ba7"
+    },
+    {
+      "file": "frontend/web/src/realtime/binary.ts",
+      "sha256": "1efbcb9afe11936509e484c9c7b742fae292efaec369fb777174a26f1895dd99"
+    },
+    {
+      "file": "frontend/web/src/realtime/presence.ts",
+      "sha256": "919729bf71cebefe6201d19ffbfb9093375f1961d8a966fea1f0a2b500cd1f10"
+    }
+  ],
+  "collaboration": {
+    "initialText": "甲的目标\n乙的建议\n",
+    "archivedSeq": 2
+  },
+  "redisDocumentKeysRemoved": 5,
+  "status": "failed",
+  "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'RECOVERY_IN_PROGRESS'\n+ ]\n- []\n",
+  "finishedAt": "2026-10-23T11:37:48.760Z",
+  "httpRequests": 31,
+  "cleanupErrors": []
+}
