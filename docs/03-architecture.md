@@ -41,7 +41,7 @@
 
 登录与用户/权限暂不进一步拆服务，workspace 与 document 属于同一 Core 部署单元。服务内部应用接口可以协作，跨服务不共享 Mapper、实体 JAR 或数据库表。Java 仍掌握业务与基础设施主控；不增加纯转发的 Java→TS 包裹服务。
 
-2026-10-22 新增最小聊天与邀请卡片，契约、鉴权委托与明确验证边界见 [Chat README](../backend/services/chat-service/README.md)。聊天暂不注册 Nacos，不消费 RocketMQ；Core 同事务 outbox 经 HTTP 可靠投递，Rust 幂等入库。对象存储附件、搜索与更完整编辑器仍属后续阶段。Gateway、Kubernetes、分片、多地域不是当前必需前置条件。
+2026-10-22 新增最小聊天与邀请卡片，契约、鉴权委托与明确验证边界见 [Chat README](../backend/services/chat-service/README.md)。聊天暂不注册 Nacos，不消费 RocketMQ；Core 同事务 outbox 经 HTTP 可靠投递，Rust 幂等入库。2026-10-23 普通文件作为 Core 内 FILE 节点接入私有 S3（本地 RustFS），不新拆 File Service；同事务回收记录衔接对象删除，见 [FILES.md](../backend/services/core-service/FILES.md)。文档内附件引用、分片上传、搜索与更完整编辑器仍属后续阶段。Gateway、Kubernetes、分片、多地域不是当前必需前置条件。
 
 ## 3. 选路：软亲和不是严格单主
 

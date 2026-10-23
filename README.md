@@ -12,7 +12,7 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 继续开发请选择 **`backend/development`**；GitHub 默认 `main` 仍是早期基线，本次未更改默认分支。历史测试留在各自 `backend/testing*` 分支，并增加 `archive/tests/*` 归档标签；具体角色、固定提交与使用规则见[测试记录与开发入口](docs/testing/README.md)。
 
-现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。2026-10-22 新增 [Rust 最小聊天](backend/services/chat-service/README.md)：私聊、空间群聊、邀请卡片与历史，暂用页面轮询，不含 WS 推送/多节点验收；对象存储附件仍待实现。下方早期功能记录不能理解为“项目仍只有认证/会话接入”。
+现有功能还包括 Yjs 正文同步、跨节点 Presence、IndexedDB 草稿与重试、Outbox/MQ 权限失效，以及文件树删除到正文清理的闭环。2026-10-22 新增 [Rust 最小聊天](backend/services/chat-service/README.md)：私聊、空间群聊、邀请卡片与历史，暂用页面轮询，不含 WS 推送/多节点验收。2026-10-23 补齐 [普通文件最小闭环](backend/services/core-service/FILES.md)：Core 上传/下载/鉴权、私有 S3 存储、目录删除后的可靠回收，单文件最多 10 MiB；不含分片续传或文档内附件引用。下方早期功能记录不能理解为“项目仍只有认证/会话接入”，新文件能力以此说明为准。
 
 聊天真实接口联调已完成：Core JWT、Rust、PG、Redis 的 11 个场景全部通过，包含撤权、注销、投递去重及服务停机恢复；没有浏览器联调或压测。固定源码和独立测试分支中的完整结论见[测试索引](docs/testing/README.md)，复跑见[聊天联调说明](docs/testing/chat-real-e2e.md)。
 

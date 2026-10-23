@@ -4,6 +4,8 @@
 
 ## 从哪里继续开发
 
+2026-10-23 新增[两人用户旅程](two-user-journey.md)：本地工作树的有界功能验收，未归档远端，不替换下方任何历史压测记录。
+
 - 日常开发使用 `backend/development`。本次整理只更新文档，不修改后端业务、测试逻辑或历史报告。
 - GitHub 当前默认分支 `main` 仍是项目初始基线，不代表最新代码；本次不改变默认分支或发布状态。
 - `backend/workspace-foundation` 保留早期功能里程碑；本地 `backend/experiment-document-affinity` 保留实验历史，正式路线已纳入开发分支。

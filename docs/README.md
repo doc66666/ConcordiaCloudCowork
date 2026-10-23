@@ -14,6 +14,10 @@
 
 聊天真实接口联调已完成：实际 Core JWT、Rust、Redis、PostgreSQL 共 11 个场景通过，包含停机恢复和现有 Apifox 回归；没有操作浏览器。复跑入口与未验证范围见[聊天联调说明](testing/chat-real-e2e.md)，结果单独归档到测试分支。
 
+2026-10-23 普通文件基础功能已接入：上传、下载、当前权限、文件树与异步删除清理；真实接口 11 个场景通过，无压测。数据流、启动与测试边界集中在 [Core FILES.md](../backend/services/core-service/FILES.md)。
+
+同日补齐前端注册入口并增加[两人全链路功能验收](testing/two-user-journey.md)，连接真实登录、邀请、聊天、Yjs、归档、附件和 MQ 撤权；不重跑压测。前端是纯文本 Y.Text，不是完整富文本产品。
+
 ## 建议阅读顺序
 
 1. [从空目录到第一次启动](10-day-1-bootstrap.md)：分五关搭起 Windows IDEA + WSL Docker 开发底座，每关单独验收。
@@ -44,7 +48,7 @@
 ## 当前固定决策
 
 - 已实现的 Core、实时协作、协作路由和正文持久化继续使用 Java；新增 Chat 主体按用户 2026-10-22 的决定采用 Rust，实施方案见上述计划。
-- 浏览器使用 TypeScript、Tiptap 和 Yjs。
+- 浏览器当前使用 TypeScript、React、纯文本输入框和 Yjs；Tiptap 富文本是早期计划，尚未实现。
 - `yjs-codec` 是 TypeScript 服务端组件，只做 Yjs 合并、压缩、物化和校验；它不拥有业务数据和决策权。新增 Rust Chat 不改变这项边界。
 - 初期从 `core-service` 模块化单体开始，服务边界被代码和测试证明后再逐个提取。
 - `collaboration-service` 是部署单元名称；文档中的 “collaboration node” 仅指它的某个运行实例，不是另一个服务。
