@@ -5,7 +5,7 @@ import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import java.time.Instant;
 
 /**
- * 文件夹或协作文档的目录条目，与 core.document_node 的字段一一对应。
+ * 文件夹、协作文档或普通文件的目录条目，与 core.document_node 的字段一一对应。
  * 不包含正文、上传文件字节或权限缓存；使用普通 JavaBean 供 MyBatis 和业务层传递。
  */
 public class DocumentNode {

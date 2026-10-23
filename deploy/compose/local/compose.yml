@@ -1,6 +1,21 @@
 name: concordia-cloud-cowork-local
 
 services:
+  file-storage:
+    image: rustfs/rustfs:1.0.3
+    profiles: ["files"]
+    environment:
+      RUSTFS_ACCESS_KEY: ${FILE_STORAGE_ACCESS_KEY:-concordia-local}
+      RUSTFS_SECRET_KEY: ${FILE_STORAGE_SECRET_KEY:-local-file-storage-123456}
+      RUSTFS_CONSOLE_ENABLE: "false"
+      RUSTFS_OBS_LOGGER_LEVEL: warn
+    command: ["/data"]
+    ports: ["127.0.0.1:19000:9000"]
+    volumes: ["file_storage_data:/data"]
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+
   document-redis:
     image: redis:8.10.1-alpine
     profiles: ["content"]
@@ -168,6 +183,7 @@ services:
     restart: "no"
 
 volumes:
+  file_storage_data:
   document_redis_data:
   document_postgres_data:
   postgres_data:

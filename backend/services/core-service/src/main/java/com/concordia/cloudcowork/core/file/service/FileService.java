@@ -1,0 +1,10 @@
+package com.concordia.cloudcowork.core.file.service;
+
+import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
+import org.springframework.core.io.Resource;
+import org.springframework.web.multipart.MultipartFile;
+
+public interface FileService {
+    DocumentNode upload(long userId, long workspaceId, Long parentId, MultipartFile file);
+    Resource download(long userId, long workspaceId, long nodeId);
+}

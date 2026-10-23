@@ -1,4 +1,9 @@
 spring:
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+      file-size-threshold: 0
   application:
     name: core-service
   cloud:
@@ -32,6 +37,15 @@ outbox:
     retry-delay-seconds: ${OUTBOX_RETRY_DELAY_SECONDS:5}
 
 app:
+  files:
+    enabled: ${FILE_STORAGE_ENABLED:false}
+    endpoint: ${FILE_STORAGE_ENDPOINT:http://127.0.0.1:19000}
+    region: ${FILE_STORAGE_REGION:us-east-1}
+    bucket: ${FILE_STORAGE_BUCKET:concordia-files}
+    access-key: ${FILE_STORAGE_ACCESS_KEY:}
+    secret-key: ${FILE_STORAGE_SECRET_KEY:}
+    create-bucket: ${FILE_STORAGE_CREATE_BUCKET:false}
+    cleanup-interval-ms: ${FILE_CLEANUP_INTERVAL_MS:30000}
   chat:
     base-url: ${CHAT_BASE_URL:http://127.0.0.1:8092}
     internal-service-token: ${CHAT_INTERNAL_TOKEN:}
@@ -41,7 +55,7 @@ app:
     # 仅基础数据查询缓存；不是 JWT、刷新令牌或 WebSocket 票据有效期。
     ttl-seconds: ${LOOKUP_CACHE_TTL_SECONDS:30}
   realtime:
-    # 票据鉴权 + JOIN 会话接入；尚未实现正文协作。
+    # 浏览器通过一次性票据接入 Collaboration 的实时正文与在线状态协议。
     public-url: ${REALTIME_PUBLIC_URL:ws://127.0.0.1:8082/realtime}
     ticket-ttl-seconds: ${WS_TICKET_TTL_SECONDS:30}
     # 未配置时拒绝所有内部验权请求；非本机部署还必须隔离内部路由并使用 TLS。

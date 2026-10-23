@@ -30,6 +30,7 @@ class DocumentDeleteServiceTest {
         order.verify(workspace).requireEditableWorkspace(8L, 7L);
         order.verify(mapper).findById(7L, 10L);
         order.verify(mapper).countSubtreeUpTo(7L, "w7.n10", 4);
+        order.verify(mapper).queueFileCleanup(7L, "w7.n10");
         order.verify(mapper).deleteSubtree(7L, 10L, "w7.n10", 0L, 3);
     }
 

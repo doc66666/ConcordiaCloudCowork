@@ -68,6 +68,8 @@ public class DocumentServiceImpl implements DocumentService {
         }
         // SQL 再次检查源版本、路径和规模；整棵子树用一条 DELETE，不分批提交。
         List<Long> affectedIds = documentMapper.findSubtreeIds(workspaceId, node.getPath());
+        // 与树删除同事务：包含文件夹下的全部普通文件；对象存储故障不丢清理任务。
+        documentMapper.queueFileCleanup(workspaceId, node.getPath());
         int deleted = documentMapper.deleteSubtree(workspaceId, nodeId, node.getPath(), rowVersion, maxDeleteNodes);
         if (deleted != expected) {
             // 包括 0 行或查询后树发生变化的情况；异常让已执行的删除也回滚。
@@ -87,6 +89,22 @@ public class DocumentServiceImpl implements DocumentService {
     // watchdog 不能防止所有失锁场景，唯一约束等数据库保护必须保留。
     @Transactional
     public DocumentNode createNode(Long userId, Long workspaceId, DocumentCreateDto documentCreateDto) {
+        if (documentCreateDto != null && documentCreateDto.getType() == DocumentNodeType.FILE) {
+            throw new InvalidDocumentRequestException("Use the multipart file upload endpoint");
+        }
+        return createTreeNode(userId, workspaceId, documentCreateDto);
+    }
+
+    @Override
+    @Transactional
+    public DocumentNode createFileNode(Long userId, Long workspaceId, DocumentCreateDto request) {
+        if (request == null || request.getType() != DocumentNodeType.FILE) {
+            throw new InvalidDocumentRequestException();
+        }
+        return createTreeNode(userId, workspaceId, request);
+    }
+
+    private DocumentNode createTreeNode(Long userId, Long workspaceId, DocumentCreateDto documentCreateDto) {
         // 先检查权限，不访问或泄露无权空间里的父节点信息。
         workSpaceService.requireEditableWorkspace(userId, workspaceId);
         String name = validateAndNormalize(documentCreateDto);

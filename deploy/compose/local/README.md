@@ -18,6 +18,7 @@ docker compose ps
 - Nacos client/API：`localhost:18848`
 - Nacos gRPC：`localhost:19848`
 - Nacos console：`http://localhost:18080/index.html`
+- 普通文件私有对象存储（可选 `files` profile）：`http://127.0.0.1:19000`，RustFS 1.0.3；启动、Core 配置及限制见 [FILES.md](../../../backend/services/core-service/FILES.md)。
 
 PostgreSQL 使用主机端口 `15432`，避免与 Windows 上已有的 PostgreSQL `5432` 冲突；容器内部仍使用标准端口 `5432`。
 

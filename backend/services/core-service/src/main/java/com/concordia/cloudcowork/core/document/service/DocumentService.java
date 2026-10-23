@@ -7,6 +7,8 @@ import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import java.util.List;
 
 public interface DocumentService {
+    /** 仅供文件上传成功后的内部事务调用；公共 JSON 创建入口不允许创建空 FILE。 */
+    DocumentNode createFileNode(Long userId, Long workspaceId, DocumentCreateDto request);
     /** 永久删除节点及后代；版本属于源节点，不是整棵子树的快照版本。 */
     boolean deleteNode(Long userId, Long workspaceId, Long nodeId, Long rowVersion);
 

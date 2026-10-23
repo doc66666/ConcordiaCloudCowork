@@ -16,6 +16,15 @@ import java.util.List;
 
 @Mapper
 public interface DocumentMapper {
+    @Insert("""
+            INSERT INTO core.file_cleanup (object_key, available_at)
+            SELECT f.object_key, now() FROM core.file_object f
+            JOIN core.document_node n ON n.id=f.node_id
+            WHERE n.workspace_id=#{workspaceId} AND n.path <@ CAST(#{path} AS public.ltree)
+            ON CONFLICT (object_key) DO NOTHING
+            """)
+    int queueFileCleanup(@Param("workspaceId") Long workspaceId, @Param("path") String path);
+
     @Select("""
             SELECT id, workspace_id, parent_id, name, type, path::text AS path,
                    created_by, created_at, updated_at, row_version

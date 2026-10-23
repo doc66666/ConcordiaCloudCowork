@@ -769,7 +769,7 @@ class DocumentNodeSchemaTest {
 
     @Test
     void rejectsInvalidTypesNamesAndVersions() throws SQLException {
-        expectViolation("23514", () -> execute("UPDATE core.document_node SET type = 'FILE' WHERE id = ?", rootId));
+        expectViolation("23514", () -> execute("UPDATE core.document_node SET type = 'UNKNOWN' WHERE id = ?", rootId));
         for (String name : List.of("", " ", " leading", "trailing ", ".", "..", "a/b", "a\\b", "a\nb")) {
             expectViolation("23514", () -> execute("UPDATE core.document_node SET name = ? WHERE id = ?", name, rootId));
         }

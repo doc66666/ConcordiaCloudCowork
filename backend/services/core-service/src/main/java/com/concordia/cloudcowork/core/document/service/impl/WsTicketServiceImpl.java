@@ -68,7 +68,7 @@ public class WsTicketServiceImpl implements WsTicketService {
         WsTicketDataDto ticketData = references.findTicketData(userId, documentId)
                 .orElseThrow(DocumentNotFoundException::new);
         if (ticketData.getNodeType() != DocumentNodeType.DOCUMENT) {
-            throw new InvalidDocumentRequestException("WebSocket tickets require a DOCUMENT node, not a folder");
+            throw new InvalidDocumentRequestException("WebSocket tickets require a DOCUMENT node, not a folder or uploaded file");
         }
 
         ticketData.setDeviceId(request.getDeviceId().toLowerCase(Locale.ROOT));
