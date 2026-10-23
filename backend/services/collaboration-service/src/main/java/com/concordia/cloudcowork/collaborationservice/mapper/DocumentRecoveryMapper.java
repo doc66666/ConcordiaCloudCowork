@@ -49,4 +49,40 @@ public class DocumentRecoveryMapper {
         jdbc.update("UPDATE collaboration.document_recovery SET baseline_seq=?,baseline_snapshot=? WHERE scope=? AND recovery_id=?::uuid",
                 sequence,snapshot,scope,job.getRecoveryId());
     }
+
+    /** 单条 SQL 领取小批量任务，返回后行锁已释放，不把 HTTP 放进事务。 */
+    public List<Map<String, Object>> claimNotifications(UUID claim) {
+        return jdbc.queryForList("""
+            WITH ready AS (
+                SELECT recovery_id FROM collaboration.document_recovery
+                WHERE scope=? AND notification_pending AND status IN ('DEGRADED','FAILED')
+                  AND notification_next_at<=now()
+                  AND (notification_locked_until IS NULL OR notification_locked_until<=now())
+                ORDER BY notification_next_at,created_at LIMIT 4 FOR UPDATE SKIP LOCKED
+            )
+            UPDATE collaboration.document_recovery r SET notification_claim=?,
+                notification_locked_until=now()+interval '60 seconds',
+                notification_attempts=LEAST(notification_attempts+1,1000000)
+            FROM ready WHERE r.scope=? AND r.recovery_id=ready.recovery_id
+            RETURNING r.document_id,r.recovery_id,r.status
+            """, scope,claim,scope);
+    }
+
+    public int notificationHandedOff(UUID recoveryId, UUID claim) {
+        return jdbc.update("""
+            UPDATE collaboration.document_recovery SET notification_pending=false,
+                notification_handed_off_at=now(),notification_claim=NULL,
+                notification_locked_until=NULL,notification_error=NULL
+            WHERE scope=? AND recovery_id=? AND notification_pending AND notification_claim=?
+            """,scope,recoveryId,claim);
+    }
+
+    public int retryNotification(UUID recoveryId, UUID claim, String error) {
+        return jdbc.update("""
+            UPDATE collaboration.document_recovery SET notification_claim=NULL,notification_locked_until=NULL,
+                notification_error=?, notification_next_at=now()+
+                  (LEAST(300,5*LEAST(notification_attempts,8)*LEAST(notification_attempts,8))*interval '1 second')
+            WHERE scope=? AND recovery_id=? AND notification_pending AND notification_claim=?
+            """,error,scope,recoveryId,claim);
+    }
 }

@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         // 此精确内部路由由 Controller 校验独立的服务凭据，不接受用户 JWT 冒充服务。
                         .requestMatchers(HttpMethod.GET, "/internal/v1/documents/*/access").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/internal/v1/documents/*/recovery-notification").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/login",

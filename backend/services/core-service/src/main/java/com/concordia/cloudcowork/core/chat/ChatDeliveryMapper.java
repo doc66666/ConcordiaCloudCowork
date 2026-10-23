@@ -13,6 +13,14 @@ public interface ChatDeliveryMapper {
         """)
     int insert(@Param("eventId") UUID eventId, @Param("payload") String payload);
 
+    @Insert("""
+        INSERT INTO core.chat_delivery(event_id, payload)
+        VALUES (#{eventId,typeHandler=org.apache.ibatis.type.ObjectTypeHandler}, #{payload})
+        ON CONFLICT(event_id) DO UPDATE SET payload = core.chat_delivery.payload
+        WHERE core.chat_delivery.payload::jsonb = EXCLUDED.payload::jsonb
+        """)
+    int insertIdempotent(@Param("eventId") UUID eventId, @Param("payload") String payload);
+
     // 一个语句完成领取；网络请求不持有数据库事务/行锁。
     @Select(value = """
         WITH ready AS (
@@ -22,7 +30,7 @@ public interface ChatDeliveryMapper {
             ORDER BY next_attempt_at, created_at LIMIT 4 FOR UPDATE SKIP LOCKED
         )
         UPDATE core.chat_delivery d SET status = 'PROCESSING',
-            attempts = attempts + 1,
+            attempts = LEAST(attempts + 1, 1000000),
             claim_token = #{token,typeHandler=org.apache.ibatis.type.ObjectTypeHandler},
             locked_until = CURRENT_TIMESTAMP + INTERVAL '30 seconds'
         FROM ready WHERE d.event_id = ready.event_id
@@ -44,8 +52,10 @@ public interface ChatDeliveryMapper {
     int delivered(ChatDelivery event);
 
     @Update("""
-        UPDATE core.chat_delivery SET status = CASE WHEN attempts >= 12 THEN 'FAILED' ELSE 'PENDING' END,
-            next_attempt_at = CURRENT_TIMESTAMP + (LEAST(300, attempts * attempts * 5) * INTERVAL '1 second'),
+        UPDATE core.chat_delivery SET status = CASE
+            WHEN payload::jsonb ->> 'type' = 'DOCUMENT_RECOVERY_COMPLETED' THEN 'PENDING'
+            WHEN attempts >= 12 THEN 'FAILED' ELSE 'PENDING' END,
+            next_attempt_at = CURRENT_TIMESTAMP + (LEAST(300, LEAST(attempts, 8) * LEAST(attempts, 8) * 5) * INTERVAL '1 second'),
             claim_token = NULL, locked_until = NULL, last_error = #{error}
         WHERE event_id = #{event.eventId,typeHandler=org.apache.ibatis.type.ObjectTypeHandler}
           AND status = 'PROCESSING'

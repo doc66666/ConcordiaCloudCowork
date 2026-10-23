@@ -63,3 +63,12 @@ ALTER TABLE collaboration.document_state ALTER COLUMN snapshot_seq SET NOT NULL;
 ALTER TABLE collaboration.document_state ADD COLUMN IF NOT EXISTS next_snapshot_at timestamptz NOT NULL DEFAULT now();
 CREATE INDEX IF NOT EXISTS document_snapshot_due_idx
     ON collaboration.document_state(scope,next_snapshot_at) WHERE NOT deleted;
+-- 恢复结果投递与正文恢复分开重试；跨节点以租约和 claim token 防止旧任务覆盖新结果。
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS notification_attempts integer NOT NULL DEFAULT 0;
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS notification_next_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS notification_claim uuid;
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS notification_locked_until timestamptz;
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS notification_error varchar(128);
+ALTER TABLE collaboration.document_recovery ADD COLUMN IF NOT EXISTS notification_handed_off_at timestamptz;
+CREATE INDEX IF NOT EXISTS document_recovery_notification_idx
+    ON collaboration.document_recovery(scope,notification_next_at) WHERE notification_pending;

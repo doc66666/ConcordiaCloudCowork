@@ -21,6 +21,8 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
+import com.concordia.cloudcowork.core.chat.ChatDeliveryService;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -35,6 +37,7 @@ class InternalDocumentAccessControllerTest {
     @Import({SecurityConfig.class, InternalDocumentAccessController.class, DocumentExceptionHandler.class, GlobalExceptionHandler.class})
     static class Config {
         @Bean DocumentAccessService service() { return mock(DocumentAccessService.class); }
+        @Bean ChatDeliveryService chat() { return mock(ChatDeliveryService.class); }
         @Bean JwtDecoder decoder() { return mock(JwtDecoder.class); }
         @Bean ObjectMapper json() { return JsonMapper.builder().build(); }
     }
@@ -69,8 +72,21 @@ class InternalDocumentAccessControllerTest {
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("DOCUMENT_NOT_FOUND"));
     }
     @Test void emptyConfiguredCredentialDisablesInternalEndpoint() {
-        var controller = new InternalDocumentAccessController(service, "");
+        var controller = new InternalDocumentAccessController(service, mock(ChatDeliveryService.class), "");
         org.junit.jupiter.api.Assertions.assertEquals(403, controller.access(10L, 8L, 7L, "").getStatusCode().value());
         verifyNoInteractions(service);
+    }
+    @Test void recoveryHandoffRequiresServiceIdentityAndValidTerminalStatus() throws Exception {
+        String url="/internal/v1/documents/10/recovery-notification";
+        String payload="{\"recoveryId\":\"227c602c-9dd6-40e7-93df-a2365d49e745\",\"status\":\"FAILED\"}";
+        mvc.perform(post(url).contentType("application/json").content(payload)).andExpect(status().isForbidden());
+        mvc.perform(post(url).header("Authorization","Bearer user-access").contentType("application/json").content(payload))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(url).header("X-Internal-Service-Token","service-test-key").contentType("application/json").content(payload.replace("FAILED","PENDING")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(context.getBean(ChatDeliveryService.class));
+        mvc.perform(post(url).header("X-Internal-Service-Token","service-test-key").contentType("application/json").content(payload))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.accepted").value(true));
+        verify(context.getBean(ChatDeliveryService.class)).recoveryCompleted(eq(10L),any());
     }
 }

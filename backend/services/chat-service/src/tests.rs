@@ -49,6 +49,10 @@ async fn postgres_http_contract() {
         .execute(&pool)
         .await
         .unwrap();
+    sqlx::raw_sql(include_str!("../migrations/0002_recovery_card.sql"))
+        .execute(&pool)
+        .await
+        .unwrap();
 
     let allowed = Arc::new(AtomicBool::new(true));
     let flag = allowed.clone();

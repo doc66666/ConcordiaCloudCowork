@@ -101,8 +101,8 @@ public class DocumentRecoveryServiceImpl implements DocumentRecoveryService {
                 }
                 if(logs.head(id)!=snapshot.getDurableSeq()) throw new IllegalStateException("Recovery head changed");
                 tasks.update(job,DEGRADED,job.getAttempts()+1,retryMs);
-                // TODO ChatService: deliver notification_pending terminal rows with recovery_id as the idempotency key.
-                // Do not mark them delivered before ChatService acknowledges. Current clients see recoveryId on snapshots.
+                // RecoveryNotificationDispatcher 以 recoveryId 耐久交接到 Core chat_delivery；
+                // Core 仅在 Chat 保存并确认后标记 DELIVERED，失败不影响编辑恢复。
             });
         } catch(Exception failure) {
             tx.executeWithoutResult(status->{

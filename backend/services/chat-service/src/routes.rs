@@ -129,7 +129,7 @@ pub async fn send(
 pub async fn event(
     State(s): State<AppState>,
     headers: HeaderMap,
-    Json(event): Json<InvitationEvent>,
+    Json(event): Json<InternalEvent>,
 ) -> Result<Json<Value>> {
     let supplied = headers
         .get("x-internal-chat-token")
@@ -138,14 +138,14 @@ pub async fn event(
     if !bool::from(Sha256::digest(supplied).ct_eq(&Sha256::digest(s.token.as_bytes()))) {
         return Err(AppError::denied());
     }
-    let (sender, recipient) = event.validate()?;
+    event.validate()?;
     // Serialize the typed event, not the original JSON text: whitespace/key ordering is irrelevant.
     let hash = Sha256::digest(serde_json::to_vec(&event).map_err(|_| AppError::invalid())?);
     let mut tx = s.pool.begin().await?;
     let inserted = sqlx::query(
         "INSERT INTO chat_event_inbox(event_id,payload_hash) VALUES($1,$2) ON CONFLICT DO NOTHING",
     )
-    .bind(event.event_id)
+    .bind(event.id())
     .bind(hash.as_slice())
     .execute(&mut *tx)
     .await?
@@ -153,23 +153,26 @@ pub async fn event(
     if inserted == 0 {
         let previous: Vec<u8> =
             sqlx::query_scalar("SELECT payload_hash FROM chat_event_inbox WHERE event_id=$1")
-                .bind(event.event_id)
+                .bind(event.id())
                 .fetch_one(&mut *tx)
                 .await?;
         if previous != hash.as_slice() {
             return Err(AppError::conflict());
         }
     } else {
-        let conversation = store::direct(&mut tx, sender, recipient).await?;
-        // Invitation UUID dedupes the business card too, even if a sender mistakenly changes eventId.
-        store::append(
-            &mut tx,
-            conversation.id,
-            sender,
-            event.invitation_id,
-            event.card(),
-        )
-        .await?;
+        match &event {
+            InternalEvent::Invitation(e) => {
+                let (sender, recipient) = e.validate()?;
+                let conversation = store::direct(&mut tx, sender, recipient).await?;
+                // Business UUID is also the message idempotency key.
+                store::append(&mut tx, conversation.id, sender, e.invitation_id, e.card()).await?;
+            }
+            InternalEvent::Recovery(e) => {
+                let conversation: Conversation = sqlx::query_as("INSERT INTO chat_conversation(id,kind,workspace_id) VALUES($1,'WORKSPACE',$2) ON CONFLICT(workspace_id) DO UPDATE SET workspace_id=EXCLUDED.workspace_id RETURNING *")
+                    .bind(Uuid::new_v4()).bind(positive_id(&e.workspace_id)?).fetch_one(&mut *tx).await?;
+                store::append(&mut tx, conversation.id, 0, e.recovery_id, e.card()).await?;
+            }
+        }
     }
     tx.commit().await?;
     Ok(ok(json!({"accepted":true})))

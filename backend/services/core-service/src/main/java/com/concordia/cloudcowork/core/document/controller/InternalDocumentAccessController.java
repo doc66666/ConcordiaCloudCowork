@@ -9,6 +9,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import com.concordia.cloudcowork.core.chat.ChatDeliveryService;
+import com.concordia.cloudcowork.core.chat.RecoveryNotificationDto;
+import jakarta.validation.Valid;
+import java.util.Map;
 
 /** 仅供 collaboration 调用；不能用客户端自报 userId 代替服务身份认证。 */
 @RestController
@@ -16,11 +20,27 @@ import java.security.MessageDigest;
 public class InternalDocumentAccessController {
     private final DocumentAccessService service;
     private final byte[] serviceToken;
+    private final ChatDeliveryService chat;
 
-    public InternalDocumentAccessController(DocumentAccessService service,
+    public InternalDocumentAccessController(DocumentAccessService service, ChatDeliveryService chat,
             @Value("${app.realtime.internal-service-token:}") String token) {
         this.service = service;
+        this.chat = chat;
         this.serviceToken = token.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @PostMapping("/{documentId}/recovery-notification")
+    public ResponseEntity<ApiResponse<Map<String, Boolean>>> recoveryNotification(
+            @PathVariable Long documentId, @Valid @RequestBody RecoveryNotificationDto notification,
+            @RequestHeader(value = "X-Internal-Service-Token", required = false) String token) {
+        if (serviceToken.length == 0 || token == null || !MessageDigest.isEqual(serviceToken,
+                token.getBytes(StandardCharsets.UTF_8))) {
+            return ResponseEntity.status(403).body(ApiResponse.fail("INTERNAL_ACCESS_DENIED", "Service authentication is required"));
+        }
+        if (documentId <= 0) return ResponseEntity.badRequest().body(ApiResponse.fail("VALIDATION_ERROR", "Invalid document"));
+        chat.recoveryCompleted(documentId, notification);
+        return ResponseEntity.ok().header("Cache-Control", "no-store")
+                .body(ApiResponse.ok(Map.of("accepted", true)));
     }
 
     @GetMapping("/{documentId}/access")

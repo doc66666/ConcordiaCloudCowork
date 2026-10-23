@@ -89,9 +89,91 @@ pub fn positive_id(raw: &str) -> Result<i64> {
         .ok_or_else(AppError::invalid)
 }
 
+// Untagged preserves the exact typed serialization/hash of existing invitation events.
+#[derive(Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum InternalEvent {
+    Invitation(InvitationEvent),
+    Recovery(RecoveryEvent),
+}
+impl InternalEvent {
+    pub fn id(&self) -> Uuid {
+        match self {
+            Self::Invitation(e) => e.event_id,
+            Self::Recovery(e) => e.event_id,
+        }
+    }
+    pub fn validate(&self) -> Result<()> {
+        match self {
+            Self::Invitation(e) => {
+                e.validate()?;
+            }
+            Self::Recovery(e) => {
+                positive_id(&e.workspace_id)?;
+                positive_id(&e.document_id)?;
+                if e.r#type != "DOCUMENT_RECOVERY_COMPLETED"
+                    || e.event_id != e.recovery_id
+                    || !matches!(e.status.as_str(), "DEGRADED" | "FAILED")
+                {
+                    return Err(AppError::invalid());
+                }
+            }
+        }
+        Ok(())
+    }
+}
+#[derive(Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RecoveryEvent {
+    pub event_id: Uuid,
+    pub r#type: String,
+    pub recovery_id: Uuid,
+    pub document_id: String,
+    pub workspace_id: String,
+    pub status: String,
+}
+impl RecoveryEvent {
+    pub fn card(&self) -> Value {
+        serde_json::json!({"type":"card","schemaVersion":1,"kind":"document_recovery",
+            "data":{"recoveryId":self.recovery_id,"documentId":self.document_id,
+                "workspaceId":self.workspace_id,"status":self.status},"actions":[]})
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn recovery_contract_and_existing_invitation_hash_remain_stable() {
+        let id = Uuid::new_v4();
+        let raw = serde_json::json!({"eventId":id,"type":"DOCUMENT_RECOVERY_COMPLETED","recoveryId":id,
+            "workspaceId":"7","documentId":"8","status":"FAILED"});
+        let event: InternalEvent = serde_json::from_value(raw.clone()).unwrap();
+        assert!(event.validate().is_ok());
+        for (key, value) in [
+            ("status", serde_json::json!("RESOLVED")),
+            ("recoveryId", serde_json::json!(Uuid::new_v4())),
+            ("documentId", serde_json::json!("0")),
+            ("type", serde_json::json!("UNKNOWN")),
+        ] {
+            let mut bad = raw.clone();
+            bad[key] = value;
+            assert!(
+                serde_json::from_value::<InternalEvent>(bad)
+                    .unwrap()
+                    .validate()
+                    .is_err()
+            );
+        }
+        let invitation = serde_json::json!({"eventId":id,"type":"WORKSPACE_INVITATION_CREATED","invitationId":Uuid::new_v4(),
+            "senderId":"1","recipientId":"2","workspaceId":"7","workspaceName":"Test","expiresAt":"2027-01-01T00:00:00Z"});
+        let old: InvitationEvent = serde_json::from_value(invitation.clone()).unwrap();
+        let new: InternalEvent = serde_json::from_value(invitation).unwrap();
+        assert_eq!(
+            serde_json::to_vec(&old).unwrap(),
+            serde_json::to_vec(&new).unwrap()
+        );
+    }
     #[test]
     fn text_is_bounded_and_never_a_card() {
         let mut text = SendText {
