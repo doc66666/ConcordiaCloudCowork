@@ -19,6 +19,21 @@ export interface InvitationCardData {
   recipientId: string;
 }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export interface RecoveryCardData {
+  recoveryId: string;
+  documentId: string;
+  workspaceId: string;
+  status: "DEGRADED" | "FAILED";
+}
+export function recoveryCard(body: Record<string, unknown>): RecoveryCardData | null {
+  if (body.type !== "card" || body.schemaVersion !== 1 || body.kind !== "document_recovery") return null;
+  const data = body.data as Partial<RecoveryCardData> | undefined;
+  if (!data || typeof data.recoveryId !== "string" || !uuid.test(data.recoveryId)
+      || typeof data.documentId !== "string" || !/^[1-9]\d*$/.test(data.documentId)
+      || typeof data.workspaceId !== "string" || !/^[1-9]\d*$/.test(data.workspaceId)
+      || !["DEGRADED", "FAILED"].includes(data.status ?? "")) return null;
+  return data as RecoveryCardData;
+}
 export function invitationCard(body: Record<string, unknown>): InvitationCardData | null {
   if (body.type !== "card" || body.schemaVersion !== 1 || body.kind !== "workspace_invitation") return null;
   const data = body.data as Partial<InvitationCardData> | undefined;

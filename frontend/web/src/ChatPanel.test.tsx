@@ -18,6 +18,17 @@ const card = { conversationId:"chat-1", seq:"1", senderId:"2", createdAt:"2026-1
 beforeEach(() => { request.mockReset(); Object.defineProperty(document,"hidden",{configurable:true,value:false}); });
 afterEach(cleanup);
 describe("minimal chat UI", () => {
+  it.each(["DEGRADED", "FAILED"])("renders %s recovery as a non-executable historical system card", async status => {
+    request.mockImplementation(async path => path === "/chat/conversations" ? [chat]
+      : path.endsWith("/messages") ? [{...card,senderId:"0",body:{type:"card",schemaVersion:1,kind:"document_recovery",
+          data:{recoveryId:invitationId,documentId:"123",workspaceId:"7",status},actions:["EXECUTE_SCRIPT"],url:"https://attacker.example"}}] : []);
+    const user=userEvent.setup(); render(<ChatPanel workspace={null} onJoined={() => {}} />);
+    await user.click(await screen.findByRole("button",{name:"用户 2"}));
+    expect(await screen.findByText(status === "DEGRADED" ? "文档已降级恢复，请检查内容" : "文档自动恢复未完成")).toBeTruthy();
+    expect(screen.getByText(/系统通知/)).toBeTruthy();
+    expect(screen.getByText(/不代表文档当前状态/)).toBeTruthy();
+    expect(request.mock.calls.some(([path])=>path.includes("attacker") || path.includes("/invitations/"))).toBe(false);
+  });
   it("uses the fixed Core action and refreshes actual invitation status", async () => {
     let accepted = false;
     request.mockImplementation(async (path) => {

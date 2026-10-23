@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError, errorText, json } from "./api";
 import { Alert } from "./components";
 import type { Workspace } from "./types";
-import { invitationActionPath, invitationCard, mergeMessages, type ChatConversation, type ChatMessage, type InvitationCardData } from "./chat";
+import { invitationActionPath, invitationCard, recoveryCard, mergeMessages, type ChatConversation, type ChatMessage, type InvitationCardData, type RecoveryCardData } from "./chat";
 import "./chat.css";
 
 export default function ChatPanel({ workspace, onJoined }: { workspace: Workspace | null; onJoined: () => void }) {
@@ -124,12 +124,14 @@ function Conversation({ chat, onJoined }: { chat: ChatConversation; onJoined: ()
         finally { if (mounted.current) setBusy(false); }
       }}>加载更早消息</button>}
       {messages.map(message => <article className="chat-message" key={message.seq}>
-        <small>{message.senderId === api.currentUserId() ? "我" : `用户 ${message.senderId}`} · {new Date(message.createdAt).toLocaleString()}</small>
+        <small>{message.senderId === "0" && recoveryCard(message.body) ? "系统通知" : message.senderId === api.currentUserId() ? "我" : `用户 ${message.senderId}`} · {new Date(message.createdAt).toLocaleString()}</small>
         {message.body.type === "text" && typeof message.body.text === "string"
           ? <p className="chat-text">{message.body.text}</p>
           : invitationCard(message.body)
             ? <InvitationCard data={invitationCard(message.body)!} onJoined={onJoined} />
-            : <p>当前版本暂不支持此消息类型。</p>}
+            : message.senderId === "0" && recoveryCard(message.body)
+              ? <RecoveryCard data={recoveryCard(message.body)!} />
+              : <p>当前版本暂不支持此消息类型。</p>}
       </article>)}
       {denied && <p>已停止同步。请重新确认空间权限后再打开。</p>}
     </div>
@@ -152,6 +154,17 @@ function Conversation({ chat, onJoined }: { chat: ChatConversation; onJoined: ()
       <small>发送失败会保留内容；原样重试不会重复保存。</small>
     </form>
   </section>;
+}
+
+function RecoveryCard({ data }: { data: RecoveryCardData }) {
+  return <div className="invitation-card">
+    <b>{data.status === "DEGRADED" ? "文档已降级恢复，请检查内容" : "文档自动恢复未完成"}</b>
+    <p>文档 #{data.documentId}</p>
+    <p>{data.status === "DEGRADED"
+      ? "服务已从可用的持久化数据恢复，但可能缺少部分修改。请检查正文，并保留本地草稿。"
+      : "服务暂时无法完成自动恢复。请保留本地草稿，不要清除浏览器数据，并联系空间管理员。"}</p>
+    <small>恢复编号：{data.recoveryId} · 这是该次恢复的历史结果，不代表文档当前状态。</small>
+  </div>;
 }
 
 function InvitationCard({ data, onJoined }: { data: InvitationCardData; onJoined: () => void }) {
