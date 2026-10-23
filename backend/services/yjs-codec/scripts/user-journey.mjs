@@ -29,7 +29,7 @@ const collabJar = 'backend/services/collaboration-service/target/collaboration-s
 const chatExe = 'backend/services/chat-service/target/debug/chat-service.exe';
 const pub = path.join(output, 'public.pem'), priv = path.join(output, 'private.pem');
 const processes = [], containers = [], databases = [], peers = [];
-let keepAlive, collab, volumeCreated = false, topicCreated = false, groupCreated = false, requests = 0;
+let keepAlive, collab, chat, volumeCreated = false, topicCreated = false, groupCreated = false, requests = 0;
 const report = { runId: id, startedAt: new Date().toISOString(), cases: [],
   scope: 'Two-account functional journey; real HTTP, WS, Yjs, PG, Redis, RocketMQ, S3 and Vite proxy',
   limitations: ['One collaboration instance, not a cluster or load test',
@@ -80,6 +80,11 @@ async function ready(p, url) {
     if (p.spawnError || p.exitCode !== null || p.signalCode !== null) throw new Error(`${p.label} exited; inspect service log`);
     return healthy(url);
   }, Boolean, 120000);
+}
+async function startChat() {
+  chat = start('chat',path.join(root,chatExe),[],{CHAT_BIND:'127.0.0.1:8092',CORE_BASE_URL:'http://127.0.0.1:8080',CHAT_INTERNAL_TOKEN:secret,
+    DATABASE_URL:`postgres://core_app:${process.env.POSTGRES_PASSWORD ?? '123456'}@127.0.0.1:15432/${db.chat}`,RUST_LOG:'chat_service=info'});
+  await ready(chat,'http://127.0.0.1:8092/health');
 }
 function startCollab() {
   collab = start('collab', java, ['-Xms128m','-Xmx320m','-XX:MaxDirectMemorySize=96m','-XX:ActiveProcessorCount=2',
@@ -254,9 +259,7 @@ try {
     FILE_STORAGE_ACCESS_KEY:`journey-${id}`,FILE_STORAGE_SECRET_KEY:secret,FILE_STORAGE_CREATE_BUCKET:'true',FILE_CLEANUP_INTERVAL_MS:'1000',
   });
   await ready(core,'http://127.0.0.1:8080/actuator/health');
-  const chat = start('chat',path.join(root,chatExe),[],{CHAT_BIND:'127.0.0.1:8092',CORE_BASE_URL:'http://127.0.0.1:8080',CHAT_INTERNAL_TOKEN:secret,
-    DATABASE_URL:`postgres://core_app:${process.env.POSTGRES_PASSWORD ?? '123456'}@127.0.0.1:15432/${db.chat}`,RUST_LOG:'chat_service=info'});
-  await ready(chat,'http://127.0.0.1:8092/health');
+  await startChat();
   const codec = start('codec',process.execPath,['--max-old-space-size=192','--import','tsx','src/server.ts'],{CODEC_TOKEN:secret,HOST:'127.0.0.1',PORT:'18091'},path.join(root,'backend/services/yjs-codec'));
   await ready(codec,'http://127.0.0.1:18091/health'); await startCollab();
   const web = start('web',process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1'],{},path.join(root,'frontend/web'));
@@ -335,6 +338,54 @@ try {
     pa = await newPeer(a,doc.id); pb = await newPeer(b,doc.id);
     assert.equal(pa.text,expected); assert.equal(pb.text,expected);
     report.collaboration.recoveredText = expected;
+  });
+  await test('real cold-log recovery emits one durable DEGRADED group card visible to both members',async () => {
+    const recoveryId = await sql(db.collab,`SELECT recovery_id FROM collaboration.document_recovery WHERE scope='${scope}' AND document_id=${doc.id} AND status='DEGRADED';`);
+    assert.match(recoveryId,/^[a-f0-9-]{36}$/);
+    const rows=await until('recovery group card',()=>messages(a,groupChat.id),rows=>rows.some(m=>m.body.data?.recoveryId===recoveryId));
+    const cards=rows.filter(m=>m.body.data?.recoveryId===recoveryId);
+    assert.equal(cards.length,1); assert.equal(cards[0].senderId,'0'); assert.equal(cards[0].body.data.status,'DEGRADED');
+    assert.ok((await messages(b,groupChat.id)).some(m=>m.body.data?.recoveryId===recoveryId));
+    assert.equal(await sql(db.core,`SELECT status FROM core.chat_delivery WHERE event_id='${recoveryId}';`),'DELIVERED');
+    await until('durable handoff marked',()=>sql(db.collab,`SELECT NOT notification_pending AND notification_handed_off_at IS NOT NULL FROM collaboration.document_recovery WHERE recovery_id='${recoveryId}';`),v=>v==='t');
+  });
+  let failedRecoveryId,failedDoc;
+  await test('Chat outage retains FAILED notification and retries successfully after Chat restart',async () => {
+    failedDoc=await createNode(a,w.id,'恢复通知故障注入样本','DOCUMENT'); failedRecoveryId=randomUUID();
+    await stop(chat);
+    // Inject a terminal result ONLY into this invocation's isolated database; not a recovery-algorithm test.
+    await sql(db.collab,`INSERT INTO collaboration.document_state(scope,document_id) VALUES('${scope}',${failedDoc.id});
+      INSERT INTO collaboration.document_recovery(scope,document_id,base_recovery_id,recovery_id,status,reason,completed_at,notification_pending)
+      VALUES('${scope}',${failedDoc.id},'0','${failedRecoveryId}','FAILED','functional-test terminal result injection',now(),true);`);
+    await until('Chat delivery failed and retained',()=>sql(db.core,`SELECT status='PENDING' AND attempts>=1 AND last_error IS NOT NULL FROM core.chat_delivery WHERE event_id='${failedRecoveryId}';`),v=>v==='t');
+    await until('Core already durably owns notification',()=>sql(db.collab,`SELECT NOT notification_pending FROM collaboration.document_recovery WHERE recovery_id='${failedRecoveryId}';`),v=>v==='t');
+    await startChat();
+    const rows=await until('Chat retry saved card',()=>messages(a,groupChat.id),rows=>rows.some(m=>m.body.data?.recoveryId===failedRecoveryId),45000);
+    assert.equal(rows.filter(m=>m.body.data?.recoveryId===failedRecoveryId).length,1);
+    assert.equal(rows.find(m=>m.body.data?.recoveryId===failedRecoveryId).body.data.status,'FAILED');
+    report.recoveryNotification={failedRecoveryId,documentId:failedDoc.id};
+  });
+  await test('expired claims and lost acknowledgements replay without duplicate cards; forged events rejected',async () => {
+    await until('original delivered',()=>sql(db.core,`SELECT status FROM core.chat_delivery WHERE event_id='${failedRecoveryId}';`),v=>v==='DELIVERED');
+    const before=Number(await sql(db.core,`SELECT attempts FROM core.chat_delivery WHERE event_id='${failedRecoveryId}';`));
+    // Simulate both senders dying after the next service committed, before their local acknowledgement.
+    await sql(db.core,`UPDATE core.chat_delivery SET status='PROCESSING',claim_token='${randomUUID()}',locked_until=now()-interval '1 second' WHERE event_id='${failedRecoveryId}';`);
+    await sql(db.collab,`UPDATE collaboration.document_recovery SET notification_pending=true,notification_claim='${randomUUID()}',notification_locked_until=now()-interval '1 second' WHERE recovery_id='${failedRecoveryId}';`);
+    await until('expired Core lease retried',()=>sql(db.core,`SELECT status='DELIVERED' AND attempts>${before} FROM core.chat_delivery WHERE event_id='${failedRecoveryId}';`),v=>v==='t');
+    await until('expired Collab lease retried',()=>sql(db.collab,`SELECT NOT notification_pending AND notification_attempts>=2 FROM collaboration.document_recovery WHERE recovery_id='${failedRecoveryId}';`),v=>v==='t');
+    assert.equal((await messages(a,groupChat.id)).filter(m=>m.body.data?.recoveryId===failedRecoveryId).length,1);
+    assert.equal(await sql(db.chat,`SELECT count(*) FROM chat_event_inbox WHERE event_id='${failedRecoveryId}';`),'1');
+    const body=JSON.parse(await sql(db.core,`SELECT payload FROM core.chat_delivery WHERE event_id='${failedRecoveryId}';`));
+    const post=async (url,body,headers={})=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});
+    assert.equal((await post('http://127.0.0.1:8092/internal/v1/events',body)).status,403);
+    assert.equal((await post('http://127.0.0.1:8092/internal/v1/events',{...body,status:'DEGRADED'},{'X-Internal-Chat-Token':secret})).status,409);
+    const handoff=`http://127.0.0.1:8080/internal/v1/documents/${failedDoc.id}/recovery-notification`;
+    assert.equal((await post(handoff,{recoveryId:failedRecoveryId,status:'FAILED'})).status,403);
+    assert.equal((await post(handoff,{recoveryId:randomUUID(),status:'PENDING'},{'X-Internal-Service-Token':secret})).status,400);
+    assert.equal((await post(handoff,{recoveryId:failedRecoveryId,status:'FAILED'},{'X-Internal-Service-Token':secret})).status,200);
+    const seq=await sql(db.chat,`SELECT last_seq FROM chat_conversation WHERE workspace_id=${w.id};`);
+    await delay(1200);
+    assert.equal(await sql(db.chat,`SELECT last_seq FROM chat_conversation WHERE workspace_id=${w.id};`),seq);
   });
   await test('role downgrade through Outbox/MQ closes old editor and reconnects read-only',async () => {
     const before = Date.now();

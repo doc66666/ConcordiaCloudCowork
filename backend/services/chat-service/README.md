@@ -1,6 +1,6 @@
 # Chat Service：最小 Rust 聊天
 
-2026-10-22 当前实现。一个 Cargo crate、一个 HTTP 进程、一个独立逻辑数据库。它不是 Maven 子模块，不替换 Java Core / collaboration，也不改 Yjs 更新协议。
+2026-10-23 当前实现。一个 Cargo crate、一个 HTTP 进程、一个独立逻辑数据库。它不是 Maven 子模块，不替换 Java Core / collaboration，也不改 Yjs 更新协议。
 
 ## 现在有什么
 
@@ -8,9 +8,27 @@
 - 每个空间一个群聊；当前有效空间成员均可聊天，包括 VIEWER。新成员可看入群前历史。没有第二份群成员表。
 - Core 创建邀请时，同事务写 `core.chat_delivery`；后台投递 Rust，生成双方私聊里的邀请卡片。
 - 卡片支持接受、拒绝、查看实际状态。邀请本体仍在 Core；拒绝新增 `DECLINED` 状态。过期、撤销、非接收人、重复点击仍由 Core 校验。
+- 文档恢复为 `DEGRADED` 或 `FAILED` 后，可靠投递空间群聊系统卡片；不增加通知中心或推送通道。
 - 浏览器同源入口 `/api/v1/chat/**`，消息每 3 秒补拉、私聊列表每 5 秒刷新；隐藏页面暂停，出错退避。只有打开聊天页面才拉取，消息离线时仍持久保存。
 
-**刻意不做**：WS、SSE、Nacos/RocketMQ Rust SDK、消息总线、连接路由、已读/未读计数、文件/语音/附件、自建群、好友体系、系统恢复告警投递。本版不是“瞬时送达”的 IM，也不宣称高并发/高可用验收。页面显示用户 ID，暂未增加用户资料聚合接口。
+**刻意不做**：WS、SSE、Nacos/RocketMQ Rust SDK、消息总线、连接路由、已读/未读计数、文件/语音/附件、自建群、好友体系。本版不是“瞬时送达”的 IM，也不宣称高并发/高可用验收。页面显示用户 ID，暂未增加用户资料聚合接口。
+
+## 恢复结果通知（2026-10-23）
+
+数据流：Collaboration 恢复事务写 `document_recovery.notification_pending` → 独立后台线程调用 Core → Core 确认文档的空间归属并提交现有 `chat_delivery` → 现有发送器向 Rust 投递 → Chat inbox 与群聊卡片同事务保存 → 打开群聊的前端按原有轮询显示。
+
+- `DEGRADED`：从可用持久化数据恢复，可能缺少部分修改；提醒检查正文、保留草稿。`FAILED`：自动恢复未完成；提醒保留草稿、联系管理员，不伪称文档已恢复。正常恢复 `RESOLVED` 和取消 `CANCELLED` 不发卡片。
+- Core 内部入口 `POST /internal/v1/documents/{documentId}/recovery-notification`，必须带 `X-Internal-Service-Token`，请求仅含 `{recoveryId,status}`。浏览器 JWT 不能代替服务凭据。空间 ID 不由调用方指定；文档已删除时确认并跳过，不无限重试不存在的通知对象。
+- Core 返回 `accepted=true` 表示**已耐久接手**（或已删除文档无需通知），并非 Chat 已接收/用户已读。Collaboration 此时清除 pending，写 `notification_handed_off_at`。Core 只有在 Chat 保存成功后才标 `DELIVERED`。两个服务的职责交接均可在响应丢失后安全重试。
+- 复用现有事件入口，类型 `DOCUMENT_RECOVERY_COMPLETED`；`eventId = recoveryId`。载荷仅含稳定 ID 和状态，不发送正文、邮箱、内部错误堆栈或可执行代码。Core 同 ID 不同载荷拒绝覆盖；Rust 保留 typed payload hash 校验。旧邀请的序列化/去重 hash 未改变。
+- 卡片 `kind=document_recovery,schemaVersion=1,data={recoveryId,documentId,workspaceId,status},actions=[]`，`senderId="0"` 明确代表系统，不冒充空间所有者。普通用户仍只能发文本。前端固定渲染只读卡片，说明这是历史恢复结果，不代表当前实时健康状态。
+- Collaboration 每秒领取最多 4 条（`app.document-log.notification-interval-ms` 可配置为 100–60000ms），租约 60 秒；Core 沿用每秒 4 条、租约 30 秒。`SKIP LOCKED` + claim token 防止并行领取冲突和过期领取者覆盖结果，网络调用不持有 SQL 事务。重试间隔 5/20/45/…/300 秒，恢复通知不因达到 12 次而静默终止；邀请原有最多 12 次规则不变。永久配置错误仍需运维修正，不会靠重试自行消失。
+- 观察 Collaboration 的 `notification_pending/notification_attempts/notification_error/notification_handed_off_at` 和 Core `chat_delivery.status/attempts/last_error/next_attempt_at`。pending 清零不等于全链路完成，需继续看 Core 的 DELIVERED；发送器按原配置 `CHAT_DELIVERY_ENABLED=true` 启用。日志只记事件 ID、次数和异常类型，不记录凭据或正文。
+- Chat 保持原有群权限复核；离线成员稍后可读，新成员可以看到历史，已移除成员不能再读取。没有额外 WebSocket/全局弹窗/逐人已读回执；没打开聊天页时不会即时弹出通知。
+
+升级时先部署含 `0002_recovery_card.sql` 的 Chat，再部署 Core，最后 Collaboration（启动自动补齐通知租约列）；旧的待通知终态行会被领取。不要删除未交接的恢复行或尚未送达的 Core outbox；归档/保留策略不在本轮扩大实现。
+
+功能结果：真实两用户链路 14/14（包含真实冷恢复卡片、Chat 停机补发、双段确认丢失/过期租约去重、撤权）。详细证据与边界见[两用户验收](../../../docs/testing/two-user-journey.md)。没有压测。
 
 ## 数据与权限怎么走
 
