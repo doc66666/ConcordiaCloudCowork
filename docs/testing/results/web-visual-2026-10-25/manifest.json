@@ -1,0 +1,68 @@
+{
+  "archivedAtUtc": "2026-10-25T12:29:40.831904+00:00",
+  "originalBaseline": "087a31dec4cd525f698e712d4003d6b082107827",
+  "packagedSourceCommit": "585e67b6e19d4ef147a1d5dc92391aa59114e39f",
+  "packagedSourceTree": "37235e9def7ba266618c1f260e1d9f11b6c425ff",
+  "executionState": "Validation executed on the uncommitted visual refinement worktree before packaging. No tests rerun during archival.",
+  "loadTest": false,
+  "files": [
+    {
+      "source": "target/visual-refinement-tests.json",
+      "path": "evidence/visual-refinement-tests.json",
+      "originalSha256": "335677f26c52896aace23d1cc0dc692a19e2bb3ae9053549088e98b940fb2f13",
+      "archiveSha256": "1cc54b3df00191b3fc8ddbbebcf14ac2415f0a9d850261e039bc558d80295601",
+      "bytes": 42035,
+      "transformations": [
+        "Replace absolute repository paths with <repository>; format JSON."
+      ]
+    },
+    {
+      "source": "target/visual-review-20261025/chat-mobile.png",
+      "path": "evidence/visual-review/chat-mobile.png",
+      "originalSha256": "940224cc04e5e01e287bccbbd6670e506b2809fcdf98014f865a231952f49bf7",
+      "archiveSha256": "940224cc04e5e01e287bccbbd6670e506b2809fcdf98014f865a231952f49bf7",
+      "bytes": 23279,
+      "transformations": []
+    },
+    {
+      "source": "target/visual-review-20261025/editor-desktop.png",
+      "path": "evidence/visual-review/editor-desktop.png",
+      "originalSha256": "57326b7cf03dff0dbe3bb4724d61d94140519cf7438f7a7b496536c337adb760",
+      "archiveSha256": "57326b7cf03dff0dbe3bb4724d61d94140519cf7438f7a7b496536c337adb760",
+      "bytes": 62543,
+      "transformations": []
+    },
+    {
+      "source": "target/visual-review-20261025/home-desktop.png",
+      "path": "evidence/visual-review/home-desktop.png",
+      "originalSha256": "5bf48ab4792f266376abf035621b111518092979067091311ef6eaa27b1b8881",
+      "archiveSha256": "5bf48ab4792f266376abf035621b111518092979067091311ef6eaa27b1b8881",
+      "bytes": 64683,
+      "transformations": []
+    },
+    {
+      "source": "target/visual-review-20261025/home-mobile.png",
+      "path": "evidence/visual-review/home-mobile.png",
+      "originalSha256": "909c2ec0212110de89c4a2c285479a530dbc2a0dfce94a8ec343114e3e9ae878",
+      "archiveSha256": "909c2ec0212110de89c4a2c285479a530dbc2a0dfce94a8ec343114e3e9ae878",
+      "bytes": 28591,
+      "transformations": []
+    },
+    {
+      "source": "target/visual-review-20261025/members-mobile.png",
+      "path": "evidence/visual-review/members-mobile.png",
+      "originalSha256": "bdb81772d2e658f2febf66abe90967711e6251d590b4103e12a25718e5e41896",
+      "archiveSha256": "bdb81772d2e658f2febf66abe90967711e6251d590b4103e12a25718e5e41896",
+      "bytes": 30863,
+      "transformations": []
+    },
+    {
+      "source": "target/visual-review-20261025/summary.json",
+      "path": "evidence/visual-review/summary.json",
+      "originalSha256": "ab17b297cfa352ea71e986830653442ce0d6b4d45dfb24a0c57d6628fa3f2fe1",
+      "archiveSha256": "ab17b297cfa352ea71e986830653442ce0d6b4d45dfb24a0c57d6628fa3f2fe1",
+      "bytes": 1448,
+      "transformations": []
+    }
+  ]
+}

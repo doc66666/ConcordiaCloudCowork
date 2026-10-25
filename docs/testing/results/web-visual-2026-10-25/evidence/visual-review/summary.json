@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-25",
+  "baseline": "087a31dec4cd525f698e712d4003d6b082107827",
+  "source": "uncommitted frontend visual refinement worktree",
+  "loadTest": false,
+  "frontendTests": { "passed": 83, "failed": 0, "report": "../visual-refinement-tests.json" },
+  "build": { "result": "passed", "warning": "Existing large main JavaScript chunk warning remains", "mainJsBytesApprox": 1093590 },
+  "browser": {
+    "target": "http://127.0.0.1:5173/",
+    "checks": [
+      "Desktop workspace home: forest navigation, welcome illustration and project cards",
+      "Desktop document editor connected, persisted Java text rendered, file type colors and download icons inspected",
+      "Chat list and conversation: split name/email hierarchy, invitation card, timestamps and composer",
+      "390x844 mobile home, chat and member pages inspected",
+      "Mobile homepage document width equals viewport width (390), no horizontal overflow",
+      "Temporary viewport override reset to desktop",
+      "Final captured browser error list empty"
+    ],
+    "screenshots": ["home-desktop.png", "editor-desktop.png", "home-mobile.png", "chat-mobile.png", "members-mobile.png"],
+    "scope": "Visual and existing navigation checks only; no new messages, member changes or document content edits in this round"
+  },
+  "limitations": ["Not a browser compatibility matrix", "Not a new full-chain or concurrency acceptance run", "No new runtime dependencies"]
+}
