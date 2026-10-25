@@ -4,6 +4,8 @@
 
 ## 从哪里继续开发
 
+2026-10-25 新增编辑工作台与用户体验验收归档：`backend/testing-web-experience-20261025`。涵盖多标签协作编辑、远端光标、文件预览、聊天邀请和第二轮体验优化；固定证据提交见下表。日常开发仍使用 `backend/development`。
+
 2026-10-23 新增[两人用户旅程](two-user-journey.md)：文件/成员阶段和恢复通知阶段的有界功能验收，分别归档到 `backend/testing-files-members-20261023`、`backend/testing-recovery-notifications-20261023`（固定提交见下表），不替换任何历史压测记录。
 
 - 日常开发使用 `backend/development`。本次整理只更新文档，不修改后端业务、测试逻辑或历史报告。
@@ -21,6 +23,7 @@
 
 | 记录 | 远端分支 / 报告提交 | 结论与用途 |
 | --- | --- | --- |
+| [编辑工作台与用户体验](https://github.com/doc66666/ConcordiaCloudCowork/blob/21bade36d5593702057bdc2bb7ef4f21c397cdd7/docs/testing/results/web-experience-2026-10-25/README.md) | `backend/testing-web-experience-20261025` / `21bade3` | 第一轮前端 76 项、最终 83 项通过；Java 定向 3 项、Rust 单元 3 项及真实资料接口 8 项通过，Rust PG 契约 1 项跳过。保留双端编辑、光标、邀请、预览、草稿/导航和手机布局验收，12 份证据逐 Git blob 校验 SHA-256。两轮执行于提交前工作区，归档不等于新 SHA 复测；无压测。 |
 | [异常恢复通知与群聊卡片](https://github.com/doc66666/ConcordiaCloudCowork/blob/184c151f5c1e70d21016416766a7187d64b7a409/docs/testing/results/recovery-notifications-2026-10-23/README.md) | `backend/testing-recovery-notifications-20261023` / `184c151` | 两人真实链路 14/14、清理错误 0；冷恢复通知、Chat 停机补发、确认丢失/过期租约去重及权限回归。12 份证据已逐 Git blob 校验 SHA-256；Java 定向 7 项、前端 67 项、Rust 单元 3 项通过。归档不是针对新 SHA 重测，无压测。 |
 | [普通文件、两人旅程与成员页](https://github.com/doc66666/ConcordiaCloudCowork/blob/27bcc6b7262bb8c99aea83b3e4081cff7bc44a16/docs/testing/results/files-members-2026-10-23/README.md) | `backend/testing-files-members-20261023` / `27bcc6b` | 7 轮成功/失败报告全部保留，45 份证据逐 Git blob 校验 SHA-256；文件最终 11/11、两人链路最终 11/11、前端最终 65 项通过。原测试针对未提交工作树，归档不等于针对新 SHA 重测；无压测。 |
 | [2026-10-19 本地基线清单](https://github.com/doc66666/ConcordiaCloudCowork/blob/13dfefd8341e4b8672c83d8515d8344532335b77/tests/reports/2026-10-19/manifest.json) | `backend/testing` / `13dfefd` | 保留双节点初测、调整后测试、单节点对照、codec 传输诊断与进程恢复的 7 份 JSON；仅短时开发基线，包含失败，不是生产容量。 |
