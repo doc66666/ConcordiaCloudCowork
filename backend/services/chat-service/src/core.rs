@@ -5,6 +5,53 @@ use crate::{
 };
 use axum::http::{HeaderMap, StatusCode};
 use serde::Deserialize;
+use serde_json::Value;
+use std::collections::HashMap;
+
+// Call only AFTER authorizing the conversation / selecting the caller's own conversation list.
+pub async fn profiles(
+    state: &AppState,
+    headers: &HeaderMap,
+    mut ids: Vec<i64>,
+) -> Result<HashMap<String, Value>> {
+    ids.retain(|id| *id > 0);
+    ids.sort_unstable();
+    ids.dedup();
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    if ids.len() > 100 {
+        return Err(AppError::invalid());
+    }
+    let bearer = headers
+        .get("authorization")
+        .and_then(|v| v.to_str().ok())
+        .ok_or_else(AppError::denied)?;
+    let response = state
+        .http
+        .get(format!("{}/internal/v1/chat/profiles", state.core_url))
+        .header("Authorization", bearer)
+        .header("X-Internal-Chat-Token", &state.token)
+        .query(&[(
+            "ids",
+            ids.iter().map(i64::to_string).collect::<Vec<_>>().join(","),
+        )])
+        .send()
+        .await
+        .map_err(|_| AppError::unavailable())?;
+    if !response.status().is_success() {
+        return Err(AppError::unavailable());
+    }
+    let body: Value = response.json().await.map_err(|_| AppError::unavailable())?;
+    if body["code"] != "OK" {
+        return Err(AppError::unavailable());
+    }
+    let rows = body["data"].as_array().ok_or_else(AppError::unavailable)?;
+    Ok(rows
+        .iter()
+        .filter_map(|v| v["id"].as_str().map(|id| (id.to_owned(), v.clone())))
+        .collect())
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

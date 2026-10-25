@@ -86,6 +86,9 @@ async fn postgres_http_contract() {
             },
         ),
     );
+    let core = core.route("/internal/v1/chat/profiles", get(|Query(q): Query<HashMap<String,String>>| async move {
+        Json(json!({"code":"OK","data":q.get("ids").unwrap().split(',').map(|id|json!({"id":id,"displayName":format!("Person {id}"),"email":format!("p{id}@example.test")})).collect::<Vec<_>>()}))
+    }));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let core_url = format!("http://{}", listener.local_addr().unwrap());
     let core_task = tokio::spawn(async move {

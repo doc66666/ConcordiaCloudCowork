@@ -31,7 +31,23 @@ pub async fn conversations(
     let user = positive_id(&core::context(&s, &headers, None, None).await?.user_id)?;
     let rows: Vec<Conversation> = sqlx::query_as("SELECT * FROM chat_conversation WHERE user_low=$1 OR user_high=$1 ORDER BY updated_at DESC,id LIMIT 50 OFFSET $2")
         .bind(user).bind(p.offset).fetch_all(&s.pool).await?;
-    Ok(ok(rows.iter().map(|c| c.view(user)).collect::<Vec<_>>()))
+    let mut views = rows.iter().map(|c| c.view(user)).collect::<Vec<_>>();
+    let people = core::profiles(
+        &s,
+        &headers,
+        views
+            .iter()
+            .filter_map(|v| v["peerId"].as_str()?.parse().ok())
+            .collect(),
+    )
+    .await?;
+    for view in &mut views {
+        view["peer"] = people
+            .get(view["peerId"].as_str().unwrap_or(""))
+            .cloned()
+            .unwrap_or(Value::Null);
+    }
+    Ok(ok(views))
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -55,7 +71,12 @@ pub async fn direct(
     let mut tx = s.pool.begin().await?;
     let chat = store::direct(&mut tx, user, peer).await?;
     tx.commit().await?;
-    Ok(ok(chat.view(user)))
+    let mut view = chat.view(user);
+    view["peer"] = core::profiles(&s, &headers, vec![peer])
+        .await?
+        .remove(&peer.to_string())
+        .unwrap_or(Value::Null);
+    Ok(ok(view))
 }
 pub async fn workspace(
     State(s): State<AppState>,
@@ -111,7 +132,24 @@ pub async fn messages(
     if order == "DESC" {
         rows.reverse();
     }
-    Ok(ok(rows))
+    let people = core::profiles(
+        &s,
+        &headers,
+        rows.iter()
+            .filter_map(|m| m.sender_id.parse().ok())
+            .collect(),
+    )
+    .await?;
+    let views = rows
+        .into_iter()
+        .map(|m| {
+            let author = people.get(&m.sender_id).cloned().unwrap_or(Value::Null);
+            let mut value = serde_json::to_value(m).expect("Message is JSON serializable");
+            value["author"] = author;
+            value
+        })
+        .collect::<Vec<_>>();
+    Ok(ok(views))
 }
 pub async fn send(
     State(s): State<AppState>,
