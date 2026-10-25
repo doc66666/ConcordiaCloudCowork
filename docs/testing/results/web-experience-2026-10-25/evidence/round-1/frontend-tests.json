@@ -1,0 +1,1069 @@
+{
+  "numTotalTestSuites": 20,
+  "numPassedTestSuites": 20,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 76,
+  "numPassedTests": 76,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1792895272373,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "ordinary file transport"
+          ],
+          "fullName": "ordinary file transport keeps browser multipart boundaries and sends a file without JSON encoding",
+          "status": "passed",
+          "title": "keeps browser multipart boundaries and sends a file without JSON encoding",
+          "duration": 17.557199999999966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "ordinary file transport"
+          ],
+          "fullName": "ordinary file transport returns binary downloads but still handles JSON authorization failures",
+          "status": "passed",
+          "title": "returns binary downloads but still handles JSON authorization failures",
+          "duration": 1.9846000000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract registers without publishing a session or retrying via refresh",
+          "status": "passed",
+          "title": "registers without publishing a session or retrying via refresh",
+          "duration": 1.0523000000000025,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract bounds stalled requests without replaying writes or clearing a valid login",
+          "status": "passed",
+          "title": "bounds stalled requests without replaying writes or clearing a valid login",
+          "duration": 3.972000000000037,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract unwraps envelopes and sends bearer credentials without persisting tokens",
+          "status": "passed",
+          "title": "unwraps envelopes and sends bearer credentials without persisting tokens",
+          "duration": 0.9192999999999643,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract shares one in-flight refresh across parallel callers",
+          "status": "passed",
+          "title": "shares one in-flight refresh across parallel callers",
+          "duration": 0.677599999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract refreshes a 401 once but never loops",
+          "status": "passed",
+          "title": "refreshes a 401 once but never loops",
+          "duration": 0.948599999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract does not retry destructive writes on conflicts or transport errors",
+          "status": "passed",
+          "title": "does not retry destructive writes on conflicts or transport errors",
+          "duration": 1.4502999999999702,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract reports non-JSON gateway failures and clears invalid sessions",
+          "status": "passed",
+          "title": "reports non-JSON gateway failures and clears invalid sessions",
+          "duration": 0.6885000000000332,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract only clears local session when server logout succeeds",
+          "status": "passed",
+          "title": "only clears local session when server logout succeeds",
+          "duration": 0.692799999999977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "API contract"
+          ],
+          "fullName": "API contract retries logout with the refresh cookie when the bearer has expired",
+          "status": "passed",
+          "title": "retries logout with the refresh cookie when the bearer has expired",
+          "duration": 0.6077999999999975,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file-tree UI guards"
+          ],
+          "fullName": "file-tree UI guards allows ancestors and similar labels, rejects self, descendants and files",
+          "status": "passed",
+          "title": "allows ancestors and similar labels, rejects self, descendants and files",
+          "duration": 0.1814000000000533,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file-tree UI guards"
+          ],
+          "fullName": "file-tree UI guards does not show mutation actions for viewers",
+          "status": "passed",
+          "title": "does not show mutation actions for viewers",
+          "duration": 0.091700000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895272840,
+      "endTime": 1792895272871.1814,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/api.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "registers without automatically logging in, then preserves the email for login",
+          "status": "passed",
+          "title": "registers without automatically logging in, then preserves the email for login",
+          "duration": 913.9376000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps registration input on a backend rejection",
+          "status": "passed",
+          "title": "keeps registration input on a backend rejection",
+          "duration": 870.0920999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895275045,
+      "endTime": 1792895276829.092,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/App.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "chat message contract"
+          ],
+          "fullName": "chat message contract only maps fixed actions and never uses a URL or function from a card",
+          "status": "passed",
+          "title": "only maps fixed actions and never uses a URL or function from a card",
+          "duration": 1.8408000000000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "chat message contract"
+          ],
+          "fullName": "chat message contract deduplicates and sorts sequences without JS number precision loss",
+          "status": "passed",
+          "title": "deduplicates and sorts sequences without JS number precision loss",
+          "duration": 0.7092000000000098,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895272806,
+      "endTime": 1792895272808.7092,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/chat.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "minimal chat UI"
+          ],
+          "fullName": "minimal chat UI renders DEGRADED recovery as a non-executable historical system card",
+          "status": "passed",
+          "title": "renders DEGRADED recovery as a non-executable historical system card",
+          "duration": 152.07410000000027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "minimal chat UI"
+          ],
+          "fullName": "minimal chat UI renders FAILED recovery as a non-executable historical system card",
+          "status": "passed",
+          "title": "renders FAILED recovery as a non-executable historical system card",
+          "duration": 60.58210000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "minimal chat UI"
+          ],
+          "fullName": "minimal chat UI uses the fixed Core action and refreshes actual invitation status",
+          "status": "passed",
+          "title": "uses the fixed Core action and refreshes actual invitation status",
+          "duration": 124.70550000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "minimal chat UI"
+          ],
+          "fullName": "minimal chat UI does not trust the recipient shown in the card",
+          "status": "passed",
+          "title": "does not trust the recipient shown in the card",
+          "duration": 65.53630000000021,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "minimal chat UI"
+          ],
+          "fullName": "minimal chat UI preserves the draft and clientMessageId when retrying an uncertain send",
+          "status": "passed",
+          "title": "preserves the draft and clientMessageId when retrying an uncertain send",
+          "duration": 276.7653999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895274836,
+      "endTime": 1792895275515.7654,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/ChatPanel.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "maps the caret through remote insertions without sending the remote change back",
+          "status": "passed",
+          "title": "maps the caret through remote insertions without sending the remote change back",
+          "duration": 44.83879999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "renders other collaborators at the caret with names and does not execute profile markup",
+          "status": "passed",
+          "title": "renders other collaborators at the caret with names and does not execute profile markup",
+          "duration": 23.68119999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895274804,
+      "endTime": 1792895274872.6812,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/CodeEditor.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions keeps document editors mounted while switching in-page tabs",
+          "status": "passed",
+          "title": "keeps document editors mounted while switching in-page tabs",
+          "duration": 295.2231999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions blocks repeated filename/download clicks while a download is pending",
+          "status": "passed",
+          "title": "blocks repeated filename/download clicks while a download is pending",
+          "duration": 226.85830000000033,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions uploads one selected file as multipart and refreshes the directory",
+          "status": "passed",
+          "title": "uploads one selected file as multipart and refreshes the directory",
+          "duration": 111.27100000000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions ordinary files download without entering the collaboration editor and viewers cannot upload",
+          "status": "passed",
+          "title": "ordinary files download without entering the collaboration editor and viewers cannot upload",
+          "duration": 96.33049999999957,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions shows actual metadata and the collaboration entry, and viewers have no write actions",
+          "status": "passed",
+          "title": "shows actual metadata and the collaboration entry, and viewers have no write actions",
+          "duration": 71.02500000000009,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions requires exact name confirmation and sends the displayed row version on deletion",
+          "status": "passed",
+          "title": "requires exact name confirmation and sends the displayed row version on deletion",
+          "duration": 252.0985999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions cancelling deletion never sends a write request",
+          "status": "passed",
+          "title": "cancelling deletion never sends a write request",
+          "duration": 138.69219999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions preserves rename conflict instead of overwriting or retrying",
+          "status": "passed",
+          "title": "preserves rename conflict instead of overwriting or retrying",
+          "duration": 303.7339000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions does not truncate a full directory page and uses the final ID for the next page",
+          "status": "passed",
+          "title": "does not truncate a full directory page and uses the final ID for the next page",
+          "duration": 1169.2268999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "file manager interactions"
+          ],
+          "fullName": "file manager interactions selecting the current root again does not disable the move confirmation",
+          "status": "passed",
+          "title": "selecting the current root again does not disable the move confirmation",
+          "duration": 156.6848,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895275043,
+      "endTime": 1792895277864.6848,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/FileBrowser.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "sends a standalone invitation with an explicit role and explains where the recipient accepts",
+          "status": "passed",
+          "title": "sends a standalone invitation with an explicit role and explains where the recipient accepts",
+          "duration": 537.0868999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "retains the invitation input when sending fails and hides entry for viewers",
+          "status": "passed",
+          "title": "retains the invitation input when sending fails and hides entry for viewers",
+          "duration": 479.04299999999967,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895274729,
+      "endTime": 1792895275745.043,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/InviteMember.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "shows members and never offers management of the owner",
+          "status": "passed",
+          "title": "shows members and never offers management of the owner",
+          "duration": 93.1215000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "sends PATCH with only role, then reloads the actual member list",
+          "status": "passed",
+          "title": "sends PATCH with only role, then reloads the actual member list",
+          "duration": 226.32230000000027,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requires confirmation, cancellation sends nothing, and successful removal reloads",
+          "status": "passed",
+          "title": "requires confirmation, cancellation sends nothing, and successful removal reloads",
+          "duration": 223.86799999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses fresh ADMIN permissions instead of stale owner props and cannot grant ADMIN",
+          "status": "passed",
+          "title": "uses fresh ADMIN permissions instead of stale owner props and cannot grant ADMIN",
+          "duration": 79.01029999999992,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "EDITOR can see members without mutation controls",
+          "status": "passed",
+          "title": "EDITOR can see members without mutation controls",
+          "duration": 9.05659999999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "VIEWER can see members without mutation controls",
+          "status": "passed",
+          "title": "VIEWER can see members without mutation controls",
+          "duration": 16.427999999999884,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not replay rejected writes and requires refresh after uncertain/stale permissions",
+          "status": "passed",
+          "title": "does not replay rejected writes and requires refresh after uncertain/stale permissions",
+          "duration": 125.95769999999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "loads the next 50-member page",
+          "status": "passed",
+          "title": "loads the next 50-member page",
+          "duration": 146.5951,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "leaves an inaccessible workspace without showing stale member data",
+          "status": "passed",
+          "title": "leaves an inaccessible workspace without showing stale member data",
+          "duration": 9.197400000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895274761,
+      "endTime": 1792895275690.1975,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/MemberPanel.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps quoted commas/newlines and does not interpret formulas or markup",
+          "status": "passed",
+          "title": "keeps quoted commas/newlines and does not interpret formulas or markup",
+          "duration": 1.5808000000000106,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "caps displayed rows/columns",
+          "status": "passed",
+          "title": "caps displayed rows/columns",
+          "duration": 2.749300000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects invalid archives and excessive uncompressed size before parsing",
+          "status": "passed",
+          "title": "rejects invalid archives and excessive uncompressed size before parsing",
+          "duration": 0.7724000000000046,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895272806,
+      "endTime": 1792895272810.7725,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/preview.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps a previously authorized editor writable offline without claiming cloud save",
+          "status": "passed",
+          "title": "keeps a previously authorized editor writable offline without claiming cloud save",
+          "duration": 131.26539999999977,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not reconnect or allow editing after explicit revocation",
+          "status": "passed",
+          "title": "does not reconnect or allow editing after explicit revocation",
+          "duration": 66.2222999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "limits automatic reconnects to three and leaves a manual retry",
+          "status": "passed",
+          "title": "limits automatic reconnects to three and leaves a manual retry",
+          "duration": 51.11220000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "renders negotiated participants and clears the list on disconnect",
+          "status": "passed",
+          "title": "renders negotiated participants and clears the list on disconnect",
+          "duration": 70.07390000000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "automatically heartbeats after JOIN and disconnects a silent server without discarding local content",
+          "status": "passed",
+          "title": "automatically heartbeats after JOIN and disconnects a silent server without discarding local content",
+          "duration": 63.308500000000095,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "uses the ticket client identity for JOIN, waits for acceptance, sends PING and closes on unmount",
+          "status": "passed",
+          "title": "uses the ticket client identity for JOIN, waits for acceptance, sends PING and closes on unmount",
+          "duration": 65.61130000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not enable document actions when JOIN is rejected after the handshake",
+          "status": "passed",
+          "title": "does not enable document actions when JOIN is rejected after the handshake",
+          "duration": 60.57569999999987,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not create a socket after permission rejection",
+          "status": "passed",
+          "title": "does not create a socket after permission rejection",
+          "duration": 59.06889999999976,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "ignores a ticket response that arrives after closing the document",
+          "status": "passed",
+          "title": "ignores a ticket response that arrives after closing the document",
+          "duration": 47.51949999999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "requests a fresh ticket when retrying after handshake failure",
+          "status": "passed",
+          "title": "requests a fresh ticket when retrying after handshake failure",
+          "duration": 124.41509999999971,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "automatic retry excludes failed endpoints but never includes the bearer ticket",
+          "status": "passed",
+          "title": "automatic retry excludes failed endpoints but never includes the bearer ticket",
+          "duration": 64.55160000000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895274982,
+      "endTime": 1792895275786.5515,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/RealtimeConnection.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "ephemeral presence"
+          ],
+          "fullName": "ephemeral presence keeps a cursor attached to shared content when another writer inserts before it",
+          "status": "passed",
+          "title": "keeps a cursor attached to shared content when another writer inserts before it",
+          "duration": 5.930499999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "ephemeral presence"
+          ],
+          "fullName": "ephemeral presence keeps unresolved positions and resolves them after the referenced update arrives",
+          "status": "passed",
+          "title": "keeps unresolved positions and resolves them after the referenced update arrives",
+          "duration": 1.0932000000000244,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "ephemeral presence"
+          ],
+          "fullName": "ephemeral presence does not let malformed cursors or another shared type break the text editor",
+          "status": "passed",
+          "title": "does not let malformed cursors or another shared type break the text editor",
+          "duration": 0.6916999999999689,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "ephemeral presence"
+          ],
+          "fullName": "ephemeral presence bounds the snapshot and rejects invalid identities and duplicate connection IDs",
+          "status": "passed",
+          "title": "bounds the snapshot and rejects invalid identities and duplicate connection IDs",
+          "duration": 1.1451000000000136,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895272895,
+      "endTime": 1792895272904.145,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/realtime/presence.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery applies separated editor edits in one Yjs update without replacing the middle",
+          "status": "passed",
+          "title": "applies separated editor edits in one Yjs update without replacing the middle",
+          "duration": 136.90140000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery ignores an interrupted snapshot completion instead of replacing a newer local draft",
+          "status": "passed",
+          "title": "ignores an interrupted snapshot completion instead of replacing a newer local draft",
+          "duration": 126.63599999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery keeps editing offline and replays after a normal reconnect",
+          "status": "passed",
+          "title": "keeps editing offline and replays after a normal reconnect",
+          "duration": 64.6268,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery quarantines an old epoch draft before switching and never sends it into the recovered document",
+          "status": "passed",
+          "title": "quarantines an old epoch draft before switching and never sends it into the recovered document",
+          "duration": 122.97919999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery does not discard old updates or text when draft backup fails",
+          "status": "passed",
+          "title": "does not discard old updates or text when draft backup fails",
+          "duration": 62.040700000000015,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery reloads the baseline and scopes cached checkpoints and recovery drafts by account",
+          "status": "passed",
+          "title": "reloads the baseline and scopes cached checkpoints and recovery drafts by account",
+          "duration": 122.9985999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery stops new local mutations after a storage error or permission loss",
+          "status": "passed",
+          "title": "stops new local mutations after a storage error or permission loss",
+          "duration": 61.58359999999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery coalesces cursor changes without persisting them and clears presence on disconnect",
+          "status": "passed",
+          "title": "coalesces cursor changes without persisting them and clears presence on disconnect",
+          "duration": 3.890600000000177,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery does not send presence when the server has not negotiated the feature",
+          "status": "passed",
+          "title": "does not send presence when the server has not negotiated the feature",
+          "duration": 0.6661999999998898,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery persists before send and only deletes pending data after archive acknowledgement",
+          "status": "passed",
+          "title": "persists before send and only deletes pending data after archive acknowledgement",
+          "duration": 58.527900000000045,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery recovers unarchived edits after reload, replays safely and never echoes remote updates",
+          "status": "passed",
+          "title": "recovers unarchived edits after reload, replays safely and never echoes remote updates",
+          "duration": 62.891599999999926,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery does not restore another user's pending content",
+          "status": "passed",
+          "title": "does not restore another user's pending content",
+          "duration": 0.18430000000012114,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": [
+            "Yjs document recovery"
+          ],
+          "fullName": "Yjs document recovery validates binary CRC and preserves long sequence precision",
+          "status": "passed",
+          "title": "validates binary CRC and preserves long sequence precision",
+          "duration": 0.14229999999997744,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1792895272906,
+      "endTime": 1792895273731.1843,
+      "status": "passed",
+      "message": "",
+      "name": "<repository>/frontend/web/src/realtime/YjsDocument.test.ts"
+    }
+  ]
+}

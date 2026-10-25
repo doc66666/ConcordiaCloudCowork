@@ -1,0 +1,119 @@
+{
+  "archivedAt": "2026-10-25T03:12:08.972869+00:00",
+  "branch": "backend/testing-web-experience-20261025",
+  "originalDevelopmentBaseline": "6c88f283ecfc3a3441e6856112e90a4771c00329",
+  "packagedSourceCommit": "0663f48d55cc65ec2c0f46d20d260802210b5dfd",
+  "packagedSourceTree": "e18c47a0e6e2f99974f130f448de1c70f9360f83",
+  "executionState": "Both rounds ran on an uncommitted worktree. Round 1 preceded subsequent UX changes. Packaging commits are not the execution SHAs. No new tests run during this archive task.",
+  "evidence": [
+    {
+      "source": "target/ui-tests-20261025.json",
+      "path": "evidence/round-1/frontend-tests.json",
+      "bytes": 37924,
+      "originalSha256": "c936fda2f8fcedbaa05c7b867216f3b508720ae07495b8cda27e9b1233298fd0",
+      "sha256": "90a9c9335803c59034b7d8e9f24ceafd124e23615801340311eaa38c7036af86",
+      "transformations": [
+        "JSON formatting; absolute repository paths replaced with <repository> where present"
+      ]
+    },
+    {
+      "source": "target/ux-polish-tests.json",
+      "path": "evidence/round-2/frontend-tests.json",
+      "bytes": 42035,
+      "originalSha256": "712fb97ed6f52d81846da7753f134b6371e1d277f7e67b4f7840833f269b0cc2",
+      "sha256": "bde18a9c107e8ea55cfb6af6029a0874b7dee8c8edda6b0ba2afb828b30ce13a",
+      "transformations": [
+        "JSON formatting; absolute repository paths replaced with <repository> where present"
+      ]
+    },
+    {
+      "source": "target/manual-demo-20261025/review-result.json",
+      "path": "evidence/round-1/browser-and-validation-summary.json",
+      "bytes": 1888,
+      "originalSha256": "a1cfa9afa7adff08790b41c3075f7f0820aacdd6287eba3cec3b74cee312901c",
+      "sha256": "34caa57bef50824beaa1665fa8901e8ae9c6697dc5b99e079e4043e53a5c3732",
+      "transformations": [
+        "JSON formatting; absolute repository paths replaced with <repository> where present"
+      ]
+    },
+    {
+      "source": "target/manual-demo-20261025/profile-functional.json",
+      "path": "evidence/round-1/profile-functional.json",
+      "bytes": 360,
+      "originalSha256": "29e9711f16eb1ad32661265de67a4f227e5574f820d07bd02c23775bc0dbdad9",
+      "sha256": "1bb9f81b15d4619bee0b014ccde61142af0f260f26a589b4acdf7b030c33bd16",
+      "transformations": [
+        "JSON formatting; absolute repository paths replaced with <repository> where present"
+      ]
+    },
+    {
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.identity.UserProfileControllerTest.txt",
+      "path": "evidence/round-1/UserProfileControllerTest.txt",
+      "bytes": 384,
+      "originalSha256": "cb85a6cf9303016dd80664016b883dbdb626218974e4a489b5fb764940b7f5a8",
+      "sha256": "cb85a6cf9303016dd80664016b883dbdb626218974e4a489b5fb764940b7f5a8",
+      "transformations": []
+    },
+    {
+      "source": "backend/services/core-service/target/surefire-reports/com.concordia.cloudcowork.core.chat.InternalChatControllerTest.txt",
+      "path": "evidence/round-1/InternalChatControllerTest.txt",
+      "bytes": 378,
+      "originalSha256": "fc8b0ea0a4afcce859bad1c2d1a0252fdff6c9e9683d00cb67bdde7b0c4cf48e",
+      "sha256": "fc8b0ea0a4afcce859bad1c2d1a0252fdff6c9e9683d00cb67bdde7b0c4cf48e",
+      "transformations": []
+    },
+    {
+      "source": "target/manual-demo-20261025/editor-final.png",
+      "path": "evidence/screenshots/round-1-remote-caret.png",
+      "bytes": 64584,
+      "originalSha256": "4856470c1f644bbb855bedc1e614994c17954c6614141d1425e95bc8afd543ac",
+      "sha256": "4856470c1f644bbb855bedc1e614994c17954c6614141d1425e95bc8afd543ac",
+      "transformations": []
+    },
+    {
+      "source": "target/manual-demo-20261025/editor-hover.png",
+      "path": "evidence/screenshots/round-1-caret-hover.png",
+      "bytes": 63858,
+      "originalSha256": "c7634385f0bfc5564fb6708879c19d1f2d3378fe5034c29b7b7b9cf766b19fc3",
+      "sha256": "c7634385f0bfc5564fb6708879c19d1f2d3378fe5034c29b7b7b9cf766b19fc3",
+      "transformations": []
+    },
+    {
+      "source": "target/manual-demo-20261025/ux-desktop-editor.png",
+      "path": "evidence/screenshots/round-2-desktop-editor.png",
+      "bytes": 59503,
+      "originalSha256": "94aa9092d60f9c3862486b1eff17112139d44d83c17b2244e98fd2021365763e",
+      "sha256": "94aa9092d60f9c3862486b1eff17112139d44d83c17b2244e98fd2021365763e",
+      "transformations": []
+    },
+    {
+      "source": "target/manual-demo-20261025/ux-mobile-chat.png",
+      "path": "evidence/screenshots/round-2-mobile-chat.png",
+      "bytes": 27929,
+      "originalSha256": "1e10270c30afa143a25201e7d124aea64d6a0e58d0e19ada46cfaa97f6253e62",
+      "sha256": "1e10270c30afa143a25201e7d124aea64d6a0e58d0e19ada46cfaa97f6253e62",
+      "transformations": []
+    },
+    {
+      "source": "target/manual-demo-20261025/ux-mobile-editor.png",
+      "path": "evidence/screenshots/round-2-mobile-editor.png",
+      "bytes": 21909,
+      "originalSha256": "9b3c87cc3a6417c13af04bd8d2810aa3d3dedfa3addcb4752b999ab9fafb0b59",
+      "sha256": "9b3c87cc3a6417c13af04bd8d2810aa3d3dedfa3addcb4752b999ab9fafb0b59",
+      "transformations": []
+    },
+    {
+      "path": "evidence/round-2/browser-and-build-observations.json",
+      "bytes": 1977,
+      "sha256": "c9744ce13c524adf1526cceb74f32c4e2dfe2f6e939300e58298766b31a0a55f",
+      "source": "Retrospective summary of tool observations in the implementation conversation; not a raw execution log"
+    }
+  ],
+  "excluded": [
+    "fixture.json with local test credentials",
+    "start.ps1 and local environment/process logs",
+    "chat.png with an unrelated existing account in the conversation list",
+    "node_modules, build outputs, database contents and binaries"
+  ],
+  "legacyEvidence": "Existing test branches and tags remain unchanged."
+}

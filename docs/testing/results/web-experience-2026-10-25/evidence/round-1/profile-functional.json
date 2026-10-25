@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-25T02:21:55.962Z",
+  "checks": [
+    "scoped profiles expose only id/name/email",
+    "invalid ids rejected",
+    "anonymous rejected",
+    "nonmember profiles rejected",
+    "internal credential required",
+    "conversation peer name/email enriched",
+    "message author enriched",
+    "nonparticipant chat rejected"
+  ],
+  "passed": 8
+}

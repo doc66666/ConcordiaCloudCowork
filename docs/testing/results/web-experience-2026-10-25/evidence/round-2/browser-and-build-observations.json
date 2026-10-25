@@ -1,0 +1,39 @@
+{
+  "recordType": "Retrospective archive of observations from the previous UX implementation turn, not a new execution",
+  "loadTest": false,
+  "checks": [
+    "Chat draft and selected conversation retained across file/chat navigation",
+    "Ctrl+Enter sent a real message to the synthetic test account; successful acknowledgement cleared draft",
+    "Unregistered test email rejected with Chinese feedback and retained input",
+    "Member names and roles displayed in the dedicated acceptance workspace",
+    "XLSX cells and PDF canvas rendered after UI changes",
+    "Invitation dialog focused email; Escape restored focus to invitation button",
+    "ArrowRight and Home switched file tabs",
+    "390x844 mobile chat and editor inspected; viewport override reset afterwards",
+    "Final browser console query returned no captured error entries"
+  ],
+  "automatedCoverage": [
+    "Unsaved workspace/home navigation guard",
+    "Preview recovery after a failed request",
+    "Uncertain-send IDs survive chat unmount/remount",
+    "Parallel send prevention and obsolete acknowledgement handling",
+    "150-member profiles in batches <=100",
+    "Transient profile errors retain names; another workspace cannot reuse them"
+  ],
+  "build": {
+    "result": "passed",
+    "source": "Observed npm run build output from implementation turn; original terminal output not archived",
+    "mainScriptBytesApprox": 1089860,
+    "mainScriptGzipBytesApprox": 371310,
+    "warning": "Large main chunk; lazy page loading still pending"
+  },
+  "resolvedDuringImplementation": [
+    "A replacement accidentally changed an invitation error setter; fixed before final validation",
+    "TypeScript rejected an incomplete session fixture; corrected to a valid numeric-id Session before final build"
+  ],
+  "limits": [
+    "No load testing or new backend tests in round 2",
+    "Chat drafts are session memory only, not crash-persistent",
+    "No claim of production/browser-matrix acceptance"
+  ]
+}

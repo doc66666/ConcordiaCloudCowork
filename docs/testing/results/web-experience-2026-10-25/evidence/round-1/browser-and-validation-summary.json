@@ -1,0 +1,56 @@
+{
+  "date": "2026-10-25T02:29:55.627Z",
+  "baseline": "6c88f283ecfc3a3441e6856112e90a4771c00329",
+  "source": "uncommitted worktree",
+  "loadTest": false,
+  "frontend": {
+    "passed": 76,
+    "failed": 0,
+    "build": "passed"
+  },
+  "java": {
+    "passed": 3,
+    "failed": 0
+  },
+  "rust": {
+    "passed": 3,
+    "ignored": 1,
+    "ignoredReason": "Dedicated PostgreSQL contract not run"
+  },
+  "liveApi": {
+    "passed": 8,
+    "report": "profile-functional.json"
+  },
+  "browser": {
+    "accounts": 2,
+    "origins": [
+      "http://127.0.0.1:5173",
+      "http://localhost:5173"
+    ],
+    "workspaceId": 1108,
+    "checks": [
+      "Standalone invitation sent from workspace header",
+      "Recipient accepted invitation card and entered space",
+      "Name/email in peer list, thread and message author",
+      "Bidirectional Y.Text edits; both rendered documents equal excluding cursor widgets",
+      "Document reload restored archived content",
+      "Multiple document tabs; editor retained when visiting Chat and returning",
+      "Remote colored caret and name/email label at caret position",
+      "Hover label opacity measured at 0.18",
+      "XLSX cells and CSV data previewed inline",
+      "PNG image loaded; natural size checked",
+      "Uploaded Markdown shown read-only",
+      "PDF rendered with PDF.js after embedded plugin produced a blank frame"
+    ],
+    "fixedDuringReview": [
+      "Embedded sandboxed PDF blank: replaced with PDF.js canvas renderer",
+      "Editor vertical margins from old page layout: removed"
+    ],
+    "limitations": [
+      "No production-scale or multi-node test in this round",
+      "Word/PPT/legacy XLS previews and Office editing not included",
+      "Spreadsheets are bounded read-only previews, without formula execution",
+      "Existing development services and dedicated review space used; no user data removed"
+    ]
+  }
+}
