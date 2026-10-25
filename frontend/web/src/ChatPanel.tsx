@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { api, ApiError, errorText, json } from "./api";
-import { Alert } from "./components";
+import { Alert, Icon } from "./components";
 import type { Workspace } from "./types";
 import {
   invitationActionPath,
@@ -101,7 +101,12 @@ export default function ChatPanel({
   return (
     <main className={`chat-layout ${selected ? "has-conversation" : ""}`}>
       <aside className="chat-list">
-        <h2>消息</h2>
+        <div className="chat-section-title">
+          <span className="chat-section-icon">
+            <Icon name="chat" size={21} />
+          </span>
+          <h2>消息</h2>
+        </div>
         <p className="muted">私聊、空间讨论与邀请卡片</p>
         <form
           onSubmit={(e) => {
@@ -171,11 +176,16 @@ export default function ChatPanel({
               key={c.id}
               className={`nav-item ${selected?.id === c.id ? "active" : ""}`}
               onClick={() => select(c)}
+              aria-label={personLabel(c.peer)}
+              title={personLabel(c.peer)}
             >
               <span className="avatar">
                 {c.peer?.displayName?.slice(0, 1) || "聊"}
               </span>
-              <span className="chat-peer-label">{personLabel(c.peer)}</span>
+              <span className="chat-peer-label">
+                <strong>{c.peer?.displayName || "协作成员"}</strong>
+                <small>{c.peer?.email || "成员资料暂不可用"}</small>
+              </span>
             </button>
           ))}
         </nav>
@@ -211,7 +221,16 @@ export default function ChatPanel({
         />
       ) : (
         <section className="chat-empty">
-          通过邮箱打开私聊，或先选择左侧空间，再进入群聊。
+          <div className="chat-empty-art" aria-hidden="true">
+            <Icon name="chat" size={42} />
+            <span>
+              <Icon name="people" size={22} />
+            </span>
+          </div>
+          <span className="eyebrow">BETTER, TOGETHER</span>
+          <h2>从一次对话开始</h2>
+          <p>通过邮箱打开私聊，或选择一个空间，和团队一起讨论。</p>
+          <small>空间邀请也会送达这里，接受后即可开始协作。</small>
         </section>
       )}
     </main>
@@ -308,8 +327,34 @@ function Conversation({
         <button className="chat-back secondary" onClick={onBack}>
           ← 返回会话
         </button>
-        <h2>{chat.kind === "DIRECT" ? personLabel(chat.peer) : "空间群聊"}</h2>
-        <small>消息与邀请保存在会话中 · 自动同步</small>
+        <div className="chat-title-row">
+          <span className="avatar thread-avatar" aria-hidden="true">
+            {chat.kind === "DIRECT" ? (
+              chat.peer?.displayName?.slice(0, 1) || "聊"
+            ) : (
+              <Icon name="people" size={22} />
+            )}
+          </span>
+          <div>
+            <h2
+              aria-label={
+                chat.kind === "DIRECT" ? personLabel(chat.peer) : "空间群聊"
+              }
+            >
+              {chat.kind === "DIRECT"
+                ? chat.peer?.displayName || "协作成员"
+                : "空间群聊"}
+            </h2>
+            <small>
+              {chat.kind === "DIRECT"
+                ? chat.peer?.email || "成员资料暂不可用"
+                : "属于整个团队的讨论空间"}
+            </small>
+          </div>
+          <span className="thread-kind">
+            {chat.kind === "DIRECT" ? "私聊" : "空间讨论"}
+          </span>
+        </div>
       </header>
       <Alert message={error || draftState.error || syncError} />
       <div
@@ -375,7 +420,19 @@ function Conversation({
                       message.author ??
                         (chat.peerId === message.senderId ? chat.peer : null),
                     )}{" "}
-              · {new Date(message.createdAt).toLocaleString()}
+              <time
+                dateTime={message.createdAt}
+                title={new Date(message.createdAt).toLocaleString()}
+              >
+                {" "}
+                ·{" "}
+                {new Date(message.createdAt).toLocaleString([], {
+                  month: "numeric",
+                  day: "numeric",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </time>
             </small>
             {message.body.type === "text" &&
             typeof message.body.text === "string" ? (
@@ -455,6 +512,7 @@ function Conversation({
           disabled={busy || draftState.sending || denied || !draft.trim()}
         >
           {draftState.sending ? "发送中…" : "发送"}
+          <Icon name="arrow" size={15} />
         </button>
         <small>
           Ctrl / ⌘ + Enter 发送 · {draft.length}/4000

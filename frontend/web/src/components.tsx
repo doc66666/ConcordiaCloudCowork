@@ -20,10 +20,12 @@ export function Icon({
     | "close"
     | "menu"
     | "chat"
-    | "people";
+    | "people"
+    | "download";
   size?: number;
 }) {
   const paths: Record<string, ReactNode> = {
+    download: <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" />,
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
     chat: <path d="M4 4h16v12H9l-5 4V4Z M8 8h8M8 12h5" />,
     people: (
@@ -88,6 +90,92 @@ export function Logo() {
       <img src="/favicon.svg" alt="" />
       Concordia<span className="brand-dot">.</span>
     </span>
+  );
+}
+
+/** Decorative file identity; the adjacent filename remains the accessible name. */
+export function FileGlyph({
+  name,
+  folder = false,
+}: {
+  name: string;
+  folder?: boolean;
+}) {
+  const ext = name.split(".").at(-1)?.toLowerCase() ?? "";
+  const kind = folder
+    ? "folder"
+    : ["xlsx", "xls", "csv"].includes(ext)
+      ? "sheet"
+      : ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(ext)
+        ? "image"
+        : ext === "pdf"
+          ? "pdf"
+          : [
+                "java",
+                "ts",
+                "tsx",
+                "js",
+                "jsx",
+                "py",
+                "rs",
+                "go",
+                "json",
+                "html",
+                "css",
+                "sql",
+              ].includes(ext)
+            ? "code"
+            : "text";
+  return (
+    <span className={`file-glyph glyph-${kind}`} aria-hidden="true">
+      {folder ? (
+        <Icon name="folder" size={17} />
+      ) : (
+        <span>
+          {kind === "code"
+            ? "‹›"
+            : kind === "sheet"
+              ? "▦"
+              : kind === "image"
+                ? "▧"
+                : kind === "pdf"
+                  ? "P"
+                  : "≡"}
+        </span>
+      )}
+    </span>
+  );
+}
+
+export function WorkspaceArtwork() {
+  return (
+    <div className="workspace-artwork" aria-hidden="true">
+      <div className="art-orbit orbit-one" />
+      <div className="art-orbit orbit-two" />
+      <div className="art-sheet art-sheet-back" />
+      <div className="art-sheet art-sheet-front">
+        <span className="art-sheet-icon">
+          <Icon name="file" size={23} />
+        </span>
+        <strong>Ideas, together.</strong>
+        <i className="art-line" />
+        <i className="art-line short" />
+        <div className="art-selection">
+          <i />
+          <span>Concordia</span>
+        </div>
+        <i className="art-line" />
+        <div className="art-avatars">
+          <span>A</span>
+          <span>B</span>
+          <span>C</span>
+          <i />
+        </div>
+      </div>
+      <span className="art-folder">
+        <Icon name="folder" size={25} />
+      </span>
+    </div>
   );
 }
 export function Modal({

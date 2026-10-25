@@ -178,7 +178,10 @@ export default function MemberPanel({
       <ul className="member-list" aria-label="空间成员">
         {members.map((member) => (
           <li key={member.userId}>
-            <div>
+            <span className="avatar member-avatar" aria-hidden="true">
+              {people[String(member.userId)]?.displayName?.slice(0, 1) || "·"}
+            </span>
+            <div className="member-identity">
               <b>
                 {personLabel(people[String(member.userId)])}
                 {String(member.userId) === api.currentUserId() ? " · 我" : ""}

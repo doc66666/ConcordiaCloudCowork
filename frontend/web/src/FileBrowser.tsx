@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, errorText, json } from "./api";
 import type { DocumentNode, Workspace } from "./types";
 import { canEdit, invalidMoveTarget } from "./types";
-import { Alert, Icon, Modal } from "./components";
+import { Alert, Icon, Modal, FileGlyph } from "./components";
 import RealtimeConnection from "./RealtimeConnection";
 import FilePreview from "./FilePreview";
 import InviteMember from "./InviteMember";
@@ -254,7 +254,7 @@ export default function FileBrowser({
                     }
                   }}
                 >
-                  <Icon name="file" size={14} />
+                  <FileGlyph name={node.name} />
                   {node.name}
                   {dirty.current.has(node.id) && (
                     <span className="unsaved-dot" aria-label="有未同步修改">
@@ -274,7 +274,12 @@ export default function FileBrowser({
           </div>
           {!active && (
             <div className="editor-welcome">
-              <Icon name="file" size={44} />
+              <div className="welcome-file-art" aria-hidden="true">
+                <span />
+                <Icon name="file" size={38} />
+                <i />
+              </div>
+              <span className="eyebrow">A PLACE FOR YOUR IDEAS</span>
               <h2>打开文件，开始协作</h2>
               <p>从左侧选择文档或上传文件。多个文件可以在标签页间切换。</p>
               <small>文档实时协作 · 图片与 PDF · 文本与表格预览</small>
@@ -480,17 +485,16 @@ function Directory({
                 <td>
                   <button
                     className="file-name"
+                    title={node.name}
                     disabled={loading || (node.type === "FILE" && fileBusy)}
                     onClick={() =>
                       node.type === "FOLDER" ? enter(node) : openFile(node)
                     }
                   >
-                    <span className={`file-symbol ${node.type.toLowerCase()}`}>
-                      <Icon
-                        name={node.type === "FOLDER" ? "folder" : "file"}
-                        size={21}
-                      />
-                    </span>
+                    <FileGlyph
+                      name={node.name}
+                      folder={node.type === "FOLDER"}
+                    />
                     <span>{node.name}</span>
                     {node.type === "FOLDER" && <Icon name="arrow" size={13} />}
                   </button>
@@ -507,11 +511,13 @@ function Directory({
                   <div className="row-actions">
                     {node.type === "FILE" && (
                       <button
+                        className="icon-button"
+                        title="下载原文件"
                         disabled={fileBusy}
                         onClick={() => void download(node)}
                         aria-label={`下载 ${node.name}`}
                       >
-                        下载
+                        <Icon name="download" size={16} />
                       </button>
                     )}
                     {editable && (

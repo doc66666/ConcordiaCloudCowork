@@ -142,9 +142,14 @@ const CodeEditor = forwardRef<
             ".cm-content": { padding: "16px 0" },
             ".cm-line": { padding: "0 20px", lineHeight: "26px" },
             ".cm-gutters": {
-              backgroundColor: "#f7f9f8",
-              borderRight: "1px solid #e4e9e6",
-              color: "#8b9690",
+              backgroundColor: "#f8faf4",
+              borderRight: "1px solid #e5eadf",
+              color: "#88967c",
+            },
+            ".cm-activeLine": { backgroundColor: "#f4f8ed" },
+            ".cm-activeLineGutter": {
+              backgroundColor: "#e8efdb",
+              color: "#5f7745",
             },
             "&.cm-focused": { outline: "none" },
           }),

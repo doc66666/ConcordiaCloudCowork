@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, errorText, json } from "./api";
 import type { Session, Workspace } from "./types";
-import { Alert, Icon, Logo, Modal } from "./components";
+import { Alert, Icon, Logo, Modal, WorkspaceArtwork } from "./components";
 import FileBrowser from "./FileBrowser";
 import ChatPanel from "./ChatPanel";
 import MemberPanel from "./MemberPanel";
@@ -347,7 +347,7 @@ function WorkspaceApp({ session }: { session: Session }) {
           <Icon name="close" />
         </button>
         <span className="edition">
-          工作台 <span>LOCAL</span>
+          工作台 <span>WORKSPACE</span>
         </span>
         <button
           className={`nav-item ${!selected && !chatOpen ? "active" : ""}`}
@@ -538,20 +538,24 @@ function WorkspaceApp({ session }: { session: Session }) {
             onJoined={() => setRevision((value) => value + 1)}
           />
         ) : selected ? null : (
-          <main className="workspace-home">
-            <div className="page-heading">
-              <div>
-                <span className="eyebrow">WORKSPACES</span>
-                <h1>你的协作空间</h1>
-                <p className="muted">
-                  一个项目，一个空间。让每一份想法都有归属。
-                </p>
+          <main className="workspace-home space-dashboard">
+            <section className="dashboard-hero">
+              <div className="page-heading">
+                <div>
+                  <span className="eyebrow">YOUR SPACE TO CREATE</span>
+                  <p className="home-greeting">
+                    欢迎回来，{session.displayName || "协作伙伴"}
+                  </p>
+                  <h1>你的协作空间</h1>
+                  <p className="muted">整理文件，与团队一起把想法变成作品。</p>
+                </div>
+                <button className="primary" onClick={beginCreate}>
+                  <Icon name="plus" />
+                  新建协作空间
+                </button>
               </div>
-              <button className="primary" onClick={beginCreate}>
-                <Icon name="plus" />
-                新建协作空间
-              </button>
-            </div>
+              <WorkspaceArtwork />
+            </section>
             <div className="section-heading">
               <h2>
                 全部空间{" "}
@@ -619,9 +623,11 @@ function WorkspaceApp({ session }: { session: Session }) {
               </button>
             )}
             <div className="stage-banner">
-              <span className="stage-number">01</span>
+              <span className="stage-number">
+                <Icon name="people" size={24} />
+              </span>
               <div>
-                <b>先把工作组织起来</b>
+                <b>给团队一个共同的起点</b>
                 <p>
                   打开文档开始实时协作，邀请成员一起编辑，并在空间群聊中交流。
                 </p>
