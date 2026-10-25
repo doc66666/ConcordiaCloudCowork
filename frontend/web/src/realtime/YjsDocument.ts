@@ -122,6 +122,18 @@ export class YjsDocument {
       if (insert) text.insert(prefix, insert);
     });
   }
+  applyEdits(edits: {from:number;to:number;insert:string}[]) {
+    if (!this.hasBaseline || !this.writeAllowed || this.switching || this.storageFailed)
+      throw new Error("当前无法安全保存编辑，请保留或导出文本后重试。");
+    const text=this.doc.getText("content");
+    let last=0;
+    for(const edit of edits){
+      if(!Number.isInteger(edit.from)||!Number.isInteger(edit.to)||edit.from<last||edit.to<edit.from||edit.to>text.length)
+        throw new Error("编辑位置已变化，请重新同步。");
+      last=edit.to;
+    }
+    this.doc.transact(()=>{for(const e of [...edits].reverse()) {if(e.to>e.from)text.delete(e.from,e.to-e.from);if(e.insert)text.insert(e.from,e.insert);}});
+  }
   receiveBinary(buffer: ArrayBuffer) {
     const update = decodeUpdate(buffer, BigInt(this.documentId));
     if (update.sequence <= this.sequence) return;

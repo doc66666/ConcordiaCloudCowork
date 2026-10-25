@@ -5,6 +5,7 @@ import { Alert, Icon, Logo, Modal } from "./components";
 import FileBrowser from "./FileBrowser";
 import ChatPanel from "./ChatPanel";
 import MemberPanel from "./MemberPanel";
+import { ChatDrafts } from "./chatDrafts";
 
 const roleLabels = {
   OWNER: "所有者",
@@ -50,6 +51,7 @@ function Login({ initialError }: { initialError: string }) {
   const [notice, setNotice] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   return (
@@ -89,7 +91,11 @@ function Login({ initialError }: { initialError: string }) {
         <div className="login-form-inner">
           <span className="eyebrow">欢迎回来</span>
           <h2>{registering ? "创建账号" : "登录协作空间"}</h2>
-          <p className="muted">{registering ? "注册后请使用邮箱和密码登录。" : "使用你的账号，继续今天的工作。"}</p>
+          <p className="muted">
+            {registering
+              ? "注册后请使用邮箱和密码登录。"
+              : "使用你的账号，继续今天的工作。"}
+          </p>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -113,8 +119,19 @@ function Login({ initialError }: { initialError: string }) {
               }
             }}
           >
-            {registering && <label>显示名称<input required maxLength={80} autoComplete="nickname"
-              value={displayName} onChange={e => setDisplayName(e.target.value)} disabled={busy} /></label>}
+            {registering && (
+              <label>
+                显示名称
+                <input
+                  required
+                  maxLength={80}
+                  autoComplete="nickname"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  disabled={busy}
+                />
+              </label>
+            )}
             <label>
               邮箱
               <input
@@ -131,9 +148,11 @@ function Login({ initialError }: { initialError: string }) {
             <label>
               密码
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 autoComplete={registering ? "new-password" : "current-password"}
-                placeholder={registering ? "设置 12–128 位密码" : "输入你的密码"}
+                placeholder={
+                  registering ? "设置 12–128 位密码" : "输入你的密码"
+                }
                 required
                 minLength={registering ? 12 : undefined}
                 maxLength={128}
@@ -142,6 +161,14 @@ function Login({ initialError }: { initialError: string }) {
                 disabled={busy}
               />
             </label>
+            <button
+              type="button"
+              className="text-button password-toggle"
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((v) => !v)}
+            >
+              {showPassword ? "隐藏密码" : "显示密码"}
+            </button>
             <Alert message={error} />
             {notice && <p role="status">{notice}</p>}
             <button className="primary wide" disabled={busy}>
@@ -149,9 +176,18 @@ function Login({ initialError }: { initialError: string }) {
               <Icon name="arrow" />
             </button>
           </form>
-          <button type="button" disabled={busy} onClick={() => {
-            setRegistering(!registering); setError(""); setNotice(""); setPassword("");
-          }}>{registering ? "已有账号，返回登录" : "没有账号？注册"}</button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setRegistering(!registering);
+              setError("");
+              setNotice("");
+              setPassword("");
+            }}
+          >
+            {registering ? "已有账号，返回登录" : "没有账号？注册"}
+          </button>
           <p className="login-note">
             支持实时文本协作、聊天邀请与文件上传下载。
             <br />
@@ -175,6 +211,59 @@ function WorkspaceApp({ session }: { session: Session }) {
   const [creating, setCreating] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const openRequest = useRef(0);
+  const unsaved = useRef(false);
+  const [drafts] = useState(() => new ChatDrafts());
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 760);
+  const [mobile, setMobile] = useState(() => window.innerWidth <= 760);
+  const navToggle = useRef<HTMLButtonElement>(null);
+  const navClose = useRef<HTMLButtonElement>(null);
+  const [opening, setOpening] = useState<number | null>(null);
+  const [online, setOnline] = useState(navigator.onLine);
+  const leaveSpace = () =>
+    !unsaved.current ||
+    window.confirm(
+      "文档仍有未同步的修改。离开空间会关闭编辑器，建议先等待同步或导出草稿。仍然离开？",
+    );
+  const beginCreate = () => {
+    if (leaveSpace()) setCreating(true);
+  };
+  const dismissMobileNav = () => {
+    if (window.innerWidth <= 760) setSidebarOpen(false);
+  };
+  useEffect(() => {
+    const resize = () => setMobile(window.innerWidth <= 760);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  useEffect(() => {
+    if (!mobile || !sidebarOpen) return;
+    navClose.current?.focus();
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("keydown", escape);
+      navToggle.current?.focus();
+    };
+  }, [mobile, sidebarOpen]);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (drafts.hasDrafts()) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    };
+    const network = () => setOnline(navigator.onLine);
+    window.addEventListener("beforeunload", warn);
+    window.addEventListener("online", network);
+    window.addEventListener("offline", network);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("online", network);
+      window.removeEventListener("offline", network);
+    };
+  }, [drafts]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -214,26 +303,59 @@ function WorkspaceApp({ session }: { session: Session }) {
     }
   }
   async function open(space: Workspace) {
+    if (space.id !== selected?.id && !leaveSpace()) return;
     const request = ++openRequest.current;
+    setOpening(space.id);
     setError("");
     try {
       const current = await api.request<Workspace>(`/workspaces/${space.id}`);
-      if (request === openRequest.current) { setSelected(current); setChatOpen(false); setMembersOpen(false); }
+      if (request === openRequest.current) {
+        setSelected(current);
+        dismissMobileNav();
+        setChatOpen(false);
+        setMembersOpen(false);
+      }
     } catch (e) {
       if (request === openRequest.current) setError(errorText(e));
+    } finally {
+      if (request === openRequest.current) setOpening(null);
     }
   }
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
+    <div
+      className={`app-shell ${sidebarOpen ? "navigation-open" : "navigation-closed"}`}
+    >
+      {sidebarOpen && (
+        <button
+          className="navigation-backdrop"
+          aria-label="收起导航"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+      <aside
+        id="workspace-navigation"
+        className="sidebar"
+        hidden={!sidebarOpen}
+      >
         <Logo />
+        <button
+          ref={navClose}
+          className="icon-button navigation-close"
+          aria-label="关闭导航菜单"
+          onClick={() => setSidebarOpen(false)}
+        >
+          <Icon name="close" />
+        </button>
         <span className="edition">
           工作台 <span>LOCAL</span>
         </span>
         <button
-          className={`nav-item ${!selected ? "active" : ""}`}
+          className={`nav-item ${!selected && !chatOpen ? "active" : ""}`}
           onClick={() => {
+            if (!leaveSpace()) return;
             openRequest.current++;
+            setOpening(null);
+            dismissMobileNav();
             setSelected(null);
             setChatOpen(false);
             setMembersOpen(false);
@@ -242,17 +364,49 @@ function WorkspaceApp({ session }: { session: Session }) {
           <Icon name="grid" />
           全部空间
         </button>
-        <button className={`nav-item ${chatOpen ? "active" : ""}`} onClick={() => { setChatOpen(true); setMembersOpen(false); }}>聊天与邀请</button>
-        {selected && <>
-          <button className="nav-item" onClick={() => void open(selected)}>空间文件</button>
-          <button className={`nav-item ${membersOpen ? "active" : ""}`} onClick={() => { setMembersOpen(true); setChatOpen(false); }}>成员与权限</button>
-        </>}
+        <button
+          className={`nav-item ${chatOpen ? "active" : ""}`}
+          onClick={() => {
+            openRequest.current++;
+            setOpening(null);
+            dismissMobileNav();
+            setChatOpen(true);
+            setMembersOpen(false);
+          }}
+        >
+          <Icon name="chat" />
+          聊天与邀请
+        </button>
+        {selected && (
+          <>
+            <button
+              className={`nav-item ${!membersOpen && !chatOpen ? "active" : ""}`}
+              onClick={() => void open(selected)}
+            >
+              <Icon name="folder" />
+              空间文件
+            </button>
+            <button
+              className={`nav-item ${membersOpen ? "active" : ""}`}
+              onClick={() => {
+                openRequest.current++;
+                setOpening(null);
+                dismissMobileNav();
+                setMembersOpen(true);
+                setChatOpen(false);
+              }}
+            >
+              <Icon name="people" />
+              成员与权限
+            </button>
+          </>
+        )}
         <div className="nav-section">
           <span>我的协作空间</span>
           <button
             className="icon-button"
             aria-label="新建空间"
-            onClick={() => setCreating(true)}
+            onClick={beginCreate}
           >
             <Icon name="plus" size={16} />
           </button>
@@ -291,6 +445,14 @@ function WorkspaceApp({ session }: { session: Session }) {
               className="icon-button"
               disabled={loggingOut}
               onClick={async () => {
+                if (!leaveSpace()) return;
+                if (
+                  drafts.hasDrafts() &&
+                  !window.confirm(
+                    "还有未发送的聊天草稿，退出登录后会清除。确定退出？",
+                  )
+                )
+                  return;
                 setLoggingOut(true);
                 try {
                   await api.logout();
@@ -305,26 +467,77 @@ function WorkspaceApp({ session }: { session: Session }) {
           </div>
         </div>
       </aside>
-      <div className="main-shell">
+      <div className="main-shell" inert={mobile && sidebarOpen}>
         <header className="topbar">
-          <span>
+          <button
+            ref={navToggle}
+            className="icon-button navigation-toggle"
+            aria-label={sidebarOpen ? "收起侧边导航" : "展开侧边导航"}
+            aria-expanded={sidebarOpen}
+            aria-controls="workspace-navigation"
+            onClick={() => setSidebarOpen((v) => !v)}
+          >
+            <Icon name="menu" />
+          </button>
+          <span className="topbar-location">
             工作台 <Icon name="arrow" size={13} />{" "}
-            {selected?.name ?? "全部空间"}
+            {chatOpen
+              ? "聊天与邀请"
+              : membersOpen
+                ? "成员与权限"
+                : (selected?.name ?? "全部空间")}
           </span>
-          <span className="connection">
+          <span
+            className={`connection ${online ? "" : "offline"}`}
+            role="status"
+          >
             <span className="status-dot" />
-            已登录 · 本地开发环境
+            {opening
+              ? "正在打开空间…"
+              : online
+                ? "协作工作台"
+                : "网络离线 · 请保留草稿"}
           </span>
         </header>
         <div className="global-error">
           <Alert message={error} />
         </div>
-        {membersOpen && selected ? <MemberPanel key={selected.id} workspace={selected}
-          onWorkspace={current => { setSelected(current); setSpaces(old => old.map(s => s.id === current.id ? current : s)); }}
-          onAccessLost={() => { setSelected(null); setMembersOpen(false); setRevision(v => v + 1); setError("空间不存在或你已被移出，请重新确认权限。"); }} />
-        : chatOpen ? <ChatPanel workspace={selected} onJoined={() => setRevision(value => value + 1)} /> : selected ? (
-          <FileBrowser key={selected.id} workspace={selected} />
-        ) : (
+        {selected && (
+          <div className="workspace-view" hidden={chatOpen || membersOpen}>
+            <FileBrowser
+              key={selected.id}
+              workspace={selected}
+              visible={!chatOpen && !membersOpen}
+              onDirtyChange={(value) => {
+                unsaved.current = value;
+              }}
+            />
+          </div>
+        )}
+        {membersOpen && selected ? (
+          <MemberPanel
+            key={selected.id}
+            workspace={selected}
+            onWorkspace={(current) => {
+              setSelected(current);
+              setSpaces((old) =>
+                old.map((s) => (s.id === current.id ? current : s)),
+              );
+            }}
+            onAccessLost={() => {
+              setSelected(null);
+              setMembersOpen(false);
+              setRevision((v) => v + 1);
+              setError("空间不存在或你已被移出，请重新确认权限。");
+            }}
+          />
+        ) : chatOpen ? (
+          <ChatPanel
+            drafts={drafts}
+            workspace={selected}
+            onJoined={() => setRevision((value) => value + 1)}
+          />
+        ) : selected ? null : (
           <main className="workspace-home">
             <div className="page-heading">
               <div>
@@ -334,7 +547,7 @@ function WorkspaceApp({ session }: { session: Session }) {
                   一个项目，一个空间。让每一份想法都有归属。
                 </p>
               </div>
-              <button className="primary" onClick={() => setCreating(true)}>
+              <button className="primary" onClick={beginCreate}>
                 <Icon name="plus" />
                 新建协作空间
               </button>
@@ -381,7 +594,7 @@ function WorkspaceApp({ session }: { session: Session }) {
               {!loading && (
                 <button
                   className="workspace-card new-space"
-                  onClick={() => setCreating(true)}
+                  onClick={beginCreate}
                 >
                   <span className="new-space-icon">
                     <Icon name="plus" size={26} />
@@ -410,10 +623,10 @@ function WorkspaceApp({ session }: { session: Session }) {
               <div>
                 <b>先把工作组织起来</b>
                 <p>
-                  文件树已连接真实后端。创建目录、整理文档，为下一步实时协作做好准备。
+                  打开文档开始实时协作，邀请成员一起编辑，并在空间群聊中交流。
                 </p>
               </div>
-              <span className="badge">基础工作台</span>
+              <span className="badge">一起创造</span>
             </div>
           </main>
         )}
@@ -426,6 +639,7 @@ function WorkspaceApp({ session }: { session: Session }) {
             setCreating(false);
             setRevision((v) => v + 1);
             setSelected(space);
+            dismissMobileNav();
             setMembersOpen(false);
             setChatOpen(false);
           }}

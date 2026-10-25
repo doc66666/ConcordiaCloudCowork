@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useId } from "react";
 import type { ReactNode } from "react";
 
 export function Icon({
@@ -17,10 +17,21 @@ export function Icon({
     | "edit"
     | "move"
     | "trash"
-    | "close";
+    | "close"
+    | "menu"
+    | "chat"
+    | "people";
   size?: number;
 }) {
   const paths: Record<string, ReactNode> = {
+    menu: <path d="M4 6h16M4 12h16M4 18h16" />,
+    chat: <path d="M4 4h16v12H9l-5 4V4Z M8 8h8M8 12h5" />,
+    people: (
+      <>
+        <circle cx="9" cy="8" r="3" />
+        <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5" />
+      </>
+    ),
     folder: <path d="M3 7V5h6l2 2h10v13H3V7Z" />,
     file: (
       <>
@@ -91,23 +102,33 @@ export function Modal({
   busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const dialog = ref.current!;
+    const previous = document.activeElement as HTMLElement | null;
     dialog.showModal();
-    return () => dialog.close();
+    dialog
+      .querySelector<HTMLElement>(
+        "input:not([disabled]), select:not([disabled]), textarea:not([disabled])",
+      )
+      ?.focus();
+    return () => {
+      dialog.close();
+      if (previous?.isConnected) previous.focus();
+    };
   }, []);
   return (
     <dialog
       ref={ref}
       className="modal"
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
       onCancel={(e) => {
         e.preventDefault();
         if (!busy) close();
       }}
     >
       <div className="modal-head">
-        <h2 id="modal-title">{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button
           className="icon-button"
           aria-label="关闭窗口"

@@ -32,14 +32,26 @@ const messages: Record<string, string> = {
   WORKSPACE_MEMBER_CONFLICT: "成员信息已发生变化，请刷新后再操作。",
   INVALID_MEMBER_ROLE: "不支持该角色，不能通过此操作转让所有权。",
   WORKSPACE_NOT_FOUND: "空间不存在或你已无权访问。",
+  WORKSPACE_VERSION_CONFLICT: "空间已被其他成员修改，请刷新后再操作。",
+  INVITEE_UNAVAILABLE: "未找到可邀请的账号，请检查邮箱，并确认对方已注册。",
+  INVITATION_NOT_FOUND: "邀请不存在或你无权查看，请确认当前登录账号。",
+  INVITATION_UNAVAILABLE: "这份邀请已失效或不再可用，请刷新卡片状态，必要时请管理员重新邀请。",
+  INVITATION_CONFLICT: "邀请或成员状态已发生变化，请刷新卡片和成员列表后再操作。",
+  FORBIDDEN: "你暂时无权访问此会话，请确认账号和空间成员资格。",
+  SERVICE_UNAVAILABLE: "服务暂时不可用，请稍后重试。",
+  MESSAGE_CONFLICT: "这条消息的发送记录与内容不一致，请核对会话中的消息后再发送。",
   VALIDATION_ERROR: "请检查输入内容。",
   INVALID_DOCUMENT_REQUEST: "名称、节点或版本不符合要求。",
   RATE_LIMIT_EXCEEDED: "操作过于频繁，请稍后再试。",
   TOO_MANY_ATTEMPTS: "尝试次数过多，请稍后再试。",
 };
+const invitationConflicts: Record<string, string> = {
+  "This user already has a workspace membership": "对方已经是空间成员，无需重复邀请；如已暂停，请先确认其成员状态。",
+  "An invitation is already pending or the user is already a member": "已存在待处理邀请，或对方已经是成员。请先查看私聊邀请卡片和成员列表。",
+};
 export const errorText = (error: unknown) =>
   error instanceof ApiError
-    ? `${messages[error.code] ?? error.message} (${error.code})`
+    ? `${(error.code === "INVITATION_CONFLICT" ? invitationConflicts[error.message] : undefined) ?? messages[error.code] ?? error.message} (${error.code})`
     : error instanceof Error
       ? error.message
       : "操作失败，请重试。";

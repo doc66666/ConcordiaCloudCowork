@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import RealtimeConnection from "./RealtimeConnection";
+import { EditorView } from "@codemirror/view";
 import { api, ApiError } from "./api";
 
 vi.mock("./api", async (original) => ({
@@ -50,16 +51,16 @@ async function editingConnection() {
 }
 it("keeps a previously authorized editor writable offline without claiming cloud save",async()=>{
   const ws=await editingConnection();act(()=>ws.onclose?.({code:1006}));
-  expect((screen.getByLabelText("协作正文") as HTMLTextAreaElement).readOnly).toBe(false);
-  await act(async()=>fireEvent.change(screen.getByLabelText("协作正文"),{target:{value:"offline idea"}}));
-  expect((screen.getByLabelText("协作正文") as HTMLTextAreaElement).value).toBe("offline idea");
-  expect(screen.getByText(/本地草稿模式/)).toBeTruthy();expect(screen.queryByText("没有待归档更新")).toBeNull();
+  expect(screen.getByLabelText("协作正文").getAttribute("aria-readonly")).toBe(null);
+  await act(async()=>EditorView.findFromDOM(screen.getByLabelText("协作正文"))!.dispatch({changes:{from:0,insert:"offline idea"}}));
+  expect(screen.getByLabelText("协作正文").textContent).toBe("offline idea");
+  expect(screen.getByText(/离线草稿模式/)).toBeTruthy();expect(screen.queryByText("没有待归档更新")).toBeNull();
 });
 it("does not reconnect or allow editing after explicit revocation",async()=>{
   const ws=await editingConnection();vi.useFakeTimers();
   await act(async()=>ws.onmessage?.({data:JSON.stringify({v:"0.1",type:"ERROR",data:{code:"DOCUMENT_NOT_ACCESSIBLE",message:"revoked",retryable:false}})}));
   await act(async()=>vi.advanceTimersByTimeAsync(60000));
-  expect(FakeSocket.instances).toHaveLength(1);expect((screen.getByLabelText("协作正文") as HTMLTextAreaElement).readOnly).toBe(true);
+  expect(FakeSocket.instances).toHaveLength(1);expect(screen.getByLabelText("协作正文").getAttribute("aria-readonly")).toBe("true");
 });
 it("limits automatic reconnects to three and leaves a manual retry",async()=>{
   render(<RealtimeConnection documentId={10}/>);await userEvent.click(screen.getByRole("button",{name:"建立实时连接"}));
@@ -91,10 +92,10 @@ it("renders negotiated participants and clears the list on disconnect", async ()
       connectionId,userId:"8",clientInstanceId:join.data.clientInstanceId,anchor:null,head:null,
     }]});
   });
-  await waitFor(()=>expect(screen.getByLabelText("在线协作者").textContent).toContain("当前显示 1 个在线连接"));
-  expect(screen.getByLabelText("在线协作者").textContent).toContain("用户 8（当前连接）");
-  await userEvent.click(screen.getByRole("button",{name:"断开连接"}));
-  expect(screen.getByLabelText("在线协作者").textContent).not.toContain("用户 8");
+  await waitFor(()=>expect(screen.getByLabelText("在线协作者").textContent).toContain("协作成员（我）"));
+  expect(screen.getByLabelText("在线协作者").textContent).toContain("协作成员（我）");
+  act(()=>ws.onclose?.({code:1000}));
+  expect(screen.getByLabelText("在线协作者").textContent).not.toContain("协作成员（我）");
 });
 
 it("automatically heartbeats after JOIN and disconnects a silent server without discarding local content", async () => {
@@ -134,11 +135,10 @@ it("uses the ticket client identity for JOIN, waits for acceptance, sends PING a
   expect(screen.queryByRole("button", { name: "发送测试消息" })).toBeNull();
   await act(async () => { ws.onmessage?.({ data: JSON.stringify({ v: "0.1", type: "JOIN_ACCEPTED", requestId: join.requestId,
     data: { documentId: "10", accessMode: "VIEW", permissionVersion: "9", contentSyncReady: false } }) }); });
-  await user.click(screen.getByRole("button", { name: "发送测试消息" }));
-  expect(JSON.parse(ws.send.mock.calls[1][0])).toMatchObject({ v: "0.1", type: "PING", data: {} });
+  expect(screen.queryByRole("button", { name: "发送测试消息" })).toBeNull();
   const pong = JSON.stringify({ v: "0.1", type: "PONG", requestId: "test", data: {} });
   await act(async () => { ws.onmessage?.({ data: pong }); });
-  expect(screen.getByLabelText("服务器响应").textContent).toBe(pong);
+  expect(screen.queryByLabelText("服务器响应")).toBeNull();
   expect(document.body.textContent).not.toContain("ticket=secret");
   view.unmount(); expect(ws.close).toHaveBeenCalled();
 });

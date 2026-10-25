@@ -28,6 +28,18 @@ function serverUpdate(payload: Uint8Array, sequence: bigint) {
   return packet.buffer as ArrayBuffer;
 }
 describe("Yjs document recovery", () => {
+  it("applies separated editor edits in one Yjs update without replacing the middle", async () => {
+    const store=new Store(),doc=new YjsDocument("10","8",store);let text="";doc.onChange=v=>text=v;
+    try {
+      await doc.initialize();doc.attach(()=>{});await ready(doc);doc.replaceText("abc-共同编辑-xyz");
+      await vi.waitFor(()=>expect(store.rows.size).toBe(1));
+      doc.applyEdits([{from:0,to:3,insert:"ABC"},{from:9,to:12,insert:"XYZ"}]);
+      expect(text).toBe("ABC-共同编辑-XYZ");
+      await vi.waitFor(()=>expect(store.rows.size).toBe(2));
+      expect(()=>doc.applyEdits([{from:0,to:999,insert:"bad"}])).toThrow();
+      expect(text).toBe("ABC-共同编辑-XYZ");
+    } finally {doc.destroy();}
+  });
   it("ignores an interrupted snapshot completion instead of replacing a newer local draft", async () => {
     const store=new Store(),doc=new YjsDocument("10","8",store);let text="";doc.onChange=v=>text=v;
     try {

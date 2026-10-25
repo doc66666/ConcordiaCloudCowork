@@ -1,9 +1,11 @@
+import type { Person } from "./people";
 export interface ChatConversation {
   id: string;
   kind: "DIRECT" | "WORKSPACE";
   peerId: string | null;
   workspaceId: string | null;
   lastSeq: string;
+  peer?: Person;
 }
 export interface ChatMessage {
   conversationId: string;
@@ -12,6 +14,7 @@ export interface ChatMessage {
   clientMessageId: string;
   body: Record<string, unknown>;
   createdAt: string;
+  author?: Person;
 }
 export interface InvitationCardData {
   invitationId: string;

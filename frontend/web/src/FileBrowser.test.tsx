@@ -44,6 +44,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("file manager interactions", () => {
+  it("keeps document editors mounted while switching in-page tabs", async () => {
+    const second={...node,id:11,name:"第二份文档"};
+    request.mockImplementation(async path=>{if(path.endsWith("ws-tickets"))throw new Error("offline");return [node,second];});
+    const user=userEvent.setup();render(<FileBrowser workspace={workspace}/>);
+    await user.click(await screen.findByRole("button",{name:node.name}));
+    const editor=screen.getByLabelText("协作正文");
+    await user.click(screen.getByRole("button",{name:second.name}));
+    expect(screen.getAllByRole("tab")).toHaveLength(2);
+    expect(document.body.contains(editor)).toBe(true);
+    await user.click(screen.getByRole("tab",{name:node.name}));
+    expect(screen.getByRole("tabpanel").contains(editor)).toBe(true);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
   it("blocks repeated filename/download clicks while a download is pending", async () => {
     const user = userEvent.setup(); request.mockResolvedValue([{ ...node, type: "FILE" }]);
     let reject!: (error: Error) => void;
@@ -51,7 +64,7 @@ describe("file manager interactions", () => {
     render(<FileBrowser workspace={workspace} />);
     const name = await screen.findByRole("button", { name: "项目说明" });
     const download = screen.getByRole("button", { name: "下载 项目说明" });
-    await user.click(name);
+    await user.click(download);
     expect(name).toHaveProperty("disabled", true);
     expect(download).toHaveProperty("disabled", true);
     await user.click(name); await user.click(download);
@@ -85,7 +98,9 @@ describe("file manager interactions", () => {
       <FileBrowser workspace={{ ...workspace, currentUserRole: "VIEWER" }} />,
     );
     await user.click(await screen.findByRole("button", { name: "项目说明" }));
-    expect(screen.getByRole("heading", { name: "协作正文" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "项目说明" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByLabelText("协作正文")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "新建文档" })).toBeNull();
     expect(screen.queryByRole("button", { name: "删除 项目说明" })).toBeNull();
   });

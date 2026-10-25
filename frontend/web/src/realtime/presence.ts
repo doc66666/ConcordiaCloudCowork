@@ -43,7 +43,7 @@ export function resolveMembers(members: PresenceMember[], doc: Y.Doc, self: stri
     const anchor = position(member.anchor), head = position(member.head);
     return { connectionId: member.connectionId, userId: member.userId, self: member.connectionId === self,
       color: colors[hash % colors.length],
-      start: anchor !== null && head !== null ? Math.min(anchor, head) : null,
-      end: anchor !== null && head !== null ? Math.max(anchor, head) : null };
+      start: anchor !== null && head !== null ? anchor : null,
+      end: anchor !== null && head !== null ? head : null };
   });
 }
