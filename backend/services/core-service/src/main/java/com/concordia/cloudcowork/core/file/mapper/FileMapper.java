@@ -18,11 +18,24 @@ public interface FileMapper {
     int insert(FileObject file);
 
     @Select("""
-        SELECT f.node_id,f.object_key,f.size_bytes,f.created_at,n.name
+        SELECT f.node_id,f.object_key,f.size_bytes,f.created_at,n.name,n.row_version
         FROM core.file_object f JOIN core.document_node n ON n.id=f.node_id
         WHERE n.workspace_id=#{workspaceId} AND n.id=#{nodeId} AND n.type='FILE'
         """)
     Optional<FileObject> find(@Param("workspaceId") long workspaceId, @Param("nodeId") long nodeId);
+
+    @Update("""
+        UPDATE core.document_node SET row_version=row_version+1,updated_at=now()
+        WHERE workspace_id=#{workspaceId} AND id=#{nodeId} AND type='FILE' AND row_version=#{version}
+        """)
+    int advanceVersion(@Param("workspaceId") long workspaceId,@Param("nodeId") long nodeId,@Param("version") long version);
+
+    @Update("UPDATE core.file_object SET object_key=#{key},size_bytes=#{size} WHERE node_id=#{nodeId}")
+    int replace(@Param("nodeId") long nodeId,@Param("key") String key,@Param("size") long size);
+
+    // 延迟回收，给已经开始读取旧版本的请求留出时间；与元数据替换同事务。
+    @Insert("INSERT INTO core.file_cleanup(object_key,available_at) VALUES(#{key},now()+interval '1 hour') ON CONFLICT DO NOTHING")
+    int retire(String key);
 
     @Select(value="""
         WITH candidates AS (

@@ -9,6 +9,7 @@ import com.concordia.cloudcowork.core.file.mapper.FileMapper;
 import com.concordia.cloudcowork.core.file.model.entity.FileObject;
 import com.concordia.cloudcowork.core.file.service.impl.FileServiceImpl;
 import com.concordia.cloudcowork.core.file.storage.*;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 import com.concordia.cloudcowork.core.workspace.exception.*;
 import com.concordia.cloudcowork.core.workspace.mapper.WorkspaceMapper;
 import com.concordia.cloudcowork.core.workspace.model.entity.Workspace;
@@ -34,7 +35,8 @@ class FileServiceTest {
     private final RedissonClient redis=mock(RedissonClient.class);
     private final RLock lock=mock(RLock.class);
     private final PlatformTransactionManager tx=mock(PlatformTransactionManager.class);
-    private final FileServiceImpl service=new FileServiceImpl(files,nodes,docs,workspaces,storage,redis,tx,1000);
+    private final ReferenceDataService references=mock(ReferenceDataService.class);
+    private final FileServiceImpl service=new FileServiceImpl(files,nodes,docs,workspaces,storage,redis,tx,1000,references);
     private final MockMultipartFile body=new MockMultipartFile("file","报告.txt","text/html",new byte[]{1,2,3});
 
     @BeforeEach void setUp() throws Exception {
@@ -102,5 +104,42 @@ class FileServiceTest {
         assertEquals("renamed.bin",resource.getFilename()); assertEquals(3,resource.contentLength());
         try(var stream=resource.getInputStream()) { assertArrayEquals(new byte[]{1,2,3},stream.readAllBytes()); }
         verify(input).close();
+    }
+
+    private void editableFile() {
+        var n=new DocumentNode(); n.setId(9L); n.setName("报告.txt"); n.setType(DocumentNodeType.FILE); n.setRowVersion(2L);
+        when(nodes.findById(7L,9L)).thenReturn(Optional.of(n));
+        var old=new FileObject(); old.setObjectKey("old-object"); old.setRowVersion(2L);
+        when(files.find(7,9)).thenReturn(Optional.of(old));
+        when(files.advanceVersion(7,9,2)).thenReturn(1);
+        when(files.replace(eq(9L),anyString(),anyLong())).thenReturn(1);
+    }
+    @Test void replacementPublishesNewReferenceAndCleanupInSameTransaction() throws Exception {
+        editableFile(); service.replace(1,7,9,2,body);
+        var order=inOrder(files,storage,tx,references,lock);
+        order.verify(files).stage(anyString()); order.verify(storage).put(anyString(),any(),eq(3L));
+        order.verify(lock).tryLock(anyLong(),any()); order.verify(tx).getTransaction(any());
+        order.verify(files).advanceVersion(7,9,2); order.verify(files).find(7,9);
+        order.verify(files).complete(anyString()); order.verify(files).replace(eq(9L),anyString(),eq(3L));
+        order.verify(files).retire("old-object"); order.verify(references).documentChanged(9);
+        order.verify(tx).commit(any()); order.verify(lock).unlock();
+        verify(storage,never()).delete(anyString());
+    }
+    @Test void competingSaveRollsBackWithoutReplacingOrRetiringLiveObject() {
+        editableFile(); when(files.advanceVersion(7,9,2)).thenReturn(0);
+        assertThrows(DocumentVersionConflictException.class,()->service.replace(1,7,9,2,body));
+        verify(tx).rollback(any()); verify(files,never()).replace(anyLong(),anyString(),anyLong());
+        verify(files,never()).retire(anyString()); verify(storage,never()).delete(anyString());
+    }
+    @Test void staleDownloadAndStaleSaveDoNotTouchObjectStorage() {
+        editableFile();
+        assertThrows(DocumentVersionConflictException.class,()->service.download(1,7,9,1L));
+        assertThrows(DocumentVersionConflictException.class,()->service.replace(1,7,9,1,body));
+        verifyNoInteractions(storage); verify(files,never()).stage(anyString());
+    }
+    @Test void revokedEditorCannotPublishAfterSlowUpload() {
+        editableFile(); doAnswer(i->{visible("VIEWER"); return null;}).when(storage).put(anyString(),any(),anyLong());
+        assertThrows(WorkspaceForbiddenException.class,()->service.replace(1,7,9,2,body));
+        verify(files,never()).advanceVersion(anyLong(),anyLong(),anyLong()); verify(tx).rollback(any());
     }
 }

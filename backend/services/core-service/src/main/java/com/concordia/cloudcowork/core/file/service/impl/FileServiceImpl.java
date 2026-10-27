@@ -10,6 +10,7 @@ import com.concordia.cloudcowork.core.document.service.DocumentService;
 import com.concordia.cloudcowork.core.file.mapper.FileMapper;
 import com.concordia.cloudcowork.core.file.model.entity.FileObject;
 import com.concordia.cloudcowork.core.file.service.FileService;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 import com.concordia.cloudcowork.core.file.storage.*;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceForbiddenException;
 import com.concordia.cloudcowork.core.workspace.exception.WorkspaceNotFoundException;
@@ -43,12 +44,15 @@ public class FileServiceImpl implements FileService {
     private final RedissonClient redis;
     private final TransactionTemplate transaction;
     private final long lockWaitMs;
+    private final ReferenceDataService references;
 
     public FileServiceImpl(FileMapper files,DocumentMapper nodes,DocumentService documents,
             WorkspaceMapper workspaces,S3FileStorage storage,RedissonClient redis,
-            PlatformTransactionManager manager,@Value("${app.redis-lock.wait-time-ms:1000}") long lockWaitMs) {
+            PlatformTransactionManager manager,@Value("${app.redis-lock.wait-time-ms:1000}") long lockWaitMs,
+            ReferenceDataService references) {
         this.files=files; this.nodes=nodes; this.documents=documents; this.workspaces=workspaces;
         this.storage=storage; this.redis=redis; this.transaction=new TransactionTemplate(manager); this.lockWaitMs=lockWaitMs;
+        this.references=references;
     }
 
     @Override
@@ -89,14 +93,60 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public Resource download(long userId,long workspaceId,long nodeId) {
+        return download(userId,workspaceId,nodeId,null);
+    }
+
+    @Override
+    public Resource download(long userId,long workspaceId,long nodeId,Long rowVersion) {
         requireAccess(userId,workspaceId,false);
         FileObject file=files.find(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
+        // 元数据与对象key来自同一查询，编辑器不会将新字节误配到旧版本上。
+        if(rowVersion!=null && !rowVersion.equals(file.getRowVersion())) throw new DocumentVersionConflictException();
         var input=storage.open(file.getObjectKey());
         // 不把 bytes 放入 byte[]，Resource 转换器流式写响应并关闭输入流。
         return new InputStreamResource(input) {
             @Override public String getFilename() { return file.getName(); }
             @Override public long contentLength() { return file.getSizeBytes(); }
         };
+    }
+
+    @Override
+    public DocumentNode metadata(long userId,long workspaceId,long nodeId) {
+        requireAccess(userId,workspaceId,false);
+        var node=nodes.findById(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
+        if(node.getType()!=DocumentNodeType.FILE) throw new DocumentNotFoundException();
+        return node;
+    }
+
+    @Override
+    public DocumentNode replace(long userId,long workspaceId,long nodeId,long rowVersion,MultipartFile file) {
+        requireAccess(userId,workspaceId,true);
+        if(rowVersion<0 || file==null) throw new InvalidDocumentRequestException();
+        if(file.getSize()>MAX_BYTES) throw new MaxUploadSizeExceededException(MAX_BYTES);
+        var before=metadata(userId,workspaceId,nodeId);
+        if(!before.getRowVersion().equals(rowVersion)) throw new DocumentVersionConflictException();
+        String key=ObjectKeys.file(workspaceId);
+        files.stage(key);
+        try(var input=file.getInputStream()) { storage.put(key,input,file.getSize()); }
+        catch(IOException e) { throw new FileStorageException(e); }
+        RLock lock=acquire(workspaceId);
+        try {
+            return transaction.execute(status->{
+                requireAccess(userId,workspaceId,true);
+                // CAS也获取PG行锁：失锁或另一个保存同时到达时仍只有一个能成功。
+                if(files.advanceVersion(workspaceId,nodeId,rowVersion)!=1) throw new DocumentVersionConflictException();
+                var old=files.find(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
+                if(files.complete(key)!=1) throw new FileStorageException("Upload expired; retry");
+                if(files.replace(nodeId,key,file.getSize())!=1) throw new IllegalStateException("File replacement failed");
+                files.retire(old.getObjectKey());
+                references.documentChanged(nodeId);
+                return nodes.findById(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
+            });
+        } finally {
+            try { lock.unlock(); }
+            catch(IllegalMonitorStateException | RedisException e) { log.error("File save lock release failed for workspace {}",workspaceId,e); }
+        }
+        // 提交结果不明确时仍由持久回收表裁决，禁止在catch直接删除新对象。
     }
 
     private void requireAccess(long userId,long workspaceId,boolean edit) {

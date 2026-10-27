@@ -7,4 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 public interface FileService {
     DocumentNode upload(long userId, long workspaceId, Long parentId, MultipartFile file);
     Resource download(long userId, long workspaceId, long nodeId);
+    Resource download(long userId, long workspaceId, long nodeId, Long rowVersion);
+    DocumentNode metadata(long userId, long workspaceId, long nodeId);
+    DocumentNode replace(long userId, long workspaceId, long nodeId, long rowVersion, MultipartFile file);
 }

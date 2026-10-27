@@ -2,13 +2,16 @@ package com.concordia.cloudcowork.core.file.model.entity;
 
 import java.time.Instant;
 
-/** core.file_object 表字段；name 是与目录条目联查得到的当前下载名称。 */
+/** core.file_object 表字段；name 和 rowVersion 是与目录条目联查得到的名称及版本。 */
 public class FileObject {
     private Long nodeId;
     private String objectKey;
     private long sizeBytes;
     private Instant createdAt;
     private String name;
+    private Long rowVersion;
+    public Long getRowVersion() { return rowVersion; }
+    public void setRowVersion(Long value) { rowVersion = value; }
     public Long getNodeId() { return nodeId; }
     public void setNodeId(Long value) { nodeId = value; }
     public String getObjectKey() { return objectKey; }

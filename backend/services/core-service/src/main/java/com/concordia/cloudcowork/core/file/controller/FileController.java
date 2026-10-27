@@ -28,13 +28,25 @@ public class FileController {
 
     @GetMapping("/{nodeId}/content")
     public ResponseEntity<Resource> download(@PathVariable long workspaceId,@PathVariable long nodeId,
+            @RequestParam(required=false) Long rowVersion,
             @AuthenticationPrincipal Jwt jwt) throws IOException {
-        Resource file=files.download(Long.parseLong(jwt.getSubject()),workspaceId,nodeId);
+        Resource file=files.download(Long.parseLong(jwt.getSubject()),workspaceId,nodeId,rowVersion);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .contentLength(file.contentLength())
                 .header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.attachment()
                         .filename(file.getFilename(),StandardCharsets.UTF_8).build().toString())
                 .header(HttpHeaders.CACHE_CONTROL,"no-store")
                 .header("X-Content-Type-Options","nosniff").body(file);
+    }
+
+    @GetMapping("/{nodeId}")
+    public ApiResponse<DocumentNode> metadata(@PathVariable long workspaceId,@PathVariable long nodeId,@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.ok(files.metadata(Long.parseLong(jwt.getSubject()),workspaceId,nodeId));
+    }
+
+    @PutMapping(value="/{nodeId}/content",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<DocumentNode> replace(@PathVariable long workspaceId,@PathVariable long nodeId,
+            @RequestParam long rowVersion,@RequestPart("file") MultipartFile file,@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.ok(files.replace(Long.parseLong(jwt.getSubject()),workspaceId,nodeId,rowVersion,file));
     }
 }
