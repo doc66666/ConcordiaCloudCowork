@@ -1,0 +1,23 @@
+{
+  "source": "Recorded from previous implementation-turn command output; this is a summary, not a raw stdout capture or a new test run.",
+  "frontend": {
+    "files": 18,
+    "tests": 92,
+    "failed": 0,
+    "command": "npm test"
+  },
+  "core": {
+    "tests": 11,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "rawReport": "FileServiceTest.txt"
+  },
+  "build": {
+    "command": "npm run build",
+    "passed": true,
+    "typecheckPassed": true,
+    "warning": "Some chunks exceed 500 kB (including existing entry and ExcelJS); lazy file/rich editors split separately."
+  },
+  "scope": "Functional tests only; no load test; implementation was validated in the uncommitted working tree."
+}

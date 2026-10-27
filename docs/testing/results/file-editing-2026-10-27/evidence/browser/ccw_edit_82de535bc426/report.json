@@ -1,0 +1,14 @@
+{
+  "id": "82de535bc426",
+  "cases": [
+    "real API permissions, version conflict, old object retirement and zero-byte save",
+    "browser edit, save, download and reopen: note.txt",
+    "browser edit, save, download and reopen: readme.md",
+    "browser edit, save, download and reopen: data.csv",
+    "browser edit, save, download and reopen: sheet.xlsx",
+    "browser edit, save, download and reopen: document.docx"
+  ],
+  "scope": "Real Core HTTP + PostgreSQL + S3 + isolated Redis + real browser editor; no load test",
+  "passed": false,
+  "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#edit-test .file-name').filter({ hasText: /^document.docx$/ })\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\file-editing-journey.mjs:153:88\n    at async test (D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\file-editing-journey.mjs:67:34)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:150:3"
+}

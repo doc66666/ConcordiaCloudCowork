@@ -1,0 +1,9 @@
+{
+  "id": "e8f8c5849843",
+  "cases": [
+    "real API permissions, version conflict, old object retirement and zero-byte save"
+  ],
+  "scope": "Real Core HTTP + PostgreSQL + S3 + isolated Redis + real browser editor; no load test",
+  "passed": false,
+  "error": "page.evaluate: TypeError: Failed to resolve module specifier 'react'\n    at eval (eval at evaluate (:311:30), <anonymous>:3:21)\n    at async <anonymous>:337:30\n    at mount (D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\file-editing-journey.mjs:95:16)\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\file-editing-journey.mjs:107:37\n    at test (D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\file-editing-journey.mjs:48:40)\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\file-editing-journey.mjs:106:98"
+}

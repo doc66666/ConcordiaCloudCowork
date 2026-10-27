@@ -1,0 +1,14 @@
+{
+  "id": "492bcd48e05c",
+  "cases": [
+    "real API permissions, version conflict, old object retirement and zero-byte save",
+    "browser edit, save, download and reopen: note.txt",
+    "browser edit, save, download and reopen: readme.md",
+    "browser edit, save, download and reopen: data.csv",
+    "browser edit, save, download and reopen: sheet.xlsx",
+    "browser edit, save, download and reopen: document.docx"
+  ],
+  "scope": "Real Core HTTP + PostgreSQL + S3 + isolated Redis + real browser editor; no load test",
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'true' !== 'false'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:151:46\n    at async test (file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:61:34)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:143:3"
+}

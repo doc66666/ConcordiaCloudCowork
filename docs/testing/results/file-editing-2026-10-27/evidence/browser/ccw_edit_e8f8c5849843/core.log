@@ -1,0 +1,42 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-27T10:34:16.303+08:00  INFO 832 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Starting CoreServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 832 (D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-10-27T10:34:16.310+08:00  INFO 832 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : The following 1 profile is active: "local"
+2026-10-27T10:34:18.029+08:00  INFO 832 --- [core-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=9f44d21a-7e12-3c1c-8b74-e9fbed152563
+2026-10-27T10:34:18.809+08:00  INFO 832 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18086 (http)
+2026-10-27T10:34:18.838+08:00  INFO 832 --- [core-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-27T10:34:18.838+08:00  INFO 832 --- [core-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-27T10:34:18.893+08:00  INFO 832 --- [core-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2482 ms
+2026-10-27T10:34:19.574+08:00  INFO 832 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-27T10:34:19.855+08:00  INFO 832 --- [core-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6614ecca
+2026-10-27T10:34:19.856+08:00  INFO 832 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-27T10:34:19.883+08:00  INFO 832 --- [core-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15432/ccw_edit_e8f8c5849843 (PostgreSQL 18.6)
+2026-10-27T10:34:19.923+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.database.base.Schema   : Creating schema "core" ...
+2026-10-27T10:34:19.929+08:00  INFO 832 --- [core-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "core"."flyway_schema_history" ...
+2026-10-27T10:34:19.991+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "core": null
+2026-10-27T10:34:20.002+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "001 - create identity tables"
+2026-10-27T10:34:20.049+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "002 - create workspace tables"
+2026-10-27T10:34:20.090+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "003 - create workspace invitations"
+2026-10-27T10:34:20.109+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "004 - create document nodes"
+2026-10-27T10:34:20.145+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "005 - create permission event outbox"
+2026-10-27T10:34:20.161+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "006 - document deletion outbox"
+2026-10-27T10:34:20.182+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "007 - chat delivery and declined invitation"
+2026-10-27T10:34:20.197+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "008 - ordinary files"
+2026-10-27T10:34:20.219+08:00  INFO 832 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 8 migrations to schema "core", now at version v008 (execution time 00:00.081s)
+2026-10-27T10:34:21.483+08:00  INFO 832 --- [core-service] [           main] org.redisson.Version                     : Redisson 4.7.0
+2026-10-27T10:34:21.938+08:00  INFO 832 --- [core-service] [isson-netty-4-4] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16384
+2026-10-27T10:34:21.939+08:00  INFO 832 --- [core-service] [isson-netty-4-5] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16384
+2026-10-27T10:34:23.346+08:00  INFO 832 --- [core-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-10-27T10:34:23.426+08:00  INFO 832 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18086 (http) with context path '/'
+2026-10-27T10:34:23.447+08:00  INFO 832 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Started CoreServiceApplication in 7.982 seconds (process running for 8.738)
+2026-10-27T10:34:23.483+08:00  INFO 832 --- [core-service] [.1-18086-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-27T10:34:23.483+08:00  INFO 832 --- [core-service] [.1-18086-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-27T10:34:23.484+08:00  INFO 832 --- [core-service] [.1-18086-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms

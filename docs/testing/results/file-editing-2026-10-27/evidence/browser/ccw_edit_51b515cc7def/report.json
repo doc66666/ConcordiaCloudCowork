@@ -1,0 +1,13 @@
+{
+  "id": "51b515cc7def",
+  "cases": [
+    "real API permissions, version conflict, old object retirement and zero-byte save",
+    "browser edit, save, download and reopen: note.txt",
+    "browser edit, save, download and reopen: readme.md",
+    "browser edit, save, download and reopen: data.csv",
+    "browser edit, save, download and reopen: sheet.xlsx"
+  ],
+  "scope": "Real Core HTTP + PostgreSQL + S3 + isolated Redis + real browser editor; no load test",
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<h1>已编辑-document.docx<\\/h1>/. Input:\n\n'<h1><strong>已编辑-document.docx</strong></h1>'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:125:113\n    at async test (file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:61:34)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/scripts/file-editing-journey.mjs:113:92"
+}

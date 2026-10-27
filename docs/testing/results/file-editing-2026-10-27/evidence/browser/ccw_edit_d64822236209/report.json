@@ -1,0 +1,15 @@
+{
+  "id": "d64822236209",
+  "cases": [
+    "real API permissions, version conflict, old object retirement and zero-byte save",
+    "browser edit, save, download and reopen: note.txt",
+    "browser edit, save, download and reopen: readme.md",
+    "browser edit, save, download and reopen: data.csv",
+    "browser edit, save, download and reopen: sheet.xlsx",
+    "browser edit, save, download and reopen: document.docx",
+    "production file tree tabs: Office copy switches tab and next save updates same copy",
+    "browser conflict retains unsaved draft; viewer cannot edit"
+  ],
+  "scope": "Real Core HTTP + PostgreSQL + S3 + isolated Redis + real browser editor; no load test",
+  "passed": true
+}
