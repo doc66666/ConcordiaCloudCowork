@@ -37,19 +37,19 @@ export function checkXlsxSize(bytes: ArrayBuffer) {
       end = i;
       break;
     }
-  if (end < 0) throw new Error("不是有效的 XLSX 文件。");
+    if (end < 0) throw new Error("不是有效的 Office OOXML 文件。");
   const count = v.getUint16(end + 10, true),
     offset = v.getUint32(end + 16, true);
   if (count > 3000 || count === 65535)
-    throw new Error("表格结构过大，请下载查看。");
+      throw new Error("Office 文件结构过大，请下载查看。");
   let cursor = offset,
     total = 0;
   for (let i = 0; i < count; i++) {
     if (cursor + 46 > v.byteLength || v.getUint32(cursor, true) !== 0x02014b50)
-      throw new Error("表格压缩目录损坏。");
+        throw new Error("Office 文件压缩目录损坏。");
     total += v.getUint32(cursor + 24, true);
     if (total > 32 * 1024 * 1024)
-      throw new Error("表格解压后超过 32 MiB，请下载查看。");
+        throw new Error("Office 文件解压后超过 32 MiB，请下载查看。");
     cursor +=
       46 +
       v.getUint16(cursor + 28, true) +

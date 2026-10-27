@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api, errorText, json } from "./api";
 import type { DocumentNode, Workspace } from "./types";
 import { canEdit, invalidMoveTarget } from "./types";
@@ -6,6 +6,8 @@ import { Alert, Icon, Modal, FileGlyph } from "./components";
 import RealtimeConnection from "./RealtimeConnection";
 import FilePreview from "./FilePreview";
 import InviteMember from "./InviteMember";
+const FileEditor = lazy(() => import("./file-editing/FileEditor"));
+const isEditableFile = (name: string) => /\.(txt|md|markdown|csv|xlsx|docx)$/i.test(name);
 
 type Action =
   | { kind: "create"; type: "FOLDER" | "DOCUMENT" }
@@ -72,6 +74,7 @@ export default function FileBrowser({
   const [tabs, setTabs] = useState<DocumentNode[]>([]),
     [active, setActive] = useState<number | null>(null);
   const dirty = useRef(new Set<number>());
+  const editedCopies = useRef(new Set<number>());
   const [dirtyVersion, setDirtyVersion] = useState(0);
   const dirtyCallback = useRef(onDirtyChange);
   dirtyCallback.current = onDirtyChange;
@@ -110,7 +113,7 @@ export default function FileBrowser({
     if (
       dirty.current.has(id) &&
       !window.confirm(
-        "此文档还有未确认保存的内容。关闭后请重新打开等待同步，或先导出文本。仍要关闭？",
+        "此文件还有未保存的修改。请先保存或下载当前内容，否则可能丢失。仍要关闭？",
       )
     )
       return;
@@ -282,7 +285,7 @@ export default function FileBrowser({
               <span className="eyebrow">A PLACE FOR YOUR IDEAS</span>
               <h2>打开文件，开始协作</h2>
               <p>从左侧选择文档或上传文件。多个文件可以在标签页间切换。</p>
-              <small>文档实时协作 · 图片与 PDF · 文本与表格预览</small>
+              <small>文档实时协作 · 图片与 PDF 预览 · 文本、表格与 DOCX 编辑</small>
             </div>
           )}
           {tabs.map((node) => (
@@ -305,6 +308,17 @@ export default function FileBrowser({
                     markDirty(node.id, value);
                   }}
                 />
+              ) : isEditableFile(node.name) ? (
+                <Suspense fallback={<p role="status">正在加载编辑器…</p>}>
+                  <FileEditor workspaceId={workspace.id} node={node} canEdit={canEdit(workspace.currentUserRole)} preserveOriginal={!editedCopies.current.has(node.id)}
+                    onDirty={value => markDirty(node.id, value)}
+                    onSaved={saved => {
+                      if (saved.id !== node.id) editedCopies.current.add(saved.id);
+                      setRevision(v => v + 1);
+                      setTabs(old => old.map(t => t.id === node.id ? saved : t));
+                      if (active === node.id) setActive(saved.id);
+                    }} />
+                </Suspense>
               ) : (
                 <FilePreview workspaceId={workspace.id} node={node} />
               )}

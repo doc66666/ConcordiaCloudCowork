@@ -20,6 +20,8 @@
 
 ## 建议阅读顺序
 
+2026-10-27 新增 [轻量文件编辑与保存](file-editing.md)：MD/TXT、CSV/XLSX、基础 DOCX 编辑器共用版本化文件保存接口；包含格式边界、Office 副本策略和功能验收入口。
+
 1. [从空目录到第一次启动](10-day-1-bootstrap.md)：分五关搭起 Windows IDEA + WSL Docker 开发底座，每关单独验收。
 2. [项目章程](00-project-charter.md)：目标、边界、成功标准和不可违反的约束。
 3. [分阶段路线图](01-roadmap.md)：从零开始到 R1.0 的顺序、工时和阶段门。
@@ -48,7 +50,7 @@
 ## 当前固定决策
 
 - 已实现的 Core、实时协作、协作路由和正文持久化继续使用 Java；新增 Chat 主体按用户 2026-10-22 的决定采用 Rust，实施方案见上述计划。
-- 浏览器当前使用 TypeScript、React、纯文本输入框和 Yjs；Tiptap 富文本是早期计划，尚未实现。
+- 浏览器使用 TypeScript、React、CodeMirror 和 Yjs；上传的 DOCX 附件另有 Tiptap 基础编辑器，采用整文件保存，不参与 Yjs 实时富文本协作。
 - `yjs-codec` 是 TypeScript 服务端组件，只做 Yjs 合并、压缩、物化和校验；它不拥有业务数据和决策权。新增 Rust Chat 不改变这项边界。
 - 初期从 `core-service` 模块化单体开始，服务边界被代码和测试证明后再逐个提取。
 - `collaboration-service` 是部署单元名称；文档中的 “collaboration node” 仅指它的某个运行实例，不是另一个服务。

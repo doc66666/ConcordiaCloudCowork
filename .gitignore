@@ -4,6 +4,7 @@
 **/node_modules/
 frontend/web/dist/
 frontend/web/coverage/
+frontend/web/test-results/
 frontend/web/.vite/
 *.tsbuildinfo
 **/.env

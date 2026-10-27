@@ -129,7 +129,7 @@ const CodeEditor = forwardRef<
         extensions: [
           basicSetup,
           keymap.of([indentWithTab]),
-          mode.current.of(EditorState.readOnly.of(latest.current.readOnly)),
+          mode.current.of([EditorState.readOnly.of(latest.current.readOnly), EditorView.editable.of(!latest.current.readOnly)]),
           lang.current.of(language(latest.current.name ?? "")),
           cursorField,
           EditorView.contentAttributes.of({ "aria-label": "协作正文" }),
@@ -190,7 +190,7 @@ const CodeEditor = forwardRef<
   useEffect(() => {
     view.current?.dispatch({
       effects: [
-        mode.current.reconfigure(EditorState.readOnly.of(props.readOnly)),
+        mode.current.reconfigure([EditorState.readOnly.of(props.readOnly), EditorView.editable.of(!props.readOnly)]),
         lang.current.reconfigure(language(props.name ?? "")),
       ],
     });

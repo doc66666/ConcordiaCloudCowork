@@ -1,5 +1,7 @@
 # 普通文件：最小上传、下载与删除
 
+2026-10-27 补充：已支持普通文件元数据读取、带版本下载和整文件替换保存；前端支持 MD/TXT/CSV/XLSX/DOCX 基础编辑。下文“本版”保留 2026-10-23 初版背景，当前能力及边界以 [轻量文件编辑与保存](../../../docs/file-editing.md) 为准。
+
 2026-10-23。业务放在现有 Core，未拆新微服务。对象存储采用 S3 API，本地为 WSL Docker 中的 RustFS 1.0.3；不需要购买云服务。文件字节不放 PostgreSQL，也不进入 Yjs/Redis 正文日志。
 
 ## 本版范围
@@ -57,9 +59,13 @@ FROM core.file_cleanup ORDER BY available_at LIMIT 100;
 | 方法 / 路径 | 请求及返回 |
 | --- | --- |
 | `POST /api/v1/workspaces/{workspaceId}/files` | multipart `file` 必填，`parentId` 可选；201，`ApiResponse<DocumentNode>`，type=FILE |
+| `GET /api/v1/workspaces/{workspaceId}/files/{nodeId}` | 当前元数据及 `rowVersion`；200，`ApiResponse<DocumentNode>` |
+| `PUT /api/v1/workspaces/{workspaceId}/files/{nodeId}/content?rowVersion=...` | multipart `file`，完整替换字节；200，新版本 `ApiResponse<DocumentNode>`；旧版本 409 |
 | `GET /api/v1/workspaces/{workspaceId}/files/{nodeId}/content` | 200 文件流；**不是 JSON/ApiResponse**；失败仍返回原统一 JSON 错误 |
 | `DELETE /api/v1/workspaces/{workspaceId}/nodes/{nodeId}?rowVersion=...` | 200，`ApiResponse<Boolean>`；可删单文件或整棵目录 |
 | 原节点 PATCH 名称/父目录、GET 子目录 | 原接口继续适用 FILE |
+
+内容 GET 可选 `rowVersion`，编辑器必须带上元数据版本，防止版本和字节不匹配。替换保存复用原对象存储与 `file_cleanup`，新对象上传后再用短事务 CAS 版本、替换 key、登记旧对象延迟回收；无新增迁移。
 
 匿名 401；非成员或跨空间对象 404；VIEWER 写入 403；同名/旧版本/非法父目录 409；无效名称/上传字段 400；超过 10 MiB 为 413；存储不可用为 503。公共 JSON 节点创建不接受 FILE，必须通过上传入口，不能先造一个空壳文件；普通 FILE 也不能领取 WebSocket ticket。
 
