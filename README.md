@@ -4,6 +4,8 @@ ConcordiaCloudCowork 是一个面向实时协作场景的云端协作平台，�
 
 ## 当前进度
 
+2026-10-28：`agent` 功能分支承接原有开发历史，接入浏览器内 LangChain.js Agent：模型直连、流式回复和取消；MD/TXT/CSV 完整正文与 DOCX/XLSX 基础内容的独占许可、客户端下载修改、上传原文件保存；创建空间、文件夹和文档、邀请成员、移动和重命名。人工内容区聚焦才持有许可，打开标签页不占用。业务操作复用现有权限、版本和文件锁，不增加 Agent 后端。使用与边界见[业务工具说明](docs/agent-business-tools.md)、[文件编辑说明](docs/agent-file-editing.md)，入门见[阶段一记录](docs/agent-phase-1.md)。
+
 2026-10-20 架构更新：文档软亲和实验路线正式接纳到日常开发主干 `backend/development`，采用 **Core/Nacos 软亲和选路 + 跨节点共享 Redis 日志 + 提示唤醒/轮询兜底 + PostgreSQL 增量耐久与周期快照分离**。默认 `REALTIME_ROUTING_MODE=soft-affinity`、`DOCUMENT_WAKEUP_ENABLED=true`；无需 Nacos 的单节点调试可显式设置 `REALTIME_ROUTING_MODE=fixed`。不做严格文档单主、强迁已有连接或一台 Java 配一台 PG。
 
 2026-10-22 验收收尾：最新原驱动/两分片对照六轮全部通过，正式档固定 100 连接/全体合计 100 更新每秒/60 秒；客户端与 PG 全文一致。当前固定范围验收完成，可以继续功能开发，不再默认追加压测。这不是生产容量上限或长期内存稳定结论；早期 500/50 失败等记录仍完整保留。各批次源码、结论和原始报告统一见[测试记录索引](docs/testing/README.md)。
