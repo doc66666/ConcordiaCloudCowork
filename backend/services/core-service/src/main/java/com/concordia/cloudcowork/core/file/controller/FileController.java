@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/workspaces/{workspaceId}/files")
@@ -46,7 +47,8 @@ public class FileController {
 
     @PutMapping(value="/{nodeId}/content",consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<DocumentNode> replace(@PathVariable long workspaceId,@PathVariable long nodeId,
-            @RequestParam long rowVersion,@RequestPart("file") MultipartFile file,@AuthenticationPrincipal Jwt jwt) {
-        return ApiResponse.ok(files.replace(Long.parseLong(jwt.getSubject()),workspaceId,nodeId,rowVersion,file));
+            @RequestParam long rowVersion,@RequestParam UUID leaseToken,
+            @RequestPart("file") MultipartFile file,@AuthenticationPrincipal Jwt jwt) {
+        return ApiResponse.ok(files.replace(Long.parseLong(jwt.getSubject()),workspaceId,nodeId,rowVersion,leaseToken,file));
     }
 }

@@ -16,6 +16,25 @@ import java.util.List;
 
 @Mapper
 public interface DocumentMapper {
+    // 与 FILE 租约申请、续约、保存共用节点行锁。必须在同一事务内先锁再检查租约。
+    @Select("""
+            SELECT id FROM core.document_node
+            WHERE workspace_id=#{workspaceId} AND path <@ CAST(#{path} AS public.ltree)
+            ORDER BY id FOR UPDATE
+            """)
+    @Options(useCache=false, flushCache=Options.FlushCachePolicy.TRUE)
+    List<Long> lockSubtreeForFileEdits(@Param("workspaceId") Long workspaceId, @Param("path") String path);
+
+    @Select("""
+            SELECT EXISTS (
+              SELECT 1 FROM core.file_edit_lease l JOIN core.document_node n ON n.id=l.node_id
+              WHERE n.workspace_id=#{workspaceId} AND n.path <@ CAST(#{path} AS public.ltree)
+                AND l.mode='AGENT' AND l.expires_at>clock_timestamp()
+            )
+            """)
+    @Options(useCache=false, flushCache=Options.FlushCachePolicy.TRUE)
+    boolean hasActiveAgentLeaseInSubtree(@Param("workspaceId") Long workspaceId, @Param("path") String path);
+
     @Insert("""
             INSERT INTO core.file_cleanup (object_key, available_at)
             SELECT f.object_key, now() FROM core.file_object f

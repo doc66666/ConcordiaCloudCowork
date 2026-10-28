@@ -8,6 +8,7 @@ import com.concordia.cloudcowork.core.document.model.dto.DocumentRenameDto;
 import com.concordia.cloudcowork.core.document.model.entity.DocumentNode;
 import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.service.DocumentService;
+import com.concordia.cloudcowork.core.file.exception.FileEditBusyException;
 import com.concordia.cloudcowork.core.workspace.service.WorkSpaceService;
 import org.postgresql.util.PSQLException;
 import org.springframework.beans.factory.annotation.Value;
@@ -66,6 +67,7 @@ public class DocumentServiceImpl implements DocumentService {
         if (expected < 1) {
             throw new DocumentVersionConflictException();
         }
+        requireNoAgentEditing(workspaceId, node.getPath());
         // SQL 再次检查源版本、路径和规模；整棵子树用一条 DELETE，不分批提交。
         List<Long> affectedIds = documentMapper.findSubtreeIds(workspaceId, node.getPath());
         // 与树删除同事务：包含文件夹下的全部普通文件；对象存储故障不丢清理任务。
@@ -198,6 +200,7 @@ public class DocumentServiceImpl implements DocumentService {
         }
         String oldPath = node.getPath();
         String newPath = buildMovedPath(node, targetParent);
+        requireNoAgentEditing(workspaceId, oldPath);
         List<Long> affectedIds = documentMapper.findSubtreeIds(workspaceId, oldPath);
         Instant now = clock.instant();
         try {
@@ -237,6 +240,7 @@ public class DocumentServiceImpl implements DocumentService {
             throw new DocumentVersionConflictException();
         }
         int updated;
+        requireNoAgentEditing(workspaceId, node.getPath());
         try {
             // 版本必须在 SQL 中再检查一次；不能只依赖上面的 Java 判断或 Redis 锁。
             updated = documentMapper.renameNode(workspaceId, nodeId, name, request.getRowVersion(), clock.instant());
@@ -257,6 +261,12 @@ public class DocumentServiceImpl implements DocumentService {
         references.documentChanged(nodeId);
         return documentMapper.findById(workspaceId, nodeId)
                 .orElseThrow(() -> new IllegalStateException("Renamed document node disappeared inside transaction"));
+    }
+
+    private void requireNoAgentEditing(Long workspaceId, String path) {
+        // 路径覆盖父目录操作：不能删除/移动一个含 Agent 持锁文件的目录绕过文件锁。
+        documentMapper.lockSubtreeForFileEdits(workspaceId, path);
+        if (documentMapper.hasActiveAgentLeaseInSubtree(workspaceId, path)) throw new FileEditBusyException();
     }
 
     /**

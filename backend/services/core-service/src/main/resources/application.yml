@@ -38,6 +38,8 @@ outbox:
 
 app:
   files:
+    # Ordinary FILE focus/Agent leases share the PostgreSQL publish transaction boundary.
+    edit-lease-seconds: ${FILE_EDIT_LEASE_SECONDS:30}
     enabled: ${FILE_STORAGE_ENABLED:false}
     endpoint: ${FILE_STORAGE_ENDPOINT:http://127.0.0.1:19000}
     region: ${FILE_STORAGE_REGION:us-east-1}

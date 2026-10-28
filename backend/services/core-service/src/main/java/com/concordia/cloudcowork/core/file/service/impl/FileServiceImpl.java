@@ -8,6 +8,8 @@ import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.model.value.RedisPrefix;
 import com.concordia.cloudcowork.core.document.service.DocumentService;
 import com.concordia.cloudcowork.core.file.mapper.FileMapper;
+import com.concordia.cloudcowork.core.file.mapper.FileEditLeaseMapper;
+import com.concordia.cloudcowork.core.file.exception.FileEditLeaseLostException;
 import com.concordia.cloudcowork.core.file.model.entity.FileObject;
 import com.concordia.cloudcowork.core.file.service.FileService;
 import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
@@ -30,6 +32,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -45,14 +48,16 @@ public class FileServiceImpl implements FileService {
     private final TransactionTemplate transaction;
     private final long lockWaitMs;
     private final ReferenceDataService references;
+    private final FileEditLeaseMapper leases;
 
     public FileServiceImpl(FileMapper files,DocumentMapper nodes,DocumentService documents,
             WorkspaceMapper workspaces,S3FileStorage storage,RedissonClient redis,
             PlatformTransactionManager manager,@Value("${app.redis-lock.wait-time-ms:1000}") long lockWaitMs,
-            ReferenceDataService references) {
+            ReferenceDataService references,FileEditLeaseMapper leases) {
         this.files=files; this.nodes=nodes; this.documents=documents; this.workspaces=workspaces;
         this.storage=storage; this.redis=redis; this.transaction=new TransactionTemplate(manager); this.lockWaitMs=lockWaitMs;
         this.references=references;
+        this.leases=leases;
     }
 
     @Override
@@ -119,12 +124,14 @@ public class FileServiceImpl implements FileService {
     }
 
     @Override
-    public DocumentNode replace(long userId,long workspaceId,long nodeId,long rowVersion,MultipartFile file) {
+    public DocumentNode replace(long userId,long workspaceId,long nodeId,long rowVersion,UUID leaseToken,MultipartFile file) {
         requireAccess(userId,workspaceId,true);
         if(rowVersion<0 || file==null) throw new InvalidDocumentRequestException();
+        if(leaseToken==null) throw new FileEditLeaseLostException();
         if(file.getSize()>MAX_BYTES) throw new MaxUploadSizeExceededException(MAX_BYTES);
         var before=metadata(userId,workspaceId,nodeId);
         if(!before.getRowVersion().equals(rowVersion)) throw new DocumentVersionConflictException();
+        if(!leases.isValid(nodeId,userId,leaseToken.toString())) throw new FileEditLeaseLostException();
         String key=ObjectKeys.file(workspaceId);
         files.stage(key);
         try(var input=file.getInputStream()) { storage.put(key,input,file.getSize()); }
@@ -132,9 +139,16 @@ public class FileServiceImpl implements FileService {
         RLock lock=acquire(workspaceId);
         try {
             return transaction.execute(status->{
+                // The same PG row serializes lease acquisition/release and publication. Slow S3 I/O
+                // happened outside this transaction; a token may have expired or been replaced meanwhile.
+                leases.lockNode(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
                 requireAccess(userId,workspaceId,true);
-                // CAS也获取PG行锁：失锁或另一个保存同时到达时仍只有一个能成功。
-                if(files.advanceVersion(workspaceId,nodeId,rowVersion)!=1) throw new DocumentVersionConflictException();
+                if(!leases.isValid(nodeId,userId,leaseToken.toString())) throw new FileEditLeaseLostException();
+                // Check the database clock again at the final CAS, not a browser/JVM expiry estimate.
+                if(files.advanceVersion(workspaceId,nodeId,rowVersion,userId,leaseToken.toString())!=1) {
+                    if(!leases.isValid(nodeId,userId,leaseToken.toString())) throw new FileEditLeaseLostException();
+                    throw new DocumentVersionConflictException();
+                }
                 var old=files.find(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
                 if(files.complete(key)!=1) throw new FileStorageException("Upload expired; retry");
                 if(files.replace(nodeId,key,file.getSize())!=1) throw new IllegalStateException("File replacement failed");

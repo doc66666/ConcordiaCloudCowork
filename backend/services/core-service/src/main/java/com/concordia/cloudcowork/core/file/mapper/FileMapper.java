@@ -27,8 +27,11 @@ public interface FileMapper {
     @Update("""
         UPDATE core.document_node SET row_version=row_version+1,updated_at=now()
         WHERE workspace_id=#{workspaceId} AND id=#{nodeId} AND type='FILE' AND row_version=#{version}
+          AND EXISTS(SELECT 1 FROM core.file_edit_lease l WHERE l.node_id=#{nodeId} AND l.user_id=#{userId}
+            AND l.token=CAST(#{leaseToken} AS uuid) AND l.expires_at>clock_timestamp())
         """)
-    int advanceVersion(@Param("workspaceId") long workspaceId,@Param("nodeId") long nodeId,@Param("version") long version);
+    int advanceVersion(@Param("workspaceId") long workspaceId,@Param("nodeId") long nodeId,@Param("version") long version,
+            @Param("userId") long userId,@Param("leaseToken") String leaseToken);
 
     @Update("UPDATE core.file_object SET object_key=#{key},size_bytes=#{size} WHERE node_id=#{nodeId}")
     int replace(@Param("nodeId") long nodeId,@Param("key") String key,@Param("size") long size);

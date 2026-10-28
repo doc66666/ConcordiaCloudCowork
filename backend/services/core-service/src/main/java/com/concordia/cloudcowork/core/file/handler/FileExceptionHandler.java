@@ -1,6 +1,8 @@
 package com.concordia.cloudcowork.core.file.handler;
 
 import com.concordia.cloudcowork.core.file.storage.FileStorageException;
+import com.concordia.cloudcowork.core.file.exception.FileEditBusyException;
+import com.concordia.cloudcowork.core.file.exception.FileEditLeaseLostException;
 import com.concordia.cloudcowork.core.shared.model.vo.ApiResponse;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -13,6 +15,14 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class FileExceptionHandler {
+    @ExceptionHandler(FileEditBusyException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> busy(FileEditBusyException e) { return ApiResponse.fail("FILE_EDIT_BUSY",e.getMessage()); }
+
+    @ExceptionHandler(FileEditLeaseLostException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> leaseLost(FileEditLeaseLostException e) { return ApiResponse.fail("FILE_EDIT_LEASE_LOST",e.getMessage()); }
+
     @ExceptionHandler(FileStorageException.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public ApiResponse<Void> storage() { return ApiResponse.fail("FILE_STORAGE_UNAVAILABLE","File storage temporarily unavailable"); }

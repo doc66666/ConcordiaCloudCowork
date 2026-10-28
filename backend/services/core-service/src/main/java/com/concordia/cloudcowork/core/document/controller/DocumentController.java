@@ -2,6 +2,8 @@ package com.concordia.cloudcowork.core.document.controller;
 
 import com.concordia.cloudcowork.core.document.exception.DocumentLockUnavailableException;
 import com.concordia.cloudcowork.core.document.exception.DocumentTreeBusyException;
+import com.concordia.cloudcowork.core.document.exception.InvalidDocumentRequestException;
+import com.concordia.cloudcowork.core.document.model.enums.DocumentNodeType;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentCreateDto;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentMoveDto;
 import com.concordia.cloudcowork.core.document.model.dto.DocumentRenameDto;
@@ -61,6 +63,9 @@ public class DocumentController {
             @PathVariable Long workspaceId,
             @Valid @RequestBody DocumentCreateDto documentCreateDto,
             @AuthenticationPrincipal Jwt jwt) {
+        if (documentCreateDto.getType() == DocumentNodeType.FILE) {
+            throw new InvalidDocumentRequestException("Use the multipart file upload endpoint");
+        }
         RLock lock = acquireWorkspaceTreeLock(workspaceId);
         // 调用 Spring 事务代理：返回/抛异常前已完成提交/回滚，之后才能解锁。
         try {
