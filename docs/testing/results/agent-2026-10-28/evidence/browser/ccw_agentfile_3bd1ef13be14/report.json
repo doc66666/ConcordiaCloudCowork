@@ -1,0 +1,136 @@
+{
+  "id": "3bd1ef13be14",
+  "cases": [
+    "real API: authorization, mandatory capability, wrong user/file, active editor versus agent",
+    "real PG arbitration: two agent contenders, same-client retry, subtree mutation protection",
+    "expiry fences old writers; renew cannot resurrect; rowVersion protects inactive human drafts",
+    "lease expires after precheck while publication waits for PG: final commit still refuses it",
+    "browser tab alone holds no lease; caret focus blocks agent and renews until blur",
+    "real model: lock → download → local replacement → existing upload → refreshed editor",
+    "deterministic browser tools: cancel after local change keeps draft, releases lock and never uploads",
+    "browser expiry/renewal failure preserves local draft and refuses publication",
+    "six business tools: new space, folder, text upload, rename, move and accepted invitation",
+    "business tools honor real role, version and file-lock restrictions",
+    "real model creates folder and document, renames and moves it; UI and bytes agree",
+    "real model natural task: lock, download, local write_file and upload existing agent-rewrite.md",
+    "real model natural task: lock, download, local write_file and upload existing agent-edit.docx",
+    "real model natural task: lock, download, local write_file and upload existing agent-edit.xlsx",
+    "TXT and CSV full client rewrites use the same lock and original-file upload path",
+    "delete succeeds after release and cleans lease rows"
+  ],
+  "scope": "Bounded functional journey; real Core/PG/S3/browser/model, file editing and six business tools; no load test",
+  "failedRequests": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "businessWorkspaceId": 2,
+  "passed": true
+}

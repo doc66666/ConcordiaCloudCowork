@@ -1,0 +1,40 @@
+{
+  "id": "3d487ebf0313",
+  "cases": [
+    "real API: authorization, mandatory capability, wrong user/file, active editor versus agent",
+    "real PG arbitration: two agent contenders, same-client retry, subtree mutation protection",
+    "expiry fences old writers; renew cannot resurrect; rowVersion protects inactive human drafts",
+    "lease expires after precheck while publication waits for PG: final commit still refuses it",
+    "browser tab alone holds no lease; caret focus blocks agent and renews until blur",
+    "real model: lock → download → local replacement → existing upload → refreshed editor",
+    "deterministic browser tools: cancel after local change keeps draft, releases lock and never uploads",
+    "browser expiry/renewal failure preserves local draft and refuses publication"
+  ],
+  "scope": "Bounded functional journey; real Core/PG/S3/browser/model, file editing and six business tools; no load test",
+  "failedRequests": [
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "passed": false,
+  "failureType": "AssertionError",
+  "failureLocation": "at api (file:///D:/ConcordiaCloudCowork/frontend/web/scripts/agent-file-journey.mjs:39:10) | at async file:///D:/ConcordiaCloudCowork/frontend/web/scripts/agent-file-journey.mjs:202:5 | at async test (file:///D:/ConcordiaCloudCowork/frontend/web/scripts/agent-file-journey.mjs:43:56) | at async file:///D:/ConcordiaCloudCowork/frontend/web/scripts/agent-file-journey.mjs:180:3",
+  "uiStatus": "本次执行完成"
+}

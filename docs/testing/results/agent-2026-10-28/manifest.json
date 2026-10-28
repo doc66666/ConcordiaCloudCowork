@@ -1,0 +1,446 @@
+{
+  "date": "2026-10-28",
+  "codeCommit": "71ac91738e0d172cd0c7d742204a369c65088c41",
+  "archiveBase": "fc880d2a6774642ae10048ca2d523fdd1bf9daef",
+  "validation": "Executed in the pre-commit working tree; earlier staged runs are historical evidence, not final-code retests.",
+  "finalRun": "ccw_agentfile_330a37314c81",
+  "frontendTests": 179,
+  "coreTests": 27,
+  "noLoadTest": true,
+  "runs": [
+    {
+      "run": "ccw_agent_14925a7d509d",
+      "passed": false,
+      "cases": 0,
+      "failureType": "TimeoutError"
+    },
+    {
+      "run": "ccw_agent_1858db7fd2d3",
+      "passed": true,
+      "cases": 3,
+      "failureType": null
+    },
+    {
+      "run": "ccw_agent_531ad5f392db",
+      "passed": true,
+      "cases": 3,
+      "failureType": null
+    },
+    {
+      "run": "ccw_agent_c642f01fe948",
+      "passed": false,
+      "cases": 0,
+      "failureType": "TimeoutError"
+    },
+    {
+      "run": "ccw_agentfile_013562f2a4aa",
+      "passed": false,
+      "cases": 4,
+      "failureType": "TimeoutError"
+    },
+    {
+      "run": "ccw_agentfile_330a37314c81",
+      "passed": true,
+      "cases": 16,
+      "failureType": null
+    },
+    {
+      "run": "ccw_agentfile_3bd1ef13be14",
+      "passed": true,
+      "cases": 16,
+      "failureType": null
+    },
+    {
+      "run": "ccw_agentfile_3d487ebf0313",
+      "passed": false,
+      "cases": 8,
+      "failureType": "AssertionError"
+    },
+    {
+      "run": "ccw_agentfile_a9a3a0784764",
+      "passed": true,
+      "cases": 9,
+      "failureType": null
+    },
+    {
+      "run": "ccw_agentfile_bd731f155788",
+      "passed": true,
+      "cases": 12,
+      "failureType": null
+    },
+    {
+      "run": "ccw_agentfile_f99879230625",
+      "passed": false,
+      "cases": 4,
+      "failureType": "Error"
+    },
+    {
+      "run": "ccw_edit_5339400b226a",
+      "passed": true,
+      "cases": 8,
+      "failureType": null
+    }
+  ],
+  "files": [
+    {
+      "path": "evidence/browser/ccw_agent_14925a7d509d/core.log",
+      "source": "frontend/web/test-results/ccw_agent_14925a7d509d/core.log",
+      "bytes": 6178,
+      "sha256": "3eaf97a833b7cd96690f3cdf6a8e554ea296c65abc44b17f3f1d556f69b4707d"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_14925a7d509d/report.json",
+      "source": "frontend/web/test-results/ccw_agent_14925a7d509d/report.json",
+      "bytes": 329,
+      "sha256": "81d951765d7f5a74b33e8974d61312766a7891accfa3b8731b0c8571e8103abc"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_14925a7d509d/vite.log",
+      "source": "frontend/web/test-results/ccw_agent_14925a7d509d/vite.log",
+      "bytes": 212,
+      "sha256": "374b8a2feb99bf81e2412713b9c45ed620ccb3050e202a54ddd3aa5fc8b997e4"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_1858db7fd2d3/agent-readonly.png",
+      "source": "frontend/web/test-results/ccw_agent_1858db7fd2d3/agent-readonly.png",
+      "bytes": 128431,
+      "sha256": "ef18f86199090a00b3630f690f7e8bf828eef891909443e3d09e9046a2ac0863"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_1858db7fd2d3/core.log",
+      "source": "frontend/web/test-results/ccw_agent_1858db7fd2d3/core.log",
+      "bytes": 6178,
+      "sha256": "5930e464b4a4ba98f54ce9cda62b64482f92cd8cbb2b7f997f7ef290d1a54a37"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_1858db7fd2d3/report.json",
+      "source": "frontend/web/test-results/ccw_agent_1858db7fd2d3/report.json",
+      "bytes": 547,
+      "sha256": "2cb7e375d1064af7c19ffbf069f3c634950b6ff8b63dd7a313366f5e87af0bfd"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_1858db7fd2d3/vite.log",
+      "source": "frontend/web/test-results/ccw_agent_1858db7fd2d3/vite.log",
+      "bytes": 73,
+      "sha256": "6c52cfa4325d07760102911630234f2768282ec5284f2eaf37cf61f4e498f987"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_531ad5f392db/agent-readonly.png",
+      "source": "frontend/web/test-results/ccw_agent_531ad5f392db/agent-readonly.png",
+      "bytes": 120598,
+      "sha256": "a61ef40af0f8dbac18fcbf9125a8827284e3ab38ed3a27ace9d8b51af7a52c6b"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_531ad5f392db/core.log",
+      "source": "frontend/web/test-results/ccw_agent_531ad5f392db/core.log",
+      "bytes": 6178,
+      "sha256": "1e7cdd3b53c777119c5e03360661c003e2e3cb3e9b329a46794de6c173be9c02"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_531ad5f392db/report.json",
+      "source": "frontend/web/test-results/ccw_agent_531ad5f392db/report.json",
+      "bytes": 547,
+      "sha256": "5f0167c7d9b5eb0efbd00dcd08625fa8c5de8f5d27a1613411de5dec9faff9c4"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_531ad5f392db/vite.log",
+      "source": "frontend/web/test-results/ccw_agent_531ad5f392db/vite.log",
+      "bytes": 73,
+      "sha256": "7d5fb9bf51fa7569049684eea76c84955301d561b5ecaa507dbb9c92c042c308"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_c642f01fe948/core.log",
+      "source": "frontend/web/test-results/ccw_agent_c642f01fe948/core.log",
+      "bytes": 6178,
+      "sha256": "4bd8cdae9e57627a45453be1c7cc7fbe0a394ed9c88ff3942cc5ec41fc7fa6a1"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_c642f01fe948/report.json",
+      "source": "frontend/web/test-results/ccw_agent_c642f01fe948/report.json",
+      "bytes": 329,
+      "sha256": "6f2b61b4f741b4f987922a25142d76f0430f7a9df500d423c484dc81670a958a"
+    },
+    {
+      "path": "evidence/browser/ccw_agent_c642f01fe948/vite.log",
+      "source": "frontend/web/test-results/ccw_agent_c642f01fe948/vite.log",
+      "bytes": 154,
+      "sha256": "8f671be87e0d1090489bd10370fb7827c49a58419dc5ebe28b5e380ac7b1b118"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_013562f2a4aa/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_013562f2a4aa/core.log",
+      "bytes": 6364,
+      "sha256": "2473653c20dcf42fedbc36ee9933a00c48ee3db205a0bd63e8144f4800816483"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_013562f2a4aa/failure.png",
+      "source": "frontend/web/test-results/ccw_agentfile_013562f2a4aa/failure.png",
+      "bytes": 66980,
+      "sha256": "0f69c768bcb0dd9ffb06a474bd84de9071f47d8d25a84ff4f04a627fb57ad773"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_013562f2a4aa/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_013562f2a4aa/report.json",
+      "bytes": 929,
+      "sha256": "f667e9612adbbd1d58bdf3dc078ab90ea80a176b8792112b0663f5aec086e14e"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_013562f2a4aa/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_013562f2a4aa/vite.log",
+      "bytes": 73,
+      "sha256": "5451aea31894097ce7de2ede3e29ff99b8116b79ddeb8340f08b1b6e053af1fe"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_330a37314c81/agent-business-tools.png",
+      "source": "frontend/web/test-results/ccw_agentfile_330a37314c81/agent-business-tools.png",
+      "bytes": 143007,
+      "sha256": "e7fa9ecc93d28577823dd32d8ab8c91296ba367bfe6ed4248accbbb61e8ae04a"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_330a37314c81/agent-file-saved.png",
+      "source": "frontend/web/test-results/ccw_agentfile_330a37314c81/agent-file-saved.png",
+      "bytes": 130447,
+      "sha256": "3740c989b1be70a67c0eaa5ce9dad969ae966234a633f8ecdc72088d49599be7"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_330a37314c81/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_330a37314c81/core.log",
+      "bytes": 6365,
+      "sha256": "e5168afe39781aad20da2c8db2e55b4f6b5a4f6327f1af4f33ad472979230834"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_330a37314c81/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_330a37314c81/report.json",
+      "bytes": 4444,
+      "sha256": "475f8e743ec500fba073b06c5d540a4141f3cb5375760c3711010558bf0dc6ef"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_330a37314c81/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_330a37314c81/vite.log",
+      "bytes": 73,
+      "sha256": "e3255282c2884595a88c078ec9028d5c8c0e13b9906123b5034cccee203b6d90"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3bd1ef13be14/agent-business-tools.png",
+      "source": "frontend/web/test-results/ccw_agentfile_3bd1ef13be14/agent-business-tools.png",
+      "bytes": 142740,
+      "sha256": "55670810e12722016a63649ebc377aac16ca3afc35d1286209661a3459ba3eab"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3bd1ef13be14/agent-file-saved.png",
+      "source": "frontend/web/test-results/ccw_agentfile_3bd1ef13be14/agent-file-saved.png",
+      "bytes": 129150,
+      "sha256": "5657090b6a5090900cc0061457a845fc53fbd592a9efcc269453218a04c88a33"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3bd1ef13be14/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_3bd1ef13be14/core.log",
+      "bytes": 6331,
+      "sha256": "1b0bd779921b73c010c0048b6eafe4ccb40836b2a8c0372cbdd72f45ca6248a4"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3bd1ef13be14/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_3bd1ef13be14/report.json",
+      "bytes": 4117,
+      "sha256": "10879dfba7424c9e985695262461eb0726291dc573993949101ed54d23eedc5e"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3bd1ef13be14/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_3bd1ef13be14/vite.log",
+      "bytes": 73,
+      "sha256": "daae66d1b5a5f26277075302b3a8b850d6dcaaf4b473885307afa44e7e84045e"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3d487ebf0313/agent-file-saved.png",
+      "source": "frontend/web/test-results/ccw_agentfile_3d487ebf0313/agent-file-saved.png",
+      "bytes": 125501,
+      "sha256": "3f3c94cb4dce51fff33e0a20c6f32ae4100cf417671035a2472a862e7c9797d1"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3d487ebf0313/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_3d487ebf0313/core.log",
+      "bytes": 6365,
+      "sha256": "0b416fce2271a29accea7afdd27a6ae670d636388bec444d6ffb804cc417c994"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3d487ebf0313/failure.png",
+      "source": "frontend/web/test-results/ccw_agentfile_3d487ebf0313/failure.png",
+      "bytes": 125501,
+      "sha256": "3f3c94cb4dce51fff33e0a20c6f32ae4100cf417671035a2472a862e7c9797d1"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3d487ebf0313/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_3d487ebf0313/report.json",
+      "bytes": 1891,
+      "sha256": "2b075b90414982e9309fc3f7e5e9d288a28f0f0fb137600887e4fbd9a003912a"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_3d487ebf0313/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_3d487ebf0313/vite.log",
+      "bytes": 73,
+      "sha256": "873769a489c9b626c14cce5de822061c80b05b56b205166e4b3f922349e35320"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_a9a3a0784764/agent-file-saved.png",
+      "source": "frontend/web/test-results/ccw_agentfile_a9a3a0784764/agent-file-saved.png",
+      "bytes": 122145,
+      "sha256": "0b1497f078bd3ca6a236e47edc9183c823d193cf4e0f23c2c9335015731b1723"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_a9a3a0784764/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_a9a3a0784764/core.log",
+      "bytes": 6365,
+      "sha256": "61173f20028d5bc212150b7e46a523c44b6ed93d97ecbf649bc94aeaf89d5d9e"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_a9a3a0784764/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_a9a3a0784764/report.json",
+      "bytes": 1032,
+      "sha256": "533d76feedfa40b327d2e871c9d39dc52ff5895362817f2b23219820a355d3dd"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_a9a3a0784764/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_a9a3a0784764/vite.log",
+      "bytes": 73,
+      "sha256": "873769a489c9b626c14cce5de822061c80b05b56b205166e4b3f922349e35320"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_bd731f155788/agent-business-tools.png",
+      "source": "frontend/web/test-results/ccw_agentfile_bd731f155788/agent-business-tools.png",
+      "bytes": 137871,
+      "sha256": "94ee660c49ddb9b574e95317eceeaea8ce4740b82b2476c76808fba87b61945c"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_bd731f155788/agent-file-saved.png",
+      "source": "frontend/web/test-results/ccw_agentfile_bd731f155788/agent-file-saved.png",
+      "bytes": 124958,
+      "sha256": "d38c1eb1d5a7603fd670f7f9d4389faccbbc7392543a87729c70a6deec555bc5"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_bd731f155788/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_bd731f155788/core.log",
+      "bytes": 6365,
+      "sha256": "c28b5d0a8045ef0cee1c8b74667257f1168cf34dca240c17a15691fa6ca08eb1"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_bd731f155788/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_bd731f155788/report.json",
+      "bytes": 2308,
+      "sha256": "530b79b9d2f0303c9b3fe67666f39510b07ad3825d9a6f7d12c38863187f9271"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_bd731f155788/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_bd731f155788/vite.log",
+      "bytes": 73,
+      "sha256": "dbe968400aec0801261155e8d16c75ceee01aaa60ab224cda1fd391a65707b40"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_f99879230625/core.log",
+      "source": "frontend/web/test-results/ccw_agentfile_f99879230625/core.log",
+      "bytes": 6331,
+      "sha256": "fb904188a926375c13133135f28cb6bf4b2fc37b366522d7881ac038a17ed198"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_f99879230625/failure.png",
+      "source": "frontend/web/test-results/ccw_agentfile_f99879230625/failure.png",
+      "bytes": 122180,
+      "sha256": "c5e48a735ebaaf6f6a03e0b476e8225f358c20a33a6c46fde383616be122a60a"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_f99879230625/report.json",
+      "source": "frontend/web/test-results/ccw_agentfile_f99879230625/report.json",
+      "bytes": 765,
+      "sha256": "f68792ad93c7f6565925f71f209952112097e700317b01e198449b6bdacd7f3d"
+    },
+    {
+      "path": "evidence/browser/ccw_agentfile_f99879230625/vite.log",
+      "source": "frontend/web/test-results/ccw_agentfile_f99879230625/vite.log",
+      "bytes": 73,
+      "sha256": "1dc286f7dbcf443e56121333899f3c40b4dde367676a675414a82fc0b8f822c3"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/core.log",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/core.log",
+      "bytes": 6292,
+      "sha256": "df67a929c357e917c06898ee5f467f766b7ba848a45ca0398ba67a80eae8f838"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/data.csv.png",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/data.csv.png",
+      "bytes": 23275,
+      "sha256": "37fd955cbf54cb3256997b154c1dfce2c414063220ec2b112a3b9bb4c666cb77"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/document.docx.png",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/document.docx.png",
+      "bytes": 32692,
+      "sha256": "c52e4508d6d2c9b0a5f09b4b3ee66b47f158e7fe05ef5b4f47f14fc8f47083e9"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/editor-host.tsx",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/editor-host.tsx",
+      "bytes": 1220,
+      "sha256": "fd03d3014ed1191a2e25d95e22d5036dee3437b012686f0a573afa3a03e1c195"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/note.txt.png",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/note.txt.png",
+      "bytes": 11739,
+      "sha256": "88e4ca75c87a864f7d6459da950432c9d94917d9050546ccd69c08e8e7b60826"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/readme.md.png",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/readme.md.png",
+      "bytes": 18436,
+      "sha256": "473183b2197c3b275f3ec62e921ec1eb2756352955ee2d36f485617e19df7b00"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/report.json",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/report.json",
+      "bytes": 699,
+      "sha256": "d54f6fe56fadb4ee67079021a2fe366b78f1170b29e4ce621f7e750528c8b457"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/sheet.xlsx.png",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/sheet.xlsx.png",
+      "bytes": 29469,
+      "sha256": "4a9c7dbfe630c48271e46cbe9e8e098e4ca48f6f25a1f1269733a79ba78f3f45"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/vite.log",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/vite.log",
+      "bytes": 73,
+      "sha256": "ab75a199719958c1f6fbf87326899c88de37a16a5e3d8ce5e4c317847c6fed3f"
+    },
+    {
+      "path": "evidence/browser/ccw_edit_5339400b226a/workbench.png",
+      "source": "frontend/web/test-results/ccw_edit_5339400b226a/workbench.png",
+      "bytes": 65380,
+      "sha256": "3888350d73d18b6921dd6aafba84ba8cf7dc133d610bcb77ba225f40d4825d7a"
+    },
+    {
+      "path": "evidence/checks/agent-polish-build-initial-failed.log",
+      "source": "frontend/web/test-results/agent-polish-build-initial-failed.log",
+      "bytes": 374,
+      "sha256": "81e56d86ce242a2f6135c293f91bbaa1497412651fbff4841d61c559f2e6a265"
+    },
+    {
+      "path": "evidence/checks/agent-polish-build.log",
+      "source": "frontend/web/test-results/agent-polish-build.log",
+      "bytes": 2718,
+      "sha256": "f48eb4ce254479c88183b17ffc09815f10c03ff7f82d9044084625b0c0dde726"
+    },
+    {
+      "path": "evidence/checks/agent-polish-core.log",
+      "source": "frontend/web/test-results/agent-polish-core.log",
+      "bytes": 3342,
+      "sha256": "26c36df0abf87d7ecd37e7325e73fbdcab8d07142d0a02973473c3358f3dae38"
+    },
+    {
+      "path": "evidence/checks/agent-polish-unit.log",
+      "source": "frontend/web/test-results/agent-polish-unit.log",
+      "bytes": 482,
+      "sha256": "5dc0899125acbaff982b503228794377003adc75b33dfd2c4c0ffd7631f8377e"
+    }
+  ]
+}

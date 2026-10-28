@@ -1,0 +1,6 @@
+
+  VITE v8.3.2  ready in 190 ms
+
+  ➜  Local:   http://127.0.0.1:15174/
+12:51:39 [vite] (client) dependency optimized: @langchain/core/messages
+12:51:39 [vite] (client) optimized dependencies changed. reloading

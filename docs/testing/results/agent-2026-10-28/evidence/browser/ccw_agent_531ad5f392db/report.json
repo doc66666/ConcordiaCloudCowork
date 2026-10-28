@@ -1,0 +1,14 @@
+{
+  "id": "531ad5f392db",
+  "scope": "Real browser → DeepSeek → readonly tools → real Core/PostgreSQL/Redis. Two bounded model tasks; no load test.",
+  "cases": [
+    "real provider tool loop, current identity, real directory API, streaming output",
+    "cancel a real model stream, stop further text, keep partial answer",
+    "credentials stay out of model bodies/browser storage, readonly business traffic, key cleared on close"
+  ],
+  "streamMutations": 25,
+  "cancelUiMs": 48,
+  "modelRequests": 3,
+  "pageErrors": 0,
+  "passed": true
+}

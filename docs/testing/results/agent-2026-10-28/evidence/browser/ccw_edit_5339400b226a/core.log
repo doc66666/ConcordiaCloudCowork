@@ -1,0 +1,43 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-10-28T13:17:05.414+08:00  INFO 588 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Starting CoreServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 588 (D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-10-28T13:17:05.418+08:00  INFO 588 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : The following 1 profile is active: "local"
+2026-10-28T13:17:06.416+08:00  INFO 588 --- [core-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=84677f12-9079-324f-bf28-8ab1a73ca147
+2026-10-28T13:17:06.944+08:00  INFO 588 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18086 (http)
+2026-10-28T13:17:06.957+08:00  INFO 588 --- [core-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-10-28T13:17:06.957+08:00  INFO 588 --- [core-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-10-28T13:17:06.991+08:00  INFO 588 --- [core-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1528 ms
+2026-10-28T13:17:07.410+08:00  INFO 588 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-10-28T13:17:07.552+08:00  INFO 588 --- [core-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@59b853aa
+2026-10-28T13:17:07.553+08:00  INFO 588 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-10-28T13:17:07.577+08:00  INFO 588 --- [core-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15432/ccw_edit_5339400b226a (PostgreSQL 18.6)
+2026-10-28T13:17:07.614+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.database.base.Schema   : Creating schema "core" ...
+2026-10-28T13:17:07.619+08:00  INFO 588 --- [core-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "core"."flyway_schema_history" ...
+2026-10-28T13:17:07.691+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "core": null
+2026-10-28T13:17:07.703+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "001 - create identity tables"
+2026-10-28T13:17:07.746+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "002 - create workspace tables"
+2026-10-28T13:17:07.768+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "003 - create workspace invitations"
+2026-10-28T13:17:07.787+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "004 - create document nodes"
+2026-10-28T13:17:07.818+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "005 - create permission event outbox"
+2026-10-28T13:17:07.835+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "006 - document deletion outbox"
+2026-10-28T13:17:07.849+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "007 - chat delivery and declined invitation"
+2026-10-28T13:17:07.866+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "008 - ordinary files"
+2026-10-28T13:17:07.883+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "009 - file edit leases"
+2026-10-28T13:17:07.900+08:00  INFO 588 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 9 migrations to schema "core", now at version v009 (execution time 00:00.079s)
+2026-10-28T13:17:08.533+08:00  INFO 588 --- [core-service] [           main] org.redisson.Version                     : Redisson 4.7.0
+2026-10-28T13:17:08.792+08:00  INFO 588 --- [core-service] [isson-netty-4-4] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16384
+2026-10-28T13:17:08.792+08:00  INFO 588 --- [core-service] [isson-netty-4-5] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16384
+2026-10-28T13:17:09.852+08:00  INFO 588 --- [core-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-10-28T13:17:09.902+08:00  INFO 588 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18086 (http) with context path '/'
+2026-10-28T13:17:09.918+08:00  INFO 588 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Started CoreServiceApplication in 4.939 seconds (process running for 5.412)
+2026-10-28T13:17:10.081+08:00  INFO 588 --- [core-service] [.1-18086-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-28T13:17:10.081+08:00  INFO 588 --- [core-service] [.1-18086-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-28T13:17:10.082+08:00  INFO 588 --- [core-service] [.1-18086-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms

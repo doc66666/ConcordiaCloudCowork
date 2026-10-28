@@ -1,0 +1,14 @@
+{
+  "id": "013562f2a4aa",
+  "cases": [
+    "real API: authorization, mandatory capability, wrong user/file, active editor versus agent",
+    "real PG arbitration: two agent contenders, same-client retry, subtree mutation protection",
+    "expiry fences old writers; renew cannot resurrect; rowVersion protects inactive human drafts",
+    "lease expires after precheck while publication waits for PG: final commit still refuses it"
+  ],
+  "scope": "Bounded functional journey; real Core/PG/S3/browser/model, file editing and six business tools; no load test",
+  "passed": false,
+  "failureType": "TimeoutError",
+  "failureLocation": "at D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\agent-file-journey.mjs:134:144 | at async test (D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\agent-file-journey.mjs:43:56) | at async file:///D:/ConcordiaCloudCowork/frontend/web/scripts/agent-file-journey.mjs:125:3",
+  "uiStatus": null
+}

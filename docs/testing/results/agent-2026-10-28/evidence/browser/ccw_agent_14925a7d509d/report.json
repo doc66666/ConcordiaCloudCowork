@@ -1,0 +1,8 @@
+{
+  "id": "14925a7d509d",
+  "scope": "Real browser → DeepSeek → readonly tools → real Core/PostgreSQL/Redis. Two bounded model tasks; no load test.",
+  "cases": [],
+  "passed": false,
+  "failureType": "TimeoutError",
+  "failureLocation": "at D:\\ConcordiaCloudCowork\\frontend\\web\\scripts\\agent-client-smoke.mjs:92:41"
+}

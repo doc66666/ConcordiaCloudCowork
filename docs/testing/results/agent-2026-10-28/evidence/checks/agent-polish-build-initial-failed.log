@@ -1,0 +1,6 @@
+
+> concordia-web@0.1.0 build
+> tsc --noEmit && vite build
+
+src/agent/fileTools.test.ts(187,53): error TS2550: Property 'findLast' does not exist on type 'AgentEvent[]'. Do you need to change your target library? Try changing the 'lib' compiler option to 'es2023' or later.
+src/agent/fileTools.test.ts(187,62): error TS7006: Parameter 'e' implicitly has an 'any' type.

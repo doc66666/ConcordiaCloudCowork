@@ -1,0 +1,16 @@
+{
+  "id": "a9a3a0784764",
+  "cases": [
+    "real API: authorization, mandatory capability, wrong user/file, active editor versus agent",
+    "real PG arbitration: two agent contenders, same-client retry, subtree mutation protection",
+    "expiry fences old writers; renew cannot resurrect; rowVersion protects inactive human drafts",
+    "lease expires after precheck while publication waits for PG: final commit still refuses it",
+    "browser tab alone holds no lease; caret focus blocks agent and renews until blur",
+    "real model: lock → download → local replacement → existing upload → refreshed editor",
+    "deterministic browser tools: cancel after local change keeps draft, releases lock and never uploads",
+    "browser expiry/renewal failure preserves local draft and refuses publication",
+    "delete succeeds after release and cleans lease rows"
+  ],
+  "scope": "Two-user functional journey; real Core/PG/S3/browser, one real model edit plus local deterministic cancellation; no load test",
+  "passed": true
+}
