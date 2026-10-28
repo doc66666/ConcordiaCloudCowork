@@ -2,6 +2,8 @@
 
 日期：2026-10-28。开发分支 `agent`，测试证据单独保存在 `backend/testing-agent-20261028`。继承原开发历史，不覆盖旧测试分支，不压测。
 
+固定归档入口：[测试记录与截图](https://github.com/doc66666/ConcordiaCloudCowork/blob/28b29a2675a7da3ecc7f69ae10b677eb6974fd2d/docs/testing/results/agent-2026-10-28/README.md)。60 份 evidence 文件均按提交后的 Git blob 核对 SHA-256，一致；其中 19 张截图，包含阶段失败记录。
+
 代码提交：`eaef895`（文件租约与后端保护）、`71ac917`（客户端 Agent、业务工具、Office 与完整文件改写、焦点许可和测试脚本）。验证执行于这些提交打包前的工作区；文档和归档提交不是新一轮测试。
 
 ## 最终结果

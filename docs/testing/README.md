@@ -1,5 +1,7 @@
 # 测试记录与开发入口
 
+2026-10-28：Agent 功能开发在 `agent` 分支，基于原 `backend/development` 历史；原开发分支未改写。[客户端 Agent 验收](agent.md)已完成，原始记录和截图在独立分支 `backend/testing-agent-20261028`，固定证据提交 `28b29a2675a7da3ecc7f69ae10b677eb6974fd2d`。以下早期“日常开发分支”说明保留其时间语境。
+
 2026-10-27：[轻量文件编辑功能验收](file-editing.md)，覆盖五种格式编辑保存、权限、版本冲突和 Office 副本保护。原始报告、日志与截图单独归档到 `backend/testing-file-editing-20261027`，包括失败记录；此次归档不重新测试或压测。
 
 > 整理日期：2026-10-22。当前固定范围的云端对照验收已完成；本文是索引，不是新一轮压测任务。
@@ -27,6 +29,7 @@
 
 | 记录 | 远端分支 / 报告提交 | 结论与用途 |
 | --- | --- | --- |
+| [客户端 Agent 与文件编辑](https://github.com/doc66666/ConcordiaCloudCowork/blob/28b29a2675a7da3ecc7f69ae10b677eb6974fd2d/docs/testing/results/agent-2026-10-28/README.md) | `backend/testing-agent-20261028` / `28b29a2` | 前端 179 项、Core 27 项、构建及最终 16 组真实功能通过；12 次阶段运行含失败、19 张截图，共 60 份证据逐 Git blob 校验 SHA-256。代码打包 `71ac917`；无压测，阶段旧记录不作为最终代码复测。 |
 | [文件编辑与版本化保存](https://github.com/doc66666/ConcordiaCloudCowork/blob/67348c46ad0242c2c68abfa752bea296f7dcc172/docs/testing/results/file-editing-2026-10-27/README.md) | `backend/testing-file-editing-20261027` / `67348c4` | 前端 92 项、Core 11 项、构建及真实功能最终 8 组场景通过；6 次运行含失败记录、26 张截图，共 51 份证据逐 Git blob 校验 SHA-256。代码打包 `2e2d268`，原验证执行于提交前工作区，归档不是新 SHA 复测，无压测。 |
 | [前端视觉美化](https://github.com/doc66666/ConcordiaCloudCowork/blob/fb7f322835a4039f066fc6d6b626e3f76bae3086/docs/testing/results/web-visual-2026-10-25/README.md) | `backend/testing-web-visual-20261025` / `fb7f322` | 前端 83 项通过、构建通过；保留桌面/手机检查摘要与 5 张截图，7 份证据逐 Git blob 校验 SHA-256。原验证执行于未提交工作区，打包代码为 `585e67b`；归档不等于新 SHA 复测，无压测。 |
 | [编辑工作台与用户体验](https://github.com/doc66666/ConcordiaCloudCowork/blob/21bade36d5593702057bdc2bb7ef4f21c397cdd7/docs/testing/results/web-experience-2026-10-25/README.md) | `backend/testing-web-experience-20261025` / `21bade3` | 第一轮前端 76 项、最终 83 项通过；Java 定向 3 项、Rust 单元 3 项及真实资料接口 8 项通过，Rust PG 契约 1 项跳过。保留双端编辑、光标、邀请、预览、草稿/导航和手机布局验收，12 份证据逐 Git blob 校验 SHA-256。两轮执行于提交前工作区，归档不等于新 SHA 复测；无压测。 |
