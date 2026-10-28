@@ -5,11 +5,11 @@ import { TableKit } from "@tiptap/extension-table";
 
 export default function RichEditor({ html, disabled, onChange }: { html: string; disabled: boolean; onChange: (json: JSONContent, edited: boolean) => void }) {
   const editor = useEditor({ extensions: [StarterKit.configure({ link: false, horizontalRule: false, codeBlock: false }), TableKit.configure({ table: { resizable: false } })], content: html, editable: !disabled,
-    editorProps: { attributes: { "aria-label": "文档正文", class: "rich-document" } }, onUpdate: ({ editor }) => onChange(editor.getJSON(), true), onCreate: ({ editor }) => onChange(editor.getJSON(), false) });
+    editorProps: { attributes: { "aria-label": "文档正文", class: "rich-document", tabindex: "0" } }, onUpdate: ({ editor }) => onChange(editor.getJSON(), true), onCreate: ({ editor }) => onChange(editor.getJSON(), false) });
   // Changing permission/save state is not a content edit; do not emit onUpdate.
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);
   if (!editor) return null;
-  return <div className="rich-editor"><div className="edit-tools">
+  return <div className="rich-editor"><div className="edit-tools" onMouseDown={event => { if (event.target instanceof HTMLButtonElement && !event.target.disabled) event.preventDefault(); }}>
     <button disabled={disabled} onClick={() => editor.chain().focus().toggleBold().run()}>粗体</button>
     <button disabled={disabled} onClick={() => editor.chain().focus().toggleItalic().run()}>斜体</button>
     <button disabled={disabled} onClick={() => editor.chain().focus().toggleUnderline().run()}>下划线</button>

@@ -1,5 +1,9 @@
 # Concordia 协作工作台
 
+Agent 业务工具已补齐创建空间、文件夹、普通文档、邀请成员、同空间移动与重命名，复用现有接口、权限、版本和文件锁。使用示例与限制见[业务工具说明](../../docs/agent-business-tools.md)。
+
+2026-10-28：`agent` 分支新增客户端 LangChain.js 空间助手，入口在顶部“空间助手”。支持模型调用、身份/目录工具、流式输出与取消，以及普通 MD/TXT/CSV 文件的独占许可、客户端下载修改和上传保存。文件编辑区聚焦时申请 HUMAN 许可，打开标签页不申请；保存请求必须带租约 token 与 rowVersion。当前 Agent 可直接在客户端改写完整文本、DOCX基础正文、XLSX单元格，再上传原文件；不走网页模拟操作。DOCX复杂排版不保留，XLSX公式不重算，Yjs不走附件覆盖接口。配置、源码和边界见 [Agent 文件编辑说明](../../docs/agent-file-editing.md)。
+
 > 当前状态（2026-10-25）：右侧 CodeMirror 编辑区、多文件标签、协作光标、实名聊天与独立邀请入口、文件预览。正文仍是已有 Y.Text 协议。聊天配置见 [Chat README](../../backend/services/chat-service/README.md)，文件配置见 [FILES.md](../../backend/services/core-service/FILES.md)，跨服务验收见[两人用户旅程](../../docs/testing/two-user-journey.md)。
 
 React + TypeScript + Vite；当前连接真实 Java API，不使用假空间或假文件数据。

@@ -75,6 +75,32 @@ export default function FileBrowser({
     [active, setActive] = useState<number | null>(null);
   const dirty = useRef(new Set<number>());
   const editedCopies = useRef(new Set<number>());
+  useEffect(() => {
+    const saved = (event: Event) => {
+      const node = (event as CustomEvent<DocumentNode>).detail;
+      if (node.workspaceId !== workspace.id) return;
+      setTabs(old => old.map(tab => tab.id === node.id ? node : tab));
+      setRevision(value => value + 1);
+      setNotice(`助手已保存 ${node.name}；未保存的人工草稿会保留。`);
+    };
+    window.addEventListener("concordia:file-saved", saved);
+    const changed = (event: Event) => {
+      const { workspaceId, node } = (event as CustomEvent<{ workspaceId: number; node?: DocumentNode }>).detail;
+      if (workspaceId !== workspace.id) return;
+      if (node) {
+        setTabs(old => old.map(tab => tab.id === node.id ? node : tab));
+        // An ancestor may have moved; reset navigation rather than keep stale breadcrumbs.
+        if (node.type === "FOLDER") setCrumbs([]);
+      }
+      setRevision(value => value + 1);
+      setNotice("助手已更新空间内容；未保存的人工草稿会保留。");
+    };
+    window.addEventListener("concordia:business-changed", changed);
+    return () => {
+      window.removeEventListener("concordia:file-saved", saved);
+      window.removeEventListener("concordia:business-changed", changed);
+    };
+  }, [workspace.id]);
   const [dirtyVersion, setDirtyVersion] = useState(0);
   const dirtyCallback = useRef(onDirtyChange);
   dirtyCallback.current = onDirtyChange;
@@ -310,7 +336,7 @@ export default function FileBrowser({
                 />
               ) : isEditableFile(node.name) ? (
                 <Suspense fallback={<p role="status">正在加载编辑器…</p>}>
-                  <FileEditor workspaceId={workspace.id} node={node} canEdit={canEdit(workspace.currentUserRole)} preserveOriginal={!editedCopies.current.has(node.id)}
+                  <FileEditor workspaceId={workspace.id} node={node} active={active === node.id && visible} canEdit={canEdit(workspace.currentUserRole)} preserveOriginal={!editedCopies.current.has(node.id)}
                     onDirty={value => markDirty(node.id, value)}
                     onSaved={saved => {
                       if (saved.id !== node.id) editedCopies.current.add(saved.id);

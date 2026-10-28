@@ -15,6 +15,8 @@ const messages: Record<string, string> = {
   FILE_TOO_LARGE: "单个文件不能超过 10 MiB。",
   FILE_STORAGE_UNAVAILABLE: "文件存储暂时不可用，请稍后再试。",
   INVALID_FILE_UPLOAD: "请选择一个需要上传的文件。",
+  FILE_EDIT_BUSY: "文件正被人工编辑或助手独占。请对方将光标移出编辑区，或等待助手结束后重试。",
+  FILE_EDIT_LEASE_LOST: "编辑许可已失效，未覆盖服务器文件。请保留草稿，重新获取许可后再保存。",
   INVALID_REFRESH_TOKEN: "登录已过期，请重新登录。",
   REFRESH_TOKEN_REUSED: "会话已失效，请重新登录。",
   UNAUTHORIZED: "登录已过期，请重新登录。",

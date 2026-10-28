@@ -132,7 +132,7 @@ const CodeEditor = forwardRef<
           mode.current.of([EditorState.readOnly.of(latest.current.readOnly), EditorView.editable.of(!latest.current.readOnly)]),
           lang.current.of(language(latest.current.name ?? "")),
           cursorField,
-          EditorView.contentAttributes.of({ "aria-label": "协作正文" }),
+          EditorView.contentAttributes.of({ "aria-label": "协作正文", tabindex: "0" }),
           EditorView.theme({
             "&": { height: "100%", fontSize: "14px" },
             ".cm-scroller": {

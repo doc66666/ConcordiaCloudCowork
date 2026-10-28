@@ -1,0 +1,29 @@
+.agent-panel{position:fixed;z-index:70;right:18px;top:88px;bottom:18px;width:min(440px,calc(100vw - 36px));display:flex;flex-direction:column;background:#fff;border:1px solid #dbe5d9;border-radius:16px;box-shadow:0 16px 60px #1b39252b;overflow:hidden;color:#263d30}
+.agent-heading{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid #e5ebe1;background:#f5f8f0;flex-shrink:0}
+.agent-heading .eyebrow{font-size:10px;letter-spacing:.1em;color:#789164}
+.agent-heading h2{margin:5px 0 0;font-size:20px}
+.agent-scroll{min-height:0;overflow:auto;padding:16px 20px 24px}
+.agent-context{font-size:13px;line-height:1.8;margin:0 0 10px;overflow-wrap:anywhere}
+.agent-note{font-size:12px;line-height:1.7;background:#f1f5e9;padding:10px 12px;border-radius:8px;margin:0 0 16px}
+.agent-settings{padding:12px;border:1px solid #e1e7db;border-radius:10px}
+.agent-panel summary{font-size:13px;font-weight:600;cursor:pointer}
+.agent-settings label{display:block;font-size:12px;margin-top:12px}
+.agent-settings input{display:block;width:100%;font-size:13px;padding:8px 10px;margin-top:5px;min-height:36px}
+.agent-settings small,.agent-footer-note{display:block;color:#758170;font-size:11px;line-height:1.7;margin-top:10px}
+.agent-form{margin-top:18px}
+.agent-form label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+.agent-form textarea{font-size:13px;width:100%;resize:vertical;min-height:78px;max-height:220px;padding:10px;line-height:1.6}
+.agent-actions{display:flex;gap:8px;margin-top:9px}
+.agent-actions button{font-size:13px;padding:8px 14px;min-height:36px}
+.agent-status{font-size:12px;color:#577245;margin:13px 0}
+.agent-tools{background:#f7f9f4;border-radius:9px;padding:10px 12px}
+.agent-tools ol{padding-left:20px;margin:10px 0 0;font-size:12px;line-height:1.6}
+.agent-tools li{margin:6px 0;overflow-wrap:anywhere}
+.agent-tools small{display:block;color:#788572;font-size:11px}
+.agent-answer h3{font-size:13px;margin:18px 0 10px}
+.agent-answer pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:13px;line-height:1.8;margin:0;background:transparent;max-width:100%}
+.agent-answer>.muted{font-size:13px}
+.agent-draft{margin:12px 0;padding:12px;background:#f3f7ec;border:1px solid #dce6d4;border-radius:10px;font-size:12px;overflow-wrap:anywhere}
+.agent-draft p,.agent-draft small{line-height:1.7}.agent-draft small{display:block;margin-top:8px;color:#6a7862}.agent-draft button{font-size:12px;padding:7px 10px}
+.topbar .agent-toggle{font-size:12px;padding:7px 12px;white-space:nowrap;flex-shrink:0}
+@media(max-width:760px){.agent-panel{inset:70px 8px 8px;width:auto;border-radius:12px}.agent-scroll{padding:14px}.agent-heading{padding:14px}.topbar .agent-toggle{font-size:11px;padding:6px 9px}}

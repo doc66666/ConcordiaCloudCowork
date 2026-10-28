@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api, ApiError, errorText, json } from "./api";
 import type { Session, Workspace } from "./types";
 import { Alert, Icon, Logo, Modal, WorkspaceArtwork } from "./components";
@@ -6,6 +6,7 @@ import FileBrowser from "./FileBrowser";
 import ChatPanel from "./ChatPanel";
 import MemberPanel from "./MemberPanel";
 import { ChatDrafts } from "./chatDrafts";
+const AgentPanel = lazy(() => import("./agent/AgentPanel"));
 
 const roleLabels = {
   OWNER: "所有者",
@@ -200,6 +201,7 @@ function Login({ initialError }: { initialError: string }) {
 }
 
 function WorkspaceApp({ session }: { session: Session }) {
+  const [agentOpen, setAgentOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [spaces, setSpaces] = useState<Workspace[]>([]);
@@ -207,11 +209,21 @@ function WorkspaceApp({ session }: { session: Session }) {
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(false);
   const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const changed = () => setRevision(value => value + 1);
+    window.addEventListener("concordia:business-changed", changed);
+    return () => window.removeEventListener("concordia:business-changed", changed);
+  }, []);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const openRequest = useRef(0);
   const unsaved = useRef(false);
+  const agentPending = useRef(false);
+  const closeAgent = () => {
+    if (agentPending.current && !window.confirm("助手仍在运行或有未确认保存的草稿。关闭将停止任务并清除草稿；建议先停止并下载。仍要关闭？")) return;
+    setAgentOpen(false);
+  };
   const [drafts] = useState(() => new ChatDrafts());
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 760);
   const [mobile, setMobile] = useState(() => window.innerWidth <= 760);
@@ -220,9 +232,9 @@ function WorkspaceApp({ session }: { session: Session }) {
   const [opening, setOpening] = useState<number | null>(null);
   const [online, setOnline] = useState(navigator.onLine);
   const leaveSpace = () =>
-    !unsaved.current ||
+    (!unsaved.current && !agentPending.current) ||
     window.confirm(
-      "文档仍有未同步的修改。离开空间会关闭编辑器，建议先等待同步或导出草稿。仍然离开？",
+      "文档或助手仍有未完成的任务/修改。离开空间会关闭编辑器和当前助手任务，建议先保存或下载草稿。仍然离开？",
     );
   const beginCreate = () => {
     if (leaveSpace()) setCreating(true);
@@ -249,7 +261,7 @@ function WorkspaceApp({ session }: { session: Session }) {
   }, [mobile, sidebarOpen]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (drafts.hasDrafts()) {
+      if (drafts.hasDrafts() || agentPending.current) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -498,6 +510,7 @@ function WorkspaceApp({ session }: { session: Session }) {
                 ? "协作工作台"
                 : "网络离线 · 请保留草稿"}
           </span>
+          <button className="secondary agent-toggle" aria-expanded={agentOpen} aria-controls="agent-panel" onClick={() => agentOpen ? closeAgent() : setAgentOpen(true)}>空间助手</button>
         </header>
         <div className="global-error">
           <Alert message={error} />
@@ -637,6 +650,9 @@ function WorkspaceApp({ session }: { session: Session }) {
           </main>
         )}
       </div>
+      {agentOpen && <Suspense fallback={<p role="status">正在加载空间助手…</p>}>
+        <AgentPanel key={`${session.id}:${selected?.id ?? "none"}`} session={session} workspace={selected} close={closeAgent} onPendingChange={value => { agentPending.current = value; }} />
+      </Suspense>}
       {creating && (
         <CreateWorkspace
           close={() => setCreating(false)}
