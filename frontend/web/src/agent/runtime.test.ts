@@ -164,7 +164,7 @@ describe("agent cancellation boundary", () => {
   });
 });
 
-describe("real LangChain loop with a local fake SSE provider", () => {
+describe("explicit LangGraph with a local fake SSE provider", () => {
   const config = { baseUrl: "https://provider.example/v1", model: "test-model", apiKey: "unit-test-placeholder" };
   function sse(deltas: Record<string, unknown>[]) {
     const id = crypto.randomUUID(); // Each completion must have a distinct message identity in LangGraph.
@@ -172,6 +172,120 @@ describe("real LangChain loop with a local fake SSE provider", () => {
       created: 0, model: "test-model", choices: [{ index: 0, delta, finish_reason: null }] })}\n\n`).join("");
     return new Response(`${events}data: [DONE]\n\n`, { headers: { "Content-Type": "text/event-stream" } });
   }
+
+  function calls(items: { name: string; args: object; id?: string }[]) {
+    return sse([{ role: "assistant", tool_calls: items.map((item, index) => ({ index,
+      id: item.id ?? `call_${index}`, type: "function",
+      function: { name: item.name, arguments: JSON.stringify(item.args) },
+    })) }]);
+  }
+
+  it("routes a direct streamed answer to finish without executing tools", async () => {
+    const { controller, client, request, emit } = setup();
+    const network = vi.fn<typeof fetch>().mockResolvedValueOnce(sse([{ role: "assistant", content: "你好" }, { content: "。" }]));
+    vi.stubGlobal("fetch", network);
+    expect(await runAgent({ config, prompt: "你好", context, signal: controller.signal, onEvent: emit, client }))
+      .toEqual({ status: "completed", text: "你好。" });
+    expect(network).toHaveBeenCalledTimes(1);
+    expect(request).not.toHaveBeenCalled();
+    expect(emit.mock.calls.map(([event]) => event)).toEqual([{ type: "text", text: "你好" }, { type: "text", text: "。" }]);
+  });
+
+  it.each([
+    ["delete_workspace", {}, "UNKNOWN_TOOL"],
+    ["list_nodes", { parentId: null, afterId: 0, userId: 999 }, "INVALID_TOOL_ARGUMENTS"],
+  ])("returns a safe error for %s and allows the model to correct its next call", async (name, args, errorCode) => {
+    const { controller, client, request, emit } = setup();
+    const network = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(calls([{ name, args }]))
+      .mockResolvedValueOnce(calls([{ name: "list_nodes", args: { parentId: null, afterId: 0 }, id: "corrected" }]))
+      .mockResolvedValueOnce(sse([{ role: "assistant", content: "目录为空。" }]));
+    vi.stubGlobal("fetch", network);
+    const result = await runAgent({ config, prompt: "查看目录", context, signal: controller.signal, onEvent: emit, client });
+    expect(result.text).toBe("目录为空。");
+    expect(request).toHaveBeenCalledTimes(1);
+    const secondBody = JSON.parse(String(network.mock.calls[1][1]?.body));
+    expect(secondBody.messages).toContainEqual(expect.objectContaining({ role: "tool", tool_call_id: "call_0",
+      content: expect.stringContaining(errorCode) }));
+    expect(secondBody.parallel_tool_calls).toBe(false);
+  });
+
+  it("rejects a batch over the shared tool budget before its first mutation", async () => {
+    const { controller, client, request, emit } = setup();
+    const network = vi.fn<typeof fetch>().mockResolvedValueOnce(calls([
+      { name: "create_workspace", args: { name: "Must not exist", description: null } },
+      ...Array.from({ length: 16 }, () => ({ name: "current_user", args: {} })),
+    ]));
+    vi.stubGlobal("fetch", network);
+    await expect(runAgent({ config, prompt: "创建空间", context, signal: controller.signal, onEvent: emit, client }))
+      .rejects.toThrow("工具调用上限");
+    expect(request).not.toHaveBeenCalled();
+    expect(emit.mock.calls.some(([e]) => e.type === "tool")).toBe(false);
+    expect(network).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts unknown tool calls toward the limit instead of looping forever", async () => {
+    const { controller, client, request, emit } = setup();
+    let attempt = 0;
+    const network = vi.fn<typeof fetch>().mockImplementation(async () =>
+      calls([{ name: "unknown", args: {}, id: `unknown_${++attempt}` }]));
+    vi.stubGlobal("fetch", network);
+    await expect(runAgent({ config, prompt: "查看目录", context, signal: controller.signal, onEvent: emit, client }))
+      .rejects.toThrow("工具调用上限");
+    expect(network).toHaveBeenCalledTimes(17);
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("allows a final model answer after exactly sixteen tool calls", async () => {
+    const { controller, client, request, emit } = setup();
+    let attempt = 0;
+    const network = vi.fn<typeof fetch>().mockImplementation(async () => ++attempt <= 16
+      ? calls([{ name: "list_nodes", args: { parentId: null, afterId: 0 }, id: `page_${attempt}` }])
+      : sse([{ role: "assistant", content: "查询完成。" }]));
+    vi.stubGlobal("fetch", network);
+    expect(await runAgent({ config, prompt: "查看目录", context, signal: controller.signal, onEvent: emit, client }))
+      .toEqual({ status: "completed", text: "查询完成。" });
+    expect(request).toHaveBeenCalledTimes(16);
+    expect(network).toHaveBeenCalledTimes(17);
+  });
+
+  it("rejects duplicate call IDs before the first business write", async () => {
+    const { controller, client, request, emit } = setup();
+    const network = vi.fn<typeof fetch>().mockResolvedValueOnce(calls([
+      { name: "create_workspace", args: { name: "Must not exist", description: null }, id: "same" },
+      { name: "current_user", args: {}, id: "same" },
+    ]));
+    vi.stubGlobal("fetch", network);
+    await expect(runAgent({ config, prompt: "创建空间", context, signal: controller.signal, onEvent: emit, client }))
+      .rejects.toThrow("编号缺失或重复");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("does not treat malformed JSON tool arguments as a completed answer or execute its valid sibling", async () => {
+    const { controller, client, request, emit } = setup();
+    const network = vi.fn<typeof fetch>().mockResolvedValueOnce(sse([{ role: "assistant", tool_calls: [
+      { index: 0, id: "create", type: "function", function: { name: "create_workspace", arguments: JSON.stringify({ name: "Must not exist", description: null }) } },
+      { index: 1, id: "bad", type: "function", function: { name: "list_nodes", arguments: "{invalid" } },
+    ] }]));
+    vi.stubGlobal("fetch", network);
+    await expect(runAgent({ config, prompt: "创建空间", context, signal: controller.signal, onEvent: emit, client }))
+      .rejects.toThrow("不是有效 JSON");
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it("stops between graph tool steps when the signed-in identity changes", async () => {
+    const { controller, client, currentUserId, request, emit } = setup();
+    request.mockImplementation(async () => { currentUserId.mockReturnValue("99"); return []; });
+    const network = vi.fn<typeof fetch>().mockResolvedValueOnce(calls([
+      { name: "list_nodes", args: { parentId: null, afterId: 0 } },
+      { name: "create_workspace", args: { name: "Must not exist", description: null } },
+    ]));
+    vi.stubGlobal("fetch", network);
+    await expect(runAgent({ config, prompt: "查看目录后创建空间", context, signal: controller.signal, onEvent: emit, client }))
+      .rejects.toThrow("登录身份已改变");
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(network).toHaveBeenCalledTimes(1);
+  });
 
   it("executes a tool and sends its result back to the model without mixing tool JSON into the reply", async () => {
     const { controller, client, request, emit } = setup();
@@ -258,7 +372,7 @@ describe("real LangChain loop with a local fake SSE provider", () => {
     expect(String(network.mock.calls[1][1]?.body)).toContain("TOOL_BUSY");
   });
 
-  it("runs the model-driven file edit loop and releases its lock without exposing the lease to the model", async () => {
+  it.each(["replace_file_text", "write_file"])("runs the model-driven %s edit and releases its lock without exposing it to the model", async editTool => {
     const { controller, client, request, emit } = setup();
     const node = { id: 45, name: "notes.md", type: "FILE", rowVersion: 2 };
     const privateToken = "11111111-2222-4333-8444-555555555555";
@@ -273,7 +387,7 @@ describe("real LangChain loop with a local fake SSE provider", () => {
       function: { name, arguments: JSON.stringify(args) } }] }]);
     const network = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(call("open_file_for_edit", { nodeId: 45 }))
-      .mockResolvedValueOnce(call("replace_file_text", { oldText: "Before", newText: "After" }))
+      .mockResolvedValueOnce(call(editTool, editTool === "write_file" ? { content: "# After\n" } : { oldText: "Before", newText: "After" }))
       .mockResolvedValueOnce(call("save_file", {}))
       .mockResolvedValueOnce(sse([{ role: "assistant", content: "已保存。" }]));
     vi.stubGlobal("fetch", network);

@@ -1,4 +1,4 @@
-import { tool } from "langchain";
+import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { ApiError } from "../api";
 import type { DocumentNode } from "../types";
