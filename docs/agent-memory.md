@@ -138,6 +138,12 @@ await record(messages); // 完整模型响应、每个工具结果持久化
 
 ## 验证与复跑
 
+2026-11-17 后续真实验收：完整浏览器页面注册、登录和创建空间，连接真实 Core/PostgreSQL/Redis 与配置中的 `deepseek-flash`，没有注入假身份或替换模型响应。6 组检查通过，5 次用户任务共 8 次真实模型请求（含一次上下文整理）。模型自主读取并选择相关用户原文、排除无关午餐记录，刷新后不重复读取来源也能继续回答，真实压缩后保留原文及来源。没有发现需要修改业务代码的问题。
+
+低开销复跑：在已安装 Playwright/Chromium、已有 Core JAR 和 WSL PostgreSQL 的环境中，沿用忽略文件 `.secrets/agent-test.json` 的 `{baseUrl,model,apiKey}`，配置 `PLAYWRIGHT_MODULE` 和可选的 `AGENT_CHROMIUM` 后执行 `npm run test:agent-memory-real`。脚本使用独立端口 18089/15180/16387、独立测试数据库、96 MiB Redis 容器与最大 320 MiB Java 堆；模型请求最多放行 14 次，只发送合成测试材料。测试结束清理专用资源，保留共享服务。没有运行压测。
+
+真实模型验收记录和 6 张原始截图单独保存在 [backend/testing-agent-memory-real-20261117](https://github.com/doc66666/ConcordiaCloudCowork/tree/backend/testing-agent-memory-real-20261117/docs/testing/results/agent-memory-real-2026-11-17)。本次没有拿到完整 usage 数据，记录实际请求次数，不估算账单金额。下面是此前可控模拟模型的回归结果，两个验证范围分别保留。
+
 2026-11-17：Agent 8 个测试文件 **102 项通过**，TypeScript 与 Vite 生产构建通过。已有大依赖分块提示仍存在。没有压测，没有调用真实模型供应商，没有改后端业务。
 
 ```powershell

@@ -1,5 +1,7 @@
 # 客户端 Agent 功能验收与复跑
 
+2026-11-17 真实跨会话验收：完整应用 UI 注册、登录、创建空间 → 真实 Core/PostgreSQL/Redis → 真实 `deepseek-flash` → 两项历史工具与 IndexedDB。6 组检查全部通过；5 次用户任务共 8 次模型请求，包含一次真实压缩。相关原文准确引用、无关消息未选入，刷新后继续回答不重读来源，压缩后仍保留原文与来源。未改业务代码，未压测，专用资源已清理。复跑：`npm run test:agent-memory-real`；[真实验收记录与截图](https://github.com/doc66666/ConcordiaCloudCowork/tree/backend/testing-agent-memory-real-20261117/docs/testing/results/agent-memory-real-2026-11-17)。以下早期模拟测试及其分支保持原样。
+
 2026-11-17 记忆增量：多会话、IndexedDB、两项历史工具、原文引用及压缩去留已接通。8 个 Agent 测试文件 102 项通过，真实浏览器 5 个功能场景通过，TypeScript/生产构建通过。模型使用确定性 SSE fixture，无真实供应商调用、无压测；复跑脚本与范围见[记忆实现与验收](../agent-memory.md)。报告、构建日志与截图单独归档在 [backend/testing-agent-memory-20261117](https://github.com/doc66666/ConcordiaCloudCowork/blob/fb7dc2420df9442ee4f5a66eda8f586ae387250c/docs/testing/results/agent-memory-2026-11-17/README.md)，保留旧测试分支。
 
 2026-11-17 增量验证：显式 LangGraph 状态图迁移完成，5 个 Agent 测试文件 83 项通过，TypeScript 与生产构建通过。使用模拟 SSE 模型和业务接口替身，未重跑真实供应商/完整后端旅程，不压测；细节与定向复跑见[状态图说明](../agent-state-graph.md)。下文归档属于 2026-10-28 版本。

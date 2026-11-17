@@ -14,7 +14,8 @@
     "test:api": "node scripts/api-smoke.mjs",
     "test:agent": "node scripts/agent-client-smoke.mjs",
     "test:agent-files": "node scripts/agent-file-journey.mjs",
-    "test:agent-memory": "node scripts/agent-memory-browser.mjs"
+    "test:agent-memory": "node scripts/agent-memory-browser.mjs",
+    "test:agent-memory-real": "node scripts/agent-memory-real.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "6.11.1",
