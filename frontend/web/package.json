@@ -15,6 +15,7 @@
     "test:agent": "node scripts/agent-client-smoke.mjs",
     "test:agent-files": "node scripts/agent-file-journey.mjs",
     "test:agent-memory": "node scripts/agent-memory-browser.mjs",
+    "test:agent-ui": "node scripts/agent-ui-browser.mjs",
     "test:agent-memory-real": "node scripts/agent-memory-real.mjs"
   },
   "dependencies": {
