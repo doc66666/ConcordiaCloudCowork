@@ -1,0 +1,12 @@
+{
+  "archivedAt": "2026-11-17T05:14:45.350Z",
+  "branch": "backend/testing-agent-memory-20261117",
+  "previousDevelopmentHead": "510b8f022a59f22b5c1658b5a893d2a1ba076a5b",
+  "graphCommit": "85469099697e04893f5908299e784ad55703b2da",
+  "graphTree": "2caadec341f33e8fd1217ffeddfc3f0273071658",
+  "memoryCommit": "f6bd11954a2a1d3c5cea600f48670ef886aaa918",
+  "memoryTree": "08e241f392056e5d86366b5eed9a41db07508988",
+  "node": "v24.12.0",
+  "scope": "Functional tests, build verification and native browser evidence with deterministic OpenAI-compatible SSE fixtures. No real model-provider calls, backend journey or load testing.",
+  "browserEvidence": "Captured during implementation before commit packaging; existing report and screenshot copied without rerunning the browser."
+}

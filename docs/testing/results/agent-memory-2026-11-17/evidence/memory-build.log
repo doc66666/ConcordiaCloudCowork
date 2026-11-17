@@ -1,0 +1,48 @@
+Publication verification: 2026-11-17T05:13:28.714Z
+Command: npm run build
+Working directory: D:\ConcordiaCloudCowork\frontend\web
+
+
+> concordia-web@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.2 building client environment for production...
+transforming...
+✓ 1473 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.69 kB │ gzip:   0.40 kB
+dist/assets/spreadsheet.worker-CfBDtDTe.js    940.21 kB
+dist/assets/pdf.worker.min-CjEcRF4W.mjs     1,264.34 kB
+dist/assets/FileEditor-BycvOrQA.css             2.26 kB │ gzip:   0.87 kB
+dist/assets/AgentPanel-9UpkITXr.css             3.81 kB │ gzip:   1.17 kB
+dist/assets/index-DcPUkBA3.css                 46.88 kB │ gzip:  10.98 kB
+dist/assets/zod-DXOs3ZgB.js                     0.07 kB │ gzip:   0.08 kB
+dist/assets/rolldown-runtime-C0FnF6B9.js        1.29 kB │ gzip:   0.71 kB
+dist/assets/base64-js-cqevimvB.js               1.44 kB │ gzip:   0.78 kB
+dist/assets/RichEditor-8h2zBbhe.js              2.22 kB │ gzip:   0.89 kB
+dist/assets/officeFiles-CWCc95py.js             3.44 kB │ gzip:   1.99 kB
+dist/assets/formats-DEpgsdpn.js                 3.99 kB │ gzip:   1.92 kB
+dist/assets/jsx-runtime-D3F0h15I.js             8.24 kB │ gzip:   3.11 kB
+dist/assets/papaparse.min-BHAbDqYx.js          18.68 kB │ gzip:   6.78 kB
+dist/assets/purify.es-B7SQ8EAD.js              29.07 kB │ gzip:  11.45 kB
+dist/assets/dist-Bkl2C_Cb.js                   33.65 kB │ gzip:  11.04 kB
+dist/assets/dist-OnbYYWgp.js                   46.86 kB │ gzip:  14.96 kB
+dist/assets/dist-CSh0VFI5.js                   83.17 kB │ gzip:  29.84 kB
+dist/assets/FileEditor-CF1FNJFT.js            131.05 kB │ gzip:  41.23 kB
+dist/assets/lib-C4vChZAF.js                   306.76 kB │ gzip:  94.65 kB
+dist/assets/dist-9gx3_sXc.js                  326.30 kB │ gzip:  99.67 kB
+dist/assets/pdf-DX72Y3i4.js                   430.86 kB │ gzip: 129.35 kB
+dist/assets/dist-B2t4N8Cr.js                  462.48 kB │ gzip: 134.20 kB
+dist/assets/exceljs.min-C1j2HQXe.js           929.56 kB │ gzip: 256.44 kB
+dist/assets/index-CTWHuRC8.js               1,088.99 kB │ gzip: 371.04 kB
+dist/assets/AgentPanel-9NtvOBMB.js          1,832.20 kB │ gzip: 464.97 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 692ms
+
+Exit code: 0

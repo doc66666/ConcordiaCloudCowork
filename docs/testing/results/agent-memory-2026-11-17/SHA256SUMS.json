@@ -1,0 +1,72 @@
+{
+  "algorithm": "SHA-256",
+  "scope": "Staged Git blob bytes; excludes this manifest itself.",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 30,
+      "sha256": "acec6a532b4bcce3d7deba50ca3eb70936c1611dc8568dbf46112b47e1ab2176",
+      "gitBlob": "d9c61e709c575c9a0d2f12a081650871879cac58"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3337,
+      "sha256": "261a219ff98b18fd0051eaa1af062594e0727746ecf0722037a887fd0b0208b4",
+      "gitBlob": "2f195ff6cb4bcb22d9450bcaacd07b53d89c72c4"
+    },
+    {
+      "path": "evidence/graph-build.log",
+      "bytes": 2710,
+      "sha256": "d4e35e8fc9bd041c5e05ae63ee11adfda660dd1c10494b446a174869bfe688ce",
+      "gitBlob": "d2256972cf87d4fe009e748b69274ad424d347df"
+    },
+    {
+      "path": "evidence/graph-tests-initial-path-failed.log",
+      "bytes": 1061,
+      "sha256": "3a47172d858a5f009cb838a372b78d694415dc81ba9037ef4f14a86827d5d112",
+      "gitBlob": "b53e65c59732e0fcbf99d1ef0c4e740e214c5967"
+    },
+    {
+      "path": "evidence/graph-tests.log",
+      "bytes": 715,
+      "sha256": "b5060e898f5095d7c24dc07c4fba56a41aba3674d031f5445b3b94e12b951b76",
+      "gitBlob": "77be70dea3254bacac92b9442736f50a395f644d"
+    },
+    {
+      "path": "evidence/memory-build.log",
+      "bytes": 2667,
+      "sha256": "732ac426419f8382a784983c867dbe2b232d4ca9c368b676571ae0b81693e80c",
+      "gitBlob": "ae60c0e0581348a50287319e7bf62a3563d95db2"
+    },
+    {
+      "path": "evidence/memory-tests.log",
+      "bytes": 640,
+      "sha256": "38189dd226d6bb18594fe97e49386bb1ff996572e2f6cf4342679ee488bf9859",
+      "gitBlob": "95c8102ae89aca5a03096210772d27030856ac18"
+    },
+    {
+      "path": "evidence/report.json",
+      "bytes": 568,
+      "sha256": "5f6cee2e5dc5f6481bcf296c155f6dac05e5470cc2428a0bf6de4b42fb987d54",
+      "gitBlob": "f7898dcf0c7d9a60f6a1eb84456f75eefcc94d89"
+    },
+    {
+      "path": "evidence/session-reference.png",
+      "bytes": 66895,
+      "sha256": "6e8f92e771f6ace5d586824dc40b6d78341b07bc5f14f6a4dd36ddb40fad33ea",
+      "gitBlob": "e9c03efc0fd89d0b3d4ce8eb9c1c182331a4825d"
+    },
+    {
+      "path": "evidence/verification.md",
+      "bytes": 1316,
+      "sha256": "21e79dcac2e3f79ae1ec47c4755a074a5fd424c8cde150968f092ca184322f3b",
+      "gitBlob": "91d1a8d6134242ccd86b4d92f01f063005aba800"
+    },
+    {
+      "path": "metadata.json",
+      "bytes": 779,
+      "sha256": "0ab1f4d27f6c1e03e2794139203eea1bf95e62186616dda9d9d2b834a2670a8f",
+      "gitBlob": "87d4c45af88b9621c5155f189373f6579b7f275d"
+    }
+  ]
+}

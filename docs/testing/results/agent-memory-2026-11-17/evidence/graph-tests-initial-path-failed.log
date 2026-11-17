@@ -1,0 +1,30 @@
+Publication verification: 2026-11-17T05:12:22.196Z
+Command: npm test -- --maxWorkers=2 src/agent
+Working directory: D:\ConcordiaCloudCowork\.git\agent-publish-20261117\graph-snapshot\frontend\web
+
+
+> concordia-web@0.1.0 test
+> vitest run --maxWorkers=2 src/agent
+
+
+ RUN  v5.0.3 D:/ConcordiaCloudCowork/.git/agent-publish-20261117/graph-snapshot/frontend/web
+
+ ❯ src/agent/AgentPanel.test.tsx (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/agent/AgentPanel.test.tsx [ src/agent/AgentPanel.test.tsx ]
+Error: Cannot find module '/src/agent/AgentPanel.test.tsx'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  72 passed (72)
+   Start at  13:12:23
+   Duration  2.75s (import 60%, environment 24%, tests 12%, transform 3%, worker 1%)
+
+    Isolate  5 workers spawned · ~343ms startup each (spawn + environment, per file)
+             at least ~514ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+Exit code: 1

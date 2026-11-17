@@ -1,0 +1,22 @@
+Publication verification: 2026-11-17T05:12:49.168Z
+Command: npm test -- --maxWorkers=2 src/agent
+Working directory: C:\Users\51487\AppData\Local\Temp\concordia-agent-graph-FfDBtg\frontend\web
+
+
+> concordia-web@0.1.0 test
+> vitest run --maxWorkers=2 src/agent
+
+
+ RUN  v5.0.3 C:/Users/51487/AppData/Local/Temp/concordia-agent-graph-FfDBtg/frontend/web
+
+
+ Test Files  5 passed (5)
+      Tests  83 passed (83)
+   Start at  13:12:49
+   Duration  7.46s (tests 62%, import 28%, environment 8%, transform 2%)
+
+    Isolate  5 workers spawned · ~302ms startup each (spawn + environment, per file)
+             at least ~452ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+Exit code: 0

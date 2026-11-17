@@ -1,0 +1,22 @@
+Publication verification: 2026-11-17T05:13:28.741Z
+Command: npm test -- --maxWorkers=2 src/agent
+Working directory: D:\ConcordiaCloudCowork\frontend\web
+
+
+> concordia-web@0.1.0 test
+> vitest run --maxWorkers=2 src/agent
+
+
+ RUN  v5.0.3 D:/ConcordiaCloudCowork/frontend/web
+
+
+ Test Files  8 passed (8)
+      Tests  102 passed (102)
+   Start at  13:13:29
+   Duration  8.35s (tests 49%, import 35%, environment 14%, transform 2%)
+
+    Isolate  8 workers spawned · ~391ms startup each (spawn + environment, per file)
+             at least ~1.17s faster with isolate: false — reuses workers across files instead of one per file
+
+
+Exit code: 0
