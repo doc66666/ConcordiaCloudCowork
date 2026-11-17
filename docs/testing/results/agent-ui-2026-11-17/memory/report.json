@@ -1,0 +1,12 @@
+{
+  "scope": "Native browser functionality with a deterministic model fixture; no real model or business backend, no load test.",
+  "cases": [
+    "create source session and persist its original conversation",
+    "new session reads and selects the source through real graph tools",
+    "reload restores session and reference, but not API key",
+    "model compaction removes reference from context while retaining the exact original snapshot",
+    "native Web Locks block concurrent runs of the same session in another tab"
+  ],
+  "requests": 6,
+  "status": "passed"
+}

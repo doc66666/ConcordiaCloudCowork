@@ -1,0 +1,75 @@
+{
+  "sourceCommit": "a3bbfeda65a3b4b80520b1056440527959895836",
+  "originalHead": "ea50d7d4e8f8e758b7287708ec405fd20bd04ada",
+  "branch": "backend/testing-agent-ui-20261117",
+  "scope": "Real browser/app + native IndexedDB/LangGraph, fixture business APIs and local HTTP SSE model. No real provider/backend or load test.",
+  "validation": {
+    "unitTests": 104,
+    "unitFiles": 9,
+    "build": "passed with existing chunk size warnings",
+    "browserGroups": 12,
+    "rerunDuringPublication": false
+  },
+  "files": [
+    {
+      "path": "ui/report.json",
+      "bytes": 1043,
+      "sha256": "005cfa4f8d3958c1a4d97d648eda98a132c1810985be18cbc4da26bd70ad6554"
+    },
+    {
+      "path": "ui/01-empty-desktop.png",
+      "bytes": 94395,
+      "sha256": "4b347a2b2bb311dbb68645a896b6c88fbfb6efb768b33394926b1b7095a1c49d"
+    },
+    {
+      "path": "ui/02-conversation-desktop.png",
+      "bytes": 115655,
+      "sha256": "cff67193b995b430c59f6d3815c14fc60f9c427e07a18d7db898ccc492580052"
+    },
+    {
+      "path": "ui/02-conversation-panel.png",
+      "bytes": 54622,
+      "sha256": "c79d20873a1740e50cb243eddc5f4383edcd90f16379fe8d0308887ed93f8c2f"
+    },
+    {
+      "path": "ui/03-original-reference.png",
+      "bytes": 125742,
+      "sha256": "51e75295ced83d699ac5dc9a959cb1b9b747933d5c735984ae274c0abe9f515b"
+    },
+    {
+      "path": "ui/04-streaming.png",
+      "bytes": 125823,
+      "sha256": "424908bc91329c50d7a39550af4636a8bf9e79e73d298beb6892b3fcafda6d01"
+    },
+    {
+      "path": "ui/05-stopped.png",
+      "bytes": 127026,
+      "sha256": "73d55175729e3fc948666fa715e290992f76012e1a65e880ae0f14e6e4948eac"
+    },
+    {
+      "path": "ui/06-mobile.png",
+      "bytes": 44222,
+      "sha256": "12d2ac9fab9371c87284b693b4b2fd861ce49038669bde78696327354e4d066c"
+    },
+    {
+      "path": "memory/report.json",
+      "bytes": 568,
+      "sha256": "5f6cee2e5dc5f6481bcf296c155f6dac05e5470cc2428a0bf6de4b42fb987d54"
+    },
+    {
+      "path": "memory/session-reference.png",
+      "bytes": 52270,
+      "sha256": "8aa1577b1fca6932617172acf70ca69af25096c4ea5b8c3a01d521fdd2007239"
+    },
+    {
+      "path": "fixture-before-fix.png",
+      "bytes": 99133,
+      "sha256": "ed5d17b890d49e368b82ad7775d4ec11ae91dead7ceb7dacc4804c8b760953a1"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5387,
+      "sha256": "a963bf66d794dc1e56e51e02a721bc04c47b5f70e05da0223aac19547eb9eaa0"
+    }
+  ]
+}
