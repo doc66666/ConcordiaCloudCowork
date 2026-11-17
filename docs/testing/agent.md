@@ -1,5 +1,9 @@
 # 客户端 Agent 功能验收与复跑
 
+2026-11-17 记忆增量：多会话、IndexedDB、两项历史工具、原文引用及压缩去留已接通。8 个 Agent 测试文件 102 项通过，真实浏览器 5 个功能场景通过，TypeScript/生产构建通过。模型使用确定性 SSE fixture，无真实供应商调用、无压测；复跑脚本与范围见[记忆实现与验收](../agent-memory.md)。报告、构建日志与截图单独归档在 [backend/testing-agent-memory-20261117](https://github.com/doc66666/ConcordiaCloudCowork/tree/backend/testing-agent-memory-20261117/docs/testing/results/agent-memory-2026-11-17)，保留旧测试分支。
+
+2026-11-17 增量验证：显式 LangGraph 状态图迁移完成，5 个 Agent 测试文件 83 项通过，TypeScript 与生产构建通过。使用模拟 SSE 模型和业务接口替身，未重跑真实供应商/完整后端旅程，不压测；细节与定向复跑见[状态图说明](../agent-state-graph.md)。下文归档属于 2026-10-28 版本。
+
 日期：2026-10-28。开发分支 `agent`，测试证据单独保存在 `backend/testing-agent-20261028`。继承原开发历史，不覆盖旧测试分支，不压测。
 
 固定归档入口：[测试记录与截图](https://github.com/doc66666/ConcordiaCloudCowork/blob/28b29a2675a7da3ecc7f69ae10b677eb6974fd2d/docs/testing/results/agent-2026-10-28/README.md)。60 份 evidence 文件均按提交后的 Git blob 核对 SHA-256，一致；其中 19 张截图，包含阶段失败记录。

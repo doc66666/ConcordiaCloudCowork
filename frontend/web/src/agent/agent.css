@@ -7,6 +7,13 @@
 .agent-note{font-size:12px;line-height:1.7;background:#f1f5e9;padding:10px 12px;border-radius:8px;margin:0 0 16px}
 .agent-settings{padding:12px;border:1px solid #e1e7db;border-radius:10px}
 .agent-panel summary{font-size:13px;font-weight:600;cursor:pointer}
+.agent-sessions{padding:12px;border:1px solid #dbe5d9;border-radius:10px;margin-bottom:14px;background:#fafcf7;font-size:12px}
+.agent-sessions>label{display:block}.agent-sessions select{display:block;width:100%;margin-top:6px;padding:8px;border:1px solid #dbe5d9;border-radius:6px;background:white;color:inherit}
+.agent-sessions small{display:block;font-size:11px;color:#6c7d65;line-height:1.6;overflow-wrap:anywhere}
+.agent-sessions .agent-actions{flex-wrap:wrap}.agent-sessions .agent-actions button,.agent-history-details button{font-size:11px;padding:5px 8px;min-height:30px}
+.agent-history-details{margin:12px 0;border-top:1px solid #e1e7db;padding-top:10px}.agent-history-details details{margin:10px 0;padding:8px;background:#fff;border-radius:6px}
+.agent-history-details pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;font-size:12px;max-height:260px;overflow:auto;line-height:1.7}
+.agent-sessions .agent-session-choice{display:flex;align-items:flex-start;gap:8px;margin:10px 0;line-height:1.6}.agent-session-choice input{width:auto;min-height:0;margin-top:3px;flex-shrink:0}
 .agent-settings label{display:block;font-size:12px;margin-top:12px}
 .agent-settings input{display:block;width:100%;font-size:13px;padding:8px 10px;margin-top:5px;min-height:36px}
 .agent-settings small,.agent-footer-note{display:block;color:#758170;font-size:11px;line-height:1.7;margin-top:10px}

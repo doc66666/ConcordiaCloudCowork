@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Icon } from "../components";
 import type { Session, Workspace } from "../types";
 import { runAgent, type AgentEvent } from "./runtime";
+import AgentSessions from "./AgentSessions";
+import type { MemoryOptions } from "./memory";
 import "./agent.css";
 
 export default function AgentPanel({ session, workspace, close, onPendingChange }: {
@@ -22,6 +24,8 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Extract<AgentEvent, { type: "draft" }> | null>(null);
   const [notice, setNotice] = useState("");
+  const [memory, setMemory] = useState<MemoryOptions | null>(null);
+  const [historyRevision, setHistoryRevision] = useState(0);
   const pendingCallback = useRef(onPendingChange); pendingCallback.current = onPendingChange;
   const hasDraft = draft !== null && !["loaded", "saved"].includes(draft.state);
   useEffect(() => { pendingCallback.current?.(busy || hasDraft); }, [busy, hasDraft]);
@@ -55,12 +59,12 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     controller.current?.abort();
     controller.current = null;
     setBusy(false); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice("");
-    setApiKey(""); setPrompt("");
+    setApiKey(""); setPrompt(""); setMemory(null);
     setStatus("准备就绪");
   }, [session.id, workspace?.id]);
 
   async function start() {
-    if (controller.current || !prompt.trim() || !apiKey.trim()) return;
+    if (controller.current || !prompt.trim() || !apiKey.trim() || !memory) return;
     if (hasDraft && !window.confirm("助手还有未确认保存的本地草稿。建议先下载；开始新任务会替换这份草稿，是否继续？")) return;
     const abort = new AbortController(), run = ++generation.current;
     controller.current = abort;
@@ -70,6 +74,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       const result = await runAgent({
         config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim() },
         prompt: prompt.trim(),
+        memory,
         // Explicitly select public identity fields. Never give the Agent the bearer token.
         context: {
           user: { id: session.id, email: session.email, displayName: session.displayName },
@@ -113,6 +118,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     } finally {
       if (current()) {
         controller.current = null; setBusy(false); setStopping(false);
+        setHistoryRevision(value => value + 1);
       }
     }
   }
@@ -124,6 +130,9 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     </header>
     <div className="agent-scroll">
       <p className="agent-context">以 <strong>{session.displayName || session.email}</strong> 的身份操作<br />当前空间：{workspace?.name ?? "尚未选择空间"}</p>
+      <AgentSessions key={`${session.id}:${workspace?.id ?? "none"}`} ownerId={session.id} workspaceId={workspace?.id ?? null}
+        disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory}
+        onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setStatus("准备就绪"); }} />
       <p className="agent-note">可创建空间、文件夹和文档，邀请成员，移动和重命名文件。支持 MD/TXT/CSV 全文改写、DOCX 基础正文和 XLSX 单元格修改：获取独占锁→下载→客户端修改→上传原文件→释放锁。编辑区有人聚焦时不能取锁。Office 限 5 MiB，提取正文限 64 KiB / 32000 字符。DOCX 复杂排版不保留，XLSX 公式不重算；可下载原文件备份。Yjs 实时文档不走附件覆盖接口。正文会发送到你配置的模型服务；停止不撤销已完成的操作。</p>
       <details className="agent-settings" open>
         <summary>模型接入配置</summary>
@@ -136,7 +145,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         <label htmlFor="agent-question">希望助手做什么？</label>
         <textarea ref={promptField} id="agent-question" rows={3} maxLength={4000} value={prompt} onChange={e => setPrompt(e.target.value)} disabled={busy} placeholder="例如：将 readme.md 中的“草稿”改为“正式版”，然后保存。" />
         <div className="agent-actions">
-          <button type="submit" className="primary" disabled={busy || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>开始执行</button>
+          <button type="submit" className="primary" disabled={busy || !memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>开始执行</button>
           <button type="button" className="secondary" disabled={!busy || stopping} onClick={() => { controller.current?.abort(); setStopping(true); setStatus("正在停止…"); }}>{stopping ? "正在停止…" : "停止"}</button>
         </div>
       </form>
@@ -163,7 +172,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         <h3>回复</h3>
         {answer ? <pre>{answer}</pre> : <p className="muted">回复会逐步显示在这里。</p>}
       </section>
-      <small className="agent-footer-note">每次执行独立开始。停止会中断后续处理，但不能保证模型服务不计费；关闭面板会结束当前任务。</small>
+      <small className="agent-footer-note">当前会话会携带历史与已选引用继续执行。停止会中断后续处理，但不能保证模型服务不计费；关闭面板会结束任务并保存已收到的记录，不会自动重做工具操作。</small>
     </div>
   </aside>;
 }

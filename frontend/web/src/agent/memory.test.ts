@@ -1,0 +1,155 @@
+import { beforeEach, afterEach, expect, it, vi } from "vitest";
+import { AIMessage, HumanMessage, ToolMessage } from "@langchain/core/messages";
+import { AgentHistoryStore, historyMessage, withAgentSessionLock, type HistoryTurn } from "./history";
+import { SessionMemory, type MemoryOptions } from "./memory";
+import { installHistoryBrowser } from "./history.testSupport";
+
+beforeEach(installHistoryBrowser);
+afterEach(() => vi.unstubAllGlobals());
+
+async function setup(text = "保存失败必须保留原始草稿。", extra: Partial<MemoryOptions> = {}) {
+  const store = new AgentHistoryStore("test-" + crypto.randomUUID());
+  const source = await store.create(11, 21, "文件保存设计");
+  const target = await store.create(11, 21, "实现断线恢复");
+  const message = historyMessage(new HumanMessage(text));
+  const turn: HistoryTurn = { id: crypto.randomUUID(), ownerId: 11, sessionId: source.id, createdAt: Date.now(), status: "completed", messages: [message] };
+  await store.putTurn(11, turn);
+  const notice = vi.fn(), controller = new AbortController();
+  const memory = new SessionMemory(store, 11, 21, { sessionId: target.id, allowedSessionIds: [source.id], ...extra },
+    () => controller.signal.throwIfAborted(), notice);
+  await memory.start("请参考原会话继续");
+  const [read, select] = memory.tools(vi.fn());
+  const readSource = (cursor: string | null = null) => read.invoke({ sessionId: source.id, cursor, limit: 12 });
+  const selectMessage = () => select.invoke({ sessionId: source.id, messageIds: [message.id], reason: "保留失败处理约定" });
+  return { store, source, target, message, turn, memory, notice, controller, read, select, readSource, selectMessage };
+}
+
+it("persists across repository instances, separates accounts, and rejects foreign reads/writes", async () => {
+  const { store, source, turn } = await setup();
+  expect(await store.list(12)).toEqual([]);
+  await expect(store.get(12, source.id)).rejects.toThrow("不属于");
+  await expect(store.turns(12, source.id)).rejects.toThrow("不属于");
+  await expect(store.update(12, source.id, { title: "attack" })).rejects.toThrow("不属于");
+  await expect(store.putTurn(12, { ...turn, ownerId: 12 })).rejects.toThrow();
+  await expect(store.remove(12, source.id)).rejects.toThrow();
+  const name = "reopen-" + crypto.randomUUID(), first = new AgentHistoryStore(name);
+  const saved = await first.create(11, null, "持续会话");
+  expect((await new AgentHistoryStore(name).get(11, saved.id)).title).toBe("持续会话");
+});
+
+it("selects only read originals, preserves provenance, deduplicates, and compacts the exploratory tool output", async () => {
+  const f = await setup();
+  expect(JSON.parse(await f.selectMessage()).error).toBe("HISTORY_UNAVAILABLE");
+  const output = await f.readSource();
+  expect(JSON.parse(output).records[0]).toMatchObject({ messageId: f.message.id, text: f.message.content, role: "user" });
+  expect(JSON.parse(await f.selectMessage()).status).toBe("added");
+  await f.selectMessage();
+  const session = await f.store.get(11, f.target.id);
+  expect(session.references).toHaveLength(1);
+  expect(session.references[0]).toMatchObject({ sourceSessionId: f.source.id, sourceTitle: "文件保存设计", message: f.message, mode: "original" });
+  const context = f.memory.buildContext([new ToolMessage({ name: "read_session_history", tool_call_id: "read-1", content: output })]);
+  expect(String(context[0].content)).toContain(f.message.content);
+  expect(String(context[0].content)).toContain(f.source.id);
+  expect(context[1]).toMatchObject({ tool_call_id: "read-1", content: expect.stringContaining("已完成历史选择") });
+  const reread = await f.readSource();
+  const nextContext = f.memory.buildContext([new ToolMessage({ name: "read_session_history", tool_call_id: "read-2", content: reread })]);
+  expect(String(nextContext[1].content)).toContain(f.message.content); // A fresh read must not be pruned as an old exploration.
+  await f.store.remove(11, f.source.id);
+  expect((await f.store.get(11, f.target.id)).references[0].message.content).toBe(f.message.content);
+  const continued = new SessionMemory(f.store, 11, 21, { sessionId: f.target.id, allowedSessionIds: [f.source.id] }, () => {}, vi.fn());
+  await continued.start("来源删除后继续核实引用");
+  expect(String(continued.buildContext([])[0].content)).toContain(f.message.content);
+});
+
+it("requires explicit user selection and cannot invent records or override owner IDs", async () => {
+  const f = await setup(), unselected = await f.store.create(11, 21);
+  expect(JSON.parse(await f.read.invoke({ sessionId: unselected.id, cursor: null, limit: 12 })).error).toBe("HISTORY_UNAVAILABLE");
+  await f.readSource();
+  expect(JSON.parse(await f.select.invoke({ sessionId: f.source.id, messageIds: ["fake"], reason: "test" })).error).toBe("HISTORY_UNAVAILABLE");
+  await expect(f.select.invoke({ sessionId: f.source.id, messageIds: [f.message.id], reason: "test", ownerId: 99 })).rejects.toThrow();
+  const foreign = await f.store.create(99, 21);
+  const bad = new SessionMemory(f.store, 11, 21, { sessionId: f.target.id, allowedSessionIds: [foreign.id] }, () => {}, vi.fn());
+  await expect(bad.start("test")).rejects.toThrow("不属于");
+});
+
+it("paginates a large original without silently selecting unread text, and enforces the reference budget", async () => {
+  const f = await setup("甲".repeat(18000));
+  const first = JSON.parse(await f.readSource());
+  expect(first.records[0].text).toHaveLength(12000);
+  expect(JSON.parse(await f.selectMessage()).error).toBe("HISTORY_UNAVAILABLE");
+  const second = JSON.parse(await f.readSource(first.nextCursor));
+  expect(first.records[0].text + second.records[0].text).toBe(f.message.content);
+  expect(JSON.parse(await f.selectMessage()).status).toBe("added");
+  const big = await setup("乙".repeat(25000));
+  let cursor = null;
+  do { cursor = JSON.parse(await big.readSource(cursor)).nextCursor; } while (cursor);
+  expect(JSON.parse(await big.selectMessage()).message).toContain("超过限制");
+  expect((await big.store.get(11, big.target.id)).references).toEqual([]);
+});
+
+it.each(["keep", "summarize", "drop"] as const)("applies the model's %s decision without deleting original references", async action => {
+  const f = await setup(undefined, { compact: true });
+  await f.readSource(); await f.selectMessage();
+  const ref = (await f.store.get(11, f.target.id)).references[0];
+  const invoke = vi.fn().mockResolvedValue(new AIMessage(JSON.stringify({ summary: "约定失败保留草稿。",
+    references: [{ id: ref.id, action, summary: action === "summarize" ? "失败保留草稿" : "" }] })));
+  await f.memory.compact({ invoke }, f.controller.signal);
+  const stored = (await f.store.get(11, f.target.id)).references[0];
+  expect(stored.mode).toBe(action === "keep" ? "original" : action === "drop" ? "dropped" : "summary");
+  expect(stored.message).toEqual(f.message);
+  const context = String(f.memory.buildContext([])[0].content);
+  if (action === "drop") expect(context).not.toContain(ref.id);
+  else expect(context).toContain(ref.id);
+  if (action === "summarize") expect(context).toContain("失败保留草稿");
+});
+
+it.each(["not-json", JSON.stringify({ summary: "x", references: [{ id: "invented", action: "drop", summary: "" }] })])(
+  "keeps references unchanged when compaction fails validation", async output => {
+    const f = await setup(undefined, { compact: true });
+    await f.readSource(); await f.selectMessage();
+    const before = await f.store.get(11, f.target.id);
+    await f.memory.compact({ invoke: vi.fn().mockResolvedValue(new AIMessage(output)) }, f.controller.signal);
+    expect((await f.store.get(11, f.target.id)).references).toEqual(before.references);
+    expect(f.notice).toHaveBeenLastCalledWith(expect.stringContaining("未成功"));
+  });
+
+it("auto-compacts old turns while keeping their original records and does not expose an orphan tool as live protocol", async () => {
+  const f = await setup();
+  await f.memory.record([new AIMessage("大段".repeat(13000)), new ToolMessage({ tool_call_id: "old", content: "未确认结果" })]);
+  await f.memory.finish("failed");
+  const next = new SessionMemory(f.store, 11, 21, { sessionId: f.target.id, allowedSessionIds: [] }, () => {}, f.notice);
+  await next.start("继续");
+  const invoke = vi.fn().mockResolvedValue(new AIMessage(JSON.stringify({ summary: "之前任务失败，操作结果未确认。", references: [] })));
+  await next.compact({ invoke }, new AbortController().signal);
+  expect(invoke).toHaveBeenCalledTimes(2);
+  expect((await f.store.turns(11, f.target.id))[0].messages[1].content).toHaveLength(26000);
+  expect(next.buildContext([])).toHaveLength(1);
+  expect(String(next.buildContext([])[0].content)).toContain("之前任务失败");
+});
+
+it("marks abandoned runs interrupted and preserves cancelled partial replies without replaying operations", async () => {
+  const f = await setup();
+  await f.memory.record([new AIMessage({ content: "", tool_calls: [{ id: "write", name: "save_file", args: {} }] })]);
+  const next = new SessionMemory(f.store, 11, 21, { sessionId: f.target.id, allowedSessionIds: [] }, () => {}, vi.fn());
+  await next.start("继续检查"); next.recordPartial("部分回复"); await next.finish("cancelled");
+  const turns = await f.store.turns(11, f.target.id);
+  expect(turns.map(t => t.status)).toEqual(["interrupted", "cancelled"]);
+  expect(turns[1].partialAnswer).toBe("部分回复");
+  expect(String(next.buildContext([])[0].content)).toContain("不自动重做");
+});
+
+it("enforces a cross-tab session lock and releases it after failure", async () => {
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  const first = withAgentSessionLock(11, "session", () => wait);
+  await expect(withAgentSessionLock(11, "session", async () => "bad")).rejects.toThrow("另一个页面");
+  expect(await withAgentSessionLock(11, "other", async () => "ok")).toBe("ok");
+  release(); await first;
+  await expect(withAgentSessionLock(11, "session", async () => { throw new Error("failed"); })).rejects.toThrow();
+  expect(await withAgentSessionLock(11, "session", async () => "released")).toBe("released");
+});
+
+it("reports unavailable storage instead of silently claiming history was saved", async () => {
+  vi.stubGlobal("indexedDB", undefined);
+  await expect(new AgentHistoryStore().create(11, 21)).rejects.toThrow("未能保存");
+});

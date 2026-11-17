@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { useState } from "react";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { installHistoryBrowser } from "./history.testSupport";
 import type { Session, Workspace } from "../types";
 import AgentPanel from "./AgentPanel";
 import { runAgent } from "./runtime";
@@ -34,10 +35,12 @@ function pendingRun() {
 async function start(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText("Agent API Key"), "test-only-key");
   await user.type(screen.getByLabelText("希望助手做什么？"), "列出空间文件");
+  await waitFor(() => expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(false));
   await user.click(screen.getByRole("button", { name: "开始执行" }));
 }
 
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+beforeEach(installHistoryBrowser);
+afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
 
 it("keeps recovery draft and cleanup notice even when cancellation preceded the response", async () => {
   const run = pendingRun(), user = userEvent.setup(), pending = vi.fn();
@@ -113,7 +116,7 @@ it("appends streamed text, displays tool execution, and passes public identity w
   expect(runAgent).toHaveBeenCalledTimes(1);
   await run.finish({ status: "completed", text: "当前空间包含两个文件。" });
   expect(screen.getByRole("status").textContent).toBe("本次执行完成");
-  expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(false);
+  await waitFor(() => expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(false));
 });
 
 it("aborts immediately on stop, ignores late streaming, and preserves the partial answer", async () => {

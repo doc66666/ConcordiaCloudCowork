@@ -1,5 +1,7 @@
 # 客户端 Agent：创建、邀请与文件管理
 
+2026-11-17：运行循环已迁移为项目显式定义的 LangGraph 状态图，工具能力继续复用。节点、状态字段、执行边界和本轮验证见[状态图说明](agent-state-graph.md)。下文阶段历史中的 LangChain.js 指原先的高层 `createAgent()` 实现。
+
 本轮接在[文件锁与客户端下载保存](agent-file-editing.md)之后。没有新增 Agent 后端、数据库表、业务接口或依赖；浏览器中的 LangChain.js 循环复用当前用户登录身份和 Core API。
 
 ## 使用示例
