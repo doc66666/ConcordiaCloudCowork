@@ -140,10 +140,11 @@ try{
   await test('real model: lock → download → local replacement → existing upload → refreshed editor',async()=>{
     await page.getByRole('button',{name:'空间助手',exact:true}).click();
     // New Vite optimized dependencies can reload once on first developer access. The test assumes npm build/installed dependencies are ready.
+    await page.locator('.agent-settings > summary').click();
     await page.getByLabel('Agent API 地址').fill(config.baseUrl);await page.getByLabel('Agent 模型名称').fill(config.model);await page.getByLabel('Agent API Key').fill(config.apiKey);
-    await page.locator('.agent-settings summary').click();
+    await page.locator('.agent-settings > summary').click();
     await page.getByLabel('希望助手做什么？').fill(`请修改当前空间的普通文件，nodeId=${note.id}，文件名note.md。按顺序调用open_file_for_edit读取，再调用replace_file_text把唯一出现的“阶段草稿”改成“正式版本”，保留其他内容，最后调用save_file保存。不要改其他文件。`);
-    await page.getByRole('button',{name:'开始执行',exact:true}).click();
+    await page.getByRole('button',{name:'发送',exact:true}).click();
     await until(async()=>['本次执行完成','执行未完成'].includes(await page.locator('.agent-status').innerText()),140000);
     assert.equal(await page.locator('.agent-status').innerText(),'本次执行完成');await page.getByText('已确认保存到空间',{exact:true}).waitFor();
     const bytes=await api(`${base}/${note.id}/content`,other,{binary:true});assert.equal(bytes.toString(),'正式版本\r\n人工已保存');
@@ -233,7 +234,7 @@ try{
   });
   await test('real model creates folder and document, renames and moves it; UI and bytes agree',async()=>{
     await page.getByLabel('希望助手做什么？').fill('在当前空间根目录新建一个名为“助手产物”的文件夹。在其中创建“初稿.txt”，正文必须恰好是“业务工具验证成功”。然后将这个文件重命名为“验收.txt”，最后移动到空间根目录。按顺序做这四步，只使用工具返回的ID和版本，不需要创建新空间。');
-    await page.getByRole('button',{name:'开始执行',exact:true}).click();
+    await page.getByRole('button',{name:'发送',exact:true}).click();
     await until(async()=>['本次执行完成','执行未完成'].includes(await page.locator('.agent-status').innerText()),140000);
     assert.equal(await page.locator('.agent-status').innerText(),'本次执行完成');
     const rootNodes=await api(`${nodes}?limit=100&afterId=0`,owner),created=rootNodes.find(n=>n.name==='验收.txt');

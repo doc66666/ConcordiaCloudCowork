@@ -4,6 +4,8 @@ import type { Session, Workspace } from "../types";
 import { runAgent, type AgentEvent } from "./runtime";
 import AgentSessions from "./AgentSessions";
 import type { MemoryOptions } from "./memory";
+import type { HistoryTurn } from "./history";
+import { AgentReply, SavedConversation, ToolEvents } from "./AgentConversation";
 import "./agent.css";
 
 export default function AgentPanel({ session, workspace, close, onPendingChange }: {
@@ -26,6 +28,13 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const [notice, setNotice] = useState("");
   const [memory, setMemory] = useState<MemoryOptions | null>(null);
   const [historyRevision, setHistoryRevision] = useState(0);
+  const [turns, setTurns] = useState<HistoryTurn[]>([]);
+  const [submittedPrompt, setSubmittedPrompt] = useState("");
+  const [awayFromLatest, setAwayFromLatest] = useState(false);
+  const lastRun = useRef<string | null>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const followTail = useRef(true);
+  const settings = useRef<HTMLDetailsElement>(null);
   const pendingCallback = useRef(onPendingChange); pendingCallback.current = onPendingChange;
   const hasDraft = draft !== null && !["loaded", "saved"].includes(draft.state);
   useEffect(() => { pendingCallback.current?.(busy || hasDraft); }, [busy, hasDraft]);
@@ -35,6 +44,24 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const mounted = useRef(false);
   const promptField = useRef<HTMLTextAreaElement>(null);
   const closeRef = useRef(close); closeRef.current = close;
+
+  function showLatest() {
+    followTail.current = true; setAwayFromLatest(false);
+    if (scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+  }
+  useEffect(() => {
+    if (followTail.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
+  }, [answer, turns, events, submittedPrompt, draft, error, notice]);
+
+  function readHistory(history: HistoryTurn[]) {
+    setTurns(history);
+    // Swap the temporary stream for its saved turn only after it has been read
+    // back. Failed requests before history creation must remain visible.
+    const run = lastRun.current;
+    if (!controller.current && run && history.some(t => t.id === run)) {
+      lastRun.current = null; setSubmittedPrompt("");
+    }
+  }
 
   useEffect(() => {
     mounted.current = true;
@@ -60,6 +87,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     controller.current = null;
     setBusy(false); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice("");
     setApiKey(""); setPrompt(""); setMemory(null);
+    setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest();
     setStatus("准备就绪");
   }, [session.id, workspace?.id]);
 
@@ -67,13 +95,17 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     if (controller.current || !prompt.trim() || !apiKey.trim() || !memory) return;
     if (hasDraft && !window.confirm("助手还有未确认保存的本地草稿。建议先下载；开始新任务会替换这份草稿，是否继续？")) return;
     const abort = new AbortController(), run = ++generation.current;
+    const question = prompt.trim();
+    lastRun.current = null;
+    setSubmittedPrompt(question); setPrompt(""); showLatest();
+    if (settings.current) settings.current.open = false;
     controller.current = abort;
     const current = () => mounted.current && generation.current === run;
     setBusy(true); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice(""); setStatus("正在连接模型…");
     try {
       const result = await runAgent({
         config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim() },
-        prompt: prompt.trim(),
+        prompt: question,
         memory,
         // Explicitly select public identity fields. Never give the Agent the bearer token.
         context: {
@@ -83,6 +115,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         signal: abort.signal,
         onEvent: event => {
           if (!current()) return;
+          if (event.type === "turn-started") { lastRun.current = event.turnId; return; }
           // Cleanup / an ambiguous save can arrive after cancellation. Keep recovery state.
           if (event.type === "draft") { setDraft(event); return; }
           if (event.type === "notice") { setNotice(event.message); return; }
@@ -113,6 +146,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       if (abort.signal.aborted) setStatus("已停止，保留已收到的内容");
       else {
         setStatus("执行未完成");
+        setPrompt(question);
         setError(failure instanceof Error ? failure.message : "请求失败，请检查模型配置后重试。");
       }
     } finally {
@@ -128,28 +162,43 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       <div><span className="eyebrow">CONCORDIA AGENT · 文件助手</span><h2 id="agent-title">空间助手</h2></div>
       <button className="icon-button" aria-label="关闭空间助手" onClick={close}><Icon name="close" /></button>
     </header>
-    <div className="agent-scroll">
-      <p className="agent-context">以 <strong>{session.displayName || session.email}</strong> 的身份操作<br />当前空间：{workspace?.name ?? "尚未选择空间"}</p>
+    <div className="agent-controls">
+      <p className="agent-context"><strong>{workspace?.name ?? "尚未选择空间"}</strong><span>以 {session.displayName || session.email} 的身份操作</span></p>
       <AgentSessions key={`${session.id}:${workspace?.id ?? "none"}`} ownerId={session.id} workspaceId={workspace?.id ?? null}
-        disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory}
-        onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setStatus("准备就绪"); }} />
-      <p className="agent-note">可创建空间、文件夹和文档，邀请成员，移动和重命名文件。支持 MD/TXT/CSV 全文改写、DOCX 基础正文和 XLSX 单元格修改：获取独占锁→下载→客户端修改→上传原文件→释放锁。编辑区有人聚焦时不能取锁。Office 限 5 MiB，提取正文限 64 KiB / 32000 字符。DOCX 复杂排版不保留，XLSX 公式不重算；可下载原文件备份。Yjs 实时文档不走附件覆盖接口。正文会发送到你配置的模型服务；停止不撤销已完成的操作。</p>
-      <details className="agent-settings" open>
-        <summary>模型接入配置</summary>
+        disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory} onHistory={readHistory}
+        onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
+      <details className="agent-settings" ref={settings}>
+        <summary>模型接入配置 <span>{apiKey.trim() ? model : "未配置"}</span></summary>
         <label>API 地址<input type="url" aria-label="Agent API 地址" value={baseUrl} onChange={e => setBaseUrl(e.target.value)} disabled={busy} spellCheck={false} /></label>
         <label>模型名称<input aria-label="Agent 模型名称" value={model} onChange={e => setModel(e.target.value)} disabled={busy} spellCheck={false} /></label>
         <label>API Key<input type="password" aria-label="Agent API Key" value={apiKey} onChange={e => setApiKey(e.target.value)} disabled={busy} autoComplete="off" spellCheck={false} /></label>
         <small>密钥仅保留在当前面板内存中，关闭面板或切换空间后清除；不写入浏览器存储。浏览器直连需要模型服务允许跨域请求。</small>
+        <details className="agent-capabilities"><summary>支持的操作与限制</summary>
+          <p>可管理空间、文件夹、文档和成员邀请。支持 MD/TXT/CSV 全文改写、DOCX 基础正文和 XLSX 单元格修改；先获取文件锁再保存，编辑区有人聚焦时不能取锁。</p>
+          <p>Office 限 5 MiB，提取正文限 64 KiB / 32000 字符。DOCX 复杂排版不保留，XLSX 公式不重算，可下载原文件备份。Yjs 实时文档不走附件覆盖接口。</p>
+          <p>正文会发送到你配置的模型服务。停止或关闭面板会中断后续处理，但不会撤销已完成的操作，也不能保证模型服务不计费。</p>
+        </details>
       </details>
-      <form className="agent-form" onSubmit={event => { event.preventDefault(); void start(); }}>
-        <label htmlFor="agent-question">希望助手做什么？</label>
-        <textarea ref={promptField} id="agent-question" rows={3} maxLength={4000} value={prompt} onChange={e => setPrompt(e.target.value)} disabled={busy} placeholder="例如：将 readme.md 中的“草稿”改为“正式版”，然后保存。" />
-        <div className="agent-actions">
-          <button type="submit" className="primary" disabled={busy || !memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>开始执行</button>
-          <button type="button" className="secondary" disabled={!busy || stopping} onClick={() => { controller.current?.abort(); setStopping(true); setStatus("正在停止…"); }}>{stopping ? "正在停止…" : "停止"}</button>
-        </div>
-      </form>
-      <p className="agent-status" role="status">{status}</p>
+    </div>
+    <div className="agent-scroll agent-answer" ref={scroll} aria-label="Agent 输出" aria-busy={busy} tabIndex={0} onScroll={event => {
+      const node = event.currentTarget;
+      followTail.current = node.scrollHeight - node.scrollTop - node.clientHeight < 60;
+      setAwayFromLatest(!followTail.current);
+    }}>
+      {!turns.length && !submittedPrompt && <div className="agent-empty">
+        <span className="agent-empty-mark" aria-hidden="true">✦</span>
+        <h3>从一个想法开始</h3><p>写一份文档，整理空间，<br />或接着另一个会话的思路继续。</p>
+        <small>回复会逐步显示在这里。</small>
+      </div>}
+      <SavedConversation turns={turns} />
+      {submittedPrompt && <div className="agent-turn agent-live-turn">
+        <article className="agent-message agent-message-user"><span className="agent-message-label">你</span><p>{submittedPrompt}</p></article>
+        <article className="agent-message agent-message-assistant">
+          <span className="agent-message-label">空间助手 {busy && <small className="agent-working">处理中</small>}</span>
+          {answer ? <AgentReply text={answer} /> : <p className="muted">{busy ? status : "本次没有收到回复。"}</p>}
+          <ToolEvents events={events} />
+        </article>
+      </div>}
       <Alert message={error} />
       {notice && <p className="agent-note">{notice}</p>}
       {draft && <section className="agent-draft" aria-label="助手本地文件">
@@ -167,12 +216,25 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         }}>下载原文件备份</button>}
         {hasDraft && <small>停止不等于撤销已发送的保存请求；确认服务器内容前不要重复上传。</small>}
       </section>}
-      {events.length > 0 && <details className="agent-tools" open><summary>工具执行记录</summary><ol>{events.map((event, index) => <li key={index}><span>{event.phase === "start" ? "调用" : "返回"} · {event.name}</span>{event.detail && <small>{event.detail}</small>}</li>)}</ol></details>}
-      <section className="agent-answer" aria-label="Agent 输出" aria-busy={busy}>
-        <h3>回复</h3>
-        {answer ? <pre>{answer}</pre> : <p className="muted">回复会逐步显示在这里。</p>}
-      </section>
-      <small className="agent-footer-note">当前会话会携带历史与已选引用继续执行。停止会中断后续处理，但不能保证模型服务不计费；关闭面板会结束任务并保存已收到的记录，不会自动重做工具操作。</small>
     </div>
+    <footer className="agent-composer">
+      {awayFromLatest && <button type="button" className="agent-latest" onClick={showLatest}>↓ 回到最新消息</button>}
+      <p className="agent-status" role="status"><span className={busy ? "agent-status-dot is-busy" : "agent-status-dot"} />{status}</p>
+      <form className="agent-form" onSubmit={event => { event.preventDefault(); void start(); }}>
+        <label htmlFor="agent-question" className="agent-sr-only">希望助手做什么？</label>
+        <textarea ref={promptField} id="agent-question" rows={3} maxLength={4000} value={prompt} onChange={e => setPrompt(e.target.value)} disabled={busy}
+          onKeyDown={event => {
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); }
+          }} placeholder="输入你的要求，例如：帮我整理项目说明…" />
+        <div className="agent-actions"><span>{apiKey.trim() ? "Ctrl / ⌘ + Enter 发送" : <button type="button" className="agent-configure" onClick={() => {
+          if (settings.current) settings.current.open = true;
+          settings.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus();
+        }}>先配置模型，即可开始</button>}</span>
+          {busy ? <button type="button" className="secondary" disabled={stopping} onClick={() => { controller.current?.abort(); setStopping(true); setStatus("正在停止…"); }}>{stopping ? "正在停止…" : "停止"}</button>
+            : <button type="submit" className="primary" disabled={!memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>发送</button>}
+        </div>
+      </form>
+      <small className="agent-footer-note">历史保存在本机 · 停止不会撤销已完成的操作</small>
+    </footer>
   </aside>;
 }

@@ -22,6 +22,7 @@ it("creates and switches sessions, restores original records on remount, and gra
   await waitFor(() => expect(ready).toHaveBeenLastCalledWith(expect.objectContaining({ sessionId: source.id })));
   expect(screen.queryByText("另一个用户的私人会话")).toBeNull();
   await user.click(screen.getByText(/会话资料/));
+  await user.click(screen.getByText("原始执行记录"));
   await user.click(screen.getByText(/原始约定：失败保留草稿。 ·/));
   expect(screen.getByText(message.content)).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "新建会话" }));

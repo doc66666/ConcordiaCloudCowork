@@ -11,6 +11,7 @@ import { agentHistory, HistoryError, withAgentSessionLock } from "./history";
 import { SessionMemory, type MemoryOptions } from "./memory";
 
 export type AgentEvent = { type: "text"; text: string }
+  | { type: "turn-started"; turnId: string }
   | { type: "tool"; name: string; phase: "start" | "end"; detail?: string }
   | { type: "draft"; fileId: number; name: string; text: string; state: "loaded" | "modified" | "saved" | "uncertain" | "lease-lost"; detail?: string; blob?: Blob; original?: Blob }
   | { type: "file-saved"; node: DocumentNode }
@@ -117,7 +118,8 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
     onSaveUncertain: () => stop("文件保存结果不确定，已停止所有后续操作。请下载草稿并核对服务器文件，不要直接重复执行。") });
   try {
     assertActive();
-    await history?.start(prompt);
+    const turnId = await history?.start(prompt);
+    if (turnId) emit({ type: "turn-started", turnId });
     const model = new ChatOpenAI({
       apiKey: config.apiKey.trim(), model: config.model.trim(), useResponsesApi: false,
       streaming: true, streamUsage: false, maxTokens: 8192, maxRetries: 0, timeout: 45000,

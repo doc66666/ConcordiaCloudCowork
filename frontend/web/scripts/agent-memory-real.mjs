@@ -60,7 +60,10 @@ async function check(name, action) {
   await action(); report.cases.push({ name, passed: true, durationMs: Date.now() - started }); console.log('PASS ' + name);
 }
 async function snapshot(name) {
-  await page.screenshot({ path: path.join(output, name), fullPage: false, mask: [page.getByLabel('Agent API Key')] });
+  // Playwright also masks hidden locators. Only mask a visible credential field,
+  // otherwise its stale box can cover unrelated controls in a closed <details>.
+  await page.screenshot({ path: path.join(output, name), fullPage: false,
+    mask: [page.locator('input[aria-label="Agent API Key"]:visible')], maskColor: '#dce5d7' });
   report.screenshots.push(name);
 }
 async function panelReady() {
@@ -68,17 +71,17 @@ async function panelReady() {
 }
 async function configure() {
   const settings = page.locator('.agent-settings');
-  if (!(await settings.getAttribute('open'))) { if (!(await page.getByLabel('Agent API Key').isVisible())) await settings.locator('summary').click(); }
+  if (!(await settings.getAttribute('open'))) { if (!(await page.getByLabel('Agent API Key').isVisible())) await settings.locator(':scope > summary').click(); }
   await page.getByLabel('Agent API 地址').fill(config.baseUrl);
   await page.getByLabel('Agent 模型名称').fill(config.model);
   await page.getByLabel('Agent API Key').fill(config.apiKey);
-  if (await page.getByLabel('Agent API Key').isVisible()) await settings.locator('summary').click();
+  if (await page.getByLabel('Agent API Key').isVisible()) await settings.locator(':scope > summary').click();
 }
 async function task(text) {
   await panelReady();
   await page.getByLabel('希望助手做什么？').fill(text);
   const start = Date.now(), before = requests.length;
-  await page.getByRole('button', { name: '开始执行', exact: true }).click();
+  await page.getByRole('button', { name: '发送', exact: true }).click();
   await until(async () => ['本次执行完成', '执行未完成', '已停止，保留已收到的内容'].includes(await page.locator('.agent-status').innerText()), 135000);
   const status = await page.locator('.agent-status').innerText();
   if (status !== '本次执行完成') {
@@ -86,7 +89,7 @@ async function task(text) {
     throw new Error('Agent task did not complete: ' + status + ' ' + alert.join(' '));
   }
   await panelReady();
-  const answer = await page.locator('.agent-answer').innerText();
+  const answer = await page.locator('.agent-message-assistant').last().innerText();
   report.cases.push({ name: 'model task', prompt: text, answer: redact(answer), requests: requests.length - before, durationMs: Date.now() - start });
   return answer;
 }
@@ -223,6 +226,7 @@ try {
     await snapshot('04-restored-follow-up.png');
   });
   await check('real model compaction retains useful attributed memory and continues the task', async () => {
+    await page.locator('.agent-sessions').getByText(/会话资料 ·/).click();
     await page.getByRole('checkbox', { name: '下次执行前整理历史与引用' }).check();
     const before = requests.length;
     const answer = await task('继续处理同一个交付项目：我仍然需要失败处理约定的逐字原文作为验收依据。请保留必要引用，简短说明项目代号、负责人、文件上限，并逐字引用失败处理规则。不要引用午餐话题，不要调用业务工具，180字以内。');

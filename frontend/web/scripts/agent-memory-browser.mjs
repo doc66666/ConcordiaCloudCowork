@@ -42,13 +42,15 @@ async function finished(page) {
   await page.waitForFunction(() => !document.querySelector('select[aria-label="当前 Agent 会话"]')?.disabled);
 }
 async function configure(page) {
+  await page.locator('.agent-settings > summary').click();
   await page.getByLabel('Agent API 地址').fill('https://agent-memory.test/v1');
   await page.getByLabel('Agent 模型名称').fill('fixture');
   await page.getByLabel('Agent API Key').fill('fixture-key-not-for-storage');
+  await page.locator('.agent-settings > summary').click();
 }
 async function task(page, text) {
   await page.getByLabel('希望助手做什么？').fill(text);
-  await page.getByRole('button', { name: '开始执行' }).click();
+  await page.getByRole('button', { name: '发送' }).click();
 }
 try {
   // Do not attach to an unrelated server on this port.
@@ -129,6 +131,7 @@ try {
     await configure(page);
   });
   await check('model compaction removes reference from context while retaining the exact original snapshot', async () => {
+    await page.getByText(/会话资料 ·/).click();
     await page.getByRole('checkbox', { name: '下次执行前整理历史与引用' }).check();
     await task(page, '整理后继续新的任务。'); await finished(page);
     const reference = await page.evaluate(async id => {

@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { agentHistory, originalText, withAgentSessionLock, type AgentSession, type HistoryTurn } from "./history";
 import type { MemoryOptions } from "./memory";
 
-export default function AgentSessions({ ownerId, workspaceId, disabled, revision, onReady, onSwitch }: {
+export default function AgentSessions({ ownerId, workspaceId, disabled, revision, onReady, onSwitch, onHistory }: {
   ownerId: number; workspaceId: number | null; disabled: boolean; revision: number;
   onReady: (memory: MemoryOptions | null) => void; onSwitch: () => void;
+  onHistory?: (turns: HistoryTurn[]) => void;
 }) {
   const [sessions, setSessions] = useState<AgentSession[]>([]);
   const [active, setActive] = useState<AgentSession | null>(null);
@@ -15,7 +16,7 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
   const selectedId = useRef<string | null>(null);
   const requestId = useRef(0);
   const alive = useRef(true);
-  const callbacks = useRef({ onReady, onSwitch }); callbacks.current = { onReady, onSwitch };
+  const callbacks = useRef({ onReady, onSwitch, onHistory }); callbacks.current = { onReady, onSwitch, onHistory };
   const blocked = disabled || loading;
   const sources = [...sessions.filter(s => s.id !== active?.id),
     ...(active?.allowedSessionIds ?? []).filter(id => !sessions.some(s => s.id === id)).map(id => ({
@@ -34,6 +35,7 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
       const history = await agentHistory.turns(ownerId, current.id);
       if (!alive.current || request !== requestId.current) return;
       selectedId.current = current.id; setSessions(all); setActive(current); setTurns(history); setLoading(false);
+      callbacks.current.onHistory?.(history);
     } catch (failure) {
       if (!alive.current || request !== requestId.current) return;
       setError(failure instanceof Error ? failure.message : "无法读取本地会话。"); setLoading(false); setActive(null);
@@ -62,21 +64,15 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
   }
 
   return <section className="agent-sessions" aria-label="Agent 会话管理">
-    <label>当前会话<select aria-label="当前 Agent 会话" value={active?.id ?? ""} disabled={blocked} onChange={event => {
+    <div className="agent-session-toolbar"><label><span className="agent-sr-only">当前会话</span><select aria-label="当前 Agent 会话" value={active?.id ?? ""} disabled={blocked} onChange={event => {
       callbacks.current.onSwitch(); setCompact(false); void load(event.target.value);
     }}>
       {!active && <option value="">正在读取…</option>}
       {sessions.filter(s => s.workspaceId === workspaceId).map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
     </select></label>
-    <div className="agent-actions">
       <button type="button" disabled={blocked} onClick={() => void mutate(async () => {
         selectedId.current = (await agentHistory.create(ownerId, workspaceId)).id; setCompact(false);
       }, true)}>新建会话</button>
-      <button type="button" disabled={blocked || !active} onClick={() => {
-        if (!window.confirm("删除这个本地会话？其他会话已选取的原文引用仍会保留。")) return;
-        void mutate(async current => { await agentHistory.remove(ownerId, current.id); selectedId.current = null; }, true);
-      }}>删除会话</button>
-      <button type="button" disabled={blocked} onClick={() => void load()}>刷新列表</button>
     </div>
     {error && <p role="alert">{error} <button type="button" onClick={() => void load()}>重试</button></p>}
     <details className="agent-history-details">
@@ -97,6 +93,13 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
     </details>
     <details className="agent-history-details">
       <summary>会话资料 · {turns.length} 轮记录 · {active?.references.length ?? 0} 条引用</summary>
+      <div className="agent-actions">
+        <button type="button" disabled={blocked} onClick={() => void load()}>刷新列表</button>
+        <button type="button" disabled={blocked || !active} onClick={() => {
+          if (!window.confirm("删除这个本地会话？其他会话已选取的原文引用仍会保留。")) return;
+          void mutate(async current => { await agentHistory.remove(ownerId, current.id); selectedId.current = null; }, true);
+        }}>删除会话</button>
+      </div>
       {active?.summary && <details><summary>历史摘要（派生资料）</summary><pre>{active.summary}</pre></details>}
       {active?.references.map(ref => <details key={ref.id}>
         <summary>{ref.sourceTitle} · {ref.mode === "original" ? "保留原文" : ref.mode === "summary" ? "使用摘要" : "已移出上下文"}
@@ -107,13 +110,13 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
         <button type="button" disabled={blocked} onClick={() => void mutate(current => agentHistory.update(ownerId, current.id,
           { references: current.references.filter(r => r.id !== ref.id) }))}>移除这条引用</button>
       </details>)}
-      {turns.map(turn => <details key={turn.id} className="agent-history-turn">
+      <details><summary>原始执行记录</summary>{turns.map(turn => <details key={turn.id} className="agent-history-turn">
         <summary>{turn.messages[0]?.content.slice(0, 50)} · {({ running: "执行中或意外中断", completed: "已结束", cancelled: "已停止", failed: "未完成", interrupted: "意外中断" })[turn.status]}</summary>
         {turn.messages.map(message => <div key={message.id}><strong>{message.role === "user" ? "你" : message.role === "assistant" ? "助手" : "工具"}{message.name ? ` · ${message.name}` : ""}</strong><pre>{originalText(message)}</pre></div>)}
         {turn.partialAnswer && <p>未完成的流式回复：{turn.partialAnswer}</p>}
-      </details>)}
-    </details>
+      </details>)}</details>
     <label className="agent-session-choice"><input type="checkbox" checked={compact} disabled={blocked} onChange={e => setCompact(e.target.checked)} />下次执行前整理历史与引用</label>
     <small>会话仅保存在此浏览器，刷新后可恢复；较长历史自动整理。清理站点数据会删除历史，文件草稿仍需自行下载。</small>
+    </details>
   </section>;
 }

@@ -76,6 +76,7 @@ export class SessionMemory {
       createdAt: Math.max(Date.now(), (this.past.at(-1)?.createdAt ?? 0) + 1), status: "running",
       messages: [historyMessage(new HumanMessage(prompt))] };
     await this.saveTurn();
+    return this.turn.id;
   }
 
   private saveTurn() {

@@ -33,10 +33,11 @@ function pendingRun() {
 }
 
 async function start(user: ReturnType<typeof userEvent.setup>) {
+  if (!(screen.getByText(/模型接入配置/).closest("details") as HTMLDetailsElement).open) await user.click(screen.getByText(/模型接入配置/));
   await user.type(screen.getByLabelText("Agent API Key"), "test-only-key");
   await user.type(screen.getByLabelText("希望助手做什么？"), "列出空间文件");
-  await waitFor(() => expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(false));
-  await user.click(screen.getByRole("button", { name: "开始执行" }));
+  await waitFor(() => expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(false));
+  await user.click(screen.getByRole("button", { name: "发送" }));
 }
 
 beforeEach(installHistoryBrowser);
@@ -57,7 +58,8 @@ it("keeps recovery draft and cleanup notice even when cancellation preceded the 
   expect(screen.getByText("许可释放等待到期")).toBeTruthy();
   expect(pending).toHaveBeenLastCalledWith(true);
   const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-  await user.click(screen.getByRole("button", { name: "开始执行" }));
+  await user.type(screen.getByLabelText("希望助手做什么？"), "继续修改");
+  await user.click(screen.getByRole("button", { name: "发送" }));
   expect(confirm).toHaveBeenCalled(); expect(runAgent).toHaveBeenCalledTimes(1);
   confirm.mockRestore();
 });
@@ -105,18 +107,20 @@ it("appends streamed text, displays tool execution, and passes public identity w
   expect(JSON.stringify(run.options)).not.toContain(session.accessToken);
   run.emit({ type: "text", text: "当前空间" });
   run.emit({ type: "text", text: "包含两个文件。" });
-  expect(screen.getByText("当前空间包含两个文件。").tagName).toBe("PRE");
+  expect(screen.getByText("当前空间包含两个文件。").tagName).toBe("P");
   run.emit({ type: "tool", name: "list_nodes", phase: "start", detail: "读取根目录" });
   run.emit({ type: "tool", name: "list_nodes", phase: "end", detail: "返回两个文件" });
-  expect(screen.getByText("调用 · list_nodes")).toBeTruthy();
-  expect(screen.getByText("返回 · list_nodes")).toBeTruthy();
+  await user.click(screen.getByText(/工具执行记录 ·/));
+  expect(screen.getByText("调用 · 查看空间文件")).toBeTruthy();
+  expect(screen.getByText("返回 · 查看空间文件")).toBeTruthy();
   expect(screen.getByText("返回两个文件")).toBeTruthy();
-  expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(true);
-  await user.click(screen.getByRole("button", { name: "开始执行" }));
+  expect(screen.queryByRole("button", { name: "发送" })).toBeNull();
   expect(runAgent).toHaveBeenCalledTimes(1);
   await run.finish({ status: "completed", text: "当前空间包含两个文件。" });
   expect(screen.getByRole("status").textContent).toBe("本次执行完成");
-  await waitFor(() => expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(false));
+  expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(true);
+  await user.type(screen.getByLabelText("希望助手做什么？"), "下一步");
+  await waitFor(() => expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(false));
 });
 
 it("aborts immediately on stop, ignores late streaming, and preserves the partial answer", async () => {
@@ -130,7 +134,7 @@ it("aborts immediately on stop, ignores late streaming, and preserves the partia
   run.emit({ type: "tool", name: "late_tool", phase: "start" });
   expect(screen.queryByText(/不应显示的晚到内容/)).toBeNull();
   expect(screen.queryByText(/late_tool/)).toBeNull();
-  expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole("button", { name: "发送" })).toBeNull();
   await run.finish({ status: "cancelled", text: "" });
   expect(screen.getByText("已经收到的内容")).toBeTruthy();
   expect(screen.getByRole("status").textContent).toBe("已停止，保留已收到的内容");
@@ -192,7 +196,7 @@ it("a late previous run cannot replace a new run's answer or reset its busy stat
   await oldRun.finish({ status: "completed", text: "旧空间的最终回复" });
   expect(screen.getByText("新空间的回复")).toBeTruthy();
   expect(screen.queryByText(/旧空间/)).toBeNull();
-  expect((screen.getByRole("button", { name: "开始执行" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByRole("button", { name: "发送" })).toBeNull();
   expect(newRun.options.signal.aborted).toBe(false);
   await newRun.finish({ status: "completed", text: "新空间的最终回复" });
   expect(screen.getByText("新空间的最终回复")).toBeTruthy();

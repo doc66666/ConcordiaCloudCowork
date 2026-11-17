@@ -89,22 +89,24 @@ try {
   await page.evaluate(async ({ email, password }) => { const { api } = await import('/src/api.ts'); await api.login(email, password); }, { email, password });
   await page.locator('.space-nav button').filter({ hasText: space.name }).click();
   await page.getByRole('button', { name: '空间助手', exact: true }).click();
+  await page.locator('.agent-settings > summary').click();
   await page.getByLabel('Agent API 地址').fill(config.baseUrl);
   await page.getByLabel('Agent 模型名称').fill(config.model);
   await page.getByLabel('Agent API Key').fill(config.apiKey);
-  await page.locator('.agent-settings summary').click();
+  await page.locator('.agent-settings > summary').click();
   await page.evaluate(() => {
     window.agentTextChanges = 0;
-    new MutationObserver(() => { if (document.querySelector('.agent-answer pre')?.textContent) window.agentTextChanges++; }).observe(document.querySelector('.agent-answer'), { childList: true, subtree: true, characterData: true });
+    new MutationObserver(() => { if (document.querySelector('.agent-live-turn .agent-markdown')?.textContent) window.agentTextChanges++; }).observe(document.querySelector('.agent-answer'), { childList: true, subtree: true, characterData: true });
   });
   await test('real provider tool loop, current identity, real directory API, streaming output', async () => {
     await page.getByLabel('希望助手做什么？').fill('先调用 current_user 确认我的身份，然后调用 list_nodes（parentId=null, afterId=0），列出根目录所有名称。必须调用这两个工具，再用中文简洁说明结果。');
-    await page.getByRole('button', { name: '开始执行', exact: true }).click();
+    await page.getByRole('button', { name: '发送', exact: true }).click();
     await until(async () => ['本次执行完成', '执行未完成'].includes(await page.locator('.agent-status').innerText()), 140000);
     assert.equal(await page.locator('.agent-status').innerText(), '本次执行完成');
-    const tools = await page.locator('.agent-tools').innerText();
-    assert.ok(tools.includes('返回 · current_user') && tools.includes('返回 · list_nodes'));
-    const answer = await page.locator('.agent-answer').innerText();
+    await until(async () => await page.locator('.agent-live-turn').count() === 0);
+    const tools = await page.locator('.agent-tools').last().textContent();
+    assert.ok(tools.includes('current_user') && tools.includes('查看空间文件'));
+    const answer = await page.locator('.agent-markdown').last().innerText();
     assert.ok(answer.includes('测试文档目录') && answer.includes('演示资料'));
     assert.ok(!answer.includes('"rowVersion":') && !answer.includes('"displayName":'), 'Tool protocol JSON must not leak into rendered answer');
     report.streamMutations = await page.evaluate(() => window.agentTextChanges);
@@ -114,16 +116,16 @@ try {
   await test('cancel a real model stream, stop further text, keep partial answer', async () => {
     const before = modelRequests;
     await page.getByLabel('希望助手做什么？').fill('不用工具，请写一篇1200字的虚构旅行日记，直接开始正文。');
-    await page.getByRole('button', { name: '开始执行', exact: true }).click();
-    await until(async () => modelRequests > before && await page.locator('.agent-answer pre').count() > 0, 60000);
+    await page.getByRole('button', { name: '发送', exact: true }).click();
+    await until(async () => modelRequests > before && await page.locator('.agent-live-turn .agent-markdown').count() > 0, 60000);
     const started = Date.now();
     await page.getByRole('button', { name: '停止', exact: true }).click();
     await until(async () => (await page.locator('.agent-status').innerText()).startsWith('已停止'), 10000);
     report.cancelUiMs = Date.now() - started;
-    const text = await page.locator('.agent-answer pre').innerText(), requests = modelRequests;
+    const text = await page.locator('.agent-markdown').last().innerText(), requests = modelRequests;
     assert.ok(text.length > 0); await delay(1200);
-    assert.equal(await page.locator('.agent-answer pre').innerText(), text); assert.equal(modelRequests, requests);
-    assert.equal(await page.getByRole('button', { name: '开始执行', exact: true }).isEnabled(), true);
+    assert.equal(await page.locator('.agent-markdown').last().innerText(), text); assert.equal(modelRequests, requests);
+    assert.equal(await page.getByRole('button', { name: '发送', exact: true }).isEnabled(), false); // Empty composer after sending.
   });
   await test('credentials stay out of model bodies/browser storage, readonly business traffic, key cleared on close', async () => {
     assert.equal(credentialMixup, false); assert.equal(writes, 0);
