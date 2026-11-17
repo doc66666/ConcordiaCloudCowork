@@ -1,0 +1,58 @@
+{
+  "session": {
+    "id": "422c8788-5792-4631-9114-b022c026ae92",
+    "ownerId": 1,
+    "workspaceId": 1,
+    "title": "交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经",
+    "createdAt": 1794900276417,
+    "updatedAt": 1794900278353,
+    "allowedSessionIds": [],
+    "references": [],
+    "summary": "",
+    "summarizedThrough": null
+  },
+  "turns": [
+    {
+      "id": "7ddb1937-06b2-4040-8eeb-06061cf0483b",
+      "sessionId": "422c8788-5792-4631-9114-b022c026ae92",
+      "ownerId": 1,
+      "createdAt": 1794900276772,
+      "status": "completed",
+      "messages": [
+        {
+          "id": "a5a7c839-5ea2-452d-a273-58b930a5dc5d",
+          "createdAt": 1794900276772,
+          "role": "user",
+          "content": "交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”；验收负责人叫阿青，单个文件上限为7 MiB。请记住这些约定，后续会交给另一个会话写交付清单。现在不要操作文件或调用工具，只回复“已记录设计约定”。"
+        },
+        {
+          "id": "adbf610f-80e7-439d-8978-cb06640fbcef",
+          "createdAt": 1794900277669,
+          "role": "assistant",
+          "content": "已记录设计约定"
+        }
+      ]
+    },
+    {
+      "id": "21fff680-24b3-4bf3-b83e-8bc02a339b6e",
+      "sessionId": "422c8788-5792-4631-9114-b022c026ae92",
+      "ownerId": 1,
+      "createdAt": 1794900277869,
+      "status": "completed",
+      "messages": [
+        {
+          "id": "6d88d90e-467d-40e5-b94c-b956c5e63e22",
+          "createdAt": 1794900277869,
+          "role": "user",
+          "content": "顺便记录一条与交付项目完全无关的临时午餐讨论：周五午餐想吃披萨，备注口令是 PIZZA-NOISE-482。这不是项目需求。现在不执行工具，只回复“已记录午餐讨论”。"
+        },
+        {
+          "id": "cf090d1e-72ed-444d-8315-20e49fc9b47d",
+          "createdAt": 1794900278346,
+          "role": "assistant",
+          "content": "已记录午餐讨论"
+        }
+      ]
+    }
+  ]
+}

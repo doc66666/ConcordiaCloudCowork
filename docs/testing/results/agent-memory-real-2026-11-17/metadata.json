@@ -1,0 +1,15 @@
+{
+  "archivedAt": "2026-11-17T07:29:05.600Z",
+  "branch": "backend/testing-agent-memory-real-20261117",
+  "testedApplicationCommit": "414c7447a8c910ae6473143ac63ee5a8616a0fca",
+  "testScriptCommit": "9b5dd404f8b97cbb7d6513f3b76af5b35b4e07a5",
+  "testScriptBlob": "5ecee5c43563c47b6ef676859921db3794a62674",
+  "applicationChangesAfterRun": [],
+  "model": "deepseek-flash",
+  "requests": 8,
+  "usage": null,
+  "isolatedResourcesCleaned": {
+    "redis": true,
+    "database": true
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "runId": "b56b83136e0e",
+  "startedAt": "2026-11-17T07:24:14.504Z",
+  "scope": "Full browser UI → real Core/PostgreSQL/Redis + real model → native IndexedDB and cross-session tools. Synthetic user/data only, no load test.",
+  "provider": {
+    "baseUrl": "https://api.deepseek.com/v1",
+    "model": "deepseek-flash"
+  },
+  "modelRequestLimit": 14,
+  "cases": [
+    {
+      "name": "real UI registration, login and workspace creation",
+      "passed": true,
+      "durationMs": 3749
+    },
+    {
+      "name": "model task",
+      "prompt": "交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”；验收负责人叫阿青，单个文件上限为7 MiB。请记住这些约定，后续会交给另一个会话写交付清单。现在不要操作文件或调用工具，只回复“已记录设计约定”。",
+      "answer": "回复\n已记录设计约定",
+      "requests": 1,
+      "durationMs": 1098
+    },
+    {
+      "name": "model task",
+      "prompt": "顺便记录一条与交付项目完全无关的临时午餐讨论：周五午餐想吃披萨，备注口令是 PIZZA-NOISE-482。这不是项目需求。现在不执行工具，只回复“已记录午餐讨论”。",
+      "answer": "回复\n已记录午餐讨论",
+      "requests": 1,
+      "durationMs": 690
+    },
+    {
+      "name": "source session stores a relevant user original and a separate irrelevant discussion",
+      "passed": true,
+      "durationMs": 1926
+    },
+    {
+      "name": "model task",
+      "prompt": "请查阅我勾选的设计讨论会话，把与交付有关的用户原始约定选入本会话的长期引用，然后写一份简短交付清单。必须包含项目代号、负责人、文件上限和失败处理原话。忽略午餐闲聊，不要把那条消息选作引用。不要创建或修改任何业务文件，回复不超过180字。",
+      "answer": "回复\n我先读取你勾选的历史会话原文。交付清单（引用：a5a7c839，设计讨论会话用户原话）\n\n- 项目代号：BEACON-B56B83\n- 验收负责人：阿青\n- 文件上限：单个文件 7 MiB\n- 失败处理原话：“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”\n\n未创建或修改任何文件；午餐闲聊未选入引用。",
+      "requests": 3,
+      "durationMs": 3697
+    },
+    {
+      "name": "second session autonomously reads and selects relevant original history with provenance",
+      "passed": true,
+      "durationMs": 4585
+    },
+    {
+      "name": "model task",
+      "prompt": "沿用本会话已经保留的原文引用即可，不必重新读取来源，不要调用工具。请再次写出项目代号、负责人，以及那句禁止自动重试的原始规则。不要补充其他内容，100字以内。",
+      "answer": "回复\n项目代号：BEACON-B56B83；负责人：阿青。\n\n原始规则：“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”",
+      "requests": 1,
+      "durationMs": 1110
+    },
+    {
+      "name": "refresh and login restoration retain references and allow a real follow-up without re-reading the source",
+      "passed": true,
+      "durationMs": 2983
+    },
+    {
+      "name": "model task",
+      "prompt": "继续处理同一个交付项目：我仍然需要失败处理约定的逐字原文作为验收依据。请保留必要引用，简短说明项目代号、负责人、文件上限，并逐字引用失败处理规则。不要引用午餐话题，不要调用业务工具，180字以内。",
+      "answer": "回复\n项目代号：BEACON-B56B83；验收负责人：阿青；单个文件上限：7 MiB。\n\n失败处理约定逐字原文：“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”。\n\n（原文来源：会话“交付设计讨论：项目代号是 BEACON-B56B83…”，消息 a5a7c839。）",
+      "requests": 2,
+      "durationMs": 2640
+    },
+    {
+      "name": "real model compaction retains useful attributed memory and continues the task",
+      "passed": true,
+      "durationMs": 3117
+    },
+    {
+      "name": "stored data excludes provider key and access token; no browser errors",
+      "passed": true,
+      "durationMs": 21
+    }
+  ],
+  "requests": [
+    {
+      "number": 1,
+      "startedAt": "2026-11-17T07:24:36.803Z",
+      "inputChars": 1264,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 2,
+      "startedAt": "2026-11-17T07:24:37.877Z",
+      "inputChars": 1678,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 3,
+      "startedAt": "2026-11-17T07:24:39.226Z",
+      "inputChars": 1385,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 4,
+      "startedAt": "2026-11-17T07:24:40.158Z",
+      "inputChars": 3203,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 5,
+      "startedAt": "2026-11-17T07:24:41.292Z",
+      "inputChars": 3074,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 6,
+      "startedAt": "2026-11-17T07:24:45.024Z",
+      "inputChars": 3953,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 7,
+      "startedAt": "2026-11-17T07:24:46.378Z",
+      "inputChars": 4252,
+      "kind": "compaction",
+      "tools": [],
+      "status": 200,
+      "responseBodyUnavailable": true
+    },
+    {
+      "number": 8,
+      "startedAt": "2026-11-17T07:24:47.977Z",
+      "inputChars": 2231,
+      "kind": "agent",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "status": 200,
+      "responseBodyUnavailable": true
+    }
+  ],
+  "assertions": [
+    "Source user message ID and full original are byte-for-byte preserved; noise message not selected."
+  ],
+  "failures": [],
+  "screenshots": [
+    "01-source-session.png",
+    "02-source-reference.png",
+    "03-cross-session-answer.png",
+    "04-restored-follow-up.png",
+    "05-after-compaction-answer.png",
+    "06-retention-status.png"
+  ],
+  "cleanup": {
+    "redis": true,
+    "database": true
+  },
+  "passed": true,
+  "sourceCommit": "414c7447a8c910ae6473143ac63ee5a8616a0fca",
+  "compactionReferenceMode": "original",
+  "finishedAt": "2026-11-17T07:24:51.890Z",
+  "pageErrors": [],
+  "requestCount": 8,
+  "usage": null
+}

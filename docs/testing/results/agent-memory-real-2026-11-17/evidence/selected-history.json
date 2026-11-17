@@ -1,0 +1,109 @@
+{
+  "session": {
+    "id": "40d2eaec-2a35-4b2b-97f7-f886c619c066",
+    "ownerId": 1,
+    "workspaceId": 1,
+    "title": "请查阅我勾选的设计讨论会话，把与交付有关的用户原始约定选入本会话的长期引用，然后写一份简短交付清",
+    "createdAt": 1794900278668,
+    "updatedAt": 1794900282676,
+    "allowedSessionIds": [
+      "422c8788-5792-4631-9114-b022c026ae92"
+    ],
+    "references": [
+      {
+        "id": "8abc0636-a9a5-4e7d-aea8-446983786aad",
+        "sourceSessionId": "422c8788-5792-4631-9114-b022c026ae92",
+        "sourceTitle": "交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经",
+        "sourceWorkspaceId": 1,
+        "sourceTurnId": "7ddb1937-06b2-4040-8eeb-06061cf0483b",
+        "sourceTurnStatus": "completed",
+        "message": {
+          "id": "a5a7c839-5ea2-452d-a273-58b930a5dc5d",
+          "createdAt": 1794900276772,
+          "role": "user",
+          "content": "交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”；验收负责人叫阿青，单个文件上限为7 MiB。请记住这些约定，后续会交给另一个会话写交付清单。现在不要操作文件或调用工具，只回复“已记录设计约定”。"
+        },
+        "reason": "用户原始交付约定：项目代号、验收负责人、文件上限与上传失败处理原话，作为本会话长期引用。",
+        "selectedAt": 1794900281252,
+        "mode": "original"
+      }
+    ],
+    "summary": "",
+    "summarizedThrough": null
+  },
+  "turns": [
+    {
+      "id": "4bbe5274-620b-4678-bc9d-5302a67bdd85",
+      "sessionId": "40d2eaec-2a35-4b2b-97f7-f886c619c066",
+      "ownerId": 1,
+      "createdAt": 1794900279219,
+      "status": "completed",
+      "messages": [
+        {
+          "id": "1acc0a49-d0d5-4d4a-bddb-276ab2d489c0",
+          "createdAt": 1794900279219,
+          "role": "user",
+          "content": "请查阅我勾选的设计讨论会话，把与交付有关的用户原始约定选入本会话的长期引用，然后写一份简短交付清单。必须包含项目代号、负责人、文件上限和失败处理原话。忽略午餐闲聊，不要把那条消息选作引用。不要创建或修改任何业务文件，回复不超过180字。"
+        },
+        {
+          "id": "660bdcf2-893e-490d-96b0-4228790e6d5a",
+          "createdAt": 1794900280128,
+          "role": "assistant",
+          "content": "我先读取你勾选的历史会话原文。",
+          "toolCalls": [
+            {
+              "id": "call_00_k2hUGJhR3EM0pCGtgrN90820",
+              "name": "read_session_history",
+              "args": {
+                "sessionId": "422c8788-5792-4631-9114-b022c026ae92",
+                "cursor": null,
+                "limit": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "9ac330a6-f6a1-4bda-8f8d-ad53c5c9614c",
+          "createdAt": 1794900280149,
+          "role": "tool",
+          "content": "{\"readId\":\"2ffe9267-112d-4c1e-81d3-77667ad1da57\",\"sessionId\":\"422c8788-5792-4631-9114-b022c026ae92\",\"title\":\"交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经\",\"workspaceId\":1,\"records\":[{\"messageId\":\"a5a7c839-5ea2-452d-a273-58b930a5dc5d\",\"turnId\":\"7ddb1937-06b2-4040-8eeb-06061cf0483b\",\"turnStatus\":\"completed\",\"role\":\"user\",\"createdAt\":1794900276772,\"text\":\"交付设计讨论：项目代号是 BEACON-B56B83。我们约定“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”；验收负责人叫阿青，单个文件上限为7 MiB。请记住这些约定，后续会交给另一个会话写交付清单。现在不要操作文件或调用工具，只回复“已记录设计约定”。\",\"offset\":0,\"totalLength\":135},{\"messageId\":\"adbf610f-80e7-439d-8978-cb06640fbcef\",\"turnId\":\"7ddb1937-06b2-4040-8eeb-06061cf0483b\",\"turnStatus\":\"completed\",\"role\":\"assistant\",\"createdAt\":1794900277669,\"text\":\"已记录设计约定\",\"offset\":0,\"totalLength\":7},{\"messageId\":\"6d88d90e-467d-40e5-b94c-b956c5e63e22\",\"turnId\":\"21fff680-24b3-4bf3-b83e-8bc02a339b6e\",\"turnStatus\":\"completed\",\"role\":\"user\",\"createdAt\":1794900277869,\"text\":\"顺便记录一条与交付项目完全无关的临时午餐讨论：周五午餐想吃披萨，备注口令是 PIZZA-NOISE-482。这不是项目需求。现在不执行工具，只回复“已记录午餐讨论”。\",\"offset\":0,\"totalLength\":83},{\"messageId\":\"cf090d1e-72ed-444d-8315-20e49fc9b47d\",\"turnId\":\"21fff680-24b3-4bf3-b83e-8bc02a339b6e\",\"turnStatus\":\"completed\",\"role\":\"assistant\",\"createdAt\":1794900278346,\"text\":\"已记录午餐讨论\",\"offset\":0,\"totalLength\":7}],\"nextCursor\":null,\"note\":\"仅包含已结束的任务；失败记录不代表业务成功。长原文按游标继续读取，选择前需读完整条消息。\"}",
+          "toolCallId": "call_00_k2hUGJhR3EM0pCGtgrN90820",
+          "name": "read_session_history"
+        },
+        {
+          "id": "af6f0ff3-35e8-45d6-85ac-b1c51fabcae7",
+          "createdAt": 1794900281243,
+          "role": "assistant",
+          "content": "",
+          "toolCalls": [
+            {
+              "id": "call_00_UXMgBFyoY5HXS1p2iZTL3433",
+              "name": "select_session_context",
+              "args": {
+                "sessionId": "422c8788-5792-4631-9114-b022c026ae92",
+                "messageIds": [
+                  "a5a7c839-5ea2-452d-a273-58b930a5dc5d"
+                ],
+                "reason": "用户原始交付约定：项目代号、验收负责人、文件上限与上传失败处理原话，作为本会话长期引用。"
+              }
+            }
+          ]
+        },
+        {
+          "id": "9bdf0875-c857-45b8-8be5-373d04107d83",
+          "createdAt": 1794900281262,
+          "role": "tool",
+          "content": "{\"status\":\"added\",\"references\":[{\"referenceId\":\"8abc0636-a9a5-4e7d-aea8-446983786aad\",\"messageId\":\"a5a7c839-5ea2-452d-a273-58b930a5dc5d\"}],\"note\":\"引用原文已加入下一次模型上下文，不需要再次抄写。\"}",
+          "toolCallId": "call_00_UXMgBFyoY5HXS1p2iZTL3433",
+          "name": "select_session_context"
+        },
+        {
+          "id": "d78d9ebb-5bba-43de-98fa-0515701811b8",
+          "createdAt": 1794900282654,
+          "role": "assistant",
+          "content": "交付清单（引用：a5a7c839，设计讨论会话用户原话）\n\n- 项目代号：BEACON-B56B83\n- 验收负责人：阿青\n- 文件上限：单个文件 7 MiB\n- 失败处理原话：“上传失败必须保留客户端草稿，未经用户确认不得自动重试上传”\n\n未创建或修改任何文件；午餐闲聊未选入引用。"
+        }
+      ]
+    }
+  ]
+}
