@@ -42,3 +42,7 @@ npm run test:agent-memory
 输出位于 `frontend/web/test-results/agent-ui-browser/`：`report.json` 与截图；记忆回归输出位于 `frontend/web/test-results/agent-memory-browser/`。这些目录受 Git 忽略，归档时单独放测试分支。
 
 截图中的旧粉色方框来自 Playwright 默认密钥遮罩：隐藏输入框也参与了遮罩定位。新截图只对可见的密钥输入框遮罩，并使用中性色；配置折叠后不再遮挡无关区域。未修改历史测试归档。
+
+## 固定测试归档
+
+[2026-11-17 验收记录、截图与校验清单](https://github.com/doc66666/ConcordiaCloudCowork/blob/9e40714d7e42319c170b4a1fb6cc9074c03d5593/docs/testing/results/agent-ui-2026-11-17/README.md)，独立分支 `backend/testing-agent-ui-20261117`。该归档对应源码 `a3bbfeda65a3b4b80520b1056440527959895836`；本文后续补充链接不代表又执行了一轮测试。
