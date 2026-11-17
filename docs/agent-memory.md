@@ -156,7 +156,7 @@ $env:AGENT_CHROMIUM='本机/chrome.exe'
 node scripts/agent-memory-browser.mjs
 ```
 
-原生浏览器验证通过五个场景：来源会话落盘、第二会话实际读原文并选择、刷新恢复而不恢复密钥、压缩移出引用且保留原文、两个标签页互斥运行。报告与截图生成在被忽略的 `frontend/web/test-results/agent-memory-browser/`；版本归档与构建日志单独放在 [backend/testing-agent-memory-20261117](https://github.com/doc66666/ConcordiaCloudCowork/tree/backend/testing-agent-memory-20261117/docs/testing/results/agent-memory-2026-11-17)，不混入功能分支。
+原生浏览器验证通过五个场景：来源会话落盘、第二会话实际读原文并选择、刷新恢复而不恢复密钥、压缩移出引用且保留原文、两个标签页互斥运行。报告与截图生成在被忽略的 `frontend/web/test-results/agent-memory-browser/`；版本归档与构建日志单独放在 [backend/testing-agent-memory-20261117](https://github.com/doc66666/ConcordiaCloudCowork/blob/fb7dc2420df9442ee4f5a66eda8f586ae387250c/docs/testing/results/agent-memory-2026-11-17/README.md)，不混入功能分支。
 
 模拟供应商验证的是编排、传输和存储正确性，不证明每一种真实模型都会选出最好的历史或摘要。真实模型仍须支持 OpenAI 兼容工具调用及浏览器跨域访问。
 
