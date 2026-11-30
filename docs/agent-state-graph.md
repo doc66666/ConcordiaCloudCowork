@@ -1,5 +1,7 @@
 # 客户端 Agent：显式 LangGraph 状态图
 
+2026-11-25 增量：[MCP 与 Skills](agent-extensions.md) 复用此图，通过四个通用 MCP 工具按需读取定义和调用多服务，不逐个绑定外部工具。`load_skill/list_skills/read_skill_file/list_mcp_tools/read_mcp_result/mcp_resource` 为只读；`call_mcp_tool/install_skill/manage_skill` 保守地按写工具串行执行。它们占用同一工具预算，未新增独立循环或执行恢复机制。
+
 2026-11-17：在 `agent` 分支将 `createAgent()` 替换为项目自己定义的 `StateGraph`。Agent 仍运行在浏览器，现有文件工具、业务接口、模型配置与界面继续使用。直接依赖固定为 `@langchain/langgraph@1.5.3`；保留 `@langchain/openai` 和 `@langchain/core`，移除高层 `langchain` 包。
 
 ## 1. 这一版的图
@@ -39,7 +41,7 @@ return new StateGraph(WorkspaceAgentState)
 |---|---|---|
 | `messages` | 用户消息、模型消息、工具结果 | 使用 `MessagesAnnotation` 的消息 reducer，节点返回新消息时合并历史，而非清空先前上下文 |
 | `modelCalls` | 本任务已经正常返回的模型调用数 | 每次模型返回后加一；最多 18 次，另有图步骤上限兜底 |
-| `toolCalls` | 已处理的工具调用数，包括未知工具、参数错误和被拒绝的额外写调用 | 工具节点处理完一批后更新；总预算 16，模型返回新一批时先检查整体是否超预算 |
+| `toolCalls` | 已处理的工具调用数，包括未知工具、参数错误和被拒绝的额外写调用 | 工具节点处理完一批后更新；使用当前配置的总预算，模型返回新一批时先检查整体是否超预算 |
 | `status` | `running`、`completed`、`tool_limit` | 控制条件边。无工具调用进入 completed；超预算进入 tool_limit 并由 finish 报错 |
 
 计数采用“节点返回新总数”的 reducer，不能再把新总数相加。`messages` 的 reducer 才负责合并消息。
@@ -54,9 +56,9 @@ return new StateGraph(WorkspaceAgentState)
 
 **execute_tools：** 根据工具白名单查找函数，调用 `tool.invoke(args, config)`，让 Zod 在业务动作前校验参数。返回的 `ToolMessage.tool_call_id` 对应模型提出的调用 ID；下一轮模型凭它知道哪项调用得到什么结果。这里只返回精简工具结果，不把原始异常、认证头或工具 JSON 混进界面回答。
 
-所有工具串行处理。每轮模型输出最多执行一个写工具，后续写调用返回 `TOOL_BUSY`，让模型读到第一个结果后再决定下一步；不执行预先猜测 ID 的连续写链。模型侧 `parallel_tool_calls: false` 是提示，执行端仍强制此规则。当前将 `current_user/list_nodes/read_session_history` 定义为只读；选择引用属于本地写工具。
+所有工具串行处理。每轮模型输出最多执行一个写工具，后续写调用返回 `TOOL_BUSY`，让模型读到第一个结果后再决定下一步；不执行预先猜测 ID 的连续写链。模型侧 `parallel_tool_calls: false` 是提示，执行端仍强制此规则。`current_user/list_nodes/read_session_history` 及本文开头列出的扩展读取工具为只读；选择引用属于本地写工具，外部 MCP 工具调用统一按可能写入处理。
 
-未知工具返回 `UNKNOWN_TOOL`，不合 schema 的参数返回 `INVALID_TOOL_ARGUMENTS`，模型可在下一轮纠正。这些调用也消耗预算；不能用无限错误调用绕过上限。若模型整批请求已超剩余预算，本批一个也不执行；用完第 16 次工具后，仍允许模型生成最终回答。
+未知工具返回 `UNKNOWN_TOOL`，不合 schema 的参数返回 `INVALID_TOOL_ARGUMENTS`，模型可在下一轮纠正。这些调用也消耗预算；不能用无限错误调用绕过上限。若模型整批请求已超剩余预算，本批一个也不执行；用完工具预算后，仍允许模型生成最终回答。
 
 **finish：** 检查任务是否仍有效；正常结束到 END，预算耗尽则抛应用自有的明确错误。没有增加一个额外模型调用来“总结”，避免给正常任务多添一次延迟和成本。
 
@@ -81,7 +83,7 @@ call_model → 根据保存结果回答 → finish → END
 
 `finally` 仍调用文件工具清理；释放许可使用独立的有界请求，取消后的草稿/清理提示仍能回到面板。已经成功的业务写入不会因停止自动回滚。图不自动重试写入、不重新执行失败批次；模型 SDK 重试仍设为零。
 
-保留总计 16 次工具、40 个图步骤、两分钟任务预算，模型请求超时 45 秒。图步骤数不等于工具次数：一个工具节点可能处理多个只读调用；预算分别限制。
+面板默认 32 次工具、300 秒任务预算，可调整为 1～256 次、30～1800 秒；未传工具预算的程序调用保留 16 次。图步骤上限为 `maxToolCalls * 2 + 8`，模型调用上限为 `max(18, maxToolCalls + 2)`。单次模型请求仍受自己的超时配置约束。图步骤数不等于工具次数：一个工具节点可能处理多个只读调用；预算分别限制。MCP 图片仅在本轮模型请求中保留，文本和图片分别计体积，历史保留文本及工具附件元数据。
 
 ## 6. 本轮验证
 

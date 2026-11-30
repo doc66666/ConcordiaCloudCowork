@@ -172,7 +172,18 @@ export class SessionMemory {
     const working = messages.map(message => isToolMessage(message) && message.name === "read_session_history" &&
       this.consumedOutputs.has(String(message.content)) ? new ToolMessage({ tool_call_id: message.tool_call_id,
         name: message.name, content: "已完成历史选择。选中原文在会话参考资料中；其他原文可再次读取。" }) : message);
-    if (JSON.stringify([data, ...working.map(m => m.toDict())]).length > CONTEXT_LIMIT)
+    // Image payload size is not a text-token estimate. Keep the real images in
+    // the current model request, but give them a separate bounded byte budget.
+    let imageCharacters = 0;
+    const textSize = JSON.stringify([data, ...working.map(m => m.toDict())], (_key, value) => {
+      if (value && typeof value === "object" && value.type === "image_url") {
+        imageCharacters += typeof value.image_url === "string" ? value.image_url.length : value.image_url?.url?.length ?? 0;
+        return { type: "image_url", image_url: "[本轮图片输入]" };
+      }
+      return value;
+    }).length;
+    if (imageCharacters > 24 * 1024 * 1024) throw new HistoryError("本轮图片输入过大，请减少图片或拆分任务。");
+    if (textSize > CONTEXT_LIMIT)
       throw new HistoryError("本次上下文过大，已停止后续操作。历史与草稿仍保留，请减少引用、整理历史或拆分任务。");
     return [context, ...working];
   }

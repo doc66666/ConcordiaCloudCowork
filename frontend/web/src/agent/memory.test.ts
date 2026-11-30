@@ -5,6 +5,16 @@ import { SessionMemory, type MemoryOptions } from "./memory";
 import { installHistoryBrowser } from "./history.testSupport";
 
 beforeEach(installHistoryBrowser);
+
+it("keeps image inputs in the current request without counting base64 as text history", async () => {
+  const f = await setup();
+  const image = new ToolMessage({ tool_call_id: "image-1", name: "call_mcp_tool", content: [
+    { type: "text", text: "收到图片，仅在本轮可用。" }, { type: "image_url", image_url: { url: "data:image/png;base64," + "A".repeat(200000) } },
+  ] });
+  const context = f.memory.buildContext([image]);
+  expect(context.at(-1)?.content).toEqual(image.content);
+  expect(historyMessage(image).content).toBe("收到图片，仅在本轮可用。");
+});
 afterEach(() => vi.unstubAllGlobals());
 
 async function setup(text = "保存失败必须保留原始草稿。", extra: Partial<MemoryOptions> = {}) {

@@ -1,12 +1,25 @@
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import type { HistoryTurn } from "./history";
 import type { AgentEvent } from "./runtime";
 
 const toolNames: Record<string, string> = {
+  load_skill: "加载工作指引",
+  list_skills: "查看技能库", install_skill: "安装技能", manage_skill: "管理技能", read_skill_file: "读取技能附件",
+  list_mcp_tools: "发现外部工具", call_mcp_tool: "调用外部工具", read_mcp_result: "读取工具结果", mcp_resource: "读取 MCP 资源",
   read_session_history: "读取会话历史", select_session_context: "保留原文引用",
   list_nodes: "查看空间文件", create_document: "创建文档", create_folder: "创建文件夹",
 };
+export function AgentAttachment({ attachment }: { attachment: Extract<AgentEvent, { type: "attachment" }> }) {
+  const [url, setUrl] = useState("");
+  useEffect(() => { const objectUrl = URL.createObjectURL(attachment.blob); setUrl(objectUrl); return () => URL.revokeObjectURL(objectUrl); }, [attachment.blob]);
+  return <figure className="agent-attachment">
+    {url && attachment.mimeType.startsWith("image/") && <img src={url} alt={attachment.name} />}
+    {url && attachment.mimeType.startsWith("audio/") && <audio controls src={url} />}
+    <figcaption>{attachment.name} · {attachment.mimeType} <a href={url} download={attachment.name}>下载附件</a></figcaption>
+    <small>附件仅保留在本轮面板内存中。</small>
+  </figure>;
+}
 export function ToolEvents({ events }: { events: Extract<AgentEvent, { type: "tool" }>[] }) {
   if (!events.length) return null;
   return <details className="agent-tools"><summary>工具执行记录 · {events.filter(e => e.phase === "start").length} 项</summary>

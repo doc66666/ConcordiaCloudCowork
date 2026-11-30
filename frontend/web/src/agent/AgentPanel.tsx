@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Icon } from "../components";
 import type { Session, Workspace } from "../types";
-import { runAgent, type AgentEvent } from "./runtime";
+import { runAgent, type AgentEvent, type AgentExtensions as ExtensionOptions } from "./runtime";
+import AgentExtensions from "./AgentExtensions";
 import AgentSessions from "./AgentSessions";
 import type { MemoryOptions } from "./memory";
 import type { HistoryTurn } from "./history";
-import { AgentReply, SavedConversation, ToolEvents } from "./AgentConversation";
+import { AgentAttachment, AgentReply, SavedConversation, ToolEvents } from "./AgentConversation";
 import "./agent.css";
 
 export default function AgentPanel({ session, workspace, close, onPendingChange }: {
@@ -17,6 +18,11 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const [baseUrl, setBaseUrl] = useState("https://api.deepseek.com/v1");
   const [model, setModel] = useState("deepseek-flash");
   const [apiKey, setApiKey] = useState("");
+  const [vision, setVision] = useState(false);
+  const [extensions, setExtensions] = useState<ExtensionOptions>({ skills: true, maxToolCalls: 32 });
+  const [skillRevision, setSkillRevision] = useState(0);
+  const [attachments, setAttachments] = useState<Extract<AgentEvent, { type: "attachment" }>[]>([]);
+  const [discovering, setDiscovering] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState("");
   const [events, setEvents] = useState<Extract<AgentEvent, { type: "tool" }>[]>([]);
@@ -87,12 +93,13 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     controller.current = null;
     setBusy(false); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice("");
     setApiKey(""); setPrompt(""); setMemory(null);
+    setExtensions({ skills: true, maxToolCalls: 32 }); setDiscovering(false); setVision(false); setAttachments([]);
     setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest();
     setStatus("准备就绪");
   }, [session.id, workspace?.id]);
 
   async function start() {
-    if (controller.current || !prompt.trim() || !apiKey.trim() || !memory) return;
+    if (controller.current || discovering || !prompt.trim() || !apiKey.trim() || !memory) return;
     if (hasDraft && !window.confirm("助手还有未确认保存的本地草稿。建议先下载；开始新任务会替换这份草稿，是否继续？")) return;
     const abort = new AbortController(), run = ++generation.current;
     const question = prompt.trim();
@@ -101,12 +108,13 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     if (settings.current) settings.current.open = false;
     controller.current = abort;
     const current = () => mounted.current && generation.current === run;
-    setBusy(true); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice(""); setStatus("正在连接模型…");
+    setBusy(true); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice(""); setAttachments([]); setStatus("正在连接模型…");
     try {
       const result = await runAgent({
-        config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim() },
+        config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim(), vision },
         prompt: question,
         memory,
+        extensions,
         // Explicitly select public identity fields. Never give the Agent the bearer token.
         context: {
           user: { id: session.id, email: session.email, displayName: session.displayName },
@@ -115,6 +123,8 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         signal: abort.signal,
         onEvent: event => {
           if (!current()) return;
+          if (event.type === "skills-changed") { setSkillRevision(v => v + 1); return; }
+          if (event.type === "attachment") { setAttachments(value => [...value, event]); return; }
           if (event.type === "turn-started") { lastRun.current = event.turnId; return; }
           // Cleanup / an ambiguous save can arrive after cancellation. Keep recovery state.
           if (event.type === "draft") { setDraft(event); return; }
@@ -166,19 +176,22 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       <p className="agent-context"><strong>{workspace?.name ?? "尚未选择空间"}</strong><span>以 {session.displayName || session.email} 的身份操作</span></p>
       <AgentSessions key={`${session.id}:${workspace?.id ?? "none"}`} ownerId={session.id} workspaceId={workspace?.id ?? null}
         disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory} onHistory={readHistory}
-        onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
+        onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setAttachments([]); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
       <details className="agent-settings" ref={settings}>
         <summary>模型接入配置 <span>{apiKey.trim() ? model : "未配置"}</span></summary>
         <label>API 地址<input type="url" aria-label="Agent API 地址" value={baseUrl} onChange={e => setBaseUrl(e.target.value)} disabled={busy} spellCheck={false} /></label>
         <label>模型名称<input aria-label="Agent 模型名称" value={model} onChange={e => setModel(e.target.value)} disabled={busy} spellCheck={false} /></label>
         <label>API Key<input type="password" aria-label="Agent API Key" value={apiKey} onChange={e => setApiKey(e.target.value)} disabled={busy} autoComplete="off" spellCheck={false} /></label>
         <small>密钥仅保留在当前面板内存中，关闭面板或切换空间后清除；不写入浏览器存储。浏览器直连需要模型服务允许跨域请求。</small>
+        <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => setVision(e.target.checked)} />模型支持图片输入（将 MCP 图片提供给模型）</label>
         <details className="agent-capabilities"><summary>支持的操作与限制</summary>
           <p>可管理空间、文件夹、文档和成员邀请。支持 MD/TXT/CSV 全文改写、DOCX 基础正文和 XLSX 单元格修改；先获取文件锁再保存，编辑区有人聚焦时不能取锁。</p>
           <p>Office 限 5 MiB，提取正文限 64 KiB / 32000 字符。DOCX 复杂排版不保留，XLSX 公式不重算，可下载原文件备份。Yjs 实时文档不走附件覆盖接口。</p>
           <p>正文会发送到你配置的模型服务。停止或关闭面板会中断后续处理，但不会撤销已完成的操作，也不能保证模型服务不计费。</p>
         </details>
       </details>
+      <AgentExtensions key={`extensions:${session.id}:${workspace?.id ?? "none"}`} value={extensions} onChange={setExtensions}
+        busy={busy} onDiscovering={setDiscovering} ownerId={session.id} revision={skillRevision} />
     </div>
     <div className="agent-scroll agent-answer" ref={scroll} aria-label="Agent 输出" aria-busy={busy} tabIndex={0} onScroll={event => {
       const node = event.currentTarget;
@@ -201,6 +214,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       </div>}
       <Alert message={error} />
       {notice && <p className="agent-note">{notice}</p>}
+      {attachments.map((attachment, i) => <AgentAttachment key={i} attachment={attachment} />)}
       {draft && <section className="agent-draft" aria-label="助手本地文件">
         <strong>{draft.name}</strong>
         <p>{draft.detail ?? ({ loaded: "已下载，尚未修改", modified: "本地修改尚未保存", saved: "已确认保存到空间", uncertain: "保存结果不确定，请下载草稿并核对服务器文件", "lease-lost": "锁已失效，本地草稿仍保留" })[draft.state]}</p>
@@ -231,7 +245,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
           settings.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus();
         }}>先配置模型，即可开始</button>}</span>
           {busy ? <button type="button" className="secondary" disabled={stopping} onClick={() => { controller.current?.abort(); setStopping(true); setStatus("正在停止…"); }}>{stopping ? "正在停止…" : "停止"}</button>
-            : <button type="submit" className="primary" disabled={!memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>发送</button>}
+            : <button type="submit" className="primary" disabled={discovering || !memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>发送</button>}
         </div>
       </form>
       <small className="agent-footer-note">历史保存在本机 · 停止不会撤销已完成的操作</small>
