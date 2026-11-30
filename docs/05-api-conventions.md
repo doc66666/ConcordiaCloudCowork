@@ -70,7 +70,7 @@ OpenAPI 中 `servers` 只给出本地和示例地址；部署时由环境配置�
 - 创建成功返回 `201 Created`，并设置 `Location`。
 - 更新成功返回最新资源和 `200 OK`；无响应体才使用 `204 No Content`。
 - 异步任务仅在真正排队后返回 `202 Accepted`，不能用它掩盖同步失败。
-- 文档 `DELETE` 在 v0.1 表示归档，不立即物理删除；重复调用仍返回 `204`。
+- 当前文件树删除使用 `DELETE /api/v1/workspaces/{workspaceId}/nodes/{nodeId}?rowVersion=...`：物理删除节点及后代，成功 `200` + `ApiResponse<Boolean>`，重复删除旧 ID 返回 `404`。Core 同事务记录删除事件；跨服务断连和正文清理异步完成，不能把 `data: true` 解释为全部正文已清理。原规划的归档/204 语义未采用。
 
 ## 4. ID、时间与空值
 

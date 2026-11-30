@@ -1,0 +1,29 @@
+.file-editor{display:flex;flex:1;flex-direction:column;height:100%;min-height:0;min-width:0;background:#fff;overflow:hidden}
+.file-editor .preview-toolbar{flex-wrap:wrap;gap:8px}
+.file-editor .preview-toolbar>span{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-editor button{padding:7px 12px;font-size:13px;min-height:32px}
+.edit-tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;border-bottom:1px solid #e3e9df;background:#f8faf6;align-items:center}
+.edit-tools small{font-size:12px;color:#69796b}
+.edit-hint,.edit-notice{margin:0;padding:9px 16px;background:#fff8e6;color:#765d26;font-size:12px;line-height:1.6}
+.edit-notice{background:#edf7ed;color:#275b37}
+.text-edit-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.text-edit-layout.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.markdown-preview{overflow:auto;padding:24px;border-left:1px solid #e3e9df;line-height:1.8;overflow-wrap:anywhere}
+.markdown-preview pre{overflow:auto;background:#f5f6f3;padding:12px}
+.sheet-editor,.rich-editor{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.editable-grid{flex:1;overflow:auto}
+.editable-grid td{padding:0;min-width:120px}
+.editable-grid input{border:0;border-radius:0;margin:0;padding:7px 9px;width:100%;min-width:120px;background:transparent;box-shadow:none}
+.editable-grid input:focus{outline:2px solid #548d65;outline-offset:-2px}
+.editable-grid input:disabled{opacity:1;color:#68736b;background:#f2f4f0}
+.editable-grid thead{position:sticky;top:0;z-index:1;background:#eef2e9}
+.rich-editor>.tiptap{overflow:auto}
+.rich-editor>div:last-child{overflow:auto;flex:1;background:#f4f6f1;padding:20px}
+.rich-document{max-width:850px;min-height:650px;margin:auto;background:white;padding:36px;outline:none;line-height:1.8;box-shadow:0 1px 6px #18351a12;overflow-wrap:anywhere}
+.rich-document table{border-collapse:collapse;width:100%;table-layout:fixed}
+.rich-document th,.rich-document td{border:1px solid #c9d3c5;padding:7px;vertical-align:top;position:relative}
+.rich-document .selectedCell{background:#e4f0dc}
+@media(max-width:800px){.text-edit-layout.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.rich-document{padding:16px}.rich-editor>div:last-child{padding:8px}}
+.local-drafts { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--border, #dce4de); border-radius: 8px; font-size: 13px; }
+.local-drafts summary { cursor: pointer; font-weight: 600; }
+.local-drafts li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }

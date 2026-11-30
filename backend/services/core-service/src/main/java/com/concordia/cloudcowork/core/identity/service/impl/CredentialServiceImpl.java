@@ -92,10 +92,10 @@ public final class CredentialServiceImpl implements CredentialService {
                             + updatedCredentials);
         }
 
-        jwtService.issueAccessToken(loginDto);
         loginRateLimiter.clear(emailNormalized);
         loginDto.setRefreshToken(
-                refreshSessionService.createInitialSession(loginDto.getId()));
+                refreshSessionService.createInitialSession(loginDto));
+        jwtService.issueAccessToken(loginDto);
         return loginDto;
     }
 }

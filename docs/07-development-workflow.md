@@ -113,17 +113,19 @@
 
 ### 5.1 分支
 
-个人项目仍使用短分支：
+当前仓库的实际约定（2026-10-22）如下；完整记录见[测试与分支索引](testing/README.md)：
 
 ```text
-main
-feature/refresh-token-rotation
-feature/ws-durable-ack
-fix/stale-owner-fencing
-experiment/yjs-merge-benchmark
+backend/development                    日常开发入口
+backend/testing-主题-时间戳              每次独立验收及原始报告
+backend/workspace-foundation            已完成的早期里程碑，保留
+main                                   初始基线，本次不改默认分支
+archive/tests/*                        附注标签，固定历史测试提交
 ```
 
-实验分支不能直接合并为主实现；先形成结论和 ADR。
+现有四个远端 `backend/testing*` 分支作为归档保留，不覆盖、不重命名、不删除；新的结果另开分支。测试通过不代表应把整个日志目录合并到开发分支，只移入经检查的通用工具并说明来源。标签不移动，旧提交不 squash/rebase，推送不使用 force 或 `--all`。
+
+需要新的功能/实验分支时，从 `backend/development` 创建、约定名称与范围；实验先形成结论和架构决策再决定纳入，不因为创建了实验就默认改变正式设计。
 
 ### 5.2 提交
 

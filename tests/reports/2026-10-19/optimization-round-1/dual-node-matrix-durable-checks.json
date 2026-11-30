@@ -1,0 +1,74 @@
+[
+  {
+    "document": 10,
+    "updates": 1250,
+    "verified": true,
+    "case": "hot16-50"
+  },
+  {
+    "document": 42,
+    "updates": 2500,
+    "verified": true,
+    "case": "hot32-100"
+  },
+  {
+    "document": 74,
+    "updates": 3125,
+    "verified": true,
+    "case": "hot32-125"
+  },
+  {
+    "document": 106,
+    "updates": 5000,
+    "verified": true,
+    "case": "hot32-200"
+  },
+  {
+    "document": 138,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 139,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 140,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 141,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 142,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 143,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 144,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  },
+  {
+    "document": 145,
+    "updates": 625,
+    "verified": true,
+    "case": "spread32-200"
+  }
+]

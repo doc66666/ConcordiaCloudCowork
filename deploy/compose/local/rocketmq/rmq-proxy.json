@@ -1,0 +1,6 @@
+{
+  "rocketMQClusterName": "ConcordiaLocal",
+  "proxyClusterName": "ConcordiaLocal",
+  "grpcServerPort": 18081,
+  "remotingListenPort": 18082
+}

@@ -28,6 +28,9 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
+                        // 此精确内部路由由 Controller 校验独立的服务凭据，不接受用户 JWT 冒充服务。
+                        .requestMatchers(HttpMethod.GET, "/internal/v1/documents/*/access").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/internal/v1/documents/*/recovery-notification").permitAll()
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/login",
@@ -45,9 +48,9 @@ public class SecurityConfig {
                                 writeError(
                                         response,
                                         objectMapper,
-                                        HttpServletResponse.SC_UNAUTHORIZED,
-                                        "UNAUTHORIZED",
-                                        "Authentication is required or the access token is invalid")))
+                                        stateUnavailable(exception) ? 503 : HttpServletResponse.SC_UNAUTHORIZED,
+                                        stateUnavailable(exception) ? "AUTH_STATE_UNAVAILABLE" : "UNAUTHORIZED",
+                                        stateUnavailable(exception) ? "Authentication temporarily unavailable; please retry" : "Authentication is required or the access token is invalid")))
                 .exceptionHandling(exceptions -> exceptions
                         .accessDeniedHandler((request, response, exception) ->
                                 writeError(
@@ -72,5 +75,15 @@ public class SecurityConfig {
         objectMapper.writeValue(
                 response.getWriter(),
                 ApiResponse.fail(code, message));
+    }
+
+    private static boolean stateUnavailable(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof org.springframework.security.oauth2.jwt.JwtValidationException validation
+                    && validation.getErrors().stream().anyMatch(error -> "auth_state_unavailable".equals(error.getErrorCode()))) return true;
+            if (t instanceof com.concordia.cloudcowork.core.identity.exception.SessionStateUnavailableException
+                    || t instanceof org.springframework.dao.DataAccessException) return true;
+        }
+        return false;
     }
 }

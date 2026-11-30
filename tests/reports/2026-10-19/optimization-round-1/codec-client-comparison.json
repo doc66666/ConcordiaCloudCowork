@@ -1,0 +1,54 @@
+[
+  {
+    "requested": "ApacheHttpClient5",
+    "meanMs": 1.033684,
+    "p95Ms": 1.2741,
+    "samples": 50
+  },
+  {
+    "requested": "HTTP_1_1",
+    "p95Ms": 51.6058,
+    "url": "http://localhost:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 47.609176
+  },
+  {
+    "requested": "HTTP_2",
+    "p95Ms": 49.969,
+    "url": "http://localhost:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 45.937104
+  },
+  {
+    "p95Ms": 48.268,
+    "meanMs": 44.98200799999999,
+    "requested": "HttpURLConnection",
+    "samples": 50,
+    "url": "http://localhost:18090"
+  },
+  {
+    "requested": "HTTP_1_1",
+    "p95Ms": 50.8084,
+    "url": "http://127.0.0.1:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 46.162168
+  },
+  {
+    "requested": "HTTP_2",
+    "p95Ms": 51.6574,
+    "url": "http://127.0.0.1:18090",
+    "negotiated": "HTTP_1_1",
+    "samples": 50,
+    "meanMs": 46.335212
+  },
+  {
+    "p95Ms": 49.1759,
+    "meanMs": 45.124426,
+    "requested": "HttpURLConnection",
+    "samples": 50,
+    "url": "http://127.0.0.1:18090"
+  }
+]

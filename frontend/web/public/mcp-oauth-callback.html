@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>MCP 授权</title></head>
+<body><p id="status">正在完成授权，请返回 Concordia。</p><script>
+  if (window.opener) {
+    window.opener.postMessage({ type: 'concordia-mcp-oauth', query: location.search.slice(1) }, location.origin);
+    history.replaceState(null, '', location.pathname);
+    // The opener validates state, exchanges the code, then closes this window.
+  } else document.getElementById('status').textContent = '未找到授权来源窗口，请返回 Concordia 重新授权。';
+</script></body></html>

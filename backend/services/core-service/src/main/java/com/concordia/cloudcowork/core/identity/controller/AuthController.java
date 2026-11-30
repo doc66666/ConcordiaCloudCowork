@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -64,10 +65,11 @@ public class AuthController {
     public ApiResponse<LoginDto> refresh(
             @CookieValue(name = REFRESH_TOKEN_COOKIE, required = false)
             String refreshToken,
+            @RequestHeader(value = "X-Session-ID", required = false) String expectedSid,
             HttpServletResponse response) {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         try {
-            LoginDto loginDto = refreshSessionService.rotate(refreshToken);
+            LoginDto loginDto = refreshSessionService.rotate(refreshToken, expectedSid);
             setRefreshTokenCookie(response, loginDto.getRefreshToken());
             return ApiResponse.ok(loginDto);
         } catch (InvalidRefreshTokenException | RefreshTokenReuseException exception) {
@@ -81,9 +83,11 @@ public class AuthController {
             @CookieValue(name = REFRESH_TOKEN_COOKIE, required = false)
             String refreshToken,
             @AuthenticationPrincipal Jwt jwt,
+            @RequestHeader(value = "X-Session-ID", required = false) String expectedSid,
             HttpServletResponse response) {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-        boolean loggedOut = refreshSessionService.logout(refreshToken);
+        boolean loggedOut = refreshSessionService.logout(refreshToken, expectedSid,
+                jwt == null ? null : jwt.getClaimAsString("sid"));
         if (jwt != null) {
             accessTokenBlacklistService.revoke(jwt);
         }

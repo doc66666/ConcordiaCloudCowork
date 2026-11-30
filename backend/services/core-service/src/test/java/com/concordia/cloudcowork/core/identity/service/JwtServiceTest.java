@@ -63,6 +63,7 @@ class JwtServiceTest {
     @Test
     void issuesVerifiableAccessTokenThatExpiresAfterTwentyFourHours() {
         LoginDto loginDto = new LoginDto();
+        loginDto.setSessionId("11111111-1111-4111-8111-111111111111");
         loginDto.setId(1001);
 
         jwtService.issueAccessToken(loginDto);

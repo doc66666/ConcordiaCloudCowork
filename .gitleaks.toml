@@ -1,0 +1,26 @@
+title = "Concordia release secret scanning"
+
+[extend]
+useDefault = true
+
+# These eight historical evidence manifests contain file SHA-256 values, not credentials.
+[[allowlists]]
+description = "Source file SHA-256 entries in historical acceptance manifests"
+condition = "AND"
+paths = ['''^docs/testing/results/cloud-revalidation-2026-10-21/evidence/[^/]+/source-hashes\.json$''']
+regexTarget = "secret"
+regexes = ['''^[a-f0-9]{64}$''']
+
+[[allowlists]]
+description = "An explicitly documented example idempotency UUID"
+condition = "AND"
+paths = ['''^docs/05-api-conventions\.md$''']
+regexTarget = "match"
+regexes = ['''Idempotency-Key: 018f4ef5-8860-7b4d-97f2-2e82882eaf31''']
+
+[[allowlists]]
+description = "Historical localhost-only Nacos tutorial example; cloud deployment generates a fresh secret"
+condition = "AND"
+paths = ['''^docs/10-day-1-bootstrap\.md$''']
+regexTarget = "match"
+regexes = ['''NACOS_AUTH_TOKEN=VGhpc0lzQUNvbmNvcmRpYUxvY2FsRGV2U2VjcmV0S2V5MDEyMzQ1Njc4OQ==''']

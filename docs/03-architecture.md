@@ -1,524 +1,157 @@
 # ConcordiaCloudCowork 架构基线
 
-> 状态：Draft / 执行基线  
-> 适用版本：R0.1–R1.0  
-> 最后更新：2026-09-16  
-> 上位文档：[ConcordiaCloudCowork-调研与实施计划](../ConcordiaCloudCowork-调研与实施计划.md)
-
-## 1. 这份文档解决什么问题
-
-这份文档定义 ConcordiaCloudCowork 在开发过程中的架构边界和不可破坏的不变量。它不是要求第一天部署最终架构，而是用同一组边界指导两个形态：
-
-- **起步形态**：`core-service` 是控制面的模块化单体；实时连接、文档会话和单写者暂时位于同一个 Java 进程 `collaboration-service`；TypeScript `collab-codec-service` 是窄职责算法适配器。
-- **目标形态**：根据真实的扩缩容、故障隔离和团队边界，逐步拆出 Java 微服务。每次只拆一个边界，并保留可回滚路径。
-
-架构成功不以服务数量衡量，而以以下能力衡量：
-
-1. 已 ACK 的更新不丢失，重复提交不重复生效。
-2. 一个文档同一时刻只有一个有效 owner epoch。
-3. owner 故障后能够由 snapshot + operation log 恢复。
-4. 慢客户端、codec 故障、MQ/搜索故障不拖垮实时编辑热路径。
-5. 数据所有权、接口契约、指标和故障演练都能被解释和复现。
-
-## 2. 硬约束与架构不变量
-
-### 2.1 技术与职责约束
-
-- 所有业务服务、实时系统、持久化决定、权限决定、路由、重试、熔断和基础设施主控都使用 **Java 21**。
-- Java 技术主线为 Spring Boot、Spring Cloud Alibaba、Netty、MyBatis、PostgreSQL、Redis、RocketMQ。
-- 浏览器使用 React、Tiptap、Yjs 和 IndexedDB。
-- `collab-codec-service` 使用 TypeScript 和官方 Yjs，只做 `merge / compact / materialize / validate / state-vector / diff`。
-- codec 不接收浏览器连接，不签发 ACK，不分配 `serverSeq`，不持有 owner lease，不判断用户权限，也不成为任何业务事实源。
-- 不为让 TypeScript 服务“看起来属于 Java 体系”增加纯转发 Java 包裹层。它可以直接注册 Nacos；Java 调用方仍负责超时、熔断、隔离与任务重试。
-- RocketMQ 不进入实时更新的持久化与广播热路径。
-- Nacos 负责服务发现和配置分发，不是 owner 归属或强一致协调的事实源。
-
-### 2.2 一致性不变量
-
-| 编号 | 不变量 | 实现位置 |
-|---|---|---|
-| INV-01 | ACK 只能在 operation batch 耐久提交后发送 | `collaboration-service` |
-| INV-02 | `(documentId, clientInstanceId, clientSeq)` 全局唯一 | PostgreSQL 唯一索引 |
-| INV-03 | 每次耐久写都校验当前 `ownerEpoch` | PostgreSQL 条件更新 / fencing |
-| INV-04 | `serverSeq` 对单文档的耐久批次连续、单调 | `document_stream_head` |
-| INV-05 | snapshot 只是恢复加速器，operation log 才是增量耐久事实 | collaboration 数据库 |
-| INV-06 | 至少保留两个已验证 snapshot 后才可清理旧日志 | snapshot job |
-| INV-07 | Elasticsearch、缓存、在线状态都是可丢失或可重建投影 | 各投影服务 |
-| INV-08 | 跨服务不共享表、DAO、JPA/MyBatis 实体 | 服务边界 |
-| INV-09 | 业务事务内不做不受控远程调用 | 应用服务 / Outbox |
-| INV-10 | 文档权限撤销必须影响已建立的长连接 | 权限事件 + 短 TTL 复核 |
-
-### 2.3 三种版本必须分开
-
-- `Yjs state vector`：CRDT 内部时钟，用于计算差异。
-- `serverSeq`：ConcordiaCloudCowork 为耐久操作批次分配的序号。
-- `userVersion`：用户可见的命名版本。
-
-任何接口、表字段或日志都不得用含糊的 `version` 同时表达三者。
-
-## 3. 系统上下文
-
-```mermaid
-flowchart LR
-    U[团队成员] -->|HTTPS / WebSocket| CX[ConcordiaCloudCowork]
-    A[管理员] -->|成员、权限、资源管理| CX
-    CX -->|对象读写| S3[S3 兼容对象存储]
-    CX -->|检索投影| ES[Elasticsearch]
-    CX -->|指标与 Trace| OBS[Prometheus / Grafana / Tempo]
-```
-
-系统对外只有两类入口：
-
-- 控制面 REST：注册登录、Workspace、成员、文档元数据、评论、文件、预约和搜索。
-- 实时面 WebSocket：加入文档、Yjs update、presence、ACK、重连和会话控制。
-
-## 4. 演进中的逻辑架构
-
-### 4.1 R0.1–R0.2：先完成可靠纵切
-
-```mermaid
-flowchart LR
-    WEB[Browser\nReact + Tiptap + Yjs]
-    CORE[core-service\nJava 模块化单体]
-    COLLAB[collaboration-service\nJava + Netty\n连接层与协作层同进程]
-    CODEC[collab-codec-service\nTypeScript + Yjs]
-    DB[(PostgreSQL)]
-    REDIS[(Redis\nR0.1 Identity 限流\nR0.2 ticket/临时状态)]
-
-    WEB -->|REST| CORE
-    WEB <-->|WebSocket| COLLAB
-    CORE --> DB
-    CORE --> REDIS
-    COLLAB --> DB
-    COLLAB --> REDIS
-    COLLAB -.异步快照任务.-> CODEC
-```
-
-`core-service` 内部至少按以下模块分包，并禁止跨模块直接访问内部 repository：
-
-```text
-identity
-workspace
-document-metadata
-authorization
-shared-observability
-```
-
-这不是“一个 package 放所有代码”的大单体，而是带依赖规则和独立测试的模块化单体。R0.2 以前不引入 API Gateway、RocketMQ、Elasticsearch、XXL-JOB 或 Kubernetes。
-
-### 4.2 R0.3–R1.0：目标逻辑架构
-
-```mermaid
-flowchart LR
-    B[Browser\nReact + Tiptap + Yjs]
-    N[Nginx / Ingress]
-    AG[API Gateway\nJava]
-    RG[Realtime Gateway\nJava + Netty]
-    CORE[Core / 已提取的控制面服务\nJava]
-    CN[Collaboration Node\nJava\nSingle Writer]
-    CW[Codec Service\nTypeScript + Yjs]
-    DB[(PostgreSQL 18.6\n按服务 schema)]
-    R[(Redis / Valkey)]
-    MQ[(RocketMQ)]
-    SEARCH[Search Service\nJava]
-    ES[(Elasticsearch)]
-    FILE[File Service\nJava]
-    S3[(S3 API)]
-    RES[Reservation Service\nJava]
-    OBS[Prometheus / Grafana / Tempo]
-
-    B --> N
-    N --> AG
-    N --> RG
-    AG --> CORE
-    AG --> SEARCH
-    AG --> FILE
-    AG --> RES
-    RG <-->|gRPC 双向流| CN
-    CN --> DB
-    CN --> R
-    CN -.异步 compact / materialize.-> CW
-    CN --> MQ
-    CORE --> DB
-    MQ --> SEARCH
-    SEARCH --> ES
-    FILE --> S3
-    FILE --> DB
-    RES --> R
-    RES --> DB
-    RES --> MQ
-    OBS -.采集.-> AG
-    OBS -.采集.-> RG
-    OBS -.采集.-> CN
-```
-
-目标图是边界地图，不是起步清单。最终是否提取 `identity-service`、`workspace-service` 和 `document-service`，取决于演进文档中的拆分门槛。
-
-## 5. 运行时组件及所有权
-
-| 组件 | 语言 | 核心职责 | 明确不负责 |
-|---|---|---|---|
-| Web | TypeScript | 编辑器、Yjs 本地事务、pending update、UI | 耐久 ACK、owner 选择 |
-| API Gateway | Java | REST 路由、统一外部策略、粗粒度限流 | WebSocket 数据面、业务事务 |
-| core-service | Java | 初期身份、Workspace、文档元数据和权限 | Yjs 语义、operation log |
-| Realtime Gateway | Java | WS 生命周期、ticket、协议解析、本地 fan-out、背压 | 分配 `serverSeq`、文档事实写入 |
-| Collaboration Service | Java | owner、去重、排序、持久化、ACK、恢复、权限复核；每个实例称 collaboration node | CRDT 算法实现、搜索查询 |
-| Codec Service | TypeScript | Yjs 二进制合并、GC、物化、校验、diff | 会话、权限、路由、事实写入 |
-| Search Service | Java | 消费投影事件、索引、权限过滤后的查询 | 文档事实写入 |
-| File Service | Java | 上传会话、元数据、S3 适配、配额 | 代理传输大文件字节 |
-| Reservation Service | Java | 库存、hold、确认、补偿、对账 | 协作文档处理 |
-| PostgreSQL | — | 事务事实、fencing、Outbox | presence 高频状态 |
-| Redis | — | 缓存、WS ticket、粗 presence、预约原子预扣 | owner 正确性根基 |
-| RocketMQ | — | 可靠异步事件 | 实时 update 广播 |
-| Elasticsearch | — | 可重建全文检索投影 | 权威文档内容 |
-
-## 6. 部署架构
-
-### 6.1 本地开发部署
-
-16 GB 开发机按 profile 启动，不常驻全套组件：
-
-```text
-phase1         PostgreSQL + Redis + Nacos + core-service
-core           PostgreSQL + Redis + Nacos                    # R0.0 起的基础设施组
-collaboration  core + core-service + collaboration-service + codec
-async          core + RocketMQ + Elasticsearch + search-service
-file           core + S3-compatible storage + file-service
-observe        app + Prometheus + Grafana + Tempo
-full           只在集成验收时短时运行
-```
-
-Phase 1 使用 PostgreSQL、Redis 与 core-service；Redis 首先只承载注册/登录限流。Nacos 可以同时运行做注册验证，但控制面业务正确性不依赖它。
-
-### 6.2 R0.3 双节点部署
-
-```mermaid
-flowchart TB
-    subgraph CLIENTS[客户端]
-        C1[Browser A]
-        C2[Browser B]
-    end
-
-    LB[Nginx]
-
-    subgraph GW[Realtime Gateway 集群]
-        G1[gateway-1]
-        G2[gateway-2]
-    end
-
-    subgraph CN[Collaboration Node 集群]
-        N1[node-1]
-        N2[node-2]
-    end
-
-    NACOS[(Nacos\n发现，不保存 owner 真相)]
-    PG[(PostgreSQL\nlease + epoch + op log)]
-    REDIS[(Redis)]
-    CODEC1[codec-1]
-    CODEC2[codec-2]
-
-    C1 --> LB
-    C2 --> LB
-    LB --> G1
-    LB --> G2
-    G1 <-->|gRPC stream| N1
-    G1 <-->|gRPC stream| N2
-    G2 <-->|gRPC stream| N1
-    G2 <-->|gRPC stream| N2
-    G1 -.发现.-> NACOS
-    G2 -.发现.-> NACOS
-    N1 -.注册.-> NACOS
-    N2 -.注册.-> NACOS
-    CODEC1 -.注册.-> NACOS
-    CODEC2 -.注册.-> NACOS
-    N1 --> PG
-    N2 --> PG
-    N1 --> REDIS
-    N2 --> REDIS
-    N1 -.异步调用.-> CODEC1
-    N2 -.异步调用.-> CODEC2
-```
-
-生产式部署原则：
-
-- Gateway 尽量无状态；连接状态只存在本机，客户端可重连。
-- Collaboration Node 持有文档会话内存，但状态可由数据库恢复。
-- Codec 无状态，可按 CPU 与任务积压扩容。
-- PostgreSQL 是 owner fencing 和耐久日志的最终仲裁者。
-- 建立的 gateway ↔ collaboration 流不因 Nacos 短时不可用而主动中断。
-
-## 7. 服务发现与 Nacos 边界
-
-### 7.1 使用方式
-
-- Java 服务通过 Spring Cloud Alibaba 注册、订阅。
-- TypeScript codec 使用受锁定版本的 Nacos Node SDK 直接注册临时实例。
-- codec 元数据至少包含 `language=typescript`、`protocol=http|grpc`、`codec=yjs`、`schemaVersion`。
-- 第一版也允许 Java 使用 Compose DNS + 固定逻辑地址；接口稳定后再接 Nacos。
-- Nacos 配置中心可以分发非敏感动态配置；密钥不写入 Nacos 明文配置或 Git。
-
-### 7.2 Nacos 不承担的职责
-
-- 不保存 `documentId → owner` 的强一致映射。
-- 不提供 fencing token。
-- 不判断 lease 是否仍有效。
-- 不替代 PostgreSQL 事务、Redis、RocketMQ 或服务调用协议。
-
-Gateway 使用 rendezvous hashing 选择**候选节点**，候选节点必须通过 PostgreSQL CAS 获取 lease 并取得递增 epoch。缓存命中旧 owner 时，节点返回 `NOT_OWNER(currentEpoch?)`，Gateway 刷新路由。
-
-### 7.3 Nacos 故障时的行为
-
-| 故障 | 允许的降级 |
-|---|---|
-| Nacos 短时不可用 | 使用本地缓存实例；已建立流继续工作 |
-| 新实例无法注册 | 不接入流量，健康检查报错 |
-| 服务列表陈旧 | 调用失败后有限重试其他缓存实例；禁止无限重试 |
-| codec 无可用实例 | 实时编辑继续；snapshot/materialize 任务积压 |
-| 无法确认 owner | 查询 PostgreSQL stream head；不能由 Nacos 猜测 |
-
-## 8. 同步链路
-
-### 8.1 控制面 REST
-
-```mermaid
-sequenceDiagram
-    participant B as Browser
-    participant G as API Gateway
-    participant C as Core/Domain Service
-    participant D as PostgreSQL
-
-    B->>G: HTTPS + Access Token
-    G->>C: 转发请求与 trace context
-    C->>C: 本地 JWT 校验 + 租户/权限判断
-    C->>D: 单服务事务
-    D-->>C: commit
-    C-->>G: DTO / Problem response
-    G-->>B: HTTP response
-```
-
-同步调用规则：
-
-- 每个资源服务本地校验 JWT 和细粒度权限，不能只信任 Gateway。
-- 任何跨服务调用都要有连接、响应、总体超时以及调用指标。
-- 重试只用于幂等请求和明确的瞬时错误；写请求不可盲目重试。
-- 业务事务内不等待不可控远程服务，跨聚合结果用 Outbox 事件衔接。
-
-### 8.2 WebSocket 加入与更新
-
-```mermaid
-sequenceDiagram
-    participant B as Browser/Yjs
-    participant G as Realtime Gateway
-    participant O as Collaboration Owner
-    participant D as PostgreSQL
-    participant PG as Peer Gateways
-
-    B->>G: WSS ticket + JOIN(documentId,lastSeenServerSeq)
-    G->>O: JOIN route
-    O->>D: 验权、读取 snapshot/log 与 high watermark
-    O-->>G: snapshot + replay + H
-    G-->>B: CATCH_UP
-    B-->>G: SYNCED(H)
-    G-->>O: connection LIVE
-
-    B->>B: Yjs local transaction + IndexedDB pending
-    B->>G: UPDATE(clientInstanceId,clientSeq,bytes)
-    G->>O: route(documentId,ownerEpoch)
-    O->>O: auth/rate/size/dedupe
-    O->>D: epoch 条件写 + op batch
-    D-->>O: commit(serverSeq)
-    O-->>G: ACK(serverSeq)
-    O-->>PG: 每个订阅 Gateway 一份广播
-    G-->>B: ACK / UPDATE
-    B->>B: ACK 后移除 pending update
-```
-
-热路径中不允许：
-
-- 调用 codec 做常规 merge/materialize；
-- 发布 MQ 后才 ACK；
-- 在 Netty EventLoop 上执行 JDBC、阻塞 RPC 或压缩；
-- 为每个远端浏览器建立一次 owner 内部 RPC；
-- 把 presence 持久化为 operation。
-
-### 8.3 Codec 调用链路
-
-codec 默认只在快照、投影和修复任务中异步调用：
-
-```mermaid
-sequenceDiagram
-    participant J as Java Snapshot Job
-    participant D as Collaboration DB
-    participant C as TS Codec
-    participant Q as Outbox
-
-    J->>D: 读取 VALID snapshot + (baseSeq,targetSeq] ops
-    J->>C: compact(binary payload, schemaVersion)
-    C-->>J: snapshot/stateVector/projection/checksum
-    J->>J: 独立加载或二次校验结果
-    J->>D: 写 VERIFYING snapshot
-    J->>D: CAS current snapshot → VALID
-    J->>Q: 同事务写 ProjectionUpdated
-```
-
-大 payload 优先使用 gRPC binary 或 S3 object key，不长期采用 JSON Base64。codec 同步进入更新热路径只能通过单独 ADR 决定，并必须先回答内容级验证收益是否值得延迟、可用性和容量成本。
-
-## 9. 异步链路
-
-```mermaid
-flowchart LR
-    TX[Java 业务事务] -->|同事务| FACT[(事实表)]
-    TX -->|同事务| OUT[(outbox_event)]
-    OUT --> RELAY[Java Outbox Relay]
-    RELAY --> MQ[(RocketMQ)]
-    MQ --> SEARCH[Search Consumer\nJava]
-    MQ --> AUDIT[Audit Consumer\nJava]
-    MQ --> NOTIFY[Notification Consumer\nJava]
-    MQ --> ANALYTICS[Analytics Consumer\nJava]
-    SEARCH --> ES[(Elasticsearch)]
-```
-
-事件信封至少包含：
-
-```json
-{
-  "eventId": "uuid",
-  "eventType": "DocumentProjectionUpdated",
-  "schemaVersion": 1,
-  "aggregateType": "DOCUMENT",
-  "aggregateId": "10086",
-  "aggregateVersion": 1234,
-  "workspaceId": "20001",
-  "occurredAt": "2026-09-16T08:00:00Z",
-  "traceId": "trace-id",
-  "data": {}
-}
-```
-
-异步不变量：
-
-- Relay 至少一次投递，消费者必须以 `(consumerGroup,eventId)` 幂等。
-- 同一聚合需要顺序时以 `aggregateId` 作为 message group；不宣称全局有序。
-- 投影消费者比较 `aggregateVersion`，旧事件不覆盖新状态。
-- 重试有上限，最终进入 DLQ；DLQ 必须有查询、重放和修复 runbook。
-- 搜索、通知、审计停机不会阻断实时编辑和控制面事实提交。
-
-## 10. 数据所有权
-
-### 10.1 初期逻辑所有权
-
-即使部署在同一个 PostgreSQL 实例，表也按领域逻辑归属：
-
-| 逻辑 owner | 表/数据 |
-|---|---|
-| identity module | `user`、`user_credential`、`refresh_session` |
-| workspace module | `workspace`、`workspace_member`、`workspace_invitation` |
-| document module | `document`、`document_permission`、评论与命名版本 |
-| collaboration module | `document_stream_head`、`document_operation_batch`、`document_snapshot`、`document_projection` |
-| file module | `file_object`、`file_blob`、`multipart_upload`、`multipart_part`、`file_reference` |
-| reservation module | `reservation_*` |
-| 各事务服务 | 自己的 `outbox_event` |
-
-### 10.2 数据访问规则
-
-- 一个模块/服务只能写自己拥有的表。
-- 初期模块之间通过应用接口调用，不直接拿对方 mapper。
-- 提取为服务后，禁止跨 schema join 和数据库外键；仅保存稳定 ID。
-- 列表和聚合页面通过 API composition 或专用读模型构造。
-- ES、Redis、`document_projection` 都不能反向成为权威事实源。
-- Flyway migration 与数据 owner 同仓、同服务版本发布。
-
-## 11. 故障隔离与降级矩阵
-
-| 故障 | 用户影响 | 系统行为 | 恢复依据 |
-|---|---|---|---|
-| codec 全部不可用 | 搜索/快照延迟 | 实时更新照常落库；任务排队、告警 | op log 重做 |
-| RocketMQ 不可用 | 异步功能延迟 | 事实 + outbox 正常提交；Relay 重试 | outbox |
-| Elasticsearch 不可用 | 搜索不可用或陈旧 | 返回明确降级，不回退扫描主库 | 全量 reindex |
-| Redis 不可用 | ticket/缓存/预约受影响 | 协作 owner 正确性不依赖 Redis；按功能 fail closed/open | PostgreSQL 事实 |
-| Nacos 不可用 | 新连接/扩容可能受限 | 缓存发现信息、保留已建流 | Nacos 恢复 + 重注册 |
-| Collaboration Owner 崩溃 | 文档短暂重连 | 新节点 CAS 获取新 epoch，snapshot + log 恢复 | PostgreSQL |
-| 旧 Owner 复活 | 不应造成双写 | DB 拒绝 stale epoch，节点自我降级 | fencing |
-| Gateway 崩溃 | 本机连接断开 | 客户端携 pending 与 lastSeenSeq 重连 | IndexedDB + op log |
-| PostgreSQL 不可用 | 不能安全写 | 不发送 ACK；停止接收新写，保留客户端 pending | 客户端重试 |
-| 慢客户端 | 该连接重同步 | presence 覆盖；update 达阈值后断开并要求 snapshot | snapshot |
-| 坏 operation / snapshot | 单文档隔离 | 标记 `QUARANTINED`，禁止静默跳过 | 原始 bytes + 前一快照 |
-
-## 12. 安全边界
-
-- Access token 短期有效，使用非对称签名、`kid` 和 JWKS；各资源服务本地校验。
-- Refresh token 只保存 hash，采用 family、轮换和 reuse detection。
-- Redis 不参与正常 JWT 验签，不保存 refresh-session 事实；Identity 阶段只承担带 TTL 的注册/登录限流。
-- WebSocket 通过 30 秒、一次性 ticket 升级，不把长期 JWT 放 query string。
-- 检查 `Origin`、子协议、帧大小、解压后大小、频率和租户配额。
-- 所有数据访问显式带 `workspaceId`，并用跨租户越权测试验证。
-- 权限事件用于快速撤权，短 TTL / 周期复核用于事件丢失兜底。
-- 日志不输出 update bytes、密码、JWT、refresh token 或预签名 URL。
-- Java 无法理解 opaque Yjs update 的内容语义；内容 schema 验证由 codec materialize 完成，不能在文档中假称 Java 已逐更新完成内容审核。
-
-## 13. 可观测性边界
-
-贯穿 REST、WebSocket、gRPC、codec 和 MQ 的关联字段：
-
-```text
-traceId
-requestId / connectionId
-documentId（采样、脱敏）
-operationId
-clientInstanceId + clientSeq
-serverSeq
-ownerNodeId + ownerEpoch
-eventId + aggregateVersion
-```
-
-最低必备仪表：
-
-- Gateway：连接数、握手结果、入/出字节、outbound queue bytes、慢连接断开、presence drop。
-- Collaboration：活跃 session/owner、更新接收/去重、持久化与广播延迟、恢复时间、lease 续期失败、stale epoch 拒绝。
-- Async：outbox age、MQ lag/retry/DLQ、projection lag、codec job backlog。
-- JVM：heap、GC pause、线程、Netty direct memory、EventLoop task latency。
-
-指标中的 P95/P99 使用 histogram 汇总，不在单实例先算 percentile 再相加。
-
-## 14. 架构验收场景
-
-每次改变服务边界后，至少重新运行：
-
-1. 已提交但 ACK 丢失，客户端重发后返回原 `serverSeq`。
-2. Gateway 在更新中途被 kill，客户端重连不丢 pending update。
-3. Owner 在提交前和提交后分别被 kill，新 owner 恢复结果正确。
-4. 旧 owner 经长 GC pause 后恢复，其旧 epoch 写入被拒绝。
-5. codec 停机 30 分钟，编辑正常，恢复后 snapshot backlog 清空。
-6. RocketMQ/ES 停机，事实写入不受影响，恢复后投影追平。
-7. Viewer 发送伪造 update 被拒绝；Editor 权限撤销后现有连接失去写权限。
-8. 慢客户端超过 byte budget 后被断开，其余用户 P99 不明显恶化。
-9. 两个 codec 实例注册 Nacos，Java 调用能负载均衡；摘除后不再接收新调用。
-10. 从全空环境按 Compose profile 启动，Flyway 与契约检查可重复执行。
-
-## 15. 明确禁止的“伪架构”
-
-- 为展示微服务而第一天拆 identity/workspace/document/task/comment 等十个服务。
-- 所有服务共享一个数据库用户并随意跨表查询。
-- 用 Nacos、一致性哈希或 Redisson 锁单独宣称实现了 Single Writer。
-- 把 RocketMQ 放进每次按键的实时热路径。
-- 用 Redis Pub/Sub 代替耐久 operation log。
-- Java 包裹 TypeScript codec，只做一次无价值的网络转发。
-- Search Service 直接读取 Yjs binary，或 codec 被所有业务服务随意调用。
-- 在 Gateway 中执行业务事务和 Yjs materialize。
-- 在未测量前做 Block 分片、ShardingSphere、Kubernetes、多地域多活。
-
-## 16. 决策检查清单
-
-准备新增组件或拆服务前，必须回答：
-
-- 它解决了哪个已测量的问题？
-- 为什么模块内隔离不能解决？
-- 新的事实源和数据 owner 是谁？
-- 同步调用失败时，用户看到什么？
-- 是否能从事实源重建投影？
-- 超时、重试、幂等、背压和 DLQ 分别在哪里？
-- 如何灰度、验证、回滚？
-- 新边界是否仍保持 Java 掌握业务与基础设施主控？
-- 这项复杂度是否有自动化测试、指标和故障演练证明？
-
-具体拆分顺序、迁移与回滚步骤见 [微服务渐进式演进计划](02-microservice-evolution.md)。
+> 状态：Accepted / 当前开发基线
+>
+> 更新：2026-10-20，按项目所有者决定正式接纳文档软亲和路线
+>
+> 验证状态（2026-10-21）：`aa93985` 已完成云端正确性、双 JVM 故障及限定负载验证；真实 Nacos/MQ 全链路、多物理机和长期内存平台仍待验收。本轮新增诊断/计时不继承旧性能成绩，未本地压测。具体版本、结果和边界见 [交接指引](testing/cloud-concurrency-handoff.md)。
+
+## 1. 本次正式决策
+
+当前方案是：**Java 控制面与实时集群 + 文档软亲和 + 共享 Redis 增量日志 + 通知唤醒/轮询兜底 + 独立 PostgreSQL 批量耐久 + 周期快照。**
+
+这不是继续保留一个待选实验，而是原有设计的更新。日常开发在 `backend/development` 继续；`backend/testing` 承载后续验收与结果归档；实验分支保留论证过程和提交历史。工程、契约及必要回归源码一起整合，不 squash、不重写旧提交。
+
+本文件替代 2026-09-16 的“严格 Single Writer、owner lease/epoch、逐批 SQL 后才 ACK”的起步设想。旧文档保存在 Git 历史；其他早期路线图、总体调研或协议草案若仍描述该设想，应视为历史/未来候选，不能反过来覆盖本基线。认证决策仍遵循 ADR-0005。
+
+采用依据与边界：
+
+- 100 更新/秒的同版本长测中，亲和的同步轮次比连接分散少约 51.1%；这不是 CPU 节约比例，也不是吞吐翻倍。
+- 该组亲和的远端应用 p95 并未低于分散组；较明显的延迟改善主要来自通知唤醒。
+- 200 更新/秒时，两种路由都出现长期归档积压，瓶颈是反复合并、重写整份快照，不是单纯连接分散。
+- 因此接纳低复杂度软亲和，并先拆开增量耐久与快照合并；不引入严格单主、强制迁移或每实例一台 PG。
+- 新实现效果仍须在新环境验证。旧结果详见 [实时服务说明](../backend/services/collaboration-service/README.md) 和其引用的版本化报告，不能宣称新代码已通过测试或达到 500 人容量。
+
+## 2. 服务与数据边界
+
+| 组件 | 现在负责 | 不负责 |
+| --- | --- | --- |
+| core-service / Java | 登录会话、空间、成员、邀请、文件树、权限缓存、签发 WS ticket 与新连接选路、业务 Outbox | Yjs 正文事实与逐次广播 |
+| collaboration-service / Java + Netty | WS 鉴权/会话、本机 Channel、增量接收与分发、背压、权限失效、归档、快照任务、恢复、Presence | 自行实现 CRDT 算法；跨服务直读 Core 数据库 |
+| yjs-codec / TypeScript + 官方 Yjs | 校验 Yjs 二进制、合并更新与快照、物化文本 | 用户权限、ticket、路由、serverSeq、持久化决策 |
+| chat-service / Rust + Axum | 文本私聊、空间群聊、邀请卡片、聊天历史；HTTP 轮询初版 | 自建身份系统、独立群成员副本、Yjs 正文、WS/多节点验收 |
+| Chat PostgreSQL 逻辑库 | 会话、JSONB 消息、内部投递 inbox | Core 用户/空间/成员事实；每 Chat 节点一份不同历史 |
+| 浏览器 / React + Yjs | 本地编辑/合并、IndexedDB 待确认更新、重连、相对光标、恢复草稿 | 决定权限或伪造云端耐久确认 |
+| Core PostgreSQL | 用户/凭据/refresh session、空间/成员/邀请、document_node、业务 Outbox | 实时正文增量 |
+| 独立文档 PostgreSQL | document_update、document_state、document_recovery，全部 collaboration 节点共享 | 每个应用实例一份不同的权威正文 |
+| Core Redis | ticket、查询缓存、限流、令牌撤销与结构锁等 | 取代数据库业务事务 |
+| 文档 Redis | 原子追加/序号/去重、共享更新日志、进度、临时 Presence、更新提示 | 无条件保证跨 Redis 灾难故障不丢已接收但未归档更新 |
+| Nacos + OpenFeign | Java 服务发现、Core 内部权限调用；对新 WS 连接提供候选入口 | 文档所有权仲裁、连接迁移 |
+| RocketMQ | 业务 Outbox 的权限/删除事件 | 每次按键的实时正文广播 |
+
+登录与用户/权限暂不进一步拆服务，workspace 与 document 属于同一 Core 部署单元。服务内部应用接口可以协作，跨服务不共享 Mapper、实体 JAR 或数据库表。Java 仍掌握业务与基础设施主控；不增加纯转发的 Java→TS 包裹服务。
+
+2026-10-22 新增最小聊天与邀请卡片，契约、鉴权委托与明确验证边界见 [Chat README](../backend/services/chat-service/README.md)。聊天暂不注册 Nacos，不消费 RocketMQ；Core 同事务 outbox 经 HTTP 可靠投递，Rust 幂等入库。2026-10-23 普通文件作为 Core 内 FILE 节点接入私有 S3（本地 RustFS），不新拆 File Service；同事务回收记录衔接对象删除，见 [FILES.md](../backend/services/core-service/FILES.md)。文档内附件引用、分片上传、搜索与更完整编辑器仍属后续阶段。Gateway、Kubernetes、分片、多地域不是当前必需前置条件。
+
+## 3. 选路：软亲和不是严格单主
+
+1. 浏览器携 Access Token 调用 Core 的 WS ticket 接口。
+2. Core 验证文档可见性，读取 Nacos 的 collaboration 候选实例；仅接受 `realtime-enabled=true` 且具有合法 `realtime-public-url` 的实例。
+3. 按 documentId 与公开 WS 地址做 rendezvous hashing，优先让同文档的新连接进入同节点。HTTP 管理端口不是 WS 端口。
+4. Core 签发短时、一次性 ticket；浏览器连返回的地址。任一可信 collaboration 节点仍可以校验并消费票据，路由不是额外授权。
+5. 连接失败时重新申请票据，携本次失败入口列表（最多 3 个，不含 ticket），在其余候选中选择。最多三次自动重试后保留本地草稿并提示手动操作。
+6. 节点恢复、增减或发现列表变化只影响新连接，不强制搬迁已有健康 socket。此时同文档分散在多个节点是合法状态。
+
+默认 `REALTIME_ROUTING_MODE=soft-affinity`。保留 `spread` 随机分散对照及 `fixed` 固定入口回退。不启 Nacos 的单节点开发必须显式设置 fixed。
+
+Nacos 的健康视图不是即时故障证明。无可用候选返回 503；已有 WS 不因选路服务异常主动重置。客户端排除入口仅影响本次请求，不全局摘除节点、不接受客户端指定任意转发地址。当前不实现文档 leader lease、owner epoch fencing、槽迁移或负载感知热点迁移。
+
+## 4. 一次更新的完整路径
+
+    浏览器本地 Yjs 事务 + IndexedDB 待确认更新
+        → 所连 Java 节点：连接权限状态 / 协议大小检查
+        → 有界业务线程：TS codec 验证 Yjs 字节
+        → 共享 Redis Lua：去重 + 分配 serverSeq + 追加日志
+        → UPDATE_ACK（仅表示接收）
+        → 本机提示 + Redis Pub/Sub 提示其他节点
+        → 各节点按本机游标读取完整日志，向本机 Channel 分发
+        → 浏览器 Y.applyUpdate / APPLIED
+        → Java 后台批量写 PG 增量与 durable 水位
+        → 提交后 PROGRESS.archivedSeq 推进
+        → 浏览器删除被耐久确认覆盖的本地待确认记录
+
+关键约束：
+
+- 每个节点保存本机 socket 与游标是必要的；跨节点事实在共享 Redis/PG 中，不能把本机 Map 当作全局事实。
+- Pub/Sub 仅是唤醒提示，不承载唯一正文。默认 `DOCUMENT_WAKEUP_ENABLED=true`，周期轮询始终保留，遗漏提示不能造成永久漏更新。
+- 提示按文档合并，默认每 10ms 排出最多 64 个文档，待处理集合上限 1024 个；队列满可丢提示，不丢正文。远端提示不再重新广播。该窗口会增加少量唤醒等待，须用实测确认吞吐与尾延迟的权衡。
+- 同步轮次使用一次同 slot 的 Redis `MGET` 获取 generation/head/archived；head 等于本机游标时跳过正文读取。真正读正文时仍保留代次校验，不用陈旧缓存冒充最新状态。
+- 进度变化或新连接加入时仍发送 PROGRESS；相同水位默认每秒发送一次保活，避免每 100ms 给所有空闲连接重复发送。没有修改正文顺序、接收确认或耐久确认语义。
+- Redis Lua 对同一文档序号、去重及追加做原子处理。幂等身份是文档 + clientInstanceId + clientSeq；重复身份不同内容是冲突，不静默覆盖。
+- 必须按连续日志追赶。不得为了“继续运行”伪造不存在的更新或确认；缺口进入有限恢复流程。
+- Netty EventLoop 不执行阻塞 SQL、Redis/RPC 等业务调用；worker 有队列、字节预算和等待时间限制，过载明确失败，不能使用无限队列。
+- 当前每条新更新会调用 codec 的 validate，因此 codec 故障会阻止新更新被服务器接收。已有可编辑文档仍可写本地草稿；不能宣称“codec 完全停机仍正常云端编辑”。
+- 不在每次编辑中执行 SQL 或经 MQ/Feign 向全部节点广播。Core 权限不是逐更新跨服务查询。
+
+## 5. 两种确认、三个进度
+
+| 名称 | 真实含义 |
+| --- | --- |
+| Redis head / serverSeq | 日志已接收的连续更新序号 |
+| PG archived_seq（durableSeq） | 增量表已连续提交的水位；WS 字段仍名为 archivedSeq |
+| PG snapshot_seq | snapshot 二进制真正覆盖的序号，可落后于 durableSeq |
+| UPDATE_ACK | Redis 接收或识别出重复提交，不是最终保存确认 |
+| PROGRESS.archivedSeq | PostgreSQL 增量提交完成后的保存进度 |
+| APPLIED | 某浏览器已应用的进度，不是所有人都收到的证明 |
+
+Yjs state vector 是 CRDT 的内部时钟，文件树 rowVersion/permissionVersion 是元数据/权限版本，不能与上述 serverSeq 混用。
+
+## 6. 持久化、快照与重连
+
+增量任务在同一短事务中批量 INSERT document_update 并推进 archived_seq；提交以后才发布 Redis 耐久水位。此链路不读大快照、不调用 codec merge。
+
+快照任务独立调度。领取时短暂锁行，随后事务外读取已耐久增量、先合并 delta，再与旧快照合并。数量、字节量和批次间时间预算都有上限；CAS 写回校验原快照水位、恢复标识和删除状态，迟到计算不能覆盖新状态。失败保留原始增量，之后重试，不撤销已提交的耐久事实。
+
+例：snapshot_seq=80、archived_seq=100，表示快照覆盖 1～80，81～100 已在 PG 增量表。客户端无需等待快照到 100 才得到保存确认。
+
+JOIN 使用快照加后续日志；Redis 裁剪的历史从 PG 补齐。Redis 丢失时重建到 durable 水位，不只重建到旧快照；恢复降级基线同样要包含已耐久尾部。原始 PG 增量目前不因快照完成而删除，以支持重放、去重及 Redis 重建；历史容量治理是后续任务。
+
+独立文档 PG 是一套共享逻辑存储，不与 Java 节点数量一一绑定。备份、复制和恢复目标须单独部署验证，不因有两个 Java 实例就声称存储高可用。
+
+## 7. 权限、删除和 Presence
+
+ticket 绑定用户、文档、客户端身份，Redis GETDEL 单次消费；JOIN 经受内部凭据保护的 OpenFeign 调用 Core 复核权限。用户/空间/成员/节点查询走共享 cache-aside，写事务校验仍以数据库为准。
+
+Core 的权限/删除变更与 Outbox 同事务提交，Relay 有限并发投递 RocketMQ。各 collaboration 节点通过各自事件消费及本机连接索引，让相应权限或文档连接失效，周期权限复核作为补充。MQ 不是唯一正确性保证，不宣称 exactly-once。
+
+永久删除接通禁写、Channel 关闭和后台正文批量清理；保留最小删除标记，旧 JOIN 不能重建已删除正文。HTTP 成功不等于所有节点清理任务已经执行完。
+
+Presence 是 Redis 中带租约的临时状态，不进入正文增量/PG。光标使用 Yjs 相对位置，不靠全局整数光标偏移。当前展示上限 32 个连接，500 在线压测不能冒充已经验证 500 人光标展示体验。
+
+## 8. 故障边界
+
+| 故障 | 当前行为 |
+| --- | --- |
+| collaboration 节点退出 | 其 socket 断开，新票据换节点，重放未确认更新；其他节点继续 |
+| 提示丢失 | 周期轮询从日志补齐，不依赖补发 Pub/Sub |
+| 文档 Redis 不可用 | 不伪造接收 ACK；本地草稿和未耐久记录保留，有限重试 |
+| PostgreSQL 不可用 | 在线 Redis 链路可能暂时继续，但 durable 不推进，客户端不清理待确认记录；积压和容量必须监控 |
+| codec 不可用 | 新更新验证失败；归档已验证增量可继续，快照任务延迟；保留草稿 |
+| Nacos 无可用实例 | 新 ticket 选路失败；已有连接不因选路失败主动关闭 |
+| RocketMQ 暂停 | Outbox 保留、Relay 重试；撤权还依赖周期复核，不宣称即时一致 |
+| 快照失败/超 8 MiB 上限 | 原始增量耐久不回滚，快照积压及重连成本上升，需告警治理 |
+| 日志永久缺口 | 文档级有限恢复、保留证据及恢复标识；必要时明确降级/保留草稿，不无限重试或静默跳号 |
+| 慢客户端/写入过载 | 有界排队、超时或断开并提示重连，不拖住所有连接 |
+
+用户体验目标是尽量保留编辑能力和草稿，并准确显示保存状态，不是吞掉错误后虚假显示已保存。
+
+## 9. 配置、升级与回退
+
+- Java 业务默认软亲和；协作正文默认提示唤醒 + 轮询。fixed/spread 和关闭提示都保留作回退开关。
+- 两个 Java 节点共享相同文档 scope、正文 Redis、正文 PG、ticket Redis；元数据广告各自可达的 WS 地址。
+- 本机仍以 Windows/IDEA 调试 Java，WSL Docker 承载依赖；生产 wss 入口/代理、服务凭据与访问隔离需要单独配置。
+- 参数当前为启动配置，不宣称已经接好 Nacos 热更新。
+- 本轮新增 snapshot_seq 的语义迁移必须停止全部旧版 collaboration 后统一升级。旧版把 archived_seq 视为快照水位，禁止混跑或直接降回旧应用。
+- 先正常重建 codec（含新 /merge-snapshots 路由），再启动新版协作服务执行 schema 升级。上次 worker-only Docker 补丁不适用于本次。
+- 回退路由配置不需要回退 schema；代码/数据回滚需要兼容迁移或恢复备份。
+- 本轮没有启动这些操作。具体参数与步骤集中在 [服务 README](../backend/services/collaboration-service/README.md)，不再增加一套独立启动文档。
+
+## 10. 后续验收顺序
+
+1. 在新环境编译及运行现有单元/集成测试，验证增量原子提交、codec 故障与持久化隔离、快照 CAS、删除竞态、旧快照追尾、Redis 丢失及恢复基线。
+2. 验证真实 Core→Nacos→ticket→两个 WS 节点的路由、失败排除与旧新节点并存。历史负载代理是受控替身，不能替代此项。
+3. 同版本比较 spread 和 soft-affinity，分别观测接收、远端应用、durable、snapshot 延迟与积压；再做长时间负载及节点故障。
+4. 最后测试 500 在线、不同活跃编辑比例，独立发压端与后端资源。报告单机/集群环境、负载模型、错误率、完整一致性检查和限制。
+5. 只有这些新结果才能用于新版本性能结论；当前不执行测试，不用历史报告代替。
+
+默认设计已确定，但负载均衡热点策略、历史清理、存储 HA、codec 传输/验证成本等是否继续优化，必须由下一轮证据驱动。暂不为了架构展示增加强制 leader、每实例 PG、网关转发层或 MQ 正文广播。

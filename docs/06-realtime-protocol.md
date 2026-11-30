@@ -6,6 +6,39 @@
 > 客户端：React/Tiptap/Yjs custom provider  
 > CRDT codec：TypeScript/Yjs 异步服务，不进入实时写入热路径
 
+## 当前可运行实现覆盖说明（2026-10-18）
+
+JOIN 新增可选 `recoveryAware:true`；恢复过的文档拒绝不支持草稿隔离的旧客户端（4406）。`RECOVERY_IN_PROGRESS` 为可重试 ERROR/4503，前端自动重连只尝试 3 次，之后保留本地草稿及手动入口。仍有编辑权限且曾完成同步时，断线不禁用本地编辑；本地修改不代表云端已保存。部署需协调更新全部协作节点和前端，恢复边界见 README。
+
+下文保留早期设计基线，其中 owner/gRPC、独立 ACK 等不是当前已实现能力。Presence 已以本节列出的轻量协议落地，不能直接按下方早期示例调用。当前权威运行说明见 [collaboration-service README](../backend/services/collaboration-service/README.md)。本阶段使用 Redis Streams 分发，ownerEpoch 固定 0；TS 进入更新格式校验路径，快照合并在后台执行。数据库写入始终在后台批量归档路径。
+
+当前正文控制消息沿用 `v/type/requestId/data` 信封，ID/序号是十进制字符串：
+
+| 消息 | data 关键字段 | 含义 |
+|---|---|---|
+| JOIN_ACCEPTED | documentId, accessMode, permissionVersion, contentSyncReady | 鉴权成功，首次仍未完成正文同步 |
+| SNAPSHOT_BEGIN | serverSeq, bytes, recoveryId | PG 已提交的完整 Yjs 快照；recoveryId 初始为 "0"，有损回退后为 UUID |
+| SNAPSHOT_CHUNK | offset, payload | 连续偏移的 Base64 分片，每片原始数据最多 12 KiB |
+| SNAPSHOT_END | serverSeq | 同恢复标识下应用快照及本地待发更新；标识变化先备份隔离旧草稿，不重放旧增量 |
+| APPLIED（客户端） | serverSeq | 已连续应用到的位置，不能超过服务端已发送位置 |
+| SYNC_READY | serverSeq | 已追上 JOIN 时捕获的日志水位，可以提交更新 |
+| UPDATE_RECEIVED | clientSeq, serverSeq, status | APPENDED/DUPLICATE；仅收到，不是最终保存确认 |
+| PROGRESS | head, archivedSeq | 定期头部与 PG 耐久水位；客户端清理被 archivedSeq 覆盖的已映射待发送记录 |
+| HELLO | connectionId, features, heartbeatIntervalMs, heartbeatTimeoutMs | 连接 ID 由服务端产生；document-presence 标志表示可发送在线位置 |
+| PING / PONG | {} | JOIN 后自动心跳；默认 10 秒发送，服务端 30 秒无合法入站消息则关闭 4408 |
+| PRESENCE_UPDATE（客户端） | anchor, head | 两个 Yjs 相对位置的 Base64，失焦 null/null；不带 userId/documentId；只在 SYNC_READY 后允许，VIEWER 也可发送 |
+| PRESENCE_SNAPSHOT | documentId, participants, available, capacityReached, limit, leaseMs | 集群最新在线状态，非业务历史；失败时 available=false，不代表无人在线 |
+
+每个 participant 为 `{connectionId,userId,clientInstanceId,generation,anchor,head}`；身份和 generation 由服务端绑定，位置为客户端数据。每文档最多 32 个连接，按 connectionId 区分同用户多个标签页；颜色由前端按 userId 稳定计算，暂不携带昵称/头像。单段位置最长 256 个 Base64 字符，客户端无权填写其他字段。服务端验证编码和长度，不解析 CRDT 位置语义；前端解析失败只隐藏该光标，不能中断正文。
+
+Presence 是可覆盖的最新状态：前端 100ms 合并、服务端最多 10Hz 接纳，worker 默认 500ms 按文档同步。Redis TIME 租约默认 15 秒，节点丢失时过期清除；正常断线主动删除。未知依赖对应的位置暂不显示，正文到达后重新解析。整个 Redis 不可用时正文也会受影响；Presence 单独失败不关闭正文。恢复/删除 generation 变化不允许旧状态污染新代次。以下早期 Presence/心跳示例保留为设计记录，以本节为当前实际契约。
+
+二进制 CLIENT_UPDATE/SERVER_UPDATE 使用本文的 64 字节头；flags=0、ownerEpoch=0。来源连接也接收自己的 SERVER_UPDATE，保持序号连续。客户端应用远端更新时标记 origin，避免再次发送。重复编号忽略，出现缺口或恢复代次变化时关闭连接并重新 JOIN，不能直接跳到最新编号。
+
+新连接暂不使用 lastSeenServerSeq 跳过完整快照。IndexedDB 保存未归档的原始 Yjs 更新，收到 UPDATE_RECEIVED 不删除；断线时清除内存中的 serverSeq 映射，重连后以返回的新映射等待 PG 水位。Yjs 幂等性允许原始更新安全重放。
+
+实现依据：[Yjs update/mergeUpdates 语义](https://docs.yjs.dev/api/document-updates)、[Redis AOF 持久化策略](https://redis.io/docs/latest/management/persistence/)。合并 CRDT 状态不等于导出普通文本文件。
+
 本文定义 Browser 与 Java 实时服务之间的外部 WebSocket 协议。gateway 与 collaboration node 之间的 gRPC 协议在 R0.3 单独定义，不把内部路由细节泄露成浏览器契约。
 
 ---
@@ -98,6 +131,10 @@ Origin: https://allowed-ui.example
 
 ### 4.2 WS ticket
 
+**2026-10-20 正式路由决策（新代码未执行验证）：** 请求可增加 `failedEndpoints`，最多 3 个不含 ticket 的失败入口地址。Core 仍先鉴权，再按 `soft-affinity`（默认）/`spread`/`fixed` 选择地址签发新票据。软亲和不绑定文档唯一所有者，不迁移健康连接；不同节点上的同文档连接继续依赖共享日志同步。配置、升级限制与待验收事项见 [collaboration-service README](../backend/services/collaboration-service/README.md)。下方 2026-10-05 段落保留为早期阶段记录，不代表当前全部功能状态；当前确认、水位和故障语义以 [总体架构](03-architecture.md) 为准。
+
+**实现状态（2026-10-05）：已接通 core 签发 → collaboration 原子消费票据并鉴权 → HELLO → JOIN 向 core 复核当前权限 → 单 JVM 文档会话 → PING/PONG、LEAVE/断线清理。仅实现接入子集；持续撤权、子协议协商、正文/Yjs、操作序号/快照/同步仍未实现。以下完整同步契约仍为目标，不能把 JOIN_ACCEPTED 当成已进入正文 LIVE。当前实际字段见 §5.3 阶段说明。**
+
 浏览器先使用 HTTPS access token 请求一次性 ticket：
 
 ```http
@@ -111,10 +148,44 @@ Content-Type: application/json
 }
 ```
 
-ticket 的服务端语义：
+签发成功返回 HTTP 201，`Cache-Control: no-store`，沿用现有 `ApiResponse`，不额外包装：
+
+```json
+{
+  "code": "OK",
+  "message": "success",
+  "data": {
+    "webSocketUrl": "ws://127.0.0.1:8082/realtime?ticket=<随机值>",
+    "expiresInSeconds": 30,
+    "expiresAt": "2026-10-04T08:00:30Z"
+  }
+}
+```
+
+当前签发逻辑：
+
+- JWT 提供 userId；前端只提供两个 UUID。deviceId 标识浏览器端，clientInstanceId 标识本次编辑器实例，都不是认证凭据。
+- 通过 core 的 ReferenceDataService 查询用户、空间、成员与节点：先 Redis，未命中再查 PostgreSQL 并回填；不另外缓存一份 ticket 权限结果。验证 ACTIVE 与 OWNER/ADMIN/EDITOR/VIEWER；不可见/不存在统一 404，文件夹返回 400。默认基础数据缓存 TTL 30 秒，业务写入提交后更新已有缓存；缓存一致性边界见 [数据模型 §14](04-data-model.md#14-查询缓存已实现2026-10-05)。
+- `SecureRandom` 生成 32 字节，Base64URL 编码为 43 字符 ticket。Redis key 为 `ccw:ws:ticket:<SHA-256(ticket)的小写十六进制>`，不会直接存原始 ticket。
+- Redis value 是 JSON：`schemaVersion=1`、`userId`、`workspaceId`、`documentId`、`nodeType=DOCUMENT`、`role`、`permissionVersion`、`deviceId`、`clientInstanceId`、`issuedAt`、`expiresAt`。时间使用 UTC ISO-8601；ID/版本为整数；UUID 转小写。
+- `permissionVersion` 是 **workspace.permission_version**，不是文件 rowVersion 或成员自己的版本。role/version 仅是签发时快照，不能代替 JOIN 时权限复核。
+- 一条 Redis SET NX + TTL 完成存储；默认 30 秒，配置仅允许 1～60 秒。Redis 失败返回 503，不降级匿名放行。不新增数据库表。
+- `REALTIME_PUBLIC_URL` 配置返回的连接地址；本机可用 ws，非本机要求 wss，地址不含 query/fragment。`WS_TICKET_TTL_SECONDS` 配置票据期限，与登录 JWT 的 24 小时有效期无关。
+- 每次请求都生成新票据，不做幂等重放。签发限流待补，正式部署前必须完成；含 ticket 的 URL 不能写日志或浏览器持久存储。
+
+当前消费端行为：
+
+- `WsTicketHandshakeHandler` 位于 HTTP 聚合之后、WebSocket 升级之前；校验 GET/Upgrade/路径/Origin 与单个 ticket 参数。
+- 独立有界 authWorkers 负责同步 Redis 查询，避免阻塞 I/O 线程；GETDEL 原子取出并删除。随后校验 schemaVersion、文档类型、身份字段、角色、UUID、issuedAt/expiresAt。未知 schema、损坏数据与过期票据均拒绝且不回填。
+- 成功后将同一个 DTO 放入 Channel Attribute，并清除请求 URI 的敏感 query，再交给 Netty 升级。票据不是 JWT，不重新信任前端自报 userId/role。
+- 无效票据 401，非法/缺失 Origin 403，错误路径 404，Redis 故障 503。每次重连重新申请票据；网络失败可能已消费票据，不重试旧值。
+- 前端显式点击“建立实时连接”申请票据并 new WebSocket；关闭弹窗/切换空间/退出登录时销毁连接，晚到的申请结果不会重新连接。只保存非秘密的 deviceId，不持久化票据。
+- 单次消费保证针对正常工作的 Redis 实例；复制/故障转移场景不宣称端到端 exactly-once。尚无持续连接撤权机制，JOIN 只复核加入时权限；当前不接收正文更新，不能把接入认证当永久正文写权限。
+
+正式协议仍须遵循的语义：
 
 - 高熵随机值，默认 30 秒过期、只能消费一次，并绑定 `userId/documentId/deviceId/clientInstanceId/permissionVersion`。
-- Redis 原子执行“存在、未消费、绑定信息匹配 → 标记已消费”。
+- Redis 原子取出并删除，消费后校验服务端绑定信息；校验失败同样不恢复票据。
 - gateway 在返回 HTTP `101 Switching Protocols` 前消费 ticket；无效/过期 ticket 直接以 HTTP `401/403` 拒绝升级。
 - ticket 不包含长期权限承诺；JOIN 时仍查询/校验当前文档权限，并要求 JOIN 的 document/client instance 与 ticket 绑定一致。
 - ticket、JWT、update bytes 不写日志。
@@ -182,6 +253,10 @@ server 升级连接后首先发送：
 能够收到 `HELLO` 表示一次性 ticket 已被 gateway 原子消费，但不代表当前仍有文档权限；browser 必须在 5 秒内发送与 ticket 绑定信息一致的 `JOIN`，owner 会重新验权。v0.1 不再发送 JSON `AUTH`，避免同时维护“upgrade 鉴权”和“连接内鉴权”两套模式。
 
 ### 5.3 JOIN
+
+当前内部权限接口使用与 ticket 签发相同的基础实体缓存，**不是每次 JOIN 都查数据库，也不是持续每帧请求 core**。首次 JOIN 仍有一次 collaboration→core HTTP 调用；命中缓存时 core 无须查表。已有 Channel 权限仍只在 JOIN 保存，没有本次变更通知/CDC；缓存 TTL 不会自动刷新 Channel 内的 joinedAccess。本轮未修改连接状态机或集群分发。
+
+**当前接入子集（2026-10-05）：** 校验 JOIN 绑定、lastSeenServerSeq 非负 long 和 schemaVersion=1；有界 worker 调用 core 内部 `GET /internal/v1/documents/{documentId}/access?userId=...&workspaceId=...`，使用独立服务凭据。成功后回到 EventLoop 注册连接，返回 `JOIN_ACCEPTED {documentId,accessMode,permissionVersion,contentSyncReady:false}`；没有 ownerEpoch/durableHighWatermark/syncPlan，不启动内容同步。HELLO 只公告 document-session feature、5 秒 JOIN 截止时间和 32 KiB 控制帧限制，不公告未实现的心跳/正文能力。同文档重复 JOIN 幂等回复；LEAVE `{documentId}` 返回 LEAVE_OK 后以 1000 关闭，断线移除最后一个参与者时清理空会话。第三次格式错误关闭 4400。新增 JOIN_IN_PROGRESS（保持连接）、JOIN_TIMEOUT（关闭 4408）、AUTHORIZATION_UNAVAILABLE（可重试、关闭 4503）。详见 [实时服务 README](../backend/services/collaboration-service/README.md)。下文 high watermark/catch-up 是后续目标。
 
 ```json
 {

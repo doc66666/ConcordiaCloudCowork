@@ -36,12 +36,14 @@ public class JwtService {
     }
 
     public void issueAccessToken(LoginDto loginDto) {
+        if (loginDto.getSessionId() == null) throw new IllegalArgumentException("Login session is required");
         Instant issuedAt = clock.instant();
         Instant expiresAt = issuedAt.plusSeconds(accessTokenTtlSeconds);
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .subject(Long.toString(loginDto.getId()))
+                .claim("sid", loginDto.getSessionId())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
                 .id(UUID.randomUUID().toString())

@@ -12,7 +12,8 @@ info:
     A client obtains a short-lived, single-use WebSocket ticket through this API and
     then switches to that protocol.
 
-    All business IDs are decimal strings to remain safe in JavaScript. Errors use
+    Most business IDs are decimal strings to remain safe in JavaScript; invitation IDs
+    are UUID strings. Errors use
     RFC 9457 Problem Details. Growing collections use opaque cursor pagination.
   contact:
     name: ConcordiaCloudCowork maintainers
@@ -83,10 +84,11 @@ components:
       name: invitationId
       in: path
       required: true
-      description: Invitation ID encoded as a decimal string.
+      description: Invitation UUID.
       schema:
-        $ref: '#/components/schemas/ResourceId'
-      example: '50001'
+        type: string
+        format: uuid
+      example: '6f642107-8c42-4be8-a405-60e1448d2184'
     CommentId:
       name: commentId
       in: path
@@ -188,6 +190,30 @@ components:
       example: concordia_cloud_cowork_refresh=; Path=/api/v1/auth; HttpOnly; Secure; SameSite=Lax; Max-Age=0
 
   responses:
+    NodeCreateError:
+      description: Node creation failed; code identifies validation, authentication, permission, parent, duplicate-name, lock contention, lock unavailability or internal errors.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NodeRenameError:
+      description: Rename failed; code identifies invalid input, authentication, permission, missing node, duplicate sibling name, stale version, lock contention, lock unavailability or internal errors.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NodeDeleteError:
+      description: Deletion failed; code identifies invalid input, authentication, permission, missing node, stale version, subtree size limit, lock or internal errors. No partial deletion is committed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
+    NodeMoveError:
+      description: Move failed; code identifies invalid input, authentication, permission, missing source or target, invalid target, duplicate sibling name, stale version, lock or internal errors.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponse'
     BadRequest:
       description: Malformed JSON, invalid parameter syntax, missing required header, or invalid cursor.
       headers:
@@ -317,7 +343,12 @@ components:
 
     WorkspaceStatus:
       type: string
-      enum: [ACTIVE, ARCHIVED]
+      enum: [ACTIVE, SUSPENDED, ARCHIVED]
+
+    WorkspaceMemberStatus:
+      type: string
+      enum: [ACTIVE, SUSPENDED, LEFT]
+      description: ACTIVE can access the workspace; SUSPENDED is retained but blocked; LEFT is historical and blocked. Removing a member sets LEFT; accepting a new invitation may reactivate that row.
 
     InvitationStatus:
       type: string
@@ -584,21 +615,41 @@ components:
     WorkspaceMember:
       type: object
       additionalProperties: false
-      required: [workspaceId, user, role, joinedAt, version]
+      required: [id, workspaceId, userId, role, status, permissionVersion, joinedAt, createdAt, updatedAt]
       properties:
-        workspaceId:
-          $ref: '#/components/schemas/ResourceId'
-        user:
-          $ref: '#/components/schemas/UserSummary'
-        role:
-          $ref: '#/components/schemas/WorkspaceRole'
-        joinedAt:
-          $ref: '#/components/schemas/Timestamp'
-        version:
+        id:
           type: integer
           format: int64
           minimum: 1
+          example: 40001
+        workspaceId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 20001
+        userId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 30001
+        role:
+          $ref: '#/components/schemas/WorkspaceRole'
+        status:
+          $ref: '#/components/schemas/WorkspaceMemberStatus'
+        permissionVersion:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Incremented only when this member's role or status actually changes.
           example: 3
+        joinedAt:
+          anyOf:
+            - $ref: '#/components/schemas/Timestamp'
+            - type: 'null'
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
 
     UpdateMemberRoleRequest:
       type: object
@@ -606,23 +657,40 @@ components:
       required: [role]
       properties:
         role:
-          $ref: '#/components/schemas/WorkspaceRole'
+          type: string
+          enum: [ADMIN, EDITOR, VIEWER]
+          description: OWNER assignment and ownership transfer are not supported by this endpoint.
+          example: EDITOR
 
-    WorkspaceMemberPage:
+    WorkspaceMemberApiResponse:
       type: object
       additionalProperties: false
-      required: [items, hasMore]
+      required: [code, message, data]
       properties:
-        items:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/WorkspaceMember'
+
+    WorkspaceMemberListApiResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
           type: array
           items:
             $ref: '#/components/schemas/WorkspaceMember'
-        nextCursor:
-          type: string
-          minLength: 1
-          maxLength: 2048
-        hasMore:
-          type: boolean
 
     CreateInvitationRequest:
       type: object
@@ -649,78 +717,183 @@ components:
     Invitation:
       type: object
       additionalProperties: false
-      required: [id, workspaceId, email, role, status, invitedBy, expiresAt, createdAt, version]
+      required: [id, workspaceId, inviteeUserId, role, status, invitedBy, expiresAt, createdAt, updatedAt]
       properties:
         id:
-          $ref: '#/components/schemas/ResourceId'
+          type: string
+          format: uuid
+          example: '6f642107-8c42-4be8-a405-60e1448d2184'
         workspaceId:
           $ref: '#/components/schemas/ResourceId'
-        email:
-          type: string
-          format: email
-          maxLength: 254
-          example: teammate@example.com
+        inviteeUserId:
+          $ref: '#/components/schemas/ResourceId'
         role:
           $ref: '#/components/schemas/WorkspaceRole'
         status:
           $ref: '#/components/schemas/InvitationStatus'
         invitedBy:
-          $ref: '#/components/schemas/UserSummary'
+          $ref: '#/components/schemas/ResourceId'
         expiresAt:
           $ref: '#/components/schemas/Timestamp'
         acceptedAt:
           $ref: '#/components/schemas/Timestamp'
         createdAt:
           $ref: '#/components/schemas/Timestamp'
-        version:
-          type: integer
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+
+    InvitationApiResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/Invitation'
+
+    BooleanApiResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          type: boolean
+          example: true
+
+    ApiErrorResponse:
+      type: object
+      additionalProperties: false
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: 'null'
+
+    CreateDocumentNodeRequest:
+      type: object
+      required: [name, type]
+      properties:
+        parentId:
+          type: [integer, 'null']
           format: int64
           minimum: 1
-          example: 1
-
-    InvitationCreated:
-      type: object
-      additionalProperties: false
-      required: [invitation, acceptanceToken]
-      properties:
-        invitation:
-          $ref: '#/components/schemas/Invitation'
-        acceptanceToken:
-          type: string
-          format: password
-          minLength: 32
-          maxLength: 512
-          description: Secret shown only on creation in the Phase 1 flow. Never include it in logs or later list responses.
-          example: ivt_7M2wK9pQ4xR8nT3sV6zA1bC5dE0fG2hJ
-
-    AcceptInvitationRequest:
-      type: object
-      additionalProperties: false
-      required: [token]
-      properties:
-        token:
-          type: string
-          format: password
-          minLength: 32
-          maxLength: 512
-          writeOnly: true
-          example: ivt_7M2wK9pQ4xR8nT3sV6zA1bC5dE0fG2hJ
-
-    InvitationPage:
-      type: object
-      additionalProperties: false
-      required: [items, hasMore]
-      properties:
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/Invitation'
-        nextCursor:
+          description: Null or omitted means workspace root. Otherwise identifies a folder in this workspace.
+        name:
           type: string
           minLength: 1
-          maxLength: 2048
-        hasMore:
-          type: boolean
+          maxLength: 255
+          description: Trimmed by the service; blank, dot/dot-dot, slashes and control characters are forbidden. Sibling names are case-sensitive and unique.
+        type:
+          type: string
+          enum: [FOLDER, DOCUMENT]
+
+    RenameDocumentNodeRequest:
+      type: object
+      required: [name, rowVersion]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Same normalization and sibling uniqueness rules as node creation.
+        rowVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Version from the latest node listing or mutation response; incremented on every successful rename, including an unchanged name.
+
+    MoveDocumentNodeRequest:
+      type: object
+      required: [rowVersion]
+      properties:
+        targetParentId:
+          type: [integer, 'null']
+          format: int64
+          minimum: 1
+          description: Null or omitted means workspace root; otherwise a FOLDER in the same workspace. Self and descendant targets are forbidden.
+        rowVersion:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Current source node version, not the target folder version. Same-parent requests still check this version but do not increment it.
+
+    DocumentNode:
+      type: object
+      required: [id, workspaceId, parentId, name, type, path, createdBy, createdAt, updatedAt, rowVersion]
+      description: Current implementation returns numeric Long IDs. This is directory metadata, not document content.
+      properties:
+        id:
+          type: integer
+          format: int64
+        workspaceId:
+          type: integer
+          format: int64
+        parentId:
+          type: [integer, 'null']
+          format: int64
+        name:
+          type: string
+        type:
+          type: string
+          enum: [FOLDER, DOCUMENT]
+        path:
+          type: string
+          example: w7.n10.n20
+          description: Server-derived ID path, including workspace and this node; never supplied by the client.
+        createdBy:
+          type: integer
+          format: int64
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+        rowVersion:
+          type: integer
+          format: int64
+          minimum: 0
+
+    DocumentNodeApiResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/DocumentNode'
+
+    DocumentNodeListApiResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
+          type: string
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/DocumentNode'
 
     CreateDocumentRequest:
       type: object
@@ -794,7 +967,16 @@ components:
     CreateWebSocketTicketRequest:
       type: object
       additionalProperties: false
+      required: [deviceId, clientInstanceId]
       properties:
+        failedEndpoints:
+          type: array
+          maxItems: 3
+          description: Optional routing hints from this reconnect cycle. Endpoints without ticket/query; only exclude known candidates for this request. Not an authorization signal. Ignored in fixed routing mode.
+          items:
+            type: string
+            minLength: 1
+            maxLength: 512
         clientInstanceId:
           type: string
           format: uuid
@@ -802,44 +984,42 @@ components:
           example: 2a3cbf09-9e1d-4dc7-b0c3-a89fbf10bc28
         deviceId:
           type: string
-          minLength: 8
-          maxLength: 128
-          description: Stable opaque browser-device identifier; it is not a hardware fingerprint.
-          example: dev_01J7Z8Y5RN0B8X9ZMQ63J2D7VC
+          format: uuid
+          description: Browser-generated UUID; not a hardware fingerprint or authentication factor.
+          example: 4ca1f0c4-32b7-4c32-9e9f-9b50745db873
 
     WebSocketTicket:
       type: object
       additionalProperties: false
-      required: [ticket, webSocketUrl, expiresAt, documentId, effectivePermission, protocolVersion]
+      required: [webSocketUrl, expiresAt, expiresInSeconds]
       properties:
-        ticket:
-          type: string
-          format: password
-          minLength: 32
-          maxLength: 512
-          description: Secret, short-lived, and single-use. Never log or persist in browser storage.
-          example: wst_2qY8rN1mV4xK7pT0cA3dF6hJ9sL5zB8e
         webSocketUrl:
           type: string
           format: uri
           pattern: '^wss?://'
-          example: wss://realtime.concordia-cloud-cowork.example/ws
+          description: Contains the secret ticket query parameter. Never log or persist this URL.
+          example: ws://127.0.0.1:8082/realtime?ticket=EXAMPLE_ONLY
         expiresAt:
           $ref: '#/components/schemas/Timestamp'
-        documentId:
-          $ref: '#/components/schemas/ResourceId'
-        effectivePermission:
-          $ref: '#/components/schemas/DocumentPermission'
-        permissionVersion:
+        expiresInSeconds:
           type: integer
           format: int64
           minimum: 1
-          description: Allows the realtime plane to invalidate sessions after a permission change.
-          example: 9
-        protocolVersion:
+          maximum: 60
+          example: 30
+
+    WebSocketTicketApiResponse:
+      type: object
+      required: [code, message, data]
+      properties:
+        code:
           type: string
-          pattern: '^v[0-9]+$'
-          example: v1
+          example: OK
+        message:
+          type: string
+          example: success
+        data:
+          $ref: '#/components/schemas/WebSocketTicket'
 
     CommentAnchor:
       type: object
@@ -1394,32 +1574,36 @@ paths:
       tags: [Members]
       operationId: listWorkspaceMembers
       summary: List workspace members
-      description: Requires workspace membership. Email visibility may be reduced by privacy policy.
+      description: |
+        Requires an ACTIVE membership in an ACTIVE workspace. Returns ACTIVE and
+        SUSPENDED members only; LEFT rows remain in the database as history but
+        are not included. There is no direct POST for adding a member: users join
+        by accepting an invitation.
       x-required-action: WORKSPACE_READ
       parameters:
-        - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/Limit'
-        - name: role
+        - name: offset
           in: query
-          description: Optional exact role filter bound into the cursor.
+          required: false
+          description: Zero-based row offset.
           schema:
-            $ref: '#/components/schemas/WorkspaceRole'
+            type: integer
+            minimum: 0
+            default: 0
+          example: 0
       responses:
         '200':
-          description: Workspace member page.
-          headers:
-            Cache-Control:
-              $ref: '#/components/headers/PrivateNoStore'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
+          description: ApiResponse containing a member array.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkspaceMemberPage'
+                $ref: '#/components/schemas/WorkspaceMemberListApiResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '500':
@@ -1429,16 +1613,39 @@ paths:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
       - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Members]
+      operationId: getWorkspaceMember
+      summary: Get a workspace member
+      description: Requires an ACTIVE membership. The target must be ACTIVE or SUSPENDED; LEFT historical rows are not returned.
+      x-required-action: WORKSPACE_READ
+      responses:
+        '200':
+          description: ApiResponse containing the specified member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceMemberApiResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
     patch:
       tags: [Members]
       operationId: updateWorkspaceMemberRole
       summary: Change a member's workspace role
       description: |
-        Requires OWNER or ADMIN. Only an OWNER may grant/revoke OWNER, and the
-        operation must never leave the workspace without an OWNER.
+        OWNER may manage non-OWNER members, including ADMIN. ADMIN may manage
+        only EDITOR/VIEWER members and cannot grant ADMIN. The request may assign
+        only ADMIN, EDITOR or VIEWER; ownership transfer is not supported here.
+        A real role change atomically increments member.permissionVersion and
+        workspace.permissionVersion. Setting the same role is a no-op and does
+        not increment either version.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IfMatch'
       requestBody:
         required: true
         content:
@@ -1447,16 +1654,11 @@ paths:
               $ref: '#/components/schemas/UpdateMemberRoleRequest'
       responses:
         '200':
-          description: Updated membership.
-          headers:
-            ETag:
-              $ref: '#/components/headers/ETag'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
+          description: ApiResponse containing the updated membership.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkspaceMember'
+                $ref: '#/components/schemas/WorkspaceMemberApiResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1467,28 +1669,28 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '412':
-          $ref: '#/components/responses/PreconditionFailed'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '428':
-          $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags: [Members]
       operationId: removeWorkspaceMember
       summary: Remove a workspace member
-      description: Requires OWNER or ADMIN. Cannot remove the final OWNER.
+      description: |
+        OWNER may remove any non-OWNER member. ADMIN may remove only EDITOR or
+        VIEWER members. Removal marks the existing row LEFT; it does not delete
+        history or transfer ownership. A real status change atomically increments
+        member.permissionVersion and workspace.permissionVersion. Repeating an
+        authorized removal returns true without another version increment.
+        Joining again requires a new invitation and reactivates the old row.
+        Workspace group-chat synchronization remains a future chat-service TODO.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IfMatch'
       responses:
-        '204':
-          description: Member removed. Existing realtime sessions are revoked or downgraded asynchronously with a short TTL fallback.
-          headers:
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
+        '200':
+          description: Member marked LEFT or previously removed; data is true.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooleanApiResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1497,63 +1699,26 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '412':
-          $ref: '#/components/responses/PreconditionFailed'
-        '428':
-          $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
   /api/v1/workspaces/{workspaceId}/invitations:
     parameters:
       - $ref: '#/components/parameters/WorkspaceId'
-    get:
-      tags: [Invitations]
-      operationId: listWorkspaceInvitations
-      summary: List workspace invitations
-      description: Requires OWNER or ADMIN.
-      x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/Cursor'
-        - $ref: '#/components/parameters/Limit'
-        - name: status
-          in: query
-          description: Optional invitation status filter bound into the cursor.
-          schema:
-            $ref: '#/components/schemas/InvitationStatus'
-      responses:
-        '200':
-          description: Invitation page. Secret acceptance tokens are never listed.
-          headers:
-            Cache-Control:
-              $ref: '#/components/headers/PrivateNoStore'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/InvitationPage'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
     post:
       tags: [Invitations]
       operationId: createWorkspaceInvitation
       summary: Invite a user to a workspace
       description: |
-        Requires OWNER or ADMIN. The acceptance token is returned once for the
-        Phase 1 flow and must be delivered through a secure channel. Later email
-        delivery may omit it from this response.
+        Requires OWNER or ADMIN. OWNER may invite ADMIN/EDITOR/VIEWER, while
+        ADMIN may invite EDITOR/VIEWER only. The email must resolve to an existing user;
+        otherwise creation fails without inserting an invitation. The request
+        email is not stored in the invitation row. The row binds inviteeUserId
+        and the response contains invitation metadata, never an acceptance token.
+        TODO: after transaction commit, a future chat microservice will deliver
+        a direct-message invitation card referencing the invitation UUID. Until
+        then, creating an invitation does not deliver a notification.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -1564,24 +1729,12 @@ paths:
         '201':
           description: Invitation created.
           headers:
-            Location:
-              description: URI of the invitation metadata.
-              schema:
-                type: string
-                format: uri-reference
-                example: /api/v1/workspaces/20001/invitations/50001
-            ETag:
-              $ref: '#/components/headers/ETag'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/IdempotencyReplayed'
-            Cache-Control:
-              $ref: '#/components/headers/NoStore'
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/InvitationCreated'
+                $ref: '#/components/schemas/InvitationApiResponse'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1598,6 +1751,368 @@ paths:
           $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/workspaces/{workspaceId}/nodes:
+    get:
+      tags: [Documents]
+      operationId: listDocumentNodeChildren
+      summary: List immediate children of a folder or workspace root (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership; VIEWER is allowed.
+        Omit parentId for workspace root. Otherwise it must identify a FOLDER in this
+        workspace. Authorization happens before parent lookup. Only immediate children
+        are returned, not the entire subtree. No Redis tree lock or directory cache is used.
+        Returns ApiResponse with a data array, including an empty array for an empty folder.
+        Ordered by ID ascending (not folders-first or alphabetical). Pass the last returned
+        ID as afterId for the next page, keeping workspaceId and parentId unchanged.
+        Fewer than limit results means the current scan is complete; a full page may require
+        one additional request. There is no total count or cross-request snapshot guarantee;
+        concurrent changes require refreshing from afterId=0 for a fresh directory view.
+        Errors use ApiResponse: 400 INVALID_DOCUMENT_REQUEST for invalid ranges or
+        INVALID_REQUEST for malformed numbers; 401 UNAUTHORIZED; 404 WORKSPACE_NOT_FOUND
+        or DOCUMENT_PARENT_NOT_FOUND; 409 DOCUMENT_PARENT_NOT_FOLDER; 500 DATABASE_ERROR
+        or INTERNAL_SERVER_ERROR. A foreign-space parent is treated as missing.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: parentId
+          in: query
+          required: false
+          description: Omit for root; do not send the literal string "null".
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: afterId
+          in: query
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: Immediate children ordered by ID, wrapped in ApiResponse.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeListApiResponse'
+        '400':
+          description: Malformed or out-of-range query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '401':
+          description: Missing or invalid bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '404':
+          description: Invisible workspace or missing/cross-workspace parent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '409':
+          description: Parent is a document rather than a folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: Unexpected database or backend error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+    post:
+      tags: [Documents]
+      operationId: createDocumentNode
+      summary: Create a folder or empty document directory entry (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        Workspace authorization happens before reading the parent node. The service loads
+        the parent in the same workspace, requires FOLDER, allocates an ID and derives path.
+        This endpoint uses ApiResponse, not the draft Problem Details convention elsewhere.
+        The controller acquires the Redisson workspace tree lock before entering the service
+        transaction and releases it after commit/rollback. Default contention wait is 1000 ms;
+        watchdog renews a 30000 ms lease. No fixed leaseTime is specified.
+        This does not yet coordinate membership revocation or workspace archival.
+        Errors: 400 invalid request; 401 missing/invalid token; 403 VIEWER; 404 invisible
+        workspace or missing/cross-workspace parent; 409 non-folder parent or sibling-name
+        conflict or DOCUMENT_TREE_BUSY; 503 DOCUMENT_LOCK_UNAVAILABLE on Redis acquisition
+        failure/interruption; 500 unexpected database/backend failure. Path and creator are server-owned.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDocumentNodeRequest'
+            example:
+              parentId: null
+              name: 后端设计
+              type: FOLDER
+      responses:
+        '201':
+          description: Created node, with allocated ID and server-derived path.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeApiResponse'
+        '400':
+          $ref: '#/components/responses/NodeCreateError'
+        '401':
+          $ref: '#/components/responses/NodeCreateError'
+        '403':
+          $ref: '#/components/responses/NodeCreateError'
+        '404':
+          $ref: '#/components/responses/NodeCreateError'
+        '409':
+          $ref: '#/components/responses/NodeCreateError'
+        '500':
+          $ref: '#/components/responses/NodeCreateError'
+        '503':
+          $ref: '#/components/responses/NodeCreateError'
+
+  /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/name:
+    patch:
+      tags: [Documents]
+      operationId: renameDocumentNode
+      summary: Rename a folder or document directory entry (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        The controller uses the same workspace tree lock as creation, held until the
+        service transaction commits or rolls back. Authorization precedes node lookup.
+        Only name, updatedAt and rowVersion change. ID, parentId, path, type, creator,
+        creation time and descendant paths remain unchanged. No document body is modified.
+        The service trims and validates name, checks the supplied rowVersion, then the
+        UPDATE checks row_version again atomically. Every successful request increments
+        the version, including a rename to the current normalized name. Fetch a fresh
+        directory listing after a version conflict; a network retry with an old version
+        can conflict even if the earlier request committed successfully.
+        Sibling names are case-sensitive; folders and documents share the same namespace,
+        including roots with parentId null. Only PostgreSQL unique violation 23505 on
+        uk_document_node_sibling_name becomes DOCUMENT_ALREADY_EXISTED.
+        Errors use ApiResponse: 400 VALIDATION_ERROR/INVALID_DOCUMENT_REQUEST/INVALID_REQUEST;
+        401 UNAUTHORIZED; 403 WORKSPACE_FORBIDDEN; 404 WORKSPACE_NOT_FOUND/DOCUMENT_NOT_FOUND
+        (foreign-workspace nodes are treated as missing); 409 DOCUMENT_ALREADY_EXISTED,
+        DOCUMENT_VERSION_CONFLICT or DOCUMENT_TREE_BUSY; 503 DOCUMENT_LOCK_UNAVAILABLE;
+        500 DATABASE_ERROR/INTERNAL_SERVER_ERROR. Unlock failure is logged without replacing
+        an already completed business result. Workspace archival/revocation coordination
+        remains outside the implemented lock protocol.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RenameDocumentNodeRequest'
+            example:
+              name: 新的名称
+              rowVersion: 0
+      responses:
+        '200':
+          description: Updated node, including the new name, persisted timestamp and incremented version.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeApiResponse'
+        '400':
+          $ref: '#/components/responses/NodeRenameError'
+        '401':
+          $ref: '#/components/responses/NodeRenameError'
+        '403':
+          $ref: '#/components/responses/NodeRenameError'
+        '404':
+          $ref: '#/components/responses/NodeRenameError'
+        '409':
+          $ref: '#/components/responses/NodeRenameError'
+        '500':
+          $ref: '#/components/responses/NodeRenameError'
+        '503':
+          $ref: '#/components/responses/NodeRenameError'
+
+  /api/v1/workspaces/{workspaceId}/nodes/{nodeId}:
+    delete:
+      tags: [Documents]
+      operationId: deleteDocumentNode
+      summary: Permanently delete a node and its subtree (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        Authorization precedes node lookup. Deletes the node and all current descendants,
+        not the workspace itself. There is no archive, recycle bin or undo.
+        The workspace tree lock is acquired before the service transaction and released
+        after commit/rollback. The source version is checked in Java and SQL.
+        rowVersion is NOT a subtree snapshot version: child creation does not increment
+        its parent's version. All descendants present at execution are deletion targets.
+        The configurable app.document.max-delete-nodes limit defaults to 1000 including
+        the source node. This is a development guard, not a measured production capacity.
+        An over-limit subtree is rejected without partial deletion. SQL also bounds its
+        target set and rechecks the limit. All targets are deleted in one statement;
+        unexpected affected-row counts roll back the transaction.
+        Successful deletion frees sibling names. Retrying a deleted ID returns 404 and
+        cannot delete a replacement with the same name. No file bytes or document body
+        exist in this metadata table. Future object cleanup and large background tasks
+        require separate reliable asynchronous design; no MQ is invoked here.
+        Errors use ApiResponse: 400 INVALID_REQUEST/INVALID_DOCUMENT_REQUEST;
+        401 UNAUTHORIZED; 403 WORKSPACE_FORBIDDEN; 404 WORKSPACE_NOT_FOUND/DOCUMENT_NOT_FOUND;
+        409 DOCUMENT_VERSION_CONFLICT/DOCUMENT_DELETE_LIMIT_EXCEEDED/DOCUMENT_TREE_BUSY;
+        503 DOCUMENT_LOCK_UNAVAILABLE; 500 DATABASE_ERROR/INTERNAL_SERVER_ERROR.
+        Concurrent archival/revocation and Redis lock-loss fencing remain future work.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: rowVersion
+          in: query
+          required: true
+          description: Source node version from the last read; no DELETE request body.
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+      responses:
+        '200':
+          description: Entire subtree permanently deleted; data is true.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooleanApiResponse'
+              example:
+                code: OK
+                message: success
+                data: true
+        '400':
+          $ref: '#/components/responses/NodeDeleteError'
+        '401':
+          $ref: '#/components/responses/NodeDeleteError'
+        '403':
+          $ref: '#/components/responses/NodeDeleteError'
+        '404':
+          $ref: '#/components/responses/NodeDeleteError'
+        '409':
+          $ref: '#/components/responses/NodeDeleteError'
+        '500':
+          $ref: '#/components/responses/NodeDeleteError'
+        '503':
+          $ref: '#/components/responses/NodeDeleteError'
+
+  /api/v1/workspaces/{workspaceId}/nodes/{nodeId}/parent:
+    patch:
+      tags: [Documents]
+      operationId: moveDocumentNode
+      summary: Move a folder or document within a workspace (implemented)
+      description: |
+        Requires an ACTIVE user, workspace and membership with OWNER/ADMIN/EDITOR role.
+        Authorization precedes node lookup. Null or omitted targetParentId means root;
+        a supplied missing or foreign-workspace target is not treated as root.
+        The target must be a folder and must not be the source or any of its descendants.
+        Keeps the name and ID. Duplicate sibling names are rejected, never overwritten.
+        Uses the same workspace tree lock as creation and rename, held until the service
+        transaction commits or rolls back. Updates source parentId and path, then replaces
+        descendant path prefixes in one transaction; descendant parentIds stay unchanged.
+        Every path-changed node increments rowVersion and updates updatedAt.
+        A same-parent request returns the current node without writes after permission,
+        version and target validation. Old versions still conflict, including on retries.
+        Success returns only the moved source node; refresh affected directory listings.
+        Errors use ApiResponse: 400 VALIDATION_ERROR/INVALID_DOCUMENT_REQUEST/INVALID_REQUEST;
+        401 UNAUTHORIZED; 403 WORKSPACE_FORBIDDEN; 404 WORKSPACE_NOT_FOUND/DOCUMENT_NOT_FOUND/
+        DOCUMENT_PARENT_NOT_FOUND; 409 DOCUMENT_PARENT_NOT_FOLDER/DOCUMENT_MOVE_INVALID_TARGET/
+        DOCUMENT_ALREADY_EXISTED/DOCUMENT_VERSION_CONFLICT/DOCUMENT_TREE_BUSY;
+        503 DOCUMENT_LOCK_UNAVAILABLE; 500 DATABASE_ERROR/INTERNAL_SERVER_ERROR.
+        Unlock failures are logged without replacing the completed business result.
+        Redis lock-loss fencing and concurrent archival/revocation remain future work.
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+        - name: nodeId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveDocumentNodeRequest'
+            example:
+              targetParentId: 20
+              rowVersion: 0
+      responses:
+        '200':
+          description: Moved source node, or unchanged current node for a same-parent request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentNodeApiResponse'
+        '400':
+          $ref: '#/components/responses/NodeMoveError'
+        '401':
+          $ref: '#/components/responses/NodeMoveError'
+        '403':
+          $ref: '#/components/responses/NodeMoveError'
+        '404':
+          $ref: '#/components/responses/NodeMoveError'
+        '409':
+          $ref: '#/components/responses/NodeMoveError'
+        '500':
+          $ref: '#/components/responses/NodeMoveError'
+        '503':
+          $ref: '#/components/responses/NodeMoveError'
 
   /api/v1/workspaces/{workspaceId}/documents:
     parameters:
@@ -1793,12 +2308,17 @@ paths:
       operationId: createWebSocketTicket
       summary: Create a short-lived WebSocket ticket
       description: |
-        Requires DOCUMENT_READ. The response contains a secret, single-use ticket
-        bound to this user, document, permission version, and optional client instance.
-        It normally expires in 30 seconds. Yjs frames themselves are not REST resources.
+        Issuance and Netty atomic consumption/authenticated upgrade are implemented for local diagnostic echo.
+        Document JOIN, live permission checks, protocol negotiation and Yjs editing are not implemented.
+        Requires Bearer JWT and an ACTIVE user, workspace and membership; VIEWER is allowed.
+        Requires a DOCUMENT node. Invisible or missing nodes return 404, visible folders 400.
+        Both client UUIDs are required. Server-derived user/document/role/workspace permission
+        version and client identifiers are stored in Redis for 30 seconds by default.
+        Every successful call issues a new secret ticket; no idempotency replay is supported.
+        Responses use ApiResponse, not the draft Problem Details convention elsewhere.
+        Consumer enforces GETDEL single use on the active Redis instance. Issuance rate limiting is pending.
+        Yjs frames themselves are not REST resources.
       x-required-action: DOCUMENT_READ
-      parameters:
-        - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
         required: true
         content:
@@ -1811,28 +2331,40 @@ paths:
           headers:
             Cache-Control:
               $ref: '#/components/headers/NoStore'
-            Idempotency-Replayed:
-              $ref: '#/components/headers/IdempotencyReplayed'
-            X-Request-Id:
-              $ref: '#/components/headers/RequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WebSocketTicket'
+                $ref: '#/components/schemas/WebSocketTicketApiResponse'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          description: Invalid body/ID (INVALID_REQUEST, VALIDATION_ERROR or INVALID_DOCUMENT_REQUEST), or a folder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '401':
-          $ref: '#/components/responses/Unauthorized'
+          description: UNAUTHORIZED; missing, invalid or revoked access token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '422':
-          $ref: '#/components/responses/UnprocessableEntity'
-        '429':
-          $ref: '#/components/responses/TooManyRequests'
+          description: DOCUMENT_NOT_FOUND; node missing or not visible to the current active member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+        '500':
+          description: DATABASE_ERROR or INTERNAL_SERVER_ERROR.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
         '503':
-          $ref: '#/components/responses/ServiceUnavailable'
+          description: WS_TICKET_UNAVAILABLE; no usable ticket was returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
 
   /api/v1/documents/{documentId}/comments:
     parameters:
@@ -2107,14 +2639,16 @@ paths:
       summary: Revoke a pending invitation
       description: Requires OWNER or ADMIN. Repeating revocation is safe.
       x-required-action: MEMBER_MANAGE
-      parameters:
-        - $ref: '#/components/parameters/IfMatch'
       responses:
-        '204':
+        '200':
           description: Invitation revoked or already revoked.
           headers:
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BooleanApiResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -2123,40 +2657,46 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-        '412':
-          $ref: '#/components/responses/PreconditionFailed'
-        '428':
-          $ref: '#/components/responses/PreconditionRequired'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /api/v1/invitations/accept:
+  /api/v1/invitations/{invitationId}/accept:
+    parameters:
+      - $ref: '#/components/parameters/InvitationId'
     post:
       tags: [Invitations]
       operationId: acceptWorkspaceInvitation
       summary: Accept a workspace invitation
       description: |
-        Requires an authenticated user. The email/identity policy must verify that
-        the caller is eligible for the invitation. The token is carried in the body
-        so it does not appear in reverse-proxy path logs.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AcceptInvitationRequest'
+        Requires a Bearer JWT from the intended invitee and no request body. The
+        future chat direct-message card will pass its invitation UUID to this
+        endpoint; the UUID alone confers no access. A missing invitation or wrong
+        recipient returns 404. Revoked/expired invitations and inactive workspace
+        or user return 409. In one transaction, verify PENDING, expiry and active
+        workspace/user, insert an ACTIVE workspace member, mark the invitation
+        ACCEPTED and increment workspace.permission_version. Repeating acceptance
+        by the same user while the member remains ACTIVE returns 200 true without
+        another insert or version increment. workspace_member.permission_version
+        starts at 1 and is reserved for future per-member cache invalidation;
+        workspace.permission_version is reserved for future permission cache or
+        realtime-session invalidation. Neither is currently consumed at runtime.
+        workspace.row_version is a separate optimistic-lock field for metadata.
+        Delivery of the private invitation card and joining the workspace group
+        chat are TODOs for the future chat microservice.
       responses:
         '200':
           description: Invitation accepted, or the same user had already accepted it.
           headers:
-            Cache-Control:
-              $ref: '#/components/headers/NoStore'
             X-Request-Id:
               $ref: '#/components/headers/RequestId'
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/WorkspaceMember'
+                $ref: '#/components/schemas/BooleanApiResponse'
+              example:
+                code: OK
+                message: success
+                data: true
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -2164,9 +2704,25 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'
+          description: Invitation does not exist or is not addressed to the authenticated user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                code: INVITATION_NOT_FOUND
+                message: Invitation not found
+                data: null
         '409':
-          $ref: '#/components/responses/Conflict'
+          description: Invitation is unavailable, expired, revoked, or the workspace/user is inactive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                code: INVITATION_UNAVAILABLE
+                message: This invitation cannot be accepted
+                data: null
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '429':

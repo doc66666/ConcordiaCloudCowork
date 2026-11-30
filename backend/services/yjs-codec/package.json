@@ -1,0 +1,19 @@
+{
+  "name": "concordia-yjs-codec",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "build": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "yjs": "13.6.33",
+    "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "ws": "8.22.0"
+  }
+}

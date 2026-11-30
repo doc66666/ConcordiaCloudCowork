@@ -11,6 +11,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.concordia.cloudcowork.core.shared.cache.ReferenceDataService;
 
 import java.time.Instant;
 import java.util.Locale;
@@ -20,10 +21,12 @@ public class RegisterServiceImpl implements RegisterService {
 
     private final RegisterMapper registerMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ReferenceDataService references;
     public RegisterServiceImpl(RegisterMapper registerMapper,
-                               PasswordEncoder passwordEncoder) {
+                               PasswordEncoder passwordEncoder, ReferenceDataService references) {
         this.registerMapper = registerMapper;
         this.passwordEncoder = passwordEncoder;
+        this.references = references;
     }
 
     @Override
@@ -72,5 +75,6 @@ public class RegisterServiceImpl implements RegisterService {
             throw new IllegalStateException(
                     "Expected to insert one user credential, but inserted " + insertedCredentials);
         }
+        references.userChanged(user.getId(), emailNormalized);
     }
 }
