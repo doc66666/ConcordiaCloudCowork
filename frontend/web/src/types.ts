@@ -5,6 +5,7 @@ export interface Session {
   displayName: string;
   accessToken: string;
   expiresIn: number;
+  sessionId?: string;
 }
 export interface Workspace {
   id: number;

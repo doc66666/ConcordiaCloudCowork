@@ -24,3 +24,6 @@
 .rich-document th,.rich-document td{border:1px solid #c9d3c5;padding:7px;vertical-align:top;position:relative}
 .rich-document .selectedCell{background:#e4f0dc}
 @media(max-width:800px){.text-edit-layout.split{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.rich-document{padding:16px}.rich-editor>div:last-child{padding:8px}}
+.local-drafts { margin: 8px 0; padding: 8px 12px; border: 1px solid var(--border, #dce4de); border-radius: 8px; font-size: 13px; }
+.local-drafts summary { cursor: pointer; font-weight: 600; }
+.local-drafts li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }

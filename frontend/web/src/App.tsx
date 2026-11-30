@@ -6,6 +6,7 @@ import FileBrowser from "./FileBrowser";
 import ChatPanel from "./ChatPanel";
 import MemberPanel from "./MemberPanel";
 import { ChatDrafts } from "./chatDrafts";
+import LocalDrafts from "./file-editing/LocalDrafts";
 const AgentPanel = lazy(() => import("./agent/AgentPanel"));
 
 const roleLabels = {
@@ -40,7 +41,7 @@ export default function App() {
       </main>
     );
   return session ? (
-    <WorkspaceApp key={session.id} session={session} />
+    <WorkspaceApp key={`${session.id}:${session.sessionId ?? "legacy"}`} session={session} />
   ) : (
     <Login initialError={error} />
   );
@@ -261,7 +262,7 @@ function WorkspaceApp({ session }: { session: Session }) {
   }, [mobile, sidebarOpen]);
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
-      if (drafts.hasDrafts() || agentPending.current) {
+      if (unsaved.current || drafts.hasDrafts() || agentPending.current) {
         event.preventDefault();
         event.returnValue = "";
       }
@@ -514,6 +515,7 @@ function WorkspaceApp({ session }: { session: Session }) {
         </header>
         <div className="global-error">
           <Alert message={error} />
+          <LocalDrafts ownerId={String(session.id)} />
         </div>
         {selected && (
           <div className="workspace-view" hidden={chatOpen || membersOpen}>

@@ -1,4 +1,5 @@
 import type { Envelope, Session } from "./types";
+import { browserSessionCoordination, type SessionCoordination, type SessionStamp } from "./sessionSync";
 
 export class ApiError extends Error {
   constructor(
@@ -10,6 +11,11 @@ export class ApiError extends Error {
   }
 }
 const messages: Record<string, string> = {
+  AUTH_STATE_UNAVAILABLE: "登录状态校验暂时不可用，请稍后重试；当前内容仍保留。",
+  NOT_FOUND: "请求的资源不存在，请刷新后重试。",
+  METHOD_NOT_ALLOWED: "此操作不适用于当前接口，请刷新页面后重试。",
+  UNSUPPORTED_MEDIA_TYPE: "提交的数据格式不受支持，请检查文件或请求格式。",
+  SESSION_CHANGED: "登录身份已变化，本次操作已停止。请确认当前账号后重新操作；已发送的修改请核对结果。",
   EMAIL_ALREADY_EXISTS: "这个邮箱已经注册，请直接登录。",
   INVALID_CREDENTIALS: "邮箱或密码不正确。",
   FILE_TOO_LARGE: "单个文件不能超过 10 MiB。",
@@ -59,13 +65,44 @@ export const errorText = (error: unknown) =>
       : "操作失败，请重试。";
 
 // Access tokens remain in memory. Refresh cookies are managed only by the browser/server.
+const defaultTransport: typeof fetch = (...args) => fetch(...args);
 export class ApiClient {
   private session: Session | null = null;
   private refreshing: Promise<Session> | null = null;
   private generation = 0;
+  private epoch: string | null = null;
+  private requests = new Set<AbortController>();
   onSession: (session: Session | null) => void = () => {};
   currentUserId(): string | null { return this.session ? String(this.session.id) : null; }
-  constructor(private transport: typeof fetch = (...args) => fetch(...args)) {}
+  constructor(private transport: typeof fetch = defaultTransport,
+    private coordination: SessionCoordination | undefined = transport === defaultTransport ? browserSessionCoordination() : undefined) {
+    coordination?.subscribe(() => this.observeSession());
+  }
+  private changed() { return new ApiError("SESSION_CHANGED", 409, messages.SESSION_CHANGED); }
+  private observeSession() {
+    const shared = this.coordination?.read();
+    if (this.session && shared && this.epoch !== shared.epoch) this.invalidate();
+  }
+  private invalidate() {
+    this.generation++;
+    for (const request of this.requests) request.abort();
+    this.publish(null);
+  }
+  private assertGeneration(generation: number) {
+    this.observeSession();
+    if (this.generation !== generation) throw this.changed();
+  }
+  private announce(session: Session | null, fresh = false) {
+    const shared = this.coordination?.read();
+    const stamp: SessionStamp = !fresh && session && shared?.userId === String(session.id) && shared.sessionId === session.sessionId
+      ? shared : { epoch: crypto.randomUUID(), userId: session ? String(session.id) : null, sessionId: session?.sessionId };
+    this.epoch = stamp.epoch;
+    this.coordination?.write(stamp);
+    this.publish(session);
+  }
+  private expectedHeaders(session = this.session): HeadersInit {
+    return session?.sessionId ? { "X-Session-ID": session.sessionId } : {};
+  }
 
   private publish(session: Session | null) {
     this.session = session;
@@ -79,6 +116,7 @@ export class ApiClient {
     binary = false,
   ): Promise<T> {
     const controller = new AbortController();
+    this.requests.add(controller);
     let timedOut = false;
     const abort = () => controller.abort();
     if (options.signal?.aborted) abort();
@@ -131,6 +169,7 @@ export class ApiClient {
       );
     return result.data;
     } finally {
+      this.requests.delete(controller);
       clearTimeout(deadline);
       options.signal?.removeEventListener("abort", abort);
     }
@@ -145,22 +184,27 @@ export class ApiClient {
   refresh(): Promise<Session> {
     if (!this.refreshing) {
       const generation = this.generation;
-      this.refreshing = this.withSessionLock(() =>
-        this.send<Session>("/auth/refresh", { method: "POST" }),
-      )
+      const expected = this.session;
+      this.refreshing = this.withSessionLock(() => {
+        this.assertGeneration(generation);
+        return this.send<Session>("/auth/refresh", { method: "POST", headers: this.expectedHeaders(expected) });
+      })
         .then((session) => {
-          if (generation !== this.generation)
-            throw new ApiError("UNAUTHORIZED", 401, "会话已改变，请重新登录。");
-          this.publish(session);
+          this.assertGeneration(generation);
+          if (expected && (String(expected.id) !== String(session.id) || expected.sessionId !== session.sessionId)) {
+            this.invalidate(); throw this.changed();
+          }
+          if (expected) this.publish(session); else this.announce(session);
           return session;
         })
         .catch((error) => {
-          if (
+          if (error instanceof ApiError && error.code === "SESSION_CHANGED" && generation === this.generation) this.invalidate();
+          else if (
             generation === this.generation &&
             error instanceof ApiError &&
             [400, 401, 403].includes(error.status)
           )
-            this.publish(null);
+            { this.invalidate(); this.announce(null, true); }
           throw error;
         })
         .finally(() => {
@@ -176,40 +220,52 @@ export class ApiClient {
     }));
   }
   async login(email: string, password: string) {
-    const session = await this.withSessionLock(() =>
-      this.send<Session>("/auth/login", {
+    const session = await this.withSessionLock(async () => {
+      const session = await this.send<Session>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
-      }),
-    );
-    this.generation++;
-    this.publish(session);
+      });
+      this.generation++;
+      for (const request of this.requests) request.abort();
+      this.announce(session, true);
+      return session;
+    });
     return session;
   }
   async logout() {
+    const generation = this.generation, expected = this.session;
     // Do not display a successful logout if the server could not revoke the cookie/session.
     await this.withSessionLock(async () => {
+      this.assertGeneration(generation);
       try {
         await this.send(
           "/auth/logout",
-          { method: "POST" },
+          { method: "POST", headers: this.expectedHeaders(expected) },
           this.session?.accessToken,
         );
       } catch (error) {
         if (!(error instanceof ApiError) || error.status !== 401) throw error;
         // An expired/revoked bearer must not prevent revoking the still-present refresh cookie.
-        await this.send("/auth/logout", { method: "POST" });
+        this.assertGeneration(generation);
+        await this.send("/auth/logout", { method: "POST", headers: this.expectedHeaders(expected) });
       }
+      this.assertGeneration(generation);
+      this.invalidate(); this.announce(null, true);
     });
-    this.generation++;
-    this.publish(null);
   }
   download(path: string): Promise<Blob> { return this.request<Blob>(path, {}, true); }
   async request<T>(path: string, options: RequestInit = {}, binary = false): Promise<T> {
+    const generation = this.generation;
+    this.assertGeneration(generation);
+    // Cookie bootstrap is explicit (refresh on application startup). A stale callback
+    // after logout must not bootstrap a different tab's new login and replay its intent.
+    if (!this.session) throw this.changed();
     const token = this.session?.accessToken;
     try {
-      return await this.send<T>(path, options, token, binary);
+      const result = await this.send<T>(path, options, token, binary);
+      this.assertGeneration(generation); return result;
     } catch (error) {
+      this.assertGeneration(generation);
       if (
         !(error instanceof ApiError) ||
         error.status !== 401 ||
@@ -219,11 +275,13 @@ export class ApiClient {
       // Another request may already have refreshed while this one was in flight.
       if (!this.session || token === this.session.accessToken)
         await this.refresh();
+      this.assertGeneration(generation);
       try {
-        return await this.send<T>(path, options, this.session?.accessToken, binary);
+        const result = await this.send<T>(path, options, this.session?.accessToken, binary);
+        this.assertGeneration(generation); return result;
       } catch (retryError) {
         if (retryError instanceof ApiError && retryError.status === 401)
-          this.publish(null);
+          { this.invalidate(); this.announce(null, true); }
         throw retryError;
       }
     }

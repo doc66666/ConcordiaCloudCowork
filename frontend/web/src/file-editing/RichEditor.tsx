@@ -3,8 +3,8 @@ import { useEditor, EditorContent, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { TableKit } from "@tiptap/extension-table";
 
-export default function RichEditor({ html, disabled, onChange }: { html: string; disabled: boolean; onChange: (json: JSONContent, edited: boolean) => void }) {
-  const editor = useEditor({ extensions: [StarterKit.configure({ link: false, horizontalRule: false, codeBlock: false }), TableKit.configure({ table: { resizable: false } })], content: html, editable: !disabled,
+export default function RichEditor({ html, initialJson, disabled, onChange }: { html: string; initialJson?: JSONContent; disabled: boolean; onChange: (json: JSONContent, edited: boolean) => void }) {
+  const editor = useEditor({ extensions: [StarterKit.configure({ link: false, horizontalRule: false, codeBlock: false }), TableKit.configure({ table: { resizable: false } })], content: initialJson ?? html, editable: !disabled,
     editorProps: { attributes: { "aria-label": "文档正文", class: "rich-document", tabindex: "0" } }, onUpdate: ({ editor }) => onChange(editor.getJSON(), true), onCreate: ({ editor }) => onChange(editor.getJSON(), false) });
   // Changing permission/save state is not a content edit; do not emit onUpdate.
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);

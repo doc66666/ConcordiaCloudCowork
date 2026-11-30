@@ -259,3 +259,4 @@ describe("agent local file editing", () => {
     expect(s.emit).toHaveBeenCalledWith(expect.objectContaining({ type: "draft", state: "saved" }));
   });
 });
+import "fake-indexeddb/auto";

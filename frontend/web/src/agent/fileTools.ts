@@ -4,6 +4,7 @@ import { ApiError } from "../api";
 import type { DocumentNode } from "../types";
 import type { AgentContext, AgentEvent, BusinessClient } from "./runtime";
 import type { OfficeFile } from "./officeFiles";
+import { fileDrafts, type FileDraft } from "../file-editing/drafts";
 
 export const MAX_AGENT_FILE_BYTES = 64 * 1024;
 export const MAX_AGENT_FILE_CHARS = 32000;
@@ -17,6 +18,7 @@ export function fileTools({ context, signal, emit, client, execute, onLeaseLost,
   client: BusinessClient; execute: FileToolExecutor; onLeaseLost: () => void; onSaveUncertain?: () => void;
 }) {
   const clientId = crypto.randomUUID();
+  let persistedDraft: FileDraft | undefined;
   let lease: Lease | undefined, file: LocalFile | undefined, nodeId: number | undefined;
   let renewal: ReturnType<typeof setTimeout> | undefined, closed = false, busy = false, lost = false, finished = false;
   let renewRequest: Promise<void> | undefined;
@@ -29,7 +31,21 @@ export function fileTools({ context, signal, emit, client, execute, onLeaseLost,
     if (requireLease && (!lease || lost || Date.parse(lease.expiresAt) <= Date.now())) throw new Error("FILE_EDIT_LEASE_LOST");
   }
   function draft(state: Extract<AgentEvent, { type: "draft" }>["state"], detail?: string) {
-    if (!file || !sameIdentity()) return;
+    if (!file) return;
+    if (state === "saved" && persistedDraft) {
+      void fileDrafts.remove(persistedDraft.id, persistedDraft.revision).catch(() => {});
+    } else if (state !== "loaded") {
+      const blob = file.office ? file.blob ?? file.original : textBlob(file);
+      if (blob && context.workspace) {
+        persistedDraft = { id: clientId, revision: crypto.randomUUID(), ownerId: String(context.user.id),
+          workspaceId: context.workspace.id, nodeId: file.node.id, name: file.node.name, rowVersion: file.node.rowVersion,
+          updatedAt: Date.now(), source: "agent", content: { kind: "blob", blob }, uncertain: file.uncertain };
+        void fileDrafts.save(persistedDraft).catch(() => {
+          if (!finished && sameIdentity()) emit({ type: "notice", message: "Agent 草稿未能保存在本机，请在关闭页面前下载备份。" });
+        });
+      }
+    }
+    if (!sameIdentity()) return;
     emit({ type: "draft", fileId: file.node.id, name: file.node.name, text: file.text, state, detail,
       blob: file.office ? file.blob ?? file.original : textBlob(file), original: file.original });
   }

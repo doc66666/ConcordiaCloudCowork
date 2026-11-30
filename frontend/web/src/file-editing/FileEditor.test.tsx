@@ -3,9 +3,16 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import FileEditor from "./FileEditor";
+import { webcrypto } from "node:crypto";
+import "fake-indexeddb/auto";
+import { fileDrafts } from "./drafts";
 import { api, ApiError } from "../api";
 import type { DocumentNode } from "../types";
 const editorTexts = vi.hoisted(() => vi.fn());
+Object.defineProperty(crypto, "subtle", { value: webcrypto.subtle, configurable: true });
+Blob.prototype.arrayBuffer = function () { return new Promise((resolve, reject) => {
+  const r = new FileReader(); r.onload = () => resolve(r.result as ArrayBuffer); r.onerror = reject; r.readAsArrayBuffer(this);
+}); };
 vi.mock("../api", async original => ({ ...(await original<typeof import("../api")>()), api: { request: vi.fn(), currentUserId: () => "1" } }));
 vi.mock("../CodeEditor", () => ({ default: ({ text, readOnly, onEdit }: any) => { editorTexts(text); return <textarea data-file-edit-content aria-label="文本正文" value={text} readOnly={readOnly} onChange={e => onEdit(e.target.value)} />; } }));
 vi.mock("./RichEditor", () => ({ default: () => null }));
@@ -25,6 +32,19 @@ async function edit(user: ReturnType<typeof userEvent.setup>, text: string) {
   await user.type(input, text);
 }
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
+it("restores a draft after unmount and keeps newer server versions read-only", async () => {
+  const saved = { id: crypto.randomUUID(), revision: crypto.randomUUID(), ownerId: "1", workspaceId: 7, nodeId: 9,
+    name: "readme.md", rowVersion: 1, updatedAt: Date.now(), source: "human" as const,
+    content: { kind: "text" as const, text: "must survive forced logout", bom: false, crlf: false } };
+  await fileDrafts.save(saved); load();
+  render(<FileEditor workspaceId={7} node={node} canEdit onDirty={vi.fn()} onSaved={vi.fn()} />);
+  await userEvent.setup().click(await screen.findByRole("button", { name: "恢复本地草稿" }));
+  expect((screen.getByLabelText("文本正文") as HTMLTextAreaElement).value).toBe("must survive forced logout");
+  expect((screen.getByLabelText("文本正文") as HTMLTextAreaElement).readOnly).toBe(true);
+  expect(screen.queryByRole("button", { name: "保存" })).toBeNull();
+  expect(screen.getByRole("button", { name: "下载当前内容" })).toBeTruthy();
+  for (const draft of await fileDrafts.list("1")) await fileDrafts.remove(draft.id, draft.revision);
+});
 it("saves using the version paired with the loaded bytes and clears dirty only on success", async () => {
   load();
   const onDirty = vi.fn(), onSaved = vi.fn(), user = userEvent.setup();
