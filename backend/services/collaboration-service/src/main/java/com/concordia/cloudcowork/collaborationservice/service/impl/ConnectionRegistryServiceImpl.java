@@ -16,6 +16,36 @@ public class ConnectionRegistryServiceImpl implements ConnectionRegistryService 
             new ConcurrentHashMap<>();
     // 与连接分组分开保留：最后一条连接退出时仍要记住撤权事件，供晚到/新 JOIN 复核。
     private final ConcurrentHashMap<String, Long> changeVersions = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, ConcurrentHashMap<ChannelId, Channel>> workspaces = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, ConcurrentHashMap<ChannelId, Channel>> sessions = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Long, Long> workspaceVersions = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> revokedSessions = new ConcurrentHashMap<>();
+
+    @Override public List<Channel> findWorkspaceConnections(long workspaceId) {
+        var group = workspaces.get(workspaceId); return group == null ? List.of() : new ArrayList<>(group.values());
+    }
+    @Override public List<Channel> findSessionConnections(String sid) {
+        var group = sessions.get(sid); return group == null ? List.of() : new ArrayList<>(group.values());
+    }
+    @Override public void recordWorkspaceVersion(long workspaceId, long version) { workspaceVersions.merge(workspaceId, version, Math::max); }
+    @Override public void recordSessionRevoked(String sid) {
+        long now = System.nanoTime();
+        revokedSessions.entrySet().removeIf(e -> e.getValue() < now);
+        // Covers in-flight authorization and ticket lifetime (JOIN deadline 5s, ticket <=60s).
+        // Future JOINs and periodic checks use authoritative Core state; this is not its replacement.
+        revokedSessions.put(sid, now + java.util.concurrent.TimeUnit.MINUTES.toNanos(2));
+    }
+    @Override public boolean isSessionRevoked(String sid) { return sid != null && revokedSessions.getOrDefault(sid, 0L) > System.nanoTime(); }
+    private static String sid(Channel channel) {
+        var identity = channel.attr(com.concordia.cloudcowork.collaborationservice.handler.WsTicketHandshakeHandler.IDENTITY).get();
+        return identity == null ? null : identity.getSessionId();
+    }
+    private static <K> void add(ConcurrentHashMap<K, ConcurrentHashMap<ChannelId, Channel>> index, K key, Channel channel) {
+        index.compute(key, (k, group) -> { if (group == null) group = new ConcurrentHashMap<>(); group.put(channel.id(), channel); return group; });
+    }
+    private static <K> void remove(ConcurrentHashMap<K, ConcurrentHashMap<ChannelId, Channel>> index, K key, Channel channel) {
+        index.computeIfPresent(key, (k, group) -> { group.remove(channel.id()); return group.isEmpty() ? null : group; });
+    }
 
     @Override
     public void register(long workspaceId, long userId, Channel channel) {
@@ -31,10 +61,14 @@ public class ConnectionRegistryServiceImpl implements ConnectionRegistryService 
             oldValue.put(channel.id(),channel);
             return  oldValue;
         });
+        add(workspaces, workspaceId, channel);
+        if (sid(channel) != null) add(sessions, sid(channel), channel);
     }
 
     @Override
     public void unregisterConnection(long workspaceId, long userId, Channel channel) {
+        remove(workspaces, workspaceId, channel);
+        if (sid(channel) != null) remove(sessions, sid(channel), channel);
         connections.computeIfPresent(key(workspaceId, userId), (k, group) -> {
             group.remove(channel.id());
             return group.isEmpty() ? null : group;
@@ -60,7 +94,7 @@ public class ConnectionRegistryServiceImpl implements ConnectionRegistryService 
 
     @Override
     public long getChangeVersion(long workspaceId, long userId) {
-        return changeVersions.getOrDefault(key(workspaceId, userId), 0L);
+        return Math.max(changeVersions.getOrDefault(key(workspaceId, userId), 0L), workspaceVersions.getOrDefault(workspaceId, 0L));
     }
 
     private static String key(long workspaceId, long userId) {

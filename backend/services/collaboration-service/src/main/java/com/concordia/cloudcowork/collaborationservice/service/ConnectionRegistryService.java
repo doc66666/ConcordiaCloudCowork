@@ -6,6 +6,11 @@ import java.util.List;
 
 /** 当前实例的已鉴权 WebSocket 连接索引，覆盖等待 JOIN 与已 JOIN 的连接。 */
 public interface ConnectionRegistryService {
+    List<Channel> findWorkspaceConnections(long workspaceId);
+    List<Channel> findSessionConnections(String sessionId);
+    void recordWorkspaceVersion(long workspaceId, long version);
+    void recordSessionRevoked(String sessionId);
+    boolean isSessionRevoked(String sessionId);
     /** 握手成功后，在连接自己的 EventLoop 调用；重复注册同一 Channel 幂等。 */
     void register(long workspaceId, long userId, Channel channel);
 

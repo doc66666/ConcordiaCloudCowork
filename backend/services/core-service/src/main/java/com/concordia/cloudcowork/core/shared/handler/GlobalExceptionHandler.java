@@ -18,6 +18,31 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(com.concordia.cloudcowork.core.identity.exception.SessionChangedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiResponse<Void> sessionChanged() { return ApiResponse.fail("SESSION_CHANGED", "Login session changed; please reload"); }
+
+    @ExceptionHandler(com.concordia.cloudcowork.core.identity.exception.SessionStateUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public ApiResponse<Void> sessionUnavailable() { return ApiResponse.fail("AUTH_STATE_UNAVAILABLE", "Authentication state temporarily unavailable; please retry"); }
+
+    @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
+            org.springframework.web.servlet.NoHandlerFoundException.class})
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ApiResponse<Void> notFound() { return ApiResponse.fail("NOT_FOUND", "Requested resource does not exist"); }
+
+    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    public org.springframework.http.ResponseEntity<ApiResponse<Void>> methodNotAllowed(org.springframework.web.HttpRequestMethodNotSupportedException e) {
+        return org.springframework.http.ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).headers(e.getHeaders())
+                .body(ApiResponse.fail("METHOD_NOT_ALLOWED", "HTTP method is not supported for this resource"));
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public org.springframework.http.ResponseEntity<ApiResponse<Void>> unsupportedMedia(org.springframework.web.HttpMediaTypeNotSupportedException e) {
+        return org.springframework.http.ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).headers(e.getHeaders())
+                .body(ApiResponse.fail("UNSUPPORTED_MEDIA_TYPE", "Request Content-Type is not supported"));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ApiResponse<Void> handleValidationFailure() {

@@ -13,18 +13,18 @@ public interface PermissionOutboxMapper {
     /** Must participate in the business transaction; never enqueue in afterCommit. */
     @Insert("""
             INSERT INTO core.permission_event_outbox (
-                event_id, event_type, workspace_id, document_id, user_id, workspace_permission_version,
+                event_id, event_type, workspace_id, document_id, user_id, workspace_permission_version, session_id,
                 created_at, next_attempt_at
             ) VALUES (
                 #{eventId,jdbcType=OTHER,typeHandler=org.apache.ibatis.type.ObjectTypeHandler},
                 #{eventType}, #{workspaceId}, #{documentId,jdbcType=BIGINT}, #{userId,jdbcType=BIGINT}, #{workspacePermissionVersion,jdbcType=BIGINT},
-                #{createdAt}, #{createdAt}
+                CAST(#{sessionId,jdbcType=VARCHAR} AS uuid), #{createdAt}, #{createdAt}
             )
             """)
     int insert(PermissionOutboxEvent event);
 
     @Select("""
-            SELECT event_id, event_type, workspace_id, document_id, user_id, workspace_permission_version,
+            SELECT event_id, event_type, workspace_id, document_id, user_id, workspace_permission_version, session_id,
                    created_at, status, published_at, attempts, next_attempt_at, claim_token, locked_until
             FROM core.permission_event_outbox
             WHERE event_id = #{eventId,jdbcType=OTHER,typeHandler=org.apache.ibatis.type.ObjectTypeHandler}
@@ -60,7 +60,7 @@ public interface PermissionOutboxMapper {
             FROM candidates AS c
             WHERE e.event_id = c.event_id
             RETURNING e.event_id, e.event_type, e.workspace_id, e.document_id, e.user_id,
-                      e.workspace_permission_version, e.created_at, e.status,
+                      e.workspace_permission_version, e.session_id, e.created_at, e.status,
                       e.published_at, e.attempts, e.next_attempt_at, e.claim_token, e.locked_until
             """, affectData = true)
     @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)

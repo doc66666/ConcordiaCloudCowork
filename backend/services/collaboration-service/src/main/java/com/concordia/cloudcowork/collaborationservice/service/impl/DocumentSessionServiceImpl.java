@@ -43,12 +43,12 @@ public class DocumentSessionServiceImpl implements DocumentSessionService {
     @Override
     public DocumentAccessDto authorizeJoin(WsTicketDataDto identity, JoinDocumentDto request) {
         long documentId = validateJoinBinding(identity, request);
-        return accessClient.check(identity.getUserId(), identity.getWorkspaceId(), documentId);
+        return accessClient.check(identity.getUserId(), identity.getWorkspaceId(), documentId, identity.getSessionId());
     }
 
     @Override
     public DocumentAccessDto revalidateAccess(WsTicketDataDto identity) {
-        return accessClient.check(identity.getUserId(), identity.getWorkspaceId(), identity.getDocumentId());
+        return accessClient.check(identity.getUserId(), identity.getWorkspaceId(), identity.getDocumentId(), identity.getSessionId());
     }
 
     @Override

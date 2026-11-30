@@ -30,6 +30,6 @@ public class WsTicketController {
             HttpServletResponse response) {
         response.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         return ApiResponse.ok(service.issueTicket(
-                Long.valueOf(jwt.getSubject()), documentId, request));
+                Long.valueOf(jwt.getSubject()), documentId, request, jwt.getClaimAsString("sid")));
     }
 }

@@ -25,11 +25,12 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
 
     private final WorkspaceMapper workspaceMapper;
     private final Clock clock;
+    private final com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper outbox;
     private final ReferenceDataService references;
 
-    public WorkSpaceServiceImpl(WorkspaceMapper workspaceMapper, Clock clock, ReferenceDataService references) {
+    public WorkSpaceServiceImpl(WorkspaceMapper workspaceMapper, Clock clock, ReferenceDataService references, com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper outbox) {
         this.workspaceMapper = workspaceMapper;
-        this.clock = clock;
+        this.clock = clock; this.outbox = outbox;
         this.references = references;
     }
 
@@ -140,6 +141,13 @@ public class WorkSpaceServiceImpl implements WorkSpaceService {
         if (archived != 1) {
             throw new WorkspaceNotFoundException();
         }
+        var event = new com.concordia.cloudcowork.core.shared.model.entity.PermissionOutboxEvent();
+        event.setEventId(UUID.randomUUID());
+        event.setEventType(com.concordia.cloudcowork.core.shared.model.enums.PermissionEventType.WORKSPACE_ARCHIVED);
+        event.setWorkspaceId(workspaceId);
+        event.setWorkspacePermissionVersion(workspaceMapper.findPermissionVersion(workspaceId));
+        event.setCreatedAt(clock.instant());
+        requireOneRow(outbox.insert(event), "workspace archive event");
         references.workspaceChanged(workspaceId);
         return true;
     }

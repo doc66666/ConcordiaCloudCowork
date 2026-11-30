@@ -4,5 +4,7 @@ package com.concordia.cloudcowork.collaborationservice.model.enums;
 public enum PermissionEventType {
     WORKSPACE_MEMBER_REMOVED,
     WORKSPACE_MEMBER_ROLE_CHANGED,
-    DOCUMENT_DELETED
+    DOCUMENT_DELETED,
+    WORKSPACE_ARCHIVED,
+    LOGIN_SESSION_REVOKED
 }

@@ -10,6 +10,9 @@ public class PermissionOutboxEvent {
     private UUID eventId;
     private PermissionEventType eventType;
     private Long workspaceId;
+    private String sessionId;
+    public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
     private Long documentId;
     public Long getDocumentId() { return documentId; }
     public void setDocumentId(Long documentId) { this.documentId = documentId; }

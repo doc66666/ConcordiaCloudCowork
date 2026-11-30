@@ -69,6 +69,8 @@ class ConnectionRegistryTest {
         var channel = mock(Channel.class);
         when(channel.id()).thenReturn(DefaultChannelId.newInstance());
         when(channel.isActive()).thenReturn(true);
+        when(channel.attr(com.concordia.cloudcowork.collaborationservice.handler.WsTicketHandshakeHandler.IDENTITY))
+                .thenReturn(new io.netty.util.DefaultAttributeMap().attr(com.concordia.cloudcowork.collaborationservice.handler.WsTicketHandshakeHandler.IDENTITY));
         return channel;
     }
 }

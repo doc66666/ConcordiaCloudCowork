@@ -61,7 +61,7 @@ class WsTicketServiceTest {
 
     @Test
     void issuesRandomTicketWithAtomicTtlAndServerDerivedViewerPermission() {
-        var result = service.issueTicket(8L, 10L, request());
+        var result = service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111");
         String ticket = result.getWebSocketUrl().split("ticket=")[1];
         assertTrue(ticket.matches("[A-Za-z0-9_-]{43}"));
         assertEquals(32, java.util.Base64.getUrlDecoder().decode(ticket).length);
@@ -88,8 +88,8 @@ class WsTicketServiceTest {
 
     @Test
     void repeatedRequestsIssueDifferentTicketsWithoutOverwriting() {
-        String first = service.issueTicket(8L, 10L, request()).getWebSocketUrl();
-        String second = service.issueTicket(8L, 10L, request()).getWebSocketUrl();
+        String first = service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111").getWebSocketUrl();
+        String second = service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111").getWebSocketUrl();
         assertNotEquals(first, second);
         verify(values, times(2)).setIfAbsent(anyString(), anyString(), eq(Duration.ofSeconds(30)));
     }
@@ -99,21 +99,21 @@ class WsTicketServiceTest {
         service.setRoutes(routes);
         var request=request();request.setFailedEndpoints(java.util.List.of("wss://a.example/realtime"));
         when(routes.selectEndpoint(10,request.getFailedEndpoints())).thenReturn("wss://b.example/realtime");
-        assertTrue(service.issueTicket(8L,10L,request).getWebSocketUrl().startsWith("wss://b.example/realtime?ticket="));
+        assertTrue(service.issueTicket(8L,10L,request, "11111111-1111-4111-8111-111111111111").getWebSocketUrl().startsWith("wss://b.example/realtime?ticket="));
         clearInvocations(redis,values,routes);
         when(routes.selectEndpoint(10,request.getFailedEndpoints())).thenThrow(new WsTicketUnavailableException());
-        assertThrows(WsTicketUnavailableException.class,()->service.issueTicket(8L,10L,request));
+        assertThrows(WsTicketUnavailableException.class,()->service.issueTicket(8L,10L,request, "11111111-1111-4111-8111-111111111111"));
         verifyNoInteractions(redis,values);
         clearInvocations(routes);
         when(mapper.findReadableTicketData(8L,10L)).thenReturn(Optional.empty());
-        assertThrows(DocumentNotFoundException.class,()->service.issueTicket(8L,10L,request));
+        assertThrows(DocumentNotFoundException.class,()->service.issueTicket(8L,10L,request, "11111111-1111-4111-8111-111111111111"));
         verifyNoInteractions(routes);
     }
 
     @Test
     void invisibleAndMissingDocumentsDoNotTouchRedis() {
         when(mapper.findReadableTicketData(8L, 10L)).thenReturn(Optional.empty());
-        assertThrows(DocumentNotFoundException.class, () -> service.issueTicket(8L, 10L, request()));
+        assertThrows(DocumentNotFoundException.class, () -> service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111"));
         verifyNoInteractions(redis, values);
     }
 
@@ -122,7 +122,7 @@ class WsTicketServiceTest {
         var folder = data();
         folder.setNodeType(DocumentNodeType.FOLDER);
         when(mapper.findReadableTicketData(8L, 10L)).thenReturn(Optional.of(folder));
-        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, 10L, request()));
+        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111"));
         verifyNoInteractions(redis, values);
     }
 
@@ -130,9 +130,9 @@ class WsTicketServiceTest {
     void malformedInputsFailBeforeQueryOrRedis() {
         var invalid = request();
         invalid.setDeviceId("not-a-uuid");
-        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, 10L, invalid));
-        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, -1L, request()));
-        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, 10L, null));
+        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, 10L, invalid, "11111111-1111-4111-8111-111111111111"));
+        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, -1L, request(), "11111111-1111-4111-8111-111111111111"));
+        assertThrows(InvalidDocumentRequestException.class, () -> service.issueTicket(8L, 10L, null, "11111111-1111-4111-8111-111111111111"));
         verifyNoInteractions(mapper, redis, values);
     }
 
@@ -141,23 +141,23 @@ class WsTicketServiceTest {
         when(values.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenThrow(new RedisConnectionFailureException("sensitive backend details"));
         var error = assertThrows(WsTicketUnavailableException.class,
-                () -> service.issueTicket(8L, 10L, request()));
+                () -> service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111"));
         assertFalse(error.getMessage().contains("sensitive"));
         assertNull(error.getCause());
         doReturn(null).when(values).setIfAbsent(anyString(), anyString(), any(Duration.class));
-        assertThrows(WsTicketUnavailableException.class, () -> service.issueTicket(8L, 10L, request()));
+        assertThrows(WsTicketUnavailableException.class, () -> service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111"));
     }
 
     @Test
     void keyCollisionsRetryWithNewKeyAndStopAfterThreeAttempts() {
         when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(false, true);
-        service.issueTicket(8L, 10L, request());
+        service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111");
         var keys = ArgumentCaptor.forClass(String.class);
         verify(values, times(2)).setIfAbsent(keys.capture(), anyString(), any(Duration.class));
         assertNotEquals(keys.getAllValues().get(0), keys.getAllValues().get(1));
         clearInvocations(values);
         when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(false);
-        assertThrows(WsTicketUnavailableException.class, () -> service.issueTicket(8L, 10L, request()));
+        assertThrows(WsTicketUnavailableException.class, () -> service.issueTicket(8L, 10L, request(), "11111111-1111-4111-8111-111111111111"));
         verify(values, times(3)).setIfAbsent(anyString(), anyString(), any(Duration.class));
     }
 

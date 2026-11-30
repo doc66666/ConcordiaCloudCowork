@@ -27,28 +27,28 @@ public class PermissionOutboxPublisher {
     private final Producer producer;
     private final ObjectMapper objectMapper;
     private final String topic;
+    private final com.concordia.cloudcowork.core.identity.service.LoginSessionService loginSessions;
     public  PermissionOutboxPublisher(ClientServiceProvider provider,
                                       Producer producer,
                                       ObjectMapper objectMapper,
-                                      @Value("${app.rocketmq.topic:permission-events}") String topic) {
+                                      @Value("${app.rocketmq.topic:permission-events}") String topic, com.concordia.cloudcowork.core.identity.service.LoginSessionService loginSessions) {
         this.provider = provider;
         this.producer = producer;
         this.objectMapper = objectMapper;
-        this.topic = topic;
+        this.topic = topic; this.loginSessions = loginSessions;
     }
 
     public String publishPermissionOutbox(PermissionOutboxEvent event) {
-        Map<String, Serializable> payload = event.getEventType() == PermissionEventType.DOCUMENT_DELETED
-                ? Map.of("eventId",event.getEventId(),"eventType",event.getEventType(),
-                    "workspaceId",event.getWorkspaceId(),"documentId",event.getDocumentId(),"createdAt",event.getCreatedAt())
-                : Map.of(
-                "eventId", event.getEventId(),
-                "eventType", event.getEventType(),
-                "workspaceId", event.getWorkspaceId(),
-                "userId", event.getUserId(),
-                "workspacePermissionVersion", event.getWorkspacePermissionVersion(),
-                "createdAt", event.getCreatedAt()
-        );
+        // Retrying this durable event also repairs a failed afterCommit cache update.
+        if (event.getEventType() == PermissionEventType.LOGIN_SESSION_REVOKED) loginSessions.publishRevoked(event.getSessionId());
+        Map<String, Serializable> payload = new java.util.LinkedHashMap<>();
+        payload.put("eventId", event.getEventId()); payload.put("eventType", event.getEventType());
+        payload.put("createdAt", event.getCreatedAt());
+        if (event.getWorkspaceId() != null) payload.put("workspaceId", event.getWorkspaceId());
+        if (event.getDocumentId() != null) payload.put("documentId", event.getDocumentId());
+        if (event.getUserId() != null) payload.put("userId", event.getUserId());
+        if (event.getWorkspacePermissionVersion() != null) payload.put("workspacePermissionVersion", event.getWorkspacePermissionVersion());
+        if (event.getSessionId() != null) payload.put("sessionId", event.getSessionId());
         Message message = provider.newMessageBuilder()
                 .setTopic(topic)
                 .setTag(event.getEventType().name())

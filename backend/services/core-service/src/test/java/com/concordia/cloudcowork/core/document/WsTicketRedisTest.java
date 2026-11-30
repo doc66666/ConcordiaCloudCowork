@@ -38,7 +38,7 @@ class WsTicketRedisTest {
             when(mapper.findReadableTicketData(8L, 10L)).thenReturn(Optional.of(WsTicketServiceTest.data()));
             var service = new WsTicketServiceImpl(references(null, null, null, mapper), redis, JsonMapper.builder().build(),
                     Clock.systemUTC(), 2, "ws://127.0.0.1:8082/realtime");
-            var result = service.issueTicket(8L, 10L, WsTicketServiceTest.request());
+            var result = service.issueTicket(8L, 10L, WsTicketServiceTest.request(), "11111111-1111-4111-8111-111111111111");
             key = WsTicketServiceImpl.redisKey(result.getWebSocketUrl().split("ticket=")[1]);
             assertNotNull(redis.opsForValue().get(key));
             Long ttl = redis.getExpire(key, TimeUnit.MILLISECONDS);

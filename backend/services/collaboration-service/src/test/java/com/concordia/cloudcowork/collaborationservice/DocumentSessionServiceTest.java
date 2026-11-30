@@ -27,13 +27,13 @@ class DocumentSessionServiceTest {
     @Test void validatesBindingsAndUsesCurrentPermissionInsteadOfTicketRole() {
         var access = new DocumentAccessDto(); access.setDocumentId(10L); access.setWorkspaceId(7L);
         access.setRole("EDITOR"); access.setPermissionVersion(20L);
-        when(client.check(8L, 7L, 10L)).thenReturn(access);
+        when(client.check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111")).thenReturn(access);
         var request = join(); request.setClientInstanceId(request.getClientInstanceId().toUpperCase(Locale.ROOT));
         assertEquals(10L, service.validateJoinBinding(WsTicketServiceTest.data(), request));
         assertSame(access, service.authorizeJoin(WsTicketServiceTest.data(), request));
         assertEquals("VIEWER", WsTicketServiceTest.data().getRole());
         assertEquals("EDITOR", access.getRole());
-        verify(client).check(8L, 7L, 10L);
+        verify(client).check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111");
     }
 
     @Test void rejectsMissingIdentityCrossDocumentAndInvalidClientBeforeRpc() {

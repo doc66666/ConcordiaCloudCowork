@@ -70,7 +70,8 @@ class RealtimeJoinTest {
             if (!"service-test-key".equals(exchange.getRequestHeaders().getFirst("X-Internal-Service-Token"))) responseStatus = 403;
             String query = exchange.getRequestURI().getQuery();
             List<String> parameters = query == null ? List.of() : Arrays.asList(query.split("&"));
-            if (parameters.size() != 2 || !parameters.contains("userId=8") || !parameters.contains("workspaceId=7")) responseStatus = 400;
+            if (parameters.size() != 3 || !parameters.contains("userId=8") || !parameters.contains("workspaceId=7")
+                    || !parameters.contains("sessionId=11111111-1111-4111-8111-111111111111")) responseStatus = 400;
             byte[] body = (responseStatus == 200
                     ? "{\"code\":\"OK\",\"data\":{\"documentId\":10,\"workspaceId\":7,\"role\":\"" + responseRole + "\",\"permissionVersion\":" + responseVersion + "}}"
                     : "{\"code\":\"DOCUMENT_NOT_FOUND\",\"message\":\"private database details\"}").getBytes(StandardCharsets.UTF_8);
@@ -87,7 +88,7 @@ class RealtimeJoinTest {
                 .target(CoreDocumentFeignClient.class, "http://127.0.0.1:" + core.getAddress().getPort());
         accessClient = spy(new CoreDocumentAccessClient(feignClient, json, "service-test-key"));
         doAnswer(invocation -> { authThread.set(Thread.currentThread().getName()); return invocation.callRealMethod(); })
-                .when(accessClient).check(anyLong(), anyLong(), anyLong());
+                .when(accessClient).check(anyLong(), anyLong(), anyLong(), org.mockito.ArgumentMatchers.nullable(String.class));
         sessions = new DocumentSessionServiceImpl(accessClient);
         registry = new ConnectionRegistryServiceImpl();
         server = new RealtimeServer(0, ticket -> WsTicketServiceTest.data(), "http://localhost:5173",
@@ -132,6 +133,31 @@ class RealtimeJoinTest {
         while (!registry.findConnections(7, 8).isEmpty() && System.nanoTime() < deadline) Thread.sleep(10);
         assertTrue(registry.findConnections(7, 8).isEmpty());
         assertEquals(21, registry.getChangeVersion(7, 8));
+    }
+
+    @Test void sessionRevocationClosesJoinedAndWaitingSocketsWithoutAffectingOtherSession() throws Exception {
+        var joined = connect(); joined.send(joinMessage("10")); joined.next();
+        var waiting = connect();
+        var invalidations = new PermissionInvalidationServiceImpl(registry);
+        var event = permissionEvent(21); event.setEventType(PermissionEventType.LOGIN_SESSION_REVOKED);
+        event.setWorkspaceId(null); event.setWorkspacePermissionVersion(null);
+        event.setSessionId("22222222-2222-4222-8222-222222222222");
+        invalidations.invalidate(event).get(3, TimeUnit.SECONDS);
+        assertFalse(joined.closed.isDone()); assertFalse(waiting.closed.isDone());
+        event.setSessionId(WsTicketServiceTest.data().getSessionId());
+        invalidations.invalidate(event).get(3, TimeUnit.SECONDS);
+        assertError(joined.next(), "DOCUMENT_NOT_ACCESSIBLE"); assertError(waiting.next(), "DOCUMENT_NOT_ACCESSIBLE");
+        assertEquals(4403, joined.closed.get(3, TimeUnit.SECONDS)); assertEquals(4403, waiting.closed.get(3, TimeUnit.SECONDS));
+        invalidations.invalidate(event).get(3, TimeUnit.SECONDS); // replay remains harmless
+    }
+
+    @Test void archiveFencesLateJoinAndClosesWaitingConnections() throws Exception {
+        var event = permissionEvent(21); event.setEventType(PermissionEventType.WORKSPACE_ARCHIVED); event.setUserId(null);
+        var waiting = connect();
+        new PermissionInvalidationServiceImpl(registry).invalidate(event).get(3, TimeUnit.SECONDS);
+        assertError(waiting.next(), "DOCUMENT_NOT_ACCESSIBLE"); assertEquals(4403, waiting.closed.get(3, TimeUnit.SECONDS));
+        var late = connect(); late.send(joinMessage("10")); assertError(late.next(), "DOCUMENT_NOT_ACCESSIBLE");
+        assertEquals(4403, late.closed.get(3, TimeUnit.SECONDS));
     }
 
     @Test void delayedDuplicateEventsDoNotCloseFreshlyAuthorizedConnection() throws Exception {

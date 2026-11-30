@@ -26,7 +26,7 @@ public class CoreDocumentAccessClient {
 
     /** 同步远程调用：仍然必须运行在业务线程池，不能放在 Netty EventLoop。 */
     public DocumentAccessDto check(
-            Long userId, Long workspaceId, Long documentId) {
+            Long userId, Long workspaceId, Long documentId, String sessionId) {
 
         if (token.isBlank()) {
             throw unavailable();
@@ -35,7 +35,7 @@ public class CoreDocumentAccessClient {
         try {
             // 1. 发出远程请求。注意 Feign 接口的参数顺序。
             var response = feignClient.checkAccess(
-                    documentId, userId, workspaceId, token);
+                    documentId, userId, workspaceId, sessionId, token);
 
             String body = response.getBody();
 

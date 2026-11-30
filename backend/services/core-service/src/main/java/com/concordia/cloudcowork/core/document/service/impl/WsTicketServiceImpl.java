@@ -58,7 +58,7 @@ public class WsTicketServiceImpl implements WsTicketService {
     }
 
     @Override
-    public WsTicketVo issueTicket(Long userId, Long documentId, CreateWsTicketDto request) {
+    public WsTicketVo issueTicket(Long userId, Long documentId, CreateWsTicketDto request, String sessionId) {
         if (userId == null || userId <= 0 || documentId == null || documentId <= 0
                 || request == null || !validUuid(request.getDeviceId()) || !validUuid(request.getClientInstanceId())) {
             throw new InvalidDocumentRequestException("Positive document ID and canonical UUID client identifiers are required");
@@ -71,6 +71,7 @@ public class WsTicketServiceImpl implements WsTicketService {
             throw new InvalidDocumentRequestException("WebSocket tickets require a DOCUMENT node, not a folder or uploaded file");
         }
 
+        ticketData.setSessionId(sessionId);
         ticketData.setDeviceId(request.getDeviceId().toLowerCase(Locale.ROOT));
         ticketData.setClientInstanceId(request.getClientInstanceId().toLowerCase(Locale.ROOT));
         Instant issuedAt = clock.instant();

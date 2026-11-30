@@ -19,12 +19,13 @@ import java.util.Map;
 @RequestMapping("/internal/v1/documents")
 public class InternalDocumentAccessController {
     private final DocumentAccessService service;
+    private final com.concordia.cloudcowork.core.identity.service.LoginSessionService loginSessions;
     private final byte[] serviceToken;
     private final ChatDeliveryService chat;
 
-    public InternalDocumentAccessController(DocumentAccessService service, ChatDeliveryService chat,
+    public InternalDocumentAccessController(DocumentAccessService service, ChatDeliveryService chat, com.concordia.cloudcowork.core.identity.service.LoginSessionService loginSessions,
             @Value("${app.realtime.internal-service-token:}") String token) {
-        this.service = service;
+        this.service = service; this.loginSessions = loginSessions;
         this.chat = chat;
         this.serviceToken = token.getBytes(StandardCharsets.UTF_8);
     }
@@ -45,13 +46,15 @@ public class InternalDocumentAccessController {
 
     @GetMapping("/{documentId}/access")
     public ResponseEntity<ApiResponse<DocumentAccessDto>> access(
-            @PathVariable Long documentId, @RequestParam Long userId, @RequestParam Long workspaceId,
+            @PathVariable Long documentId, @RequestParam Long userId, @RequestParam Long workspaceId, @RequestParam String sessionId,
             @RequestHeader(value = "X-Internal-Service-Token", required = false) String token) {
         if (serviceToken.length == 0 || token == null || !MessageDigest.isEqual(serviceToken,
                 token.getBytes(StandardCharsets.UTF_8))) {
             return ResponseEntity.status(403)
                     .body(ApiResponse.fail("INTERNAL_ACCESS_DENIED", "Service authentication is required"));
         }
+        if (!loginSessions.isActive(sessionId, userId)) return ResponseEntity.status(404)
+                .body(ApiResponse.fail("DOCUMENT_NOT_ACCESSIBLE", "Login session is no longer active"));
         return ResponseEntity.ok().header("Cache-Control", "no-store")
                 .body(ApiResponse.ok(service.findReadableAccess(userId, workspaceId, documentId)));
     }

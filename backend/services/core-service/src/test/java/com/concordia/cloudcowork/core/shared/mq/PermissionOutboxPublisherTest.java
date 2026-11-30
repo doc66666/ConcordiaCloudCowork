@@ -30,7 +30,7 @@ class PermissionOutboxPublisherTest {
         when(receipt.getMessageId()).thenReturn(mock(MessageId.class));
         when(producer.send(any())).thenReturn(receipt);
         var json = JsonMapper.builder().build();
-        var publisher = new PermissionOutboxPublisher(ClientServiceProvider.loadService(), producer, json, "permission-events");
+        var publisher = new PermissionOutboxPublisher(ClientServiceProvider.loadService(), producer, json, "permission-events", mock(com.concordia.cloudcowork.core.identity.service.LoginSessionService.class));
         var event = event();
         event.setEventType(PermissionEventType.DOCUMENT_DELETED);
         event.setDocumentId(123L); event.setUserId(null); event.setWorkspacePermissionVersion(null);
@@ -60,6 +60,7 @@ class PermissionOutboxPublisherTest {
                 .withBean(ClientServiceProvider.class, () -> provider)
                 .withBean(Producer.class, () -> producer)
                 .withBean(ObjectMapper.class, () -> json)
+                .withBean(com.concordia.cloudcowork.core.identity.service.LoginSessionService.class, () -> mock(com.concordia.cloudcowork.core.identity.service.LoginSessionService.class))
                 .run(context -> {
                     assertNull(context.getStartupFailure());
                     var event = event();
@@ -90,7 +91,7 @@ class PermissionOutboxPublisherTest {
         var failure = new ClientException("Broker unavailable");
         when(producer.send(any())).thenThrow(failure);
         var publisher = new PermissionOutboxPublisher(ClientServiceProvider.loadService(), producer,
-                JsonMapper.builder().build(), "ccw-mq-learning");
+                JsonMapper.builder().build(), "ccw-mq-learning", mock(com.concordia.cloudcowork.core.identity.service.LoginSessionService.class));
         var thrown = assertThrows(RuntimeException.class, () -> publisher.publishPermissionOutbox(event()));
         assertEquals("Permission event publication failed", thrown.getMessage());
         assertSame(failure, thrown.getCause());

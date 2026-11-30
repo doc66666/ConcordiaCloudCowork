@@ -164,7 +164,7 @@ public final class ProcessCollaborationNode {
         }
         @Bean @Primary CoreDocumentAccessClient processTestAccess() {
             var access=mock(CoreDocumentAccessClient.class);
-            when(access.check(anyLong(),anyLong(),anyLong())).thenAnswer(call->{
+            when(access.check(anyLong(),anyLong(),anyLong(), org.mockito.ArgumentMatchers.nullable(String.class))).thenAnswer(call->{
                 var allowed=new DocumentAccessDto();
                 allowed.setDocumentId(call.getArgument(2));allowed.setWorkspaceId(call.getArgument(1));
                 allowed.setRole("EDITOR");allowed.setPermissionVersion(20L);

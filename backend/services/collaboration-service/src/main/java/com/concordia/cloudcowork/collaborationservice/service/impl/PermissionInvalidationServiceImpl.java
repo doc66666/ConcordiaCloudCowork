@@ -37,8 +37,17 @@ public class PermissionInvalidationServiceImpl implements PermissionInvalidation
             }
             return documentDeletions.delete(event.getDocumentId());
         }
-        connections.recordChangeVersion(event.getWorkspaceId(), event.getUserId(), event.getWorkspacePermissionVersion());
-        List<Channel> channelList = connections.findConnections(event.getWorkspaceId(), event.getUserId());
+        List<Channel> channelList;
+        if (event.getEventType() == PermissionEventType.LOGIN_SESSION_REVOKED) {
+            connections.recordSessionRevoked(event.getSessionId());
+            channelList = connections.findSessionConnections(event.getSessionId());
+        } else if (event.getEventType() == PermissionEventType.WORKSPACE_ARCHIVED) {
+            connections.recordWorkspaceVersion(event.getWorkspaceId(), event.getWorkspacePermissionVersion());
+            channelList = connections.findWorkspaceConnections(event.getWorkspaceId());
+        } else {
+            connections.recordChangeVersion(event.getWorkspaceId(), event.getUserId(), event.getWorkspacePermissionVersion());
+            channelList = connections.findConnections(event.getWorkspaceId(), event.getUserId());
+        }
         // 没有连接返回已完成 Future；此方法不等待任务完成，也不返回消费 ACK。
         if (channelList.isEmpty()) {
             return CompletableFuture.completedFuture(null);

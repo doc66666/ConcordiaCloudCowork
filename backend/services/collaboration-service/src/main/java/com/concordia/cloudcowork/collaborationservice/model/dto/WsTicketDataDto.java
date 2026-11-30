@@ -4,6 +4,9 @@ import java.time.Instant;
 
 /** 与 core 的 Redis JSON 契约一致；直接绑定到连接，不依赖 core 的 JAR。 */
 public class WsTicketDataDto {
+    private String sessionId;
+    public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
     private int schemaVersion;
     private Long userId;
     private Long workspaceId;

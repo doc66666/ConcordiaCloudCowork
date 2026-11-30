@@ -35,6 +35,7 @@ class RefreshSessionServiceTest {
     @Test
     void storesOnlyHashAndReturnsThirtyTwoByteRandomToken() throws Exception {
         RefreshSessionMapper refreshSessionMapper = mock(RefreshSessionMapper.class);
+        when(refreshSessionMapper.findByTokenHash(any())).thenAnswer(call -> refreshSessionMapper.findByTokenHashForUpdate(call.getArgument(0)));
         UserMapper userMapper = mock(UserMapper.class);
         JwtService jwtService = mock(JwtService.class);
         when(refreshSessionMapper.insert(any(RefreshSession.class))).thenReturn(1);
@@ -42,11 +43,11 @@ class RefreshSessionServiceTest {
         RefreshSessionService refreshSessionService = new RefreshSessionService(
                 refreshSessionMapper,
                 userMapper,
-                jwtService,
+                jwtService, families(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 THIRTY_DAYS_IN_SECONDS);
 
-        String refreshToken = refreshSessionService.createInitialSession(1001);
+        String refreshToken = refreshSessionService.createInitialSession(login());
 
         ArgumentCaptor<RefreshSession> sessionCaptor =
                 ArgumentCaptor.forClass(RefreshSession.class);
@@ -75,6 +76,7 @@ class RefreshSessionServiceTest {
     @Test
     void rotatesActiveTokenAndLinksReplacementToParent() throws Exception {
         RefreshSessionMapper refreshSessionMapper = mock(RefreshSessionMapper.class);
+        when(refreshSessionMapper.findByTokenHash(any())).thenAnswer(call -> refreshSessionMapper.findByTokenHashForUpdate(call.getArgument(0)));
         UserMapper userMapper = mock(UserMapper.class);
         JwtService jwtService = mock(JwtService.class);
         String currentToken = "current-refresh-token";
@@ -97,11 +99,11 @@ class RefreshSessionServiceTest {
         RefreshSessionService refreshSessionService = new RefreshSessionService(
                 refreshSessionMapper,
                 userMapper,
-                jwtService,
+                jwtService, families(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 THIRTY_DAYS_IN_SECONDS);
 
-        LoginDto result = refreshSessionService.rotate(currentToken);
+        LoginDto result = refreshSessionService.rotate(currentToken, null);
 
         ArgumentCaptor<RefreshSession> sessionCaptor =
                 ArgumentCaptor.forClass(RefreshSession.class);
@@ -123,6 +125,7 @@ class RefreshSessionServiceTest {
     @Test
     void revokesFamilyWhenConsumedTokenIsReused() throws Exception {
         RefreshSessionMapper refreshSessionMapper = mock(RefreshSessionMapper.class);
+        when(refreshSessionMapper.findByTokenHash(any())).thenAnswer(call -> refreshSessionMapper.findByTokenHashForUpdate(call.getArgument(0)));
         UserMapper userMapper = mock(UserMapper.class);
         JwtService jwtService = mock(JwtService.class);
         String reusedToken = "already-consumed-refresh-token";
@@ -135,11 +138,11 @@ class RefreshSessionServiceTest {
         RefreshSessionService refreshSessionService = new RefreshSessionService(
                 refreshSessionMapper,
                 userMapper,
-                jwtService,
+                jwtService, families(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 THIRTY_DAYS_IN_SECONDS);
 
-        assertThatThrownBy(() -> refreshSessionService.rotate(reusedToken))
+        assertThatThrownBy(() -> refreshSessionService.rotate(reusedToken, null))
                 .isInstanceOf(RefreshTokenReuseException.class);
 
         verify(refreshSessionMapper).revokeFamily(
@@ -151,6 +154,7 @@ class RefreshSessionServiceTest {
     @Test
     void revokesCurrentDeviceFamilyOnLogout() throws Exception {
         RefreshSessionMapper refreshSessionMapper = mock(RefreshSessionMapper.class);
+        when(refreshSessionMapper.findByTokenHash(any())).thenAnswer(call -> refreshSessionMapper.findByTokenHashForUpdate(call.getArgument(0)));
         UserMapper userMapper = mock(UserMapper.class);
         JwtService jwtService = mock(JwtService.class);
         String refreshToken = "current-device-refresh-token";
@@ -162,11 +166,11 @@ class RefreshSessionServiceTest {
         RefreshSessionService refreshSessionService = new RefreshSessionService(
                 refreshSessionMapper,
                 userMapper,
-                jwtService,
+                jwtService, families(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 THIRTY_DAYS_IN_SECONDS);
 
-        refreshSessionService.logout(refreshToken);
+        refreshSessionService.logout(refreshToken, currentSession.getFamilyId().toString(), null);
 
         verify(refreshSessionMapper).revokeFamily(
                 currentSession.getFamilyId(),
@@ -175,24 +179,26 @@ class RefreshSessionServiceTest {
     }
 
     @Test
-    void treatsMissingRefreshTokenAsAlreadyLoggedOut() {
+    void rejectsMissingCredentialsWithoutReportingLogoutSuccess() {
         RefreshSessionMapper refreshSessionMapper = mock(RefreshSessionMapper.class);
+        when(refreshSessionMapper.findByTokenHash(any())).thenAnswer(call -> refreshSessionMapper.findByTokenHashForUpdate(call.getArgument(0)));
         RefreshSessionService refreshSessionService = new RefreshSessionService(
                 refreshSessionMapper,
                 mock(UserMapper.class),
-                mock(JwtService.class),
+                mock(JwtService.class), families(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 THIRTY_DAYS_IN_SECONDS);
 
-        refreshSessionService.logout(null);
-        refreshSessionService.logout("  ");
+        assertThatThrownBy(() -> refreshSessionService.logout(null, null, null)).isInstanceOf(com.concordia.cloudcowork.core.identity.exception.InvalidRefreshTokenException.class);
+        assertThatThrownBy(() -> refreshSessionService.logout("  ", null, null)).isInstanceOf(com.concordia.cloudcowork.core.identity.exception.InvalidRefreshTokenException.class);
 
-        verifyNoInteractions(refreshSessionMapper);
+        verify(refreshSessionMapper, never()).revokeFamily(any(), any(), any());
     }
 
     @Test
-    void treatsUnknownRefreshTokenAsAlreadyLoggedOut() throws Exception {
+    void rejectsUnknownCookieWithoutReportingLogoutSuccess() throws Exception {
         RefreshSessionMapper refreshSessionMapper = mock(RefreshSessionMapper.class);
+        when(refreshSessionMapper.findByTokenHash(any())).thenAnswer(call -> refreshSessionMapper.findByTokenHashForUpdate(call.getArgument(0)));
         String unknownToken = "unknown-refresh-token";
         when(refreshSessionMapper.findByTokenHashForUpdate(sha256(unknownToken)))
                 .thenReturn(Optional.empty());
@@ -200,13 +206,39 @@ class RefreshSessionServiceTest {
         RefreshSessionService refreshSessionService = new RefreshSessionService(
                 refreshSessionMapper,
                 mock(UserMapper.class),
-                mock(JwtService.class),
+                mock(JwtService.class), families(),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 THIRTY_DAYS_IN_SECONDS);
 
-        refreshSessionService.logout(unknownToken);
+        assertThatThrownBy(() -> refreshSessionService.logout(unknownToken, null, null)).isInstanceOf(com.concordia.cloudcowork.core.identity.exception.InvalidRefreshTokenException.class);
 
         verify(refreshSessionMapper, never()).revokeFamily(any(), any(), any());
+    }
+
+    private LoginDto login() { var dto = new LoginDto(); dto.setId(1001); return dto; }
+    private LoginSessionService families() {
+        var sessions = mock(LoginSessionService.class);
+        when(sessions.create(org.mockito.ArgumentMatchers.anyLong(), any())).thenReturn(UUID.randomUUID().toString());
+        when(sessions.lock(any())).thenAnswer(call -> {
+            var family = new com.concordia.cloudcowork.core.identity.model.entity.LoginSession();
+            family.setId(call.getArgument(0)); family.setUserId(1001L); family.setExpiresAt(NOW.plusSeconds(THIRTY_DAYS_IN_SECONDS));
+            return family;
+        });
+        return sessions;
+    }
+    @Test void cookieFromAnotherFamilyIsNeitherRotatedNorRevoked() throws Exception {
+        var mapper = mock(RefreshSessionMapper.class);
+        var sessions = families();
+        var cookie = activeSession("new-account-cookie");
+        when(mapper.findByTokenHash(any())).thenReturn(Optional.of(cookie));
+        var service = new RefreshSessionService(mapper, mock(UserMapper.class), mock(JwtService.class), sessions,
+                Clock.fixed(NOW, ZoneOffset.UTC), THIRTY_DAYS_IN_SECONDS);
+        String oldSid = UUID.randomUUID().toString();
+        assertThatThrownBy(() -> service.rotate("new-account-cookie", oldSid)).isInstanceOf(com.concordia.cloudcowork.core.identity.exception.SessionChangedException.class);
+        assertThatThrownBy(() -> service.logout("new-account-cookie", oldSid, oldSid)).isInstanceOf(com.concordia.cloudcowork.core.identity.exception.SessionChangedException.class);
+        verify(mapper, never()).findByTokenHashForUpdate(any());
+        verify(mapper, never()).revokeFamily(any(), any(), any());
+        verify(sessions, never()).lock(any());
     }
 
     private RefreshSession activeSession(String rawToken) throws Exception {

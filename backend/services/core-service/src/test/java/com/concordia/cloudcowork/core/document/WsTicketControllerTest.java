@@ -79,7 +79,7 @@ class WsTicketControllerTest {
 
     @Test
     void returnsWrappedTicketWithNoStoreAndUsesAuthenticatedSubject() throws Exception {
-        when(service.issueTicket(eq(8L), eq(10L), any())).thenReturn(new WsTicketVo(
+        when(service.issueTicket(eq(8L), eq(10L), any(), any())).thenReturn(new WsTicketVo(
                 "ws://127.0.0.1:8082/realtime?ticket=example", 30,
                 Instant.parse("2026-10-04T08:00:30Z")));
         mvc.perform(post(URL).header("Authorization", "Bearer valid-access")
@@ -91,7 +91,7 @@ class WsTicketControllerTest {
                 .andExpect(jsonPath("$.data.expiresAt").value("2026-10-04T08:00:30Z"))
                 .andExpect(jsonPath("$.data.webSocketUrl").value("ws://127.0.0.1:8082/realtime?ticket=example"));
         verify(service).issueTicket(eq(8L), eq(10L), argThat(dto ->
-                dto.getDeviceId().equals("4ca1f0c4-32b7-4c32-9e9f-9b50745db873")));
+                dto.getDeviceId().equals("4ca1f0c4-32b7-4c32-9e9f-9b50745db873")), any());
     }
 
     @Test
@@ -106,11 +106,11 @@ class WsTicketControllerTest {
 
     @Test
     void mapsInvisibleDocumentAndRedisFailureToBusinessResponses() throws Exception {
-        when(service.issueTicket(anyLong(), anyLong(), any())).thenThrow(new DocumentNotFoundException());
+        when(service.issueTicket(anyLong(), anyLong(), any(), any())).thenThrow(new DocumentNotFoundException());
         mvc.perform(post(URL).header("Authorization", "Bearer valid-access")
                         .contentType("application/json").content(BODY))
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("DOCUMENT_NOT_FOUND"));
-        doThrow(new WsTicketUnavailableException()).when(service).issueTicket(anyLong(), anyLong(), any());
+        doThrow(new WsTicketUnavailableException()).when(service).issueTicket(anyLong(), anyLong(), any(), any());
         mvc.perform(post(URL).header("Authorization", "Bearer valid-access")
                         .contentType("application/json").content(BODY))
                 .andExpect(status().isServiceUnavailable())

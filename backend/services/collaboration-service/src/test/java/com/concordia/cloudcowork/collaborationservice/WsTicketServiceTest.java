@@ -28,7 +28,7 @@ class WsTicketServiceTest {
         d.setSchemaVersion(1); d.setUserId(8L); d.setWorkspaceId(7L); d.setDocumentId(10L);
         d.setNodeType("DOCUMENT"); d.setRole("VIEWER"); d.setPermissionVersion(9L);
         d.setDeviceId("4ca1f0c4-32b7-4c32-9e9f-9b50745db873");
-        d.setClientInstanceId("36fa3dc2-dc84-4cab-a9a2-0cf3440c167f");
+        d.setSessionId("11111111-1111-4111-8111-111111111111"); d.setClientInstanceId("36fa3dc2-dc84-4cab-a9a2-0cf3440c167f");
         d.setIssuedAt(Instant.now()); d.setExpiresAt(d.getIssuedAt().plusSeconds(30));
         return d;
     }

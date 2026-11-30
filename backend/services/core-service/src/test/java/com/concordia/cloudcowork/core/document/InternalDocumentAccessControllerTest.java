@@ -22,13 +22,14 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
 import com.concordia.cloudcowork.core.chat.ChatDeliveryService;
+import com.concordia.cloudcowork.core.identity.service.LoginSessionService;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 class InternalDocumentAccessControllerTest {
-    static final String URL = "/internal/v1/documents/10/access?userId=8&workspaceId=7";
+    static final String URL = "/internal/v1/documents/10/access?userId=8&workspaceId=7&sessionId=11111111-1111-4111-8111-111111111111";
     AnnotationConfigWebApplicationContext context;
     MockMvc mvc;
     DocumentAccessService service;
@@ -36,6 +37,7 @@ class InternalDocumentAccessControllerTest {
     @Configuration @EnableWebMvc @EnableWebSecurity
     @Import({SecurityConfig.class, InternalDocumentAccessController.class, DocumentExceptionHandler.class, GlobalExceptionHandler.class})
     static class Config {
+        @Bean LoginSessionService sessions() { var sessions = mock(LoginSessionService.class); when(sessions.isActive(anyString(), anyLong())).thenReturn(true); return sessions; }
         @Bean DocumentAccessService service() { return mock(DocumentAccessService.class); }
         @Bean ChatDeliveryService chat() { return mock(ChatDeliveryService.class); }
         @Bean JwtDecoder decoder() { return mock(JwtDecoder.class); }
@@ -72,8 +74,8 @@ class InternalDocumentAccessControllerTest {
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("DOCUMENT_NOT_FOUND"));
     }
     @Test void emptyConfiguredCredentialDisablesInternalEndpoint() {
-        var controller = new InternalDocumentAccessController(service, mock(ChatDeliveryService.class), "");
-        org.junit.jupiter.api.Assertions.assertEquals(403, controller.access(10L, 8L, 7L, "").getStatusCode().value());
+        var controller = new InternalDocumentAccessController(service, mock(ChatDeliveryService.class), mock(LoginSessionService.class), "");
+        org.junit.jupiter.api.Assertions.assertEquals(403, controller.access(10L, 8L, 7L, "11111111-1111-4111-8111-111111111111", "").getStatusCode().value());
         verifyNoInteractions(service);
     }
     @Test void recoveryHandoffRequiresServiceIdentityAndValidTerminalStatus() throws Exception {

@@ -142,7 +142,7 @@ class DocumentContentClusterTest {
     @Test void permissionChangeRejectsEditingWithoutPerUpdateCoreCalls() throws Exception {
         Node a=node(); Peer alice=connect(a);
         alice.update(1,ALPHA); alice.awaitSequence(1);
-        verify(a.access,times(1)).check(anyLong(),anyLong(),anyLong());
+        verify(a.access,times(1)).check(anyLong(),anyLong(),anyLong(), org.mockito.ArgumentMatchers.nullable(String.class));
         a.registry.recordChangeVersion(7,8,21);
         alice.update(2,BANG);
         assertEquals(4403,alice.closed.get(5,TimeUnit.SECONDS));
@@ -244,7 +244,7 @@ class DocumentContentClusterTest {
             this(pollMs, false, 15000, 30000);
         }
         Node(long pollMs, boolean withPresence, long leaseMs, long heartbeatMs) throws Exception {
-            when(access.check(anyLong(),anyLong(),anyLong())).thenAnswer(call->{
+            when(access.check(anyLong(),anyLong(),anyLong(), org.mockito.ArgumentMatchers.nullable(String.class))).thenAnswer(call->{
                 var current=new DocumentAccessDto();current.setDocumentId(call.getArgument(2));
                 current.setWorkspaceId(7L);current.setRole("EDITOR");current.setPermissionVersion(20L);return current;
             });

@@ -119,6 +119,13 @@ public class RealtimeTextHandler
     protected void channelRead0(
             ChannelHandlerContext ctx,
             WebSocketFrame message) {
+        if (message instanceof CloseWebSocketFrame closeFrame) {
+            if (closing) { ctx.close(); return; } // acknowledgement, never echo a second Close
+            closing = true;
+            cancelDeadline(); cancelPermissionCheck(); removeParticipant(ctx);
+            ctx.writeAndFlush(closeFrame.retain()).addListener(ChannelFutureListener.CLOSE);
+            return;
+        }
         if (closing) return;
         if (ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get() == null) {
             error(ctx, null, RealtimeErrorCode.AUTH_REQUIRED, "Authenticated connection is required");
@@ -186,7 +193,7 @@ public class RealtimeTextHandler
         }
         long changeVersion = connections.getChangeVersion(wsTicketDataDto.getWorkspaceId(), wsTicketDataDto.getUserId());
         // 撤权任务可能还在 EventLoop 队列中；收到版本变更后立即拒绝旧授权更新。
-        if (joinedAccess.getPermissionVersion() < changeVersion) {
+        if (connections.isSessionRevoked(wsTicketDataDto.getSessionId()) || joinedAccess.getPermissionVersion() < changeVersion) {
             throw new RealtimeRequestException(RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE,
                     "Workspace permission changed");
         }
@@ -222,7 +229,7 @@ public class RealtimeTextHandler
         long permissionVersion=joinedAccess.getPermissionVersion();
         pendingUpdates++;
         content.write(update.getPayload().length,()->{
-            if(permissionVersion<connections.getChangeVersion(identity.getWorkspaceId(),identity.getUserId()))
+            if(connections.isSessionRevoked(identity.getSessionId()) || permissionVersion<connections.getChangeVersion(identity.getWorkspaceId(),identity.getUserId()))
                 throw new RealtimeRequestException(RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE,"Permission changed");
             return content.content().append(update);
         }).whenComplete((result,failure)->onLoop(ctx,()->{
@@ -266,7 +273,7 @@ public class RealtimeTextHandler
                         }
                         try {
                             DocumentAccessDto authorized = task.getNow();
-                            if (authorized.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
+                            if (connections.isSessionRevoked(identity.getSessionId()) || authorized.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
                                 revokeAccess(ctx);
                                 return;
                             }
@@ -435,7 +442,7 @@ public class RealtimeTextHandler
             error(ctx, null, RealtimeErrorCode.AUTH_REQUIRED, "Authenticated connection is required");
             return ctx.newSucceededFuture();
         }
-        if (joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
+        if (connections.isSessionRevoked(identity.getSessionId()) || joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
             revokeAccess(ctx);
             return ctx.newSucceededFuture();
         }
@@ -519,7 +526,7 @@ public class RealtimeTextHandler
         if (!contentReady || joinedAccess == null || !presenceRegistered)
             throw new RealtimeRequestException(RealtimeErrorCode.JOIN_REQUIRED, "Wait for SYNC_READY");
         var identity = ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get();
-        if (joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
+        if (connections.isSessionRevoked(identity.getSessionId()) || joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
             revokeAccess(ctx); return;
         }
         // 只接收两段位置数据；客户端不能声明 userId、颜色、权限或替别人设置状态。
@@ -549,7 +556,7 @@ public class RealtimeTextHandler
         if (closing || !contentReady || joinedAccess == null || !joinedAccess.getDocumentId().equals(id)
                 || !java.util.Objects.equals(contentGeneration, generation) || !ctx.channel().isWritable()) return;
         var identity = ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get();
-        if (joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
+        if (connections.isSessionRevoked(identity.getSessionId()) || joinedAccess.getPermissionVersion() < connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId())) {
             revokeAccess(ctx); return;
         }
         send(ctx, "PRESENCE_SNAPSHOT", null, snapshot);
@@ -582,8 +589,16 @@ public class RealtimeTextHandler
             throw new IllegalStateException("Permission changes require the Channel EventLoop");
         if (closing || !ctx.channel().isActive()) return;
         var identity = ctx.channel().attr(WsTicketHandshakeHandler.IDENTITY).get();
-        if (identity == null || !event.getWorkspaceId().equals(identity.getWorkspaceId())
-                || !event.getUserId().equals(identity.getUserId())) return;
+        if (identity == null) return;
+        if (event.getEventType() == com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.LOGIN_SESSION_REVOKED) {
+            if (event.getSessionId().equals(identity.getSessionId())) revokeAccess(ctx);
+            return;
+        }
+        if (!event.getWorkspaceId().equals(identity.getWorkspaceId())) return;
+        if (event.getEventType() == com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.WORKSPACE_ARCHIVED) {
+            revokeAccess(ctx); return; // Also close sockets still waiting for JOIN.
+        }
+        if (!event.getUserId().equals(identity.getUserId())) return;
         if (joinedAccess == null) return;
         long requiredVersion = connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId());
         if (joinedAccess.getPermissionVersion() < requiredVersion) revokeAccess(ctx);
@@ -617,7 +632,7 @@ public class RealtimeTextHandler
                         }
                         var current = task.getNow();
                         long floor = connections.getChangeVersion(identity.getWorkspaceId(), identity.getUserId());
-                        if (current.getPermissionVersion() < floor || !current.getRole().equals(joinedAccess.getRole())) {
+                        if (connections.isSessionRevoked(identity.getSessionId()) || current.getPermissionVersion() < floor || !current.getRole().equals(joinedAccess.getRole())) {
                             revokeAccess(ctx);
                             return;
                         }

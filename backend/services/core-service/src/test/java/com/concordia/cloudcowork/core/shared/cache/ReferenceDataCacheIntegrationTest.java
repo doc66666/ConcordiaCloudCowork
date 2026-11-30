@@ -100,7 +100,7 @@ class ReferenceDataCacheIntegrationTest {
         documents = mock(DocumentMapper.class, delegatesTo(sql.getMapper(DocumentMapper.class)));
         var cache = new RedisLookupCache(redis, JsonMapper.builder().build(), manager, 30);
         references = new ReferenceDataServiceImpl(cache, users, workspaces, members, documents);
-        workspaceService = new WorkSpaceServiceImpl(workspaces, Clock.systemUTC(), references);
+        workspaceService = new WorkSpaceServiceImpl(workspaces, Clock.systemUTC(), references, sql.getMapper(com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper.class));
         memberService = new WorkspaceMemberServiceImpl(members, workspaces, Clock.systemUTC(), references,
                 sql.getMapper(PermissionOutboxMapper.class));
         invitationService = new WorkspaceInvitationServiceImpl(sql.getMapper(WorkspaceInvitationMapper.class),

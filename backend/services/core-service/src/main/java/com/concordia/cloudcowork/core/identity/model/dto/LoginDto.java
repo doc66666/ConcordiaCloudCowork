@@ -20,6 +20,9 @@ public class LoginDto {
     private String accessToken;
     private String tokenType;
     private long expiresIn;
+    private String sessionId;
+    public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
 
     @JsonIgnore
     private String passwordHash;

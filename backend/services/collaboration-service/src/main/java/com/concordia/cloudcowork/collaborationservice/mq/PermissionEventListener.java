@@ -49,8 +49,7 @@ public class PermissionEventListener implements MessageListener {
             if (event.getEventId() == null
                     || event.getEventType() == null
                     || event.getCreatedAt() == null
-                    || event.getWorkspaceId() == null
-                    || event.getWorkspaceId() <= 0 || !validSubject(event)) {
+                    || !validSubject(event)) {
                 log.error("Invalid permission event: " +
                                 "eventId={}, type={}, workspaceId={}, userId={}, version={}, documentId={}",
                         event.getEventId(), event.getEventType(),
@@ -86,6 +85,14 @@ public class PermissionEventListener implements MessageListener {
         }
     }
     private static boolean validSubject(PermissionChangedEventDto event) {
+        if (event.getEventType() == com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.LOGIN_SESSION_REVOKED) {
+            return event.getSessionId() != null && event.getSessionId().matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+                    && event.getUserId() != null && event.getUserId() > 0 && event.getWorkspaceId() == null
+                    && event.getDocumentId() == null && event.getWorkspacePermissionVersion() == null;
+        }
+        if (event.getWorkspaceId() == null || event.getWorkspaceId() <= 0 || event.getSessionId() != null) return false;
+        if (event.getEventType() == com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.WORKSPACE_ARCHIVED)
+            return event.getUserId() == null && event.getDocumentId() == null && event.getWorkspacePermissionVersion() != null && event.getWorkspacePermissionVersion() > 0;
         if(event.getEventType()==com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.DOCUMENT_DELETED)
             return event.getDocumentId()!=null && event.getDocumentId()>0
                     && event.getUserId()==null && event.getWorkspacePermissionVersion()==null;

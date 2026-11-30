@@ -47,8 +47,8 @@ class DocumentPresenceIntegrationTest {
         assertNull(member(other,id(alice))); assertNull(member(other,id(bob)));
         // 未创建正文增量；只有 JOIN 的权限查询，不因光标更新调用 Core。
         assertEquals(0,f.logs.head(10)); assertTrue(f.mapper.readAfter(10,0,8).isEmpty());
-        verify(a.access,times(1)).check(anyLong(),anyLong(),anyLong());
-        verify(b.access,times(2)).check(anyLong(),anyLong(),anyLong());
+        verify(a.access,times(1)).check(anyLong(),anyLong(),anyLong(), org.mockito.ArgumentMatchers.nullable(String.class));
+        verify(b.access,times(2)).check(anyLong(),anyLong(),anyLong(), org.mockito.ArgumentMatchers.nullable(String.class));
         alice.send("PRESENCE_UPDATE",Map.of("anchor","AAA=","head","AAA=","userId","999"));
         DocumentContentClusterTest.await(() -> alice.messages.stream().anyMatch(m -> "MALFORMED_CONTROL_FRAME".equals(m.path("data").path("code").asText())));
         assertEquals("8",member(bob,id(alice)).path("userId").asText());
@@ -66,7 +66,7 @@ class DocumentPresenceIntegrationTest {
     }
     @Test void readOnlyParticipantCanShareSelectionButCannotWriteText() throws Exception {
         var a=node(30000);var b=node(30000);
-        when(a.access.check(anyLong(),anyLong(),anyLong())).thenAnswer(call -> {
+        when(a.access.check(anyLong(),anyLong(),anyLong(), org.mockito.ArgumentMatchers.nullable(String.class))).thenAnswer(call -> {
             var data=new DocumentAccessDto();data.setDocumentId(10L);data.setWorkspaceId(7L);
             data.setRole("VIEWER");data.setPermissionVersion(20L);return data;
         });

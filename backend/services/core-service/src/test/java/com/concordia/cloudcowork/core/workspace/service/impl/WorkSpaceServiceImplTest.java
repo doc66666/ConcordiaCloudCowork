@@ -44,13 +44,16 @@ class WorkSpaceServiceImplTest {
 
     @Mock
     private WorkspaceMapper mapper;
+    @Mock private com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper outbox;
 
     private WorkSpaceServiceImpl service;
 
     @BeforeEach
     void setUp() {
+        org.mockito.Mockito.lenient().when(outbox.insert(any())).thenReturn(1);
+        org.mockito.Mockito.lenient().when(mapper.findPermissionVersion(anyLong())).thenReturn(2L);
         service = new WorkSpaceServiceImpl(mapper,
-                Clock.fixed(Instant.parse("2026-09-25T00:00:00Z"), ZoneOffset.UTC), references(null, mapper, null, null));
+                Clock.fixed(Instant.parse("2026-09-25T00:00:00Z"), ZoneOffset.UTC), references(null, mapper, null, null), outbox);
     }
 
     @Test

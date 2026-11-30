@@ -50,7 +50,7 @@ public class WsTicketServiceImpl implements WsTicketService {
                 || !positive(data.getDocumentId()) || !positive(data.getPermissionVersion())
                 || !"DOCUMENT".equals(data.getNodeType())
                 || !Set.of("OWNER", "ADMIN", "EDITOR", "VIEWER").contains(Objects.toString(data.getRole(), ""))
-                || !uuid(data.getDeviceId()) || !uuid(data.getClientInstanceId())
+                || !uuid(data.getSessionId()) || !uuid(data.getDeviceId()) || !uuid(data.getClientInstanceId())
                 || data.getIssuedAt() == null || data.getExpiresAt() == null
                 || !data.getExpiresAt().isAfter(now)
                 || !data.getExpiresAt().isAfter(data.getIssuedAt())

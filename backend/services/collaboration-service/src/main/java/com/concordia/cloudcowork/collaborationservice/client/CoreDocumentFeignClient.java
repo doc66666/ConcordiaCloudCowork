@@ -24,6 +24,7 @@ public interface CoreDocumentFeignClient {
             @PathVariable("documentId") Long documentId,
             @RequestParam("userId") Long userId,
             @RequestParam("workspaceId") Long workspaceId,
+            @RequestParam("sessionId") String sessionId,
             @RequestHeader("X-Internal-Service-Token") String serviceToken
     );
 }

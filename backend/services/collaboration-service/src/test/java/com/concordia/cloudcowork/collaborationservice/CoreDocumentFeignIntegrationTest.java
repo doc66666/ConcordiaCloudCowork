@@ -69,7 +69,8 @@ class CoreDocumentFeignIntegrationTest {
                     String body = responseBody;
                     String query = exchange.getRequestURI().getQuery();
                     List<String> params = query == null ? List.of() : Arrays.asList(query.split("&"));
-                    if (params.size() != 2 || !params.contains("userId=8") || !params.contains("workspaceId=7")) code = 400;
+                    if (params.size() != 3 || !params.contains("userId=8") || !params.contains("workspaceId=7")
+                            || !params.contains("sessionId=11111111-1111-4111-8111-111111111111")) code = 400;
                     if (!"feign-test-key".equals(exchange.getRequestHeaders().getFirst("X-Internal-Service-Token"))) code = 403;
                     try {
                         Thread.sleep(delayMillis);
@@ -135,7 +136,7 @@ class CoreDocumentFeignIntegrationTest {
             assertEquals(2, naming.selectInstances("core-service", GROUP, true).size());
         }
         for (int i = 0; i < 6; i++) {
-            var result = client.check(8L, 7L, 10L);
+            var result = client.check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111");
             assertEquals(10L, result.getDocumentId());
             assertEquals("EDITOR", result.getRole());
             assertEquals(20L, result.getPermissionVersion());
@@ -152,7 +153,7 @@ class CoreDocumentFeignIntegrationTest {
         for (int code : new int[]{404, 403, 500, 503}) {
             status = code;
             int before = totalCalls();
-            var e = assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L));
+            var e = assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111"));
             assertEquals(code == 404 ? RealtimeErrorCode.DOCUMENT_NOT_ACCESSIBLE
                     : RealtimeErrorCode.AUTHORIZATION_UNAVAILABLE, e.getCode());
             assertFalse(e.getMessage().contains(responseBody));
@@ -168,14 +169,14 @@ class CoreDocumentFeignIntegrationTest {
                 GOOD_BODY.replace("\"permissionVersion\":20", "\"permissionVersion\":0"), "x".repeat(8193))) {
             responseBody = body;
             assertEquals(RealtimeErrorCode.AUTHORIZATION_UNAVAILABLE,
-                    assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L)).getCode());
+                    assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111")).getCode());
         }
     }
 
     @Test void doesNotFollowRedirectsOrForwardInternalCredentialToRedirectTarget() {
         status = 302;
         assertEquals(RealtimeErrorCode.AUTHORIZATION_UNAVAILABLE,
-                assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L)).getCode());
+                assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111")).getCode());
         assertEquals(0, REDIRECT_CALLS.get());
         assertEquals(1, totalCalls());
     }
@@ -184,7 +185,7 @@ class CoreDocumentFeignIntegrationTest {
         delayMillis = 3000;
         long start = System.nanoTime();
         assertEquals(RealtimeErrorCode.AUTHORIZATION_UNAVAILABLE,
-                assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L)).getCode());
+                assertThrows(RealtimeRequestException.class, () -> client.check(8L, 7L, 10L, "11111111-1111-4111-8111-111111111111")).getCode());
         long elapsed = (System.nanoTime() - start) / 1_000_000;
         assertTrue(elapsed >= 1500 && elapsed < 2900, "Expected configured 2s read timeout, got " + elapsed);
         assertEquals(1, totalCalls());

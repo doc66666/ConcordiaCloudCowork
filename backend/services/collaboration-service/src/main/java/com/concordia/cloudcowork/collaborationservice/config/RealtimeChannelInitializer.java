@@ -67,6 +67,9 @@ public class RealtimeChannelInitializer
                 WebSocketServerProtocolConfig.newBuilder()
                         .websocketPath("/realtime")
                         .maxFramePayloadLength(RealtimeBinaryCodec.MAX_FRAME_BYTES)
+                        // RealtimeTextHandler owns both directions of the closing handshake.
+                        // Avoid echoing a second Close when the peer acknowledges our Close.
+                        .handleCloseFrames(false)
                         .build();
 
         pipeline.addLast(new WebSocketServerProtocolHandler(config));

@@ -9,6 +9,9 @@ import java.time.Instant;
  * role/version 只代表签发时的快照，后续 JOIN 必须复核当前权限。
  */
 public class WsTicketDataDto {
+    private String sessionId;
+    public String getSessionId() { return sessionId; }
+    public void setSessionId(String sessionId) { this.sessionId = sessionId; }
     private int schemaVersion = 1;
     private Long userId;
     private Long workspaceId;

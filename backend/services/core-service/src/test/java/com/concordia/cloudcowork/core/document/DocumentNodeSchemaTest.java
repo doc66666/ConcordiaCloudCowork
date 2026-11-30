@@ -397,7 +397,7 @@ class DocumentNodeSchemaTest {
             config.addMapper(WorkspaceMapper.class);
             var template = new org.mybatis.spring.SqlSessionTemplate(new SqlSessionFactoryBuilder().build(config));
             var realMapper = template.getMapper(DocumentMapper.class);
-            var workspace = new WorkSpaceServiceImpl(template.getMapper(WorkspaceMapper.class), Clock.systemUTC(), references(null, template.getMapper(WorkspaceMapper.class), null, null));
+            var workspace = new WorkSpaceServiceImpl(template.getMapper(WorkspaceMapper.class), Clock.systemUTC(), references(null, template.getMapper(WorkspaceMapper.class), null, null), template.getMapper(com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper.class));
             var txManager = new org.springframework.jdbc.datasource.DataSourceTransactionManager(dataSource);
             DocumentService normal = transactionalService(realMapper, workspace, txManager);
             var request = new DocumentMoveDto(secondRootId, 0L);
@@ -728,7 +728,7 @@ class DocumentNodeSchemaTest {
     }
 
     private DocumentServiceImpl documentService(SqlSession session) {
-        var workspaceService = new WorkSpaceServiceImpl(session.getMapper(WorkspaceMapper.class), Clock.systemUTC(), references(null, session.getMapper(WorkspaceMapper.class), null, null));
+        var workspaceService = new WorkSpaceServiceImpl(session.getMapper(WorkspaceMapper.class), Clock.systemUTC(), references(null, session.getMapper(WorkspaceMapper.class), null, null), session.getMapper(com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper.class));
         return new DocumentServiceImpl(session.getMapper(DocumentMapper.class), workspaceService, Clock.systemUTC(), 1000, references(null, null, null, session.getMapper(DocumentMapper.class)));
     }
 

@@ -1,4 +1,5 @@
 package com.concordia.cloudcowork.core.identity.service.impl;
+import static org.mockito.ArgumentMatchers.any;
 
 import com.concordia.cloudcowork.core.identity.exception.InvalidCredentialsException;
 import com.concordia.cloudcowork.core.identity.mapper.UserMapper;
@@ -62,7 +63,7 @@ class CredentialServiceImplTest {
         when(userMapper.findLoginCredentialByEmailNormalized(EMAIL))
                 .thenReturn(Optional.of(row(UserStatus.ACTIVE, null)));
         when(userMapper.clearLoginFailures(1001, NOW)).thenReturn(1);
-        when(refreshSessionService.createInitialSession(1001))
+        when(refreshSessionService.createInitialSession(any(LoginDto.class)))
                 .thenReturn("refresh-token-secret");
 
         LoginDto loginDto = credentialService.login(new LoginRequestDto(
@@ -77,7 +78,7 @@ class CredentialServiceImplTest {
         verify(userMapper).clearLoginFailures(1001, NOW);
         verify(loginRateLimiter).clear(EMAIL);
         verify(jwtService).issueAccessToken(loginDto);
-        verify(refreshSessionService).createInitialSession(1001);
+        verify(refreshSessionService).createInitialSession(any(LoginDto.class));
     }
 
     @Test

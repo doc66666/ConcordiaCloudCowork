@@ -17,6 +17,10 @@ import java.util.UUID;
 
 @Mapper
 public interface RefreshSessionMapper {
+    // Locate without locking a token first: all writers lock the stable family before its tokens.
+    @Select("SELECT * FROM core.refresh_session WHERE token_hash = #{tokenHash}")
+    @org.apache.ibatis.annotations.ResultMap("refreshSessionResult")
+    Optional<RefreshSession> findByTokenHash(@Param("tokenHash") byte[] tokenHash);
 
     @Insert("""
             INSERT INTO core.refresh_session (

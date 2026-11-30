@@ -53,9 +53,10 @@ public class RocketMqConsumerConfig {
         if (threadCount <= 0) {
             throw new IllegalArgumentException("consumer-thread-count must be greater than 0");
         }
-        // 订阅成员权限变化和文档删除；其他学习消息不进入本消费者。
+        // Keep the broker subscription in step with every supported invalidation event.
         var filter = new FilterExpression(
-                "WORKSPACE_MEMBER_REMOVED || WORKSPACE_MEMBER_ROLE_CHANGED || DOCUMENT_DELETED", FilterExpressionType.TAG);
+                java.util.Arrays.stream(com.concordia.cloudcowork.collaborationservice.model.enums.PermissionEventType.values())
+                        .map(Enum::name).collect(java.util.stream.Collectors.joining(" || ")), FilterExpressionType.TAG);
         return provider.newPushConsumerBuilder()
                 .setClientConfiguration(configuration)
                 .setConsumerGroup(group)
