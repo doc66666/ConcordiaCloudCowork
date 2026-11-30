@@ -1,0 +1,38 @@
+{
+  "id": "beaf90137585",
+  "output": "D:\\ConcordiaCloudCowork\\backend\\services\\yjs-codec\\target\\user-journey-beaf90137585",
+  "db": {
+    "core": "ccw_journey_beaf90137585_core",
+    "chat": "ccw_journey_beaf90137585_chat",
+    "collab": "ccw_journey_beaf90137585_collab"
+  },
+  "scope": "it-journey-beaf90137585",
+  "redis": "ccw-journey-redis-beaf90137585",
+  "processes": [
+    {
+      "label": "core",
+      "pid": 32888,
+      "exited": false
+    },
+    {
+      "label": "chat",
+      "pid": 4944,
+      "exited": false
+    },
+    {
+      "label": "codec",
+      "pid": 26608,
+      "exited": false
+    },
+    {
+      "label": "collab",
+      "pid": 28248,
+      "exited": false
+    },
+    {
+      "label": "web",
+      "pid": 24188,
+      "exited": false
+    }
+  ]
+}

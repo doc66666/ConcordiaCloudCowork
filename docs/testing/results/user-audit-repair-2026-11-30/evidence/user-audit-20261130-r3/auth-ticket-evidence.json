@@ -1,0 +1,15 @@
+[
+  {
+    "id": "A32",
+    "loggedOut": true,
+    "joined": true,
+    "frames": [
+      {
+        "type": "HELLO"
+      },
+      {
+        "type": "JOIN_ACCEPTED"
+      }
+    ]
+  }
+]

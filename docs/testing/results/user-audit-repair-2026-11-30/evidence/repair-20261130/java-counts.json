@@ -1,0 +1,16 @@
+[
+  {
+    "tests": 297,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 74,
+    "service": "core-service"
+  },
+  {
+    "tests": 168,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 62,
+    "service": "collaboration-service"
+  }
+]

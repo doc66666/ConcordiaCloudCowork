@@ -1,0 +1,66 @@
+{
+  "phase": "archive-default",
+  "results": [
+    {
+      "name": "W21-R 默认30秒配置：归档后旧连接不应继续广播编辑",
+      "status": "FAIL",
+      "ms": 1785,
+      "error": "AssertionError [ERR_ASSERTION]: Archived document still broadcasts using cached channel permissions\n\ntrue !== false\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-archive-default.mjs:2:618\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-archive-default.mjs:2:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "W24 默认周期复查最终关闭归档空间的旧连接并保留可导出文本",
+      "status": "PASS",
+      "ms": 26875
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "W21-R 默认30秒配置：归档后旧连接不应继续广播编辑",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/4/nodes"
+    },
+    {
+      "case": "W21-R 默认30秒配置：归档后旧连接不应继续广播编辑",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/4/people?ids=1,2"
+    },
+    {
+      "case": "W21-R 默认30秒配置：归档后旧连接不应继续广播编辑",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/4/people?ids=1,2"
+    },
+    {
+      "case": "W24 默认周期复查最终关闭归档空间的旧连接并保留可导出文本",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/4/people?ids=1"
+    }
+  ]
+}

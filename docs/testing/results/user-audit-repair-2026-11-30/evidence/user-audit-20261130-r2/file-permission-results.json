@@ -1,0 +1,140 @@
+{
+  "phase": "file-permission",
+  "results": [
+    {
+      "name": "F21 保存已成功但响应丢失，客户端保留草稿并防止重复覆盖",
+      "status": "PASS",
+      "ms": 1786
+    },
+    {
+      "name": "F22 普通文件未保存时被降权，保存被拒绝但可导出草稿",
+      "status": "FAIL",
+      "ms": 12296,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/编辑权限已变化/) to be visible\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\phase-file-permission.mjs:5:277\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\phase-file-permission.mjs:5:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "F23 恢复编辑权限后原页面重载并继续保存",
+      "status": "PASS",
+      "ms": 604
+    },
+    {
+      "name": "F24 另一人删除文件后旧编辑器拒绝保存并保留草稿",
+      "status": "FAIL",
+      "ms": 12382,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText(/文件已删除或编辑权限已变化/) to be visible\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\phase-file-permission.mjs:7:410\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\phase-file-permission.mjs:7:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "P21 跨空间节点ID和文件ID不能借用另一空间的权限",
+      "status": "PASS",
+      "ms": 49
+    },
+    {
+      "name": "P22 只读用户不能取 Agent 锁、移动或删除文件",
+      "status": "PASS",
+      "ms": 48
+    },
+    {
+      "name": "P23 管理员无法移除所有者，编辑者无法邀请或修改成员权限",
+      "status": "PASS",
+      "ms": 78
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "F21 保存已成功但响应丢失，客户端保留草稿并防止重复覆盖",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/1/files/1/content?rowVersion=0&leaseToken=[redacted]"
+    },
+    {
+      "case": "F22 普通文件未保存时被降权，保存被拒绝但可导出草稿",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/files/1/edit-lease"
+    },
+    {
+      "case": "F24 另一人删除文件后旧编辑器拒绝保存并保留草稿",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1/files/2/edit-lease"
+    },
+    {
+      "case": "P21 跨空间节点ID和文件ID不能借用另一空间的权限",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/2/nodes"
+    },
+    {
+      "case": "P21 跨空间节点ID和文件ID不能借用另一空间的权限",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/2/files/1"
+    },
+    {
+      "case": "P21 跨空间节点ID和文件ID不能借用另一空间的权限",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1/files/4"
+    },
+    {
+      "case": "P21 跨空间节点ID和文件ID不能借用另一空间的权限",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1/nodes/4/name"
+    },
+    {
+      "case": "P22 只读用户不能取 Agent 锁、移动或删除文件",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/files/1/edit-lease"
+    },
+    {
+      "case": "P22 只读用户不能取 Agent 锁、移动或删除文件",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/nodes/1/parent"
+    },
+    {
+      "case": "P22 只读用户不能取 Agent 锁、移动或删除文件",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/nodes/1?rowVersion=2"
+    },
+    {
+      "case": "P23 管理员无法移除所有者，编辑者无法邀请或修改成员权限",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/members/1"
+    },
+    {
+      "case": "P23 管理员无法移除所有者，编辑者无法邀请或修改成员权限",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/members/3"
+    },
+    {
+      "case": "P23 管理员无法移除所有者，编辑者无法邀请或修改成员权限",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/invitations"
+    }
+  ]
+}

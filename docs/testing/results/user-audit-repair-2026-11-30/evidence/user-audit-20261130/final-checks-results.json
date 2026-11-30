@@ -1,0 +1,42 @@
+{
+  "phase": "final-checks",
+  "results": [
+    {
+      "name": "A08 UI 复现同浏览器一个标签登出后另一个仍能创建文件夹",
+      "status": "PASS",
+      "ms": 3299,
+      "detail": "CONFIRMED_DEFECT：同一 cookie 会话的其他标签仍然可写"
+    },
+    {
+      "name": "U01 手机宽度能打开导航、聊天、文件及关闭标签",
+      "status": "FAIL",
+      "ms": 12018,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '收起导航', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button aria-label=\"收起导航\" class=\"navigation-backdrop\"></button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <aside class=\"sidebar\" id=\"workspace-navigation\">…</aside> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <aside class=\"sidebar\" id=\"workspace-navigation\">…</aside> intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    23 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <aside class=\"sidebar\" id=\"workspace-navigation\">…</aside> intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-final-checks.mjs:6:198\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-final-checks.mjs:6:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "I08 Agent 创建的真实邀请可在接收人页面接受",
+      "status": "PASS",
+      "ms": 1080
+    },
+    {
+      "name": "W05 空间列表分页能找回第二页已有空间",
+      "status": "FAIL",
+      "ms": 12287,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '加载更多空间', exact: true }) to be visible\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-final-checks.mjs:8:320\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-final-checks.mjs:8:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "I08 Agent 创建的真实邀请可在接收人页面接受",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

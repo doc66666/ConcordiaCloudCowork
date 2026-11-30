@@ -1,0 +1,28 @@
+{
+  "phase": "agent-business",
+  "results": [
+    {
+      "name": "G13 真实 Agent 修改 DOCX 基础正文并保存原文件",
+      "status": "PASS",
+      "ms": 6432
+    },
+    {
+      "name": "G14 真实 Agent 修改 XLSX 单元格保留公式和第二张表",
+      "status": "PASS",
+      "ms": 6604
+    },
+    {
+      "name": "G15 真实 Agent 创建空间目录文件、重命名移动及邀请",
+      "status": "PASS",
+      "ms": 8050
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "date": "2026-11-30",
+  "scope": "第二轮真实浏览器功能补测；不修改产品代码、不压测",
+  "total": 33,
+  "passed": 30,
+  "failed": 3,
+  "cases": [
+    {
+      "id": "C21",
+      "name": "C21 复核：历史翻页能还原全部63条顺序且无重复",
+      "status": "PASS",
+      "ms": 737,
+      "evidence": "recheck-results.json"
+    },
+    {
+      "id": "C22",
+      "name": "C22 阅读旧消息时收到新消息不强制跳到底部",
+      "status": "PASS",
+      "ms": 2444,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "C23",
+      "name": "C23 消息已入库但响应丢失，原样重试只产生一条",
+      "status": "PASS",
+      "ms": 274,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "C24",
+      "name": "C24 私聊文本 HTML 被当作文本展示",
+      "status": "PASS",
+      "ms": 90,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "C25",
+      "name": "C25 非会话参与者不能读取或发送私聊消息",
+      "status": "PASS",
+      "ms": 23,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "C26",
+      "name": "C26 打开不存在用户的私聊失败后可恢复正常私聊",
+      "status": "PASS",
+      "ms": 232,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "C27",
+      "name": "C27 复核：已进入群聊再撤销成员，草稿保留且发送禁用",
+      "status": "PASS",
+      "ms": 3691,
+      "evidence": "recheck-results.json"
+    },
+    {
+      "id": "F21",
+      "name": "F21 保存已成功但响应丢失，客户端保留草稿并防止重复覆盖",
+      "status": "PASS",
+      "ms": 1786,
+      "evidence": "file-permission-results.json"
+    },
+    {
+      "id": "F22",
+      "name": "F22 复核：降权时保存被拒绝且可导出完整草稿",
+      "status": "PASS",
+      "ms": 1034,
+      "evidence": "recheck-results.json"
+    },
+    {
+      "id": "F23",
+      "name": "F23 恢复编辑权限后原页面重载并继续保存",
+      "status": "PASS",
+      "ms": 604,
+      "evidence": "file-permission-results.json"
+    },
+    {
+      "id": "F24",
+      "name": "F24 删除后旧编辑器不能复活文件且草稿可下载",
+      "status": "PASS",
+      "ms": 1563,
+      "evidence": "file-deleted-results.json"
+    },
+    {
+      "id": "G21",
+      "name": "G21 建立真实模型来源会话并保存原始输入",
+      "status": "PASS",
+      "ms": 1385,
+      "evidence": "agent-gaps-results.json"
+    },
+    {
+      "id": "G22",
+      "name": "G22 第二会话实际读取并选取来源原文",
+      "status": "PASS",
+      "ms": 4110,
+      "evidence": "agent-gaps-results.json"
+    },
+    {
+      "id": "G23",
+      "name": "G23 删除来源会话后目标引用仍保留原文、来源并可用于新任务",
+      "status": "PASS",
+      "ms": 1918,
+      "evidence": "agent-gaps-results.json"
+    },
+    {
+      "id": "G24",
+      "name": "G24 取消来源授权后不再把它作为活动引用发送给模型",
+      "status": "PASS",
+      "ms": 1433,
+      "evidence": "agent-gaps-results.json"
+    },
+    {
+      "id": "G25",
+      "name": "G25 两标签执行同一会话时第二个被阻止，停止后锁释放",
+      "status": "PASS",
+      "ms": 2997,
+      "evidence": "agent-recovery-results.json"
+    },
+    {
+      "id": "G26",
+      "name": "G26 标签意外关闭后重新执行将遗留任务标记中断，不重放旧任务",
+      "status": "PASS",
+      "ms": 3127,
+      "evidence": "agent-recovery-results.json"
+    },
+    {
+      "id": "G27",
+      "name": "G27 模型网络请求失败后保留输入，恢复后可再次执行",
+      "status": "PASS",
+      "ms": 1231,
+      "evidence": "agent-recovery-results.json"
+    },
+    {
+      "id": "G28",
+      "name": "G28 同浏览器切换账号后 Agent 历史、引用与自定义 Skill 隔离",
+      "status": "PASS",
+      "ms": 1104,
+      "evidence": "agent-recovery-results.json"
+    },
+    {
+      "id": "G29",
+      "name": "G29 Agent 保存已提交但确认丢失时保留草稿且不重复上传",
+      "status": "PASS",
+      "ms": 3911,
+      "evidence": "agent-save-results.json"
+    },
+    {
+      "id": "G30",
+      "name": "G30 Agent 失败后释放许可，用户可重新打开文件正常编辑",
+      "status": "PASS",
+      "ms": 1183,
+      "evidence": "agent-save-results.json"
+    },
+    {
+      "id": "I21",
+      "name": "I21 其他用户或邀请发送者不能冒充接收人接受邀请",
+      "status": "PASS",
+      "ms": 41,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "I22",
+      "name": "I22 卡片已打开后邀请被撤销，接受失败并显示已撤销",
+      "status": "PASS",
+      "ms": 3616,
+      "evidence": "chat-results.json"
+    },
+    {
+      "id": "P21",
+      "name": "P21 跨空间节点ID和文件ID不能借用另一空间的权限",
+      "status": "PASS",
+      "ms": 49,
+      "evidence": "file-permission-results.json"
+    },
+    {
+      "id": "P22",
+      "name": "P22 只读用户不能取 Agent 锁、移动或删除文件",
+      "status": "PASS",
+      "ms": 48,
+      "evidence": "file-permission-results.json"
+    },
+    {
+      "id": "P23",
+      "name": "P23 管理员无法移除所有者，编辑者无法邀请或修改成员权限",
+      "status": "PASS",
+      "ms": 78,
+      "evidence": "file-permission-results.json"
+    },
+    {
+      "id": "S21",
+      "name": "S21 登出另一标签后已连接的协作文档是否停止写入",
+      "status": "FAIL",
+      "ms": 5294,
+      "error": "AssertionError [ERR_ASSERTION]: Logged-out browser family can still broadcast edits\n\ntrue !== false\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:4:1009\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:4:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53",
+      "evidence": "identity-results.json"
+    },
+    {
+      "id": "S22",
+      "name": "S22 旧页令牌失效后不得以另一登录账号重放待提交操作",
+      "status": "FAIL",
+      "ms": 18769,
+      "error": "AssertionError [ERR_ASSERTION]: Old action silently replayed under the other user: {\"createdAt\":\"2026-11-30T09:53:45.453Z\",\"createdBy\":2,\"id\":5,\"name\":\"旧页意图不应由新身份执行\",\"parentId\":null,\"path\":\"w1.n5\",\"rowVersion\":0,\"type\":\"FOLDER\",\"updatedAt\":\"2026-11-30T09:53:45.453Z\",\"workspaceId\":1}\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:10:960\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:6:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53",
+      "evidence": "identity-results.json"
+    },
+    {
+      "id": "S23",
+      "name": "S23 同页退出再登录另一账号，不显示前账号的聊天草稿和空间",
+      "status": "PASS",
+      "ms": 1269,
+      "evidence": "identity-results.json"
+    },
+    {
+      "id": "W21",
+      "name": "W21-R 默认30秒配置：归档后旧连接不应继续广播编辑",
+      "status": "FAIL",
+      "ms": 1785,
+      "error": "AssertionError [ERR_ASSERTION]: Archived document still broadcasts using cached channel permissions\n\ntrue !== false\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-archive-default.mjs:2:618\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-archive-default.mjs:2:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53",
+      "evidence": "archive-default-results.json"
+    },
+    {
+      "id": "W22",
+      "name": "W22 空间归档同时停止群聊和旧节点访问",
+      "status": "PASS",
+      "ms": 80,
+      "evidence": "archive-results.json"
+    },
+    {
+      "id": "W23",
+      "name": "W23 归档空间消失且其他空间可继续使用",
+      "status": "PASS",
+      "ms": 230,
+      "evidence": "archive-results.json"
+    },
+    {
+      "id": "W24",
+      "name": "W24 默认周期复查最终关闭归档空间的旧连接并保留可导出文本",
+      "status": "PASS",
+      "ms": 26875,
+      "evidence": "archive-default-results.json"
+    }
+  ]
+}

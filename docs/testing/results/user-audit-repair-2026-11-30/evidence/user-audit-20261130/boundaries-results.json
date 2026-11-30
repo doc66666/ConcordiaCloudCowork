@@ -1,0 +1,122 @@
+{
+  "phase": "boundaries",
+  "results": [
+    {
+      "name": "R04 浏览器断网继续本地编辑，恢复后与另一人合并",
+      "status": "PASS",
+      "ms": 1827
+    },
+    {
+      "name": "R08 离线修改后关闭网页，重开从 IndexedDB 恢复并上传",
+      "status": "PASS",
+      "ms": 1496
+    },
+    {
+      "name": "A06 同浏览器两个标签刷新不会相互踢下线",
+      "status": "PASS",
+      "ms": 626
+    },
+    {
+      "name": "F09 文件夹不可移入自身或后代",
+      "status": "FAIL",
+      "ms": 65,
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"An unexpected server error occurred\"}\n\nfalse !== true\n\n    at good (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:30:90)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-boundaries.mjs:14:561\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-boundaries.mjs:14:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "F12 目录超过一页时加载更多无重复，筛选结果正确",
+      "status": "PASS",
+      "ms": 1960
+    },
+    {
+      "name": "F13 文件列表网络失败可刷新恢复，旧数据不误操作",
+      "status": "PASS",
+      "ms": 304
+    },
+    {
+      "name": "E11 超过表格编辑容量明确拒绝，不截断覆盖",
+      "status": "PASS",
+      "ms": 1043
+    },
+    {
+      "name": "E12 非 UTF-8 文本显示失败并能下载原件",
+      "status": "PASS",
+      "ms": 517
+    },
+    {
+      "name": "E13 普通文件未保存修改刷新页面应有丢失提示",
+      "status": "FAIL",
+      "ms": 435,
+      "error": "AssertionError [ERR_ASSERTION]: Reload silently discarded the dirty ordinary file without beforeunload warning\n\nfalse !== true\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-boundaries.mjs:19:295\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-boundaries.mjs:19:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "W03 空间元信息版本冲突拒绝且权限受限",
+      "status": "PASS",
+      "ms": 46
+    },
+    {
+      "name": "W04 归档空间后不可读取/创建，列表不再显示",
+      "status": "PASS",
+      "ms": 38
+    },
+    {
+      "name": "M06 被移除后私聊仍可用，空间退出可恢复主界面",
+      "status": "PASS",
+      "ms": 315
+    },
+    {
+      "name": "A07 登出请求网络失败应保留会话且提示失败",
+      "status": "PASS",
+      "ms": 146
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "F09 文件夹不可移入自身或后代",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/nodes/26/parent"
+    },
+    {
+      "case": "F09 文件夹不可移入自身或后代",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/nodes/26/parent"
+    },
+    {
+      "case": "F09 文件夹不可移入自身或后代",
+      "kind": "http",
+      "status": 500,
+      "url": "/api/v1/workspaces/2/nodes/26"
+    },
+    {
+      "case": "W03 空间元信息版本冲突拒绝且权限受限",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/3"
+    },
+    {
+      "case": "W04 归档空间后不可读取/创建，列表不再显示",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/3"
+    },
+    {
+      "case": "W04 归档空间后不可读取/创建，列表不再显示",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/3/nodes"
+    }
+  ]
+}

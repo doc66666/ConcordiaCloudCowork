@@ -1,0 +1,12 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./vite.config" without a file extension (.publish-verification.config.mts:2:18). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.3 C:/Users/51487/AppData/Local/Temp/concordia-repair-evidence-09trfeb3/frontend/web
+
+
+ Test Files  29 passed (29)
+      Tests  218 passed (218)
+   Start at  21:01:34
+   Duration  12.47s (environment 52%, import 25%, tests 20%, transform 2%)
+

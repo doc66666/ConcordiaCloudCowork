@@ -1,0 +1,69 @@
+[
+  {
+    "id": "UX-001",
+    "file": "TXT",
+    "dialogs": 0,
+    "expected": "提示未保存并允许取消刷新",
+    "actual": "服务器原文",
+    "server": "服务器原文",
+    "lostDraft": true
+  },
+  {
+    "id": "UX-001",
+    "file": "CSV",
+    "dialogs": 0,
+    "actual": "原始",
+    "server": "姓名,状态\n甲,原始",
+    "lostDraft": true
+  },
+  {
+    "id": "UX-002",
+    "read": {
+      "ok": true,
+      "data": {
+        "createdAt": "2026-11-30T09:21:24.452Z",
+        "currentUserRole": "OWNER",
+        "description": "2026-11-30 隔离用户级测试",
+        "id": 2,
+        "name": "完整验收-auditmx326bbj",
+        "ownerUserId": 3,
+        "permissionVersion": 12,
+        "rowVersion": 0,
+        "slug": "w-f750170d746f447cb2f3e6478ab34ed0",
+        "status": "ACTIVE",
+        "updatedAt": "2026-11-30T09:32:48.712Z"
+      }
+    },
+    "write": {
+      "ok": true,
+      "data": {
+        "createdAt": "2026-11-30T09:34:50.046212Z",
+        "createdBy": 3,
+        "id": 136,
+        "name": "同浏览器登出后验证",
+        "parentId": null,
+        "path": "w2.n136",
+        "rowVersion": 0,
+        "type": "FOLDER",
+        "updatedAt": "2026-11-30T09:34:50.046212Z",
+        "workspaceId": 2
+      }
+    },
+    "sameContext": true
+  },
+  {
+    "id": "UX-003",
+    "unknown": {
+      "ok": false,
+      "status": 500,
+      "code": "INTERNAL_SERVER_ERROR",
+      "message": "An unexpected server error occurred"
+    },
+    "wrong": {
+      "ok": false,
+      "status": 500,
+      "code": "INTERNAL_SERVER_ERROR",
+      "message": "An unexpected server error occurred"
+    }
+  }
+]

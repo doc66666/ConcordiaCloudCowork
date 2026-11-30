@@ -1,0 +1,11 @@
+{
+  "sameBrowserContext": true,
+  "firstTabLoggedOut": true,
+  "secondTabCreated": {
+    "id": 140,
+    "name": "登出后仍可通过页面创建",
+    "createdBy": 3
+  },
+  "expected": "同浏览器退出后其他标签停止用户操作，或明确说明仅退出当前访问令牌",
+  "actual": "另一标签使用正常 UI 创建文件夹成功"
+}

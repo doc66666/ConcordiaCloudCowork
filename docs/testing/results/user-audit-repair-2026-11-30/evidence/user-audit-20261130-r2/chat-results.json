@@ -1,0 +1,120 @@
+{
+  "phase": "chat",
+  "results": [
+    {
+      "name": "C21 最新消息和历史翻页顺序完整、不重复",
+      "status": "FAIL",
+      "ms": 17096,
+      "error": "Error: Condition did not become true\n    at until (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:23:175)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-chat.mjs:3:221\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-chat.mjs:3:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "C22 阅读旧消息时收到新消息不强制跳到底部",
+      "status": "PASS",
+      "ms": 2444
+    },
+    {
+      "name": "C23 消息已入库但响应丢失，原样重试只产生一条",
+      "status": "PASS",
+      "ms": 274
+    },
+    {
+      "name": "C24 私聊文本 HTML 被当作文本展示",
+      "status": "PASS",
+      "ms": 90
+    },
+    {
+      "name": "C25 非会话参与者不能读取或发送私聊消息",
+      "status": "PASS",
+      "ms": 23
+    },
+    {
+      "name": "C26 打开不存在用户的私聊失败后可恢复正常私聊",
+      "status": "PASS",
+      "ms": 232
+    },
+    {
+      "name": "C27 空间成员被移除后群聊停止同步并禁止发送",
+      "status": "FAIL",
+      "ms": 3440,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'' !== '尚未发出的群聊草稿'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-chat.mjs:9:415\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-chat.mjs:9:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "I21 其他用户或邀请发送者不能冒充接收人接受邀请",
+      "status": "PASS",
+      "ms": 41
+    },
+    {
+      "name": "I22 卡片已打开后邀请被撤销，接受失败并显示已撤销",
+      "status": "PASS",
+      "ms": 3616
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "C25 非会话参与者不能读取或发送私聊消息",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/chat/conversations/e19f5163-fc72-462b-be0b-0a2a35634bdc/messages"
+    },
+    {
+      "case": "C25 非会话参与者不能读取或发送私聊消息",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/chat/conversations/e19f5163-fc72-462b-be0b-0a2a35634bdc/messages"
+    },
+    {
+      "case": "C26 打开不存在用户的私聊失败后可恢复正常私聊",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/chat/direct"
+    },
+    {
+      "case": "C27 空间成员被移除后群聊停止同步并禁止发送",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/chat/conversations/06d4f733-c2c2-41e7-acf6-bf6eadcc1f88/messages?afterSeq=0"
+    },
+    {
+      "case": "I21 其他用户或邀请发送者不能冒充接收人接受邀请",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/invitations/2725db8b-b14e-4afe-85cb-9566b46ed8f5/accept"
+    },
+    {
+      "case": "I21 其他用户或邀请发送者不能冒充接收人接受邀请",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/invitations/2725db8b-b14e-4afe-85cb-9566b46ed8f5/accept"
+    },
+    {
+      "case": "I22 卡片已打开后邀请被撤销，接受失败并显示已撤销",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/invitations/2725db8b-b14e-4afe-85cb-9566b46ed8f5/accept"
+    },
+    {
+      "case": "I22 卡片已打开后邀请被撤销，接受失败并显示已撤销",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/2"
+    }
+  ]
+}

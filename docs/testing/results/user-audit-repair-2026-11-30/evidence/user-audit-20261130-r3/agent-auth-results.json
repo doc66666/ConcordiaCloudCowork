@@ -1,0 +1,35 @@
+{
+  "phase": "agent-auth",
+  "results": [
+    {
+      "name": "G31 Agent待执行写入遇到跨账号刷新时不得以新用户身份创建",
+      "status": "PASS",
+      "ms": 4703
+    },
+    {
+      "name": "G32 停止任务不重放已提交操作，也不继续执行后续写入",
+      "status": "PASS",
+      "ms": 2393
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "G31 Agent待执行写入遇到跨账号刷新时不得以新用户身份创建",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/workspaces/1/nodes"
+    },
+    {
+      "case": "G31 Agent待执行写入遇到跨账号刷新时不得以新用户身份创建",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "intervalSeconds": 30,
+  "wsPort": 8084,
+  "closed": [
+    {
+      "peer": "b",
+      "msAfterArchive": 24775
+    },
+    {
+      "peer": "a",
+      "msAfterArchive": 28545
+    }
+  ],
+  "workspaceId": 4,
+  "documentId": 10,
+  "archivedApiStatus": 404,
+  "receivedByOther": "归档之后仍同步给另一人的正文\n成员资料暂不可用 · 正在编辑\n\n",
+  "observedAfterMs": 1662
+}

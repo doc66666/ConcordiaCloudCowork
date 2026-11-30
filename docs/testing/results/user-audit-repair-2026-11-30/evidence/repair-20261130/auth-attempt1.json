@@ -1,0 +1,101 @@
+{
+  "phase": "auth",
+  "results": [
+    {
+      "name": "A-family 轮换保持sid，退出撤销旧JWT及双节点连接，独立登录保留",
+      "status": "FAIL",
+      "ms": 11604,
+      "error": "Error: Condition did not become true\n    at until (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:23:175)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-auth.mjs:26:5\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-auth.mjs:20:3)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "status": "FAIL",
+      "ms": 1129,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-auth.mjs:43:69\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-auth.mjs:36:3)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "A-refresh 短暂刷新失败不会误退出，恢复后同一sid可继续",
+      "status": "PASS",
+      "ms": 70
+    },
+    {
+      "name": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "status": "PASS",
+      "ms": 1523
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/auth/logout"
+    },
+    {
+      "case": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/workspaces/1/nodes"
+    },
+    {
+      "case": "A-refresh 短暂刷新失败不会误退出，恢复后同一sid可继续",
+      "kind": "http",
+      "status": 503,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    }
+  ]
+}

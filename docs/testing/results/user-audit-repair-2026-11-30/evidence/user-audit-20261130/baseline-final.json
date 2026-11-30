@@ -1,0 +1,133 @@
+{
+  "runId": "732379d3238a",
+  "startedAt": "2026-11-30T09:16:54.148Z",
+  "cases": [
+    {
+      "name": "register, login, refresh and workspace creation through Vite",
+      "status": "passed",
+      "elapsedMs": 1300
+    },
+    {
+      "name": "invitation is delivered as a private card, accepted and opens workspace chat",
+      "status": "passed",
+      "elapsedMs": 720
+    },
+    {
+      "name": "two real tickets, concurrent edits converge and PostgreSQL confirms saved",
+      "status": "passed",
+      "elapsedMs": 1711
+    },
+    {
+      "name": "remote selection follows insertion rather than a stale character offset",
+      "status": "passed",
+      "elapsedMs": 833
+    },
+    {
+      "name": "offline draft and online edit merge on reconnect without losing either",
+      "status": "passed",
+      "elapsedMs": 1271
+    },
+    {
+      "name": "both users upload/download exact bytes; rename and move preserve content",
+      "status": "passed",
+      "elapsedMs": 1177
+    },
+    {
+      "name": "fresh clients after restart and loss of disposable Redis document log recover from PostgreSQL",
+      "status": "passed",
+      "elapsedMs": 13614
+    },
+    {
+      "name": "real cold-log recovery emits one durable DEGRADED group card visible to both members",
+      "status": "passed",
+      "elapsedMs": 2429
+    },
+    {
+      "name": "Chat outage retains FAILED notification and retries successfully after Chat restart",
+      "status": "passed",
+      "elapsedMs": 6182
+    },
+    {
+      "name": "expired claims and lost acknowledgements replay without duplicate cards; forged events rejected",
+      "status": "passed",
+      "elapsedMs": 8794
+    },
+    {
+      "name": "role downgrade through Outbox/MQ closes old editor and reconnects read-only",
+      "status": "passed",
+      "elapsedMs": 1744
+    },
+    {
+      "name": "member removal revokes live channel, new tickets, files and group chat only",
+      "status": "passed",
+      "elapsedMs": 494
+    },
+    {
+      "name": "delete live document closes owner and cleans durable content; delete attachment cleans object",
+      "status": "passed",
+      "elapsedMs": 2654
+    },
+    {
+      "name": "logout invalidates bearer and refresh session",
+      "status": "passed",
+      "elapsedMs": 30
+    }
+  ],
+  "scope": "Two-account functional journey; real HTTP, WS, Yjs, PG, Redis, RocketMQ, S3 and Vite proxy",
+  "limitations": [
+    "One collaboration instance, not a cluster or load test",
+    "Production YjsDocument in Node; in-memory Outbox substitutes browser IndexedDB, no DOM/browser rendering",
+    "Nacos disabled; explicit local Feign target. Three isolated databases share one local PostgreSQL server",
+    "Shared local RocketMQ broker, isolated disposable topic and consumer group"
+  ],
+  "source": {
+    "commit": "7bee2481fa43de6afce71fe2d8533deafb71c63e",
+    "workingTree": "M docs/README.md\n M docs/agent-state-graph.md\n M frontend/web/package-lock.json\n M frontend/web/package.json\n M frontend/web/src/agent/AgentConversation.tsx\n M frontend/web/src/agent/AgentPanel.tsx\n M frontend/web/src/agent/agent.css\n M frontend/web/src/agent/graph.ts\n M frontend/web/src/agent/memory.test.ts\n M frontend/web/src/agent/memory.ts\n M frontend/web/src/agent/runtime.ts\n?? docs/agent-extensions.md\n?? frontend/web/public/mcp-oauth-callback.html\n?? frontend/web/scripts/agent-extensions-browser.mjs\n?? frontend/web/scripts/agent-final-real.mjs\n?? frontend/web/scripts/agent-general-extensions-browser.mjs\n?? frontend/web/scripts/agent-mcp-bridge.mjs\n?? frontend/web/scripts/agent-mcp-demo.mjs\n?? frontend/web/scripts/mcp-fixture-service.mjs\n?? frontend/web/src/agent/AgentExtensions.test.tsx\n?? frontend/web/src/agent/AgentExtensions.tsx\n?? frontend/web/src/agent/SkillManager.tsx\n?? frontend/web/src/agent/mcp.test.ts\n?? frontend/web/src/agent/mcp.ts\n?? frontend/web/src/agent/mcpOAuth.ts\n?? frontend/web/src/agent/skillStore.test.ts\n?? frontend/web/src/agent/skillStore.ts\n?? frontend/web/src/agent/skills.test.ts\n?? frontend/web/src/agent/skills.ts\n?? frontend/web/src/agent/skills/"
+  },
+  "artifacts": [
+    {
+      "file": "backend/services/core-service/target/core-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "4b8080e3456a5a25e34ee7c26d15bd9d222ec0ac7f97959bc85a80046ff223b4"
+    },
+    {
+      "file": "backend/services/collaboration-service/target/collaboration-service-0.1.0-SNAPSHOT.jar",
+      "sha256": "b085e621226cc8e30ac87b165c6a1fdcac405b33f54604c37a0cfb7683611aaa"
+    },
+    {
+      "file": "backend/services/chat-service/target/debug/chat-service.exe",
+      "sha256": "d480cc50322ce73061cac047d75f8e0d4e05edf3bb3c654a2a4e713f9d76b2e0"
+    },
+    {
+      "file": "backend/services/yjs-codec/scripts/user-journey.mjs",
+      "sha256": "7f44ddb86ed8e73d498da9da4353a5baf529cbdeb75aa10ddbc3d828d128c038"
+    },
+    {
+      "file": "frontend/web/src/realtime/YjsDocument.ts",
+      "sha256": "d1a1f44c63e827f311d9f42c865c406ec2fe242c728ee8b8f696caa192e7920c"
+    },
+    {
+      "file": "frontend/web/src/realtime/binary.ts",
+      "sha256": "1efbcb9afe11936509e484c9c7b742fae292efaec369fb777174a26f1895dd99"
+    },
+    {
+      "file": "frontend/web/src/realtime/presence.ts",
+      "sha256": "5a84787b5d40c6f055926026468aa4f0083549074c12489bec35f415bfba5bc4"
+    }
+  ],
+  "collaboration": {
+    "initialText": "甲的目标\n乙的建议\n",
+    "archivedSeq": 2,
+    "recoveredText": "前缀甲的目标\n乙的建议\n在线补充\n离线补充\n"
+  },
+  "redisDocumentKeysRemoved": 5,
+  "recoveryReconnects": 2,
+  "recoveryNotification": {
+    "failedRecoveryId": "81cb8a43-a0d1-4a6e-8ddc-a0e0a2395510",
+    "documentId": 4
+  },
+  "mqRoleInvalidationMs": 226,
+  "status": "passed",
+  "finishedAt": "2026-11-30T09:41:52.367Z",
+  "httpRequests": 73,
+  "cleanupErrors": []
+}

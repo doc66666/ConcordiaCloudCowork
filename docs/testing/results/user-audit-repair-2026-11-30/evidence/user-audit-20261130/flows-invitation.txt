@@ -1,0 +1,41 @@
+Concordia
+.
+工作台
+WORKSPACE
+全部空间
+聊天与邀请
+我的协作空间
+
+创建你的第一个空间
+
+协作工作台
+文档 · 聊天 · 文件 · 成员
+审
+审计乙
+auditmx326bbj.b@example.com
+工作台
+聊天与邀请
+协作工作台
+空间助手
+消息
+
+私聊、空间讨论与邀请卡片
+
+发起私聊
+开始聊天
+审
+审计甲
+auditmx326bbj.a@example.com
+审
+审计甲
+auditmx326bbj.a@example.com
+私聊
+审计甲（auditmx326bbj.a@example.com） · 11/30 17:21
+邀请加入「完整验收-auditmx326bbj」
+
+待处理
+
+接受邀请拒绝邀请刷新状态
+发送
+Ctrl / ⌘ + Enter 发送 · 0/4000
+草稿在本次登录内保留；失败后原样重试不会重复保存。

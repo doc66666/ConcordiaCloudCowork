@@ -1,0 +1,161 @@
+{
+  "phase": "flows",
+  "results": [
+    {
+      "name": "A01 浏览器注册两名用户",
+      "status": "PASS",
+      "ms": 879
+    },
+    {
+      "name": "A02 重复邮箱注册提示且表单保留",
+      "status": "PASS",
+      "ms": 941
+    },
+    {
+      "name": "A03 错误密码拒绝，正确密码可继续登录",
+      "status": "PASS",
+      "ms": 1104
+    },
+    {
+      "name": "A04 刷新页面自动恢复登录",
+      "status": "PASS",
+      "ms": 119
+    },
+    {
+      "name": "W01 UI 创建空间与空名称禁用",
+      "status": "PASS",
+      "ms": 203
+    },
+    {
+      "name": "W02 未加入用户不可访问空间节点",
+      "status": "PASS",
+      "ms": 17
+    },
+    {
+      "name": "I01 邀请不存在的邮箱有明确提示",
+      "status": "PASS",
+      "ms": 234
+    },
+    {
+      "name": "I02 发送邀请并真实私聊显示卡片",
+      "status": "PASS",
+      "ms": 3678
+    },
+    {
+      "name": "I03 接受邀请后空间可见且卡片状态更新",
+      "status": "PASS",
+      "ms": 203
+    },
+    {
+      "name": "I04 重复邀请成员返回业务提示",
+      "status": "PASS",
+      "ms": 126
+    },
+    {
+      "name": "C01 双人群聊中文换行和 emoji 正确",
+      "status": "PASS",
+      "ms": 3645
+    },
+    {
+      "name": "C02 空白消息禁用与聊天草稿导航保留",
+      "status": "PASS",
+      "ms": 197
+    },
+    {
+      "name": "C03 发送失败保留内容，网络恢复可重试且只保存一次",
+      "status": "PASS",
+      "ms": 2470
+    },
+    {
+      "name": "F01 创建目录和协作文档",
+      "status": "PASS",
+      "ms": 386
+    },
+    {
+      "name": "F02 同名节点拒绝且可修正名称继续",
+      "status": "PASS",
+      "ms": 166
+    },
+    {
+      "name": "F03 名称路径分隔符拒绝，无额外节点产生",
+      "status": "PASS",
+      "ms": 648
+    },
+    {
+      "name": "F04 删除二次确认与取消保护",
+      "status": "PASS",
+      "ms": 264
+    },
+    {
+      "name": "M01 成员页面显示姓名邮箱而非裸 ID",
+      "status": "PASS",
+      "ms": 268
+    },
+    {
+      "name": "F05 UI 上传五种可编辑文件及预览文件",
+      "status": "PASS",
+      "ms": 2054
+    },
+    {
+      "name": "F06 10 MiB 超限上传明确拒绝且目录仍可用",
+      "status": "PASS",
+      "ms": 910
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A01 浏览器注册两名用户",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A02 重复邮箱注册提示且表单保留",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/auth/register"
+    },
+    {
+      "case": "A03 错误密码拒绝，正确密码可继续登录",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/login"
+    },
+    {
+      "case": "W02 未加入用户不可访问空间节点",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/2/nodes?limit=100"
+    },
+    {
+      "case": "I01 邀请不存在的邮箱有明确提示",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/2/invitations"
+    },
+    {
+      "case": "I04 重复邀请成员返回业务提示",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/invitations"
+    },
+    {
+      "case": "F02 同名节点拒绝且可修正名称继续",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/nodes"
+    },
+    {
+      "case": "F03 名称路径分隔符拒绝，无额外节点产生",
+      "kind": "http",
+      "status": 400,
+      "url": "/api/v1/workspaces/2/nodes"
+    }
+  ]
+}

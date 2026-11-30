@@ -1,0 +1,54 @@
+{
+  "phase": "archive",
+  "results": [
+    {
+      "name": "W-sync 双人跨节点协作、光标和聊天正常",
+      "status": "PASS",
+      "ms": 1044
+    },
+    {
+      "name": "W-archive 归档经MQ迅速关闭两个节点的连接并保留正文",
+      "status": "PASS",
+      "ms": 688,
+      "detail": {
+        "workspaceId": 4,
+        "documentId": 40,
+        "closes": [
+          {
+            "peer": "a",
+            "ms": 378
+          },
+          {
+            "peer": "b",
+            "ms": 384
+          }
+        ]
+      }
+    },
+    {
+      "name": "W-chat 归档停止群聊且不影响其他空间",
+      "status": "PASS",
+      "ms": 2498
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "W-archive 归档经MQ迅速关闭两个节点的连接并保留正文",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/documents/40/ws-tickets"
+    }
+  ]
+}

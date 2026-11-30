@@ -1,0 +1,47 @@
+{
+  "phase": "archive",
+  "results": [
+    {
+      "name": "W21 空间归档使双方已建立的协作连接失效",
+      "status": "FAIL",
+      "ms": 20383,
+      "error": "Error: Condition did not become true\n    at until (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:23:175)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-archive.mjs:2:312\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-archive.mjs:2:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "W22 空间归档同时停止群聊和旧节点访问",
+      "status": "PASS",
+      "ms": 80
+    },
+    {
+      "name": "W23 归档空间消失且其他空间可继续使用",
+      "status": "PASS",
+      "ms": 230
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "W22 空间归档同时停止群聊和旧节点访问",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/3/nodes"
+    },
+    {
+      "case": "W22 空间归档同时停止群聊和旧节点访问",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/3"
+    }
+  ]
+}

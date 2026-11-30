@@ -1,0 +1,20 @@
+{
+  "modelRequests": 2,
+  "records": [
+    {
+      "id": "G31",
+      "expectedActor": "1",
+      "created": null,
+      "currentPageUser": "2"
+    },
+    {
+      "id": "G32",
+      "committedId": 12,
+      "noSecondWrite": true,
+      "status": "已停止，保留已收到的内容",
+      "notice": [
+        "业务请求未确认完成，可能已在服务器生效。本轮已停止业务写入；请刷新目录/空间/邀请记录核对，不要直接重复执行。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "phase": "identity",
+  "results": [
+    {
+      "name": "S21 登出另一标签后已连接的协作文档是否停止写入",
+      "status": "FAIL",
+      "ms": 5294,
+      "error": "AssertionError [ERR_ASSERTION]: Logged-out browser family can still broadcast edits\n\ntrue !== false\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:4:1009\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:4:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "S22 旧页令牌失效后不得以另一登录账号重放待提交操作",
+      "status": "FAIL",
+      "ms": 18769,
+      "error": "AssertionError [ERR_ASSERTION]: Old action silently replayed under the other user: {\"createdAt\":\"2026-11-30T09:53:45.453Z\",\"createdBy\":2,\"id\":5,\"name\":\"旧页意图不应由新身份执行\",\"parentId\":null,\"path\":\"w1.n5\",\"rowVersion\":0,\"type\":\"FOLDER\",\"updatedAt\":\"2026-11-30T09:53:45.453Z\",\"workspaceId\":1}\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:10:960\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-identity.mjs:6:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "S23 同页退出再登录另一账号，不显示前账号的聊天草稿和空间",
+      "status": "PASS",
+      "ms": 1269
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "S21 登出另一标签后已连接的协作文档是否停止写入",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "S22 旧页令牌失效后不得以另一登录账号重放待提交操作",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "S22 旧页令牌失效后不得以另一登录账号重放待提交操作",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/workspaces/1/nodes"
+    }
+  ]
+}

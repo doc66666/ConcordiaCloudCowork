@@ -1,0 +1,23 @@
+{
+  "phase": "agent-save",
+  "results": [
+    {
+      "name": "G29 Agent 保存已提交但确认丢失时保留草稿且不重复上传",
+      "status": "PASS",
+      "ms": 3911
+    },
+    {
+      "name": "G30 Agent 失败后释放许可，用户可重新打开文件正常编辑",
+      "status": "PASS",
+      "ms": 1183
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "phase": "agent",
+  "results": [
+    {
+      "name": "G-draft 真实模型编辑后强制退出，原账号可下载Agent草稿",
+      "status": "PASS",
+      "ms": 4107,
+      "detail": {
+        "modelCalls": 3,
+        "draftRecovered": true,
+        "originalUnchanged": true
+      }
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "G-draft 真实模型编辑后强制退出，原账号可下载Agent草稿",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "G-draft 真实模型编辑后强制退出，原账号可下载Agent草稿",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/workspaces/1/files/34/edit-lease?token=[redacted]"
+    },
+    {
+      "case": "G-draft 真实模型编辑后强制退出，原账号可下载Agent草稿",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

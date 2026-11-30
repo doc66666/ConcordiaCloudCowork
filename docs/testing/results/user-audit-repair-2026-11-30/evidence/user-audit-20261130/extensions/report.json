@@ -1,0 +1,70 @@
+{
+  "scope": "Real Chromium, LangGraph/IndexedDB, SDK HTTP/SSE/stdio/OAuth fixture services; deterministic local model and Core API fixtures, no paid inference or load.",
+  "cases": [
+    "HTTP discovery accepts 121 tools and custom authentication headers",
+    "legacy SSE discovery and independent service configuration work",
+    "OAuth authorization popup verifies PKCE and completes MCP discovery",
+    "local bridge starts configured stdio service and exposes it to the browser",
+    "Agent downloads a Skill through MCP, installs it and reads its instructions/reference in one task",
+    "large tool results are paged without re-execution and images reach a vision-enabled model",
+    "MCP resources and prompts remain available",
+    "cancel terminates an in-flight MCP call without replaying it",
+    "UI can create and edit a custom Skill without changing source code",
+    "URL and ZIP imports preserve Skill reference files, and installed Skills can be disabled or removed",
+    "reload retains Skill originals/files but clears MCP/model credentials; another session can load it"
+  ],
+  "screenshots": [
+    "01-multiple-services.png",
+    "02-four-transports.png",
+    "03-installed-skill.png",
+    "04-image-result.png",
+    "05-restored-skill.png"
+  ],
+  "errors": [],
+  "modelRequests": 36,
+  "mcpCalls": [
+    {
+      "label": "http",
+      "name": "notes.lookup.v2",
+      "args": {
+        "selector": {
+          "kind": "id",
+          "id": 7
+        }
+      }
+    },
+    {
+      "label": "sse",
+      "name": "notes.lookup.v2",
+      "args": {
+        "selector": {
+          "kind": "id",
+          "id": 7
+        }
+      }
+    },
+    {
+      "label": "oauth",
+      "name": "notes.lookup.v2",
+      "args": {
+        "selector": {
+          "kind": "id",
+          "id": 7
+        }
+      }
+    },
+    {
+      "label": "http",
+      "name": "skill.download"
+    },
+    {
+      "label": "http",
+      "name": "wait.result"
+    },
+    {
+      "label": "http",
+      "name": "wait.cancelled"
+    }
+  ],
+  "status": "passed"
+}

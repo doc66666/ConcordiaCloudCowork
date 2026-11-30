@@ -1,0 +1,8 @@
+按空格键即可开始游戏
+
+请试试以下办法：
+
+检查网线、调制解调器和路由器
+重新连接到 Wi-Fi 网络
+运行 Windows 网络诊断
+ERR_INTERNET_DISCONNECTED

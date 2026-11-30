@@ -1,0 +1,63 @@
+{
+  "phase": "errors",
+  "results": [
+    {
+      "name": "H31 畸形JSON明确返回400而不是500",
+      "status": "PASS",
+      "ms": 12
+    },
+    {
+      "name": "H32 不支持的Content-Type应返回415",
+      "status": "PASS",
+      "ms": 11
+    },
+    {
+      "name": "H33 上传缺少file字段应返回400",
+      "status": "PASS",
+      "ms": 53
+    },
+    {
+      "name": "H34 未知路径404、错误方法405保留Allow",
+      "status": "PASS",
+      "ms": 51
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "H31 畸形JSON明确返回400而不是500",
+      "kind": "http",
+      "status": 400,
+      "url": "/api/v1/workspaces"
+    },
+    {
+      "case": "H32 不支持的Content-Type应返回415",
+      "kind": "http",
+      "status": 415,
+      "url": "/api/v1/workspaces"
+    },
+    {
+      "case": "H33 上传缺少file字段应返回400",
+      "kind": "http",
+      "status": 400,
+      "url": "/api/v1/workspaces/1/files"
+    },
+    {
+      "case": "H34 未知路径404、错误方法405保留Allow",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/no-such-route"
+    },
+    {
+      "case": "H34 未知路径404、错误方法405保留Allow",
+      "kind": "http",
+      "status": 405,
+      "url": "/api/v1/auth/me"
+    }
+  ]
+}

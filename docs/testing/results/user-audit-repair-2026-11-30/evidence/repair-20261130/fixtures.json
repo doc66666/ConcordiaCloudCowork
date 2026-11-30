@@ -1,0 +1,220 @@
+{
+  "tag": "auditmx36cg0i",
+  "password": "Audit-Nov30-2026!",
+  "owner": {
+    "name": "审计甲",
+    "email": "auditmx36cg0i.a@example.com",
+    "id": "1"
+  },
+  "editor": {
+    "name": "审计乙",
+    "email": "auditmx36cg0i.b@example.com",
+    "id": "2"
+  },
+  "viewer": {
+    "name": "审计丙",
+    "email": "auditmx36cg0i.c@example.com",
+    "id": "3"
+  },
+  "outsider": {
+    "name": "审计外部",
+    "email": "auditmx36cg0i.d@example.com"
+  },
+  "spaceName": "补漏验收-auditmx36cg0i",
+  "workspace": {
+    "createdAt": "2026-11-30T11:18:11.600959800Z",
+    "currentUserRole": "OWNER",
+    "description": null,
+    "id": 1,
+    "name": "补漏验收-auditmx36cg0i",
+    "ownerUserId": 1,
+    "permissionVersion": 1,
+    "rowVersion": 0,
+    "slug": "w-9414820e58124ec38c32ac0acaf32362",
+    "status": "ACTIVE",
+    "updatedAt": "2026-11-30T11:18:11.600959800Z"
+  },
+  "privateWorkspace": {
+    "createdAt": "2026-11-30T11:18:11.650655800Z",
+    "currentUserRole": "OWNER",
+    "description": null,
+    "id": 2,
+    "name": "仅甲可见-auditmx36cg0i",
+    "ownerUserId": 1,
+    "permissionVersion": 1,
+    "rowVersion": 0,
+    "slug": "w-33c98e7980b4419f9fd396ef0f3365cc",
+    "status": "ACTIVE",
+    "updatedAt": "2026-11-30T11:18:11.650655800Z"
+  },
+  "files": {
+    "边界.txt": {
+      "createdAt": "2026-11-30T11:18:13.151664Z",
+      "createdBy": 1,
+      "id": 1,
+      "name": "边界.txt",
+      "parentId": null,
+      "path": "w1.n1",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:18:13.151664Z",
+      "workspaceId": 1
+    },
+    "待删除.txt": {
+      "createdAt": "2026-11-30T11:18:13.437516400Z",
+      "createdBy": 1,
+      "id": 2,
+      "name": "待删除.txt",
+      "parentId": null,
+      "path": "w1.n2",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:18:13.437516400Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i.txt": {
+      "createdAt": "2026-11-30T11:19:21.034908300Z",
+      "createdBy": 1,
+      "id": 5,
+      "name": "恢复验证-auditmx36cg0i.txt",
+      "parentId": null,
+      "path": "w1.n5",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:19:21.034908300Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i.md": {
+      "createdAt": "2026-11-30T11:19:23.794999600Z",
+      "createdBy": 1,
+      "id": 6,
+      "name": "恢复验证-auditmx36cg0i.md",
+      "parentId": null,
+      "path": "w1.n6",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:19:23.794999600Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i.csv": {
+      "createdAt": "2026-11-30T11:19:26.720783700Z",
+      "createdBy": 1,
+      "id": 7,
+      "name": "恢复验证-auditmx36cg0i.csv",
+      "parentId": null,
+      "path": "w1.n7",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:19:26.720783700Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i.xlsx": {
+      "createdAt": "2026-11-30T11:19:45.885742700Z",
+      "createdBy": 1,
+      "id": 8,
+      "name": "恢复验证-auditmx36cg0i.xlsx",
+      "parentId": null,
+      "path": "w1.n8",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:19:45.885742700Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i.docx": {
+      "createdAt": "2026-11-30T11:20:04.443090600Z",
+      "createdBy": 1,
+      "id": 9,
+      "name": "恢复验证-auditmx36cg0i.docx",
+      "parentId": null,
+      "path": "w1.n9",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:20:04.443090600Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i-1796037797960.txt": {
+      "createdAt": "2026-11-30T11:23:20.430338Z",
+      "createdBy": 1,
+      "id": 15,
+      "name": "恢复验证-auditmx36cg0i-1796037797960.txt",
+      "parentId": null,
+      "path": "w1.n15",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:23:20.430338Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i-1796037797960.md": {
+      "createdAt": "2026-11-30T11:23:23.273122800Z",
+      "createdBy": 1,
+      "id": 16,
+      "name": "恢复验证-auditmx36cg0i-1796037797960.md",
+      "parentId": null,
+      "path": "w1.n16",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:23:23.273122800Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i-1796037797960.csv": {
+      "createdAt": "2026-11-30T11:23:26.477328700Z",
+      "createdBy": 1,
+      "id": 17,
+      "name": "恢复验证-auditmx36cg0i-1796037797960.csv",
+      "parentId": null,
+      "path": "w1.n17",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:23:26.477328700Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i-1796037797960.xlsx": {
+      "createdAt": "2026-11-30T11:23:30.342629800Z",
+      "createdBy": 1,
+      "id": 18,
+      "name": "恢复验证-auditmx36cg0i-1796037797960.xlsx",
+      "parentId": null,
+      "path": "w1.n18",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:23:30.342629800Z",
+      "workspaceId": 1
+    },
+    "恢复验证-auditmx36cg0i-1796037797960.docx": {
+      "createdAt": "2026-11-30T11:23:34.124866200Z",
+      "createdBy": 1,
+      "id": 19,
+      "name": "恢复验证-auditmx36cg0i-1796037797960.docx",
+      "parentId": null,
+      "path": "w1.n19",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T11:23:34.124866200Z",
+      "workspaceId": 1
+    }
+  },
+  "document": {
+    "createdAt": "2026-11-30T11:18:13.755Z",
+    "createdBy": 1,
+    "id": 3,
+    "name": "会话边界.md",
+    "parentId": null,
+    "path": "w1.n3",
+    "rowVersion": 0,
+    "type": "DOCUMENT",
+    "updatedAt": "2026-11-30T11:18:13.755Z",
+    "workspaceId": 1
+  },
+  "privateNode": {
+    "createdAt": "2026-11-30T11:18:13.889662200Z",
+    "createdBy": 1,
+    "id": 4,
+    "name": "私人文档",
+    "parentId": null,
+    "path": "w2.n4",
+    "rowVersion": 0,
+    "type": "DOCUMENT",
+    "updatedAt": "2026-11-30T11:18:13.889662200Z",
+    "workspaceId": 2
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "records": [
+    {
+      "index": 1,
+      "held": false,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": []
+    },
+    {
+      "index": 2,
+      "held": false,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": []
+    },
+    {
+      "index": 3,
+      "held": false,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": []
+    },
+    {
+      "index": 4,
+      "held": false,
+      "failed": false,
+      "referenceCount": 1,
+      "references": [
+        {
+          "referenceId": "1abbb3f1-0a6e-428c-8a04-83cb6dea0ff6",
+          "sourceSessionId": "fb836caf-ed1e-4fe6-bcae-58d084155aed",
+          "sourceTitle": "补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保",
+          "sourceWorkspaceId": 1,
+          "sourceTurnId": "90106694-9ce1-4d17-8c9c-fc845e33a5c1",
+          "sourceTurnStatus": "completed",
+          "messageId": "0cf1fa11-8128-4539-afae-98d12d8b59f9",
+          "role": "user",
+          "createdAt": 1796032808387,
+          "reason": "用户要求引用该会话中用户的第一条原话",
+          "mode": "original",
+          "text": "补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保留原文”。请只回复已记录，不使用工具。"
+        }
+      ],
+      "historyStatuses": []
+    },
+    {
+      "index": 5,
+      "held": false,
+      "failed": false,
+      "referenceCount": 1,
+      "references": [
+        {
+          "referenceId": "1abbb3f1-0a6e-428c-8a04-83cb6dea0ff6",
+          "sourceSessionId": "fb836caf-ed1e-4fe6-bcae-58d084155aed",
+          "sourceTitle": "补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保",
+          "sourceWorkspaceId": 1,
+          "sourceTurnId": "90106694-9ce1-4d17-8c9c-fc845e33a5c1",
+          "sourceTurnStatus": "completed",
+          "messageId": "0cf1fa11-8128-4539-afae-98d12d8b59f9",
+          "role": "user",
+          "createdAt": 1796032808387,
+          "reason": "用户要求引用该会话中用户的第一条原话",
+          "mode": "original",
+          "text": "补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保留原文”。请只回复已记录，不使用工具。"
+        }
+      ],
+      "historyStatuses": [
+        "completed"
+      ]
+    },
+    {
+      "index": 6,
+      "held": false,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": [
+        "completed",
+        "completed"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "prompt": "补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保留原文”。请只回复已记录，不使用工具。",
+      "status": "本次执行完成",
+      "turn": {
+        "id": "90106694-9ce1-4d17-8c9c-fc845e33a5c1",
+        "sessionId": "fb836caf-ed1e-4fe6-bcae-58d084155aed",
+        "ownerId": 1,
+        "createdAt": 1796032808387,
+        "status": "completed",
+        "messages": [
+          {
+            "id": "0cf1fa11-8128-4539-afae-98d12d8b59f9",
+            "createdAt": 1796032808387,
+            "role": "user",
+            "content": "补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保留原文”。请只回复已记录，不使用工具。"
+          },
+          {
+            "id": "b3521dd1-b771-42df-a671-d34b922f2eea",
+            "createdAt": 1796032809507,
+            "role": "assistant",
+            "content": "已记录。"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "读取已勾选来源会话，调用 read_session_history 并 select_session_context 选取用户第一条原话。不要改文件，最后只回复已引用。",
+      "status": "本次执行完成",
+      "turn": {
+        "id": "416d1b92-4be3-4d12-8005-cf9601f3926e",
+        "sessionId": "136c1fd5-5ee0-4c54-8a11-b82209bfea21",
+        "ownerId": 1,
+        "createdAt": 1796032810253,
+        "status": "completed",
+        "messages": [
+          {
+            "id": "dd76c432-fad5-45f0-9f68-374ce62e789a",
+            "createdAt": 1796032810253,
+            "role": "user",
+            "content": "读取已勾选来源会话，调用 read_session_history 并 select_session_context 选取用户第一条原话。不要改文件，最后只回复已引用。"
+          },
+          {
+            "id": "44f34984-b00b-4b1f-80b3-06317aacd5c9",
+            "createdAt": 1796032811393,
+            "role": "assistant",
+            "content": "",
+            "toolCalls": [
+              {
+                "id": "call_00_KwxtOjkfBkTQPqPVzZFB1106",
+                "name": "read_session_history",
+                "args": {
+                  "sessionId": "fb836caf-ed1e-4fe6-bcae-58d084155aed",
+                  "cursor": null,
+                  "limit": 12
+                }
+              }
+            ]
+          },
+          {
+            "id": "5f3436fd-a02f-4c4f-8d64-dd9f42ffb927",
+            "createdAt": 1796032811406,
+            "role": "tool",
+            "content": "{\"readId\":\"3139892e-2f02-41f5-9cff-2aeb17590fd3\",\"sessionId\":\"fb836caf-ed1e-4fe6-bcae-58d084155aed\",\"title\":\"补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保\",\"workspaceId\":1,\"records\":[{\"messageId\":\"0cf1fa11-8128-4539-afae-98d12d8b59f9\",\"turnId\":\"90106694-9ce1-4d17-8c9c-fc845e33a5c1\",\"turnStatus\":\"completed\",\"role\":\"user\",\"createdAt\":1796032808387,\"text\":\"补漏验收唯一原始约定：代号 MEM-R2-1130，交付颜色是青绿色。原句“删除来源后引用仍应保留原文”。请只回复已记录，不使用工具。\",\"offset\":0,\"totalLength\":67},{\"messageId\":\"b3521dd1-b771-42df-a671-d34b922f2eea\",\"turnId\":\"90106694-9ce1-4d17-8c9c-fc845e33a5c1\",\"turnStatus\":\"completed\",\"role\":\"assistant\",\"createdAt\":1796032809507,\"text\":\"已记录。\",\"offset\":0,\"totalLength\":4}],\"nextCursor\":null,\"note\":\"仅包含已结束的任务；失败记录不代表业务成功。长原文按游标继续读取，选择前需读完整条消息。\"}",
+            "toolCallId": "call_00_KwxtOjkfBkTQPqPVzZFB1106",
+            "name": "read_session_history"
+          },
+          {
+            "id": "d411a3d3-fc9e-4e0d-9e74-a63ae119d8c7",
+            "createdAt": 1796032812749,
+            "role": "assistant",
+            "content": "",
+            "toolCalls": [
+              {
+                "id": "call_00_hLrG4df1ZA6XgOfMvT9k9298",
+                "name": "select_session_context",
+                "args": {
+                  "sessionId": "fb836caf-ed1e-4fe6-bcae-58d084155aed",
+                  "messageIds": [
+                    "0cf1fa11-8128-4539-afae-98d12d8b59f9"
+                  ],
+                  "reason": "用户要求引用该会话中用户的第一条原话"
+                }
+              }
+            ]
+          },
+          {
+            "id": "450a6408-e4b1-405d-850b-d950b148f324",
+            "createdAt": 1796032812757,
+            "role": "tool",
+            "content": "{\"status\":\"added\",\"references\":[{\"referenceId\":\"1abbb3f1-0a6e-428c-8a04-83cb6dea0ff6\",\"messageId\":\"0cf1fa11-8128-4539-afae-98d12d8b59f9\"}],\"note\":\"引用原文已加入下一次模型上下文，不需要再次抄写。\"}",
+            "toolCallId": "call_00_hLrG4df1ZA6XgOfMvT9k9298",
+            "name": "select_session_context"
+          },
+          {
+            "id": "f1043176-dbc1-4584-938a-b04d2ffcd370",
+            "createdAt": 1796032813623,
+            "role": "assistant",
+            "content": "已引用。"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "不调用工具，仅按现有引用告诉我原始约定的代号和交付颜色。",
+      "status": "本次执行完成",
+      "turn": {
+        "id": "110c64ea-c734-499f-99ba-7b650134545d",
+        "sessionId": "136c1fd5-5ee0-4c54-8a11-b82209bfea21",
+        "ownerId": 1,
+        "createdAt": 1796032814551,
+        "status": "completed",
+        "messages": [
+          {
+            "id": "67e45881-24e9-4a83-990a-f602966ef1a1",
+            "createdAt": 1796032814551,
+            "role": "user",
+            "content": "不调用工具，仅按现有引用告诉我原始约定的代号和交付颜色。"
+          },
+          {
+            "id": "02a2fe93-afe2-48a9-912a-0d13f6303c55",
+            "createdAt": 1796032815480,
+            "role": "assistant",
+            "content": "原始约定代号是 **MEM-R2-1130**，交付颜色是 **青绿色**。"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "不调用任何工具，仅回复“收到”。",
+      "status": "本次执行完成",
+      "turn": {
+        "id": "79548861-4388-4d4d-8c5c-ffb7dca35a97",
+        "sessionId": "136c1fd5-5ee0-4c54-8a11-b82209bfea21",
+        "ownerId": 1,
+        "createdAt": 1796032816034,
+        "status": "completed",
+        "messages": [
+          {
+            "id": "a1a13e77-93af-456f-a421-1fc422122a97",
+            "createdAt": 1796032816034,
+            "role": "user",
+            "content": "不调用任何工具，仅回复“收到”。"
+          },
+          {
+            "id": "5894b1c3-5ea8-4559-a8a1-59f8540e082e",
+            "createdAt": 1796032816949,
+            "role": "assistant",
+            "content": "收到"
+          }
+        ]
+      }
+    }
+  ]
+}

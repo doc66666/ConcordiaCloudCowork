@@ -1,0 +1,33 @@
+{
+  "phase": "agent-gaps",
+  "results": [
+    {
+      "name": "G21 建立真实模型来源会话并保存原始输入",
+      "status": "PASS",
+      "ms": 1385
+    },
+    {
+      "name": "G22 第二会话实际读取并选取来源原文",
+      "status": "PASS",
+      "ms": 4110
+    },
+    {
+      "name": "G23 删除来源会话后目标引用仍保留原文、来源并可用于新任务",
+      "status": "PASS",
+      "ms": 1918
+    },
+    {
+      "name": "G24 取消来源授权后不再把它作为活动引用发送给模型",
+      "status": "PASS",
+      "ms": 1433
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

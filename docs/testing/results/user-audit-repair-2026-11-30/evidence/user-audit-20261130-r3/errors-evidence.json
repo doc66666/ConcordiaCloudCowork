@@ -1,0 +1,29 @@
+[
+  {
+    "id": "H31",
+    "status": 400,
+    "body": {
+      "code": "INVALID_REQUEST",
+      "data": null,
+      "message": "Request body or parameter has an invalid format"
+    }
+  },
+  {
+    "id": "H32",
+    "status": 500,
+    "body": {
+      "code": "INTERNAL_SERVER_ERROR",
+      "data": null,
+      "message": "An unexpected server error occurred"
+    }
+  },
+  {
+    "id": "H33",
+    "status": 400,
+    "body": {
+      "code": "INVALID_FILE_UPLOAD",
+      "data": null,
+      "message": "Expected multipart field 'file'"
+    }
+  }
+]

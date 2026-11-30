@@ -1,0 +1,144 @@
+{
+  "count": 18,
+  "tasks": [
+    {
+      "prompt": "当前空间根目录 article.docx 是基础测试文档，允许按基础正文格式重建。请获取文件锁、下载它，将“原始文档正文”改为“Agent 验收文档正文”，实际保存回原文件。不要创建副本，不要操作其他文件。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_15SgpcAcZlzsSLHVqHaw2308",
+          "name": "current_user",
+          "args": {}
+        },
+        {
+          "id": "call_01_TiaDlS8qYI2rq8iBPWms3905",
+          "name": "list_nodes",
+          "args": {
+            "parentId": null,
+            "afterId": 0
+          }
+        },
+        {
+          "id": "call_00_18QVgGdad3VRmyxmD05I3952",
+          "name": "load_skill",
+          "args": {
+            "name": "edit-file",
+            "offset": 0
+          }
+        },
+        {
+          "id": "call_00_1YlDNvGLFota4u2Tb0492575",
+          "name": "open_file_for_edit",
+          "args": {
+            "nodeId": 14
+          }
+        },
+        {
+          "id": "call_00_7SnkdURRtBiPoxixZBhI0269",
+          "name": "write_file",
+          "args": {
+            "content": "<p>Agent 验收文档正文</p>"
+          }
+        },
+        {
+          "id": "call_00_jvs23Nrrubb8IS54hA3t6928",
+          "name": "save_file",
+          "args": {}
+        }
+      ],
+      "answer": "空间助手\n已完成\n\n我先查看当前空间根目录，确认 article.docx 的准确信息。\n\n已按你的要求处理完成：\n\n文件：根目录 article.docx（nodeId 14），已获取编辑锁并下载，原正文为“原始文档正文”。\n修改：正文改为“Agent 验收文档正文”，以基础 HTML 段落格式重建。\n保存：save_file 返回 saved=true，版本由 rowVersion 0 更新为 1，保存后锁已释放。\n\n未创建副本，也未操作其他文件（包括已有的 article 编辑副本）。注意：DOCX 按基础文档重建，图片、页眉页脚、批注及复杂排版不保留。如需核对，请在面板刷新查看。\n\n工具执行记录 · 6 项"
+    },
+    {
+      "prompt": "编辑当前空间根目录 budget.xlsx。获取文件锁，下载，在“预算”工作表仅把 B2 改为数值 77，其余单元格、公式和其他工作表都保留，实际保存回原文件。不另建副本。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_GO2MK0nC5kIN6P8NM7Kz2636",
+          "name": "list_nodes",
+          "args": {
+            "parentId": null,
+            "afterId": 0
+          }
+        },
+        {
+          "id": "call_00_tNNoACwPTApOOwFuGJ8l0665",
+          "name": "open_file_for_edit",
+          "args": {
+            "nodeId": 13
+          }
+        },
+        {
+          "id": "call_00_99plU9N03HxgoTCeiBfW8050",
+          "name": "write_file",
+          "args": {
+            "content": "{\"changes\":[{\"sheet\":\"预算\",\"cell\":\"B2\",\"value\":77}]}"
+          }
+        },
+        {
+          "id": "call_00_4Pr25JkRujTgIXt85uHk0984",
+          "name": "save_file",
+          "args": {}
+        }
+      ],
+      "answer": "空间助手\n已完成\n\n我先查询当前空间根目录的节点，找到 budget.xlsx。\n\n已找到 budget.xlsx（id=13）。现在获取它的编辑锁并下载。\n\n已完成。\n\n文件：根目录 budget.xlsx（id=13），已获取独占锁并下载\n修改：“预算”工作表 B2 由 20 改为数值 77\n其余单元格（包括 B3 的公式 B2*2）以及其他工作表“备注”均未改动\n保存：已上传回原文件，saved=true，版本由 rowVersion 0 变为 1，未另建副本\n\n注意：公式不重算，B3 的显示值可能仍为 40，打开时由 Excel/预览重新计算。可刷新确认。\n\n工具执行记录 · 4 项"
+    },
+    {
+      "prompt": "按顺序实际完成：1创建新空间“Agent业务验收-auditmx326bbj”，描述“隔离测试”；2在新空间根目录创建文件夹“资料”；3在该文件夹创建普通文本文件“初稿.md”，正文严格是“业务验收正文”；4将该文件重命名为“定稿.md”；5把定稿.md 移到该新空间根目录；6邀请已注册用户 auditmx326bbj.b@example.com 以 VIEWER 角色加入新空间。仅操作这个新空间，最后简短报告。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_8tIItF9v9sJ3KIJyAOyC9476",
+          "name": "create_workspace",
+          "args": {
+            "name": "Agent业务验收-auditmx326bbj",
+            "description": "隔离测试"
+          }
+        },
+        {
+          "id": "call_00_1rlxkQzUQ6iSEzco0ZYP0485",
+          "name": "create_folder",
+          "args": {
+            "name": "资料",
+            "parentId": null
+          }
+        },
+        {
+          "id": "call_00_siqRCOko35OtsQrQJqJo3661",
+          "name": "create_document",
+          "args": {
+            "name": "初稿.md",
+            "parentId": 138,
+            "content": "业务验收正文"
+          }
+        },
+        {
+          "id": "call_00_ArNExtUaTxoag7yM7nvZ7488",
+          "name": "rename_node",
+          "args": {
+            "nodeId": 139,
+            "rowVersion": 0,
+            "name": "定稿.md"
+          }
+        },
+        {
+          "id": "call_00_jgKBNh2PW4ey60HwfJ262231",
+          "name": "move_node",
+          "args": {
+            "nodeId": 139,
+            "rowVersion": 1,
+            "targetParentId": null
+          }
+        },
+        {
+          "id": "call_00_DBbzO3Aehmmw6K9AoF0e6960",
+          "name": "invite_member",
+          "args": {
+            "email": "auditmx326bbj.b@example.com",
+            "role": "VIEWER"
+          }
+        }
+      ],
+      "answer": "空间助手\n已完成\n\n我会按顺序执行这些操作。\n\n已按顺序完成全部 6 步：\n\n✅ 创建新空间「Agent业务验收-auditmx326bbj」（描述：隔离测试，id=4），本轮操作均在该空间内。\n✅ 根目录创建文件夹「资料」（id=138）。\n✅ 在「资料」中创建普通文本文件「初稿.md」（id=139），正文为“业务验收正文”。\n✅ 重命名为「定稿.md」。\n✅ 移动到新空间根目录（当前 parentId=null）。\n✅ 已向 auditmx326bbj.b@example.com 发出 VIEWER 邀请，状态 PENDING（24 小时有效）。\n\n注意：邀请已创建，但对方尚未接受，不代表已加入或已送达。\n\n工具执行记录 · 6 项"
+    }
+  ]
+}

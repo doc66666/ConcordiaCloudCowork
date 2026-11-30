@@ -1,0 +1,41 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-11-30T17:36:55.321+08:00  INFO 26440 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : Starting CollaborationServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 26440 (D:\ConcordiaCloudCowork\backend\services\collaboration-service\target\collaboration-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-11-30T17:36:55.328+08:00  INFO 26440 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : The following 4 profiles are active: "local", "realtime-dev", "content", "mq-dev"
+2026-11-30T17:36:56.213+08:00  INFO 26440 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=2684560b-8017-39b5-9ea5-4ce49f7beb03
+2026-11-30T17:36:56.520+08:00  INFO 26440 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8083 (http)
+2026-11-30T17:36:56.536+08:00  INFO 26440 --- [collaboration-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-30T17:36:56.536+08:00  INFO 26440 --- [collaboration-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-11-30T17:36:56.588+08:00  INFO 26440 --- [collaboration-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1213 ms
+2026-11-30T17:36:57.228+08:00  INFO 26440 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-11-30T17:36:57.355+08:00  INFO 26440 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@401ec794
+2026-11-30T17:36:57.360+08:00  INFO 26440 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:8084/realtime (document content enabled=true)
+2026-11-30T17:36:59.068+08:00  WARN 26440 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-11-30T17:36:59.077+08:00  INFO 26440 --- [collaboration-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-30T17:36:59.118+08:00  INFO 26440 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8083 (http) with context path '/'
+2026-11-30T17:36:59.385+08:00  INFO 26440 --- [collaboration-service] [0.1-8083-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-30T17:36:59.385+08:00  INFO 26440 --- [collaboration-service] [0.1-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-30T17:36:59.393+08:00  INFO 26440 --- [collaboration-service] [0.1-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 8 ms
+2026-11-30T17:36:59.477+08:00  INFO 26440 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : Started CollaborationServiceApplication in 4.549 seconds (process running for 5.011)
+2026-11-30T17:36:59.816+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=d95e31a3-16f1-44f5-ba3b-a1a0269a2340, type=WORKSPACE_MEMBER_REMOVED, workspaceId=1, userId=2, version=4, documentId=null
+2026-11-30T17:36:59.816+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=5912743d-1af5-4294-94ea-d730353b9fc3, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=1, userId=2, version=3, documentId=null
+2026-11-30T17:36:59.824+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=5b1e7a2e-a95a-45a1-95cf-52dc5d37efa8, type=DOCUMENT_DELETED, workspaceId=1, userId=null, version=null, documentId=2
+2026-11-30T17:36:59.824+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=7404fa96-b245-4fc2-9acc-9f97b55c0223, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=2, userId=4, version=3, documentId=null
+2026-11-30T17:36:59.824+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=8dd5d31b-de49-4fd7-9dd3-e588826386ae, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=2, userId=4, version=4, documentId=null
+2026-11-30T17:36:59.826+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=30cd7a87-01a8-42fd-9d92-5152319f83db, type=WORKSPACE_MEMBER_REMOVED, workspaceId=2, userId=4, version=5, documentId=null
+2026-11-30T17:36:59.829+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=5d68d342-aadc-4aa0-bc02-eb50cdb852d6, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=2, userId=4, version=8, documentId=null
+2026-11-30T17:36:59.830+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=c204f7ed-4e70-4feb-aab8-f2d7aaaa981f, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=2, userId=4, version=9, documentId=null
+2026-11-30T17:36:59.832+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=d5b3ea1f-ade9-4e6a-bc9e-d5e90b337094, type=WORKSPACE_MEMBER_REMOVED, workspaceId=2, userId=4, version=10, documentId=null
+2026-11-30T17:36:59.835+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=6236edcf-aa0d-4d65-881d-ec521d30992e, type=WORKSPACE_MEMBER_REMOVED, workspaceId=2, userId=4, version=12, documentId=null
+2026-11-30T17:37:33.188+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=f555c94c-0bf5-4b60-a1ef-dd09c38770d6, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=2, userId=4, version=14, documentId=null
+2026-11-30T17:37:33.709+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=b6b3ce6f-ecc3-424a-9869-3bf1a90f001d, type=DOCUMENT_DELETED, workspaceId=2, userId=null, version=null, documentId=137
+2026-11-30T17:37:34.214+08:00  INFO 26440 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=82d337d1-0a84-4d78-a551-df820bdb84a0, type=WORKSPACE_MEMBER_ROLE_CHANGED, workspaceId=2, userId=4, version=15, documentId=null

@@ -1,0 +1,156 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-11-30T19:28:45.288+08:00  INFO 23388 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : Starting CollaborationServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 23388 (D:\ConcordiaCloudCowork\backend\services\collaboration-service\target\collaboration-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-11-30T19:28:45.288+08:00  INFO 23388 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : The following 4 profiles are active: "local", "realtime-dev", "content", "mq-dev"
+2026-11-30T19:28:46.108+08:00  INFO 23388 --- [collaboration-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=2684560b-8017-39b5-9ea5-4ce49f7beb03
+2026-11-30T19:28:46.378+08:00  INFO 23388 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8083 (http)
+2026-11-30T19:28:46.394+08:00  INFO 23388 --- [collaboration-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-30T19:28:46.394+08:00  INFO 23388 --- [collaboration-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-11-30T19:28:46.436+08:00  INFO 23388 --- [collaboration-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1105 ms
+2026-11-30T19:28:46.952+08:00  INFO 23388 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Starting...
+2026-11-30T19:28:47.066+08:00  INFO 23388 --- [collaboration-service] [           main] com.zaxxer.hikari.pool.HikariPool        : document-archive - Added connection org.postgresql.jdbc.PgConnection@6c70b7c3
+2026-11-30T19:28:47.066+08:00  INFO 23388 --- [collaboration-service] [           main] com.zaxxer.hikari.HikariDataSource       : document-archive - Start completed.
+Local realtime listener started at /127.0.0.1:8084/realtime (document content enabled=true)
+2026-11-30T19:28:48.524+08:00  WARN 23388 --- [collaboration-service] [           main] iguration$LoadBalancerCaffeineWarnLogger : Spring Cloud LoadBalancer is currently working with the default cache. While this cache implementation is useful for development and tests, it's recommended to use Caffeine cache in production.You can switch to using Caffeine cache, by adding it and org.springframework.cache.caffeine.CaffeineCacheManager to the classpath.
+2026-11-30T19:28:48.532+08:00  INFO 23388 --- [collaboration-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-30T19:28:48.572+08:00  INFO 23388 --- [collaboration-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8083 (http) with context path '/'
+2026-11-30T19:28:48.795+08:00  INFO 23388 --- [collaboration-service] [0.1-8083-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-30T19:28:48.795+08:00  INFO 23388 --- [collaboration-service] [0.1-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-30T19:28:48.795+08:00  INFO 23388 --- [collaboration-service] [0.1-8083-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+2026-11-30T19:28:48.926+08:00  INFO 23388 --- [collaboration-service] [           main] c.c.c.c.CollaborationServiceApplication  : Started CollaborationServiceApplication in 4.035 seconds (process running for 4.479)
+2026-11-30T19:28:49.303+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=0bc0b782-7693-4783-aac3-6820a69b1269, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:29:19.061+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=9ff4af58-8045-4d68-9205-1f36abee8308, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:29:23.125+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=b5f3a7bb-89db-4992-8dd6-de94f171dcba, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:29:23.642+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=c6700061-6b86-40f4-8581-4951a9f06397, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:29:23.642+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=ac99e447-1946-4c34-b302-7ac69e97e4e1, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:29:49.475+08:00  WARN 23388 --- [collaboration-service] [ocument-archive] c.c.c.c.s.i.DocumentArchiveServiceImpl   : Document 28 archive failed; will retry
+
+org.springframework.dao.QueryTimeoutException: Redis command timed out
+	at org.springframework.data.redis.connection.lettuce.LettuceExceptionConverter.convert(LettuceExceptionConverter.java:84) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceExceptionConverter.convert(LettuceExceptionConverter.java:44) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.PassThroughExceptionTranslationStrategy.translate(PassThroughExceptionTranslationStrategy.java:39) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.FallbackExceptionTranslationStrategy.translate(FallbackExceptionTranslationStrategy.java:38) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.convertLettuceAccessException(LettuceConnection.java:314) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.await(LettuceConnection.java:1014) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.lambda$doInvoke$2(LettuceConnection.java:451) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceInvoker$Synchronizer.invoke(LettuceInvoker.java:658) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceInvoker.just(LettuceInvoker.java:92) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceStringCommands.get(LettuceStringCommands.java:58) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.DefaultedRedisConnection.get(DefaultedRedisConnection.java:317) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations$FunctionalValueDeserializingRedisCallback.inRedis(AbstractOperations.java:83) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations$ValueDeserializingRedisCallback.doInRedis(AbstractOperations.java:66) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:414) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations.execute(AbstractOperations.java:166) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.DefaultValueOperations.get(DefaultValueOperations.java:51) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.head(DocumentUpdateLogServiceImpl.java:145) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$start$1(DocumentArchiveServiceImpl.java:61) ~[!/:0.1.0-SNAPSHOT]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+Caused by: io.lettuce.core.RedisCommandTimeoutException: Command timed out after 2 second(s)
+	at io.lettuce.core.internal.ExceptionFactory.createTimeoutException(ExceptionFactory.java:63) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at io.lettuce.core.internal.Futures.awaitOrCancel(Futures.java:233) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at io.lettuce.core.LettuceFutures.awaitOrCancel(LettuceFutures.java:59) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.await(LettuceConnection.java:1012) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	... 19 common frames omitted
+
+2026-11-30T19:29:51.511+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=906e0c61-e749-4939-8f5e-95982d5f25b9, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:30:41.620+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=c0c3b868-b101-4536-afe0-e7afb1050eeb, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:30:43.410+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=c0c3b868-b101-4536-afe0-e7afb1050eeb, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:31:23.279+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=8ed256b4-8a21-4b20-80c6-2cb27626145e, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=2, version=null, documentId=null
+2026-11-30T19:31:26.348+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=c015e300-f7d4-417f-b18f-66d743e417f0, type=WORKSPACE_MEMBER_REMOVED, workspaceId=1, userId=2, version=8, documentId=null
+2026-11-30T19:32:48.495+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=120cb2c7-9248-4c54-a8c8-3a6b53ac8e3d, type=WORKSPACE_ARCHIVED, workspaceId=4, userId=null, version=3, documentId=null
+2026-11-30T19:32:57.555+08:00  WARN 23388 --- [collaboration-service] [ocument-archive] c.c.c.c.s.i.DocumentArchiveServiceImpl   : Document 40 archive failed; will retry
+
+org.springframework.dao.QueryTimeoutException: Redis command timed out
+	at org.springframework.data.redis.connection.lettuce.LettuceExceptionConverter.convert(LettuceExceptionConverter.java:84) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceExceptionConverter.convert(LettuceExceptionConverter.java:44) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.PassThroughExceptionTranslationStrategy.translate(PassThroughExceptionTranslationStrategy.java:39) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.FallbackExceptionTranslationStrategy.translate(FallbackExceptionTranslationStrategy.java:38) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.convertLettuceAccessException(LettuceConnection.java:314) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.await(LettuceConnection.java:1014) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.lambda$doInvoke$2(LettuceConnection.java:451) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceInvoker$Synchronizer.invoke(LettuceInvoker.java:658) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceInvoker.just(LettuceInvoker.java:92) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceStringCommands.get(LettuceStringCommands.java:58) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.DefaultedRedisConnection.get(DefaultedRedisConnection.java:317) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations$FunctionalValueDeserializingRedisCallback.inRedis(AbstractOperations.java:83) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations$ValueDeserializingRedisCallback.doInRedis(AbstractOperations.java:66) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:414) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations.execute(AbstractOperations.java:166) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.DefaultValueOperations.get(DefaultValueOperations.java:51) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.head(DocumentUpdateLogServiceImpl.java:145) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$archiveAndPublish$4(DocumentArchiveServiceImpl.java:121) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$archiveTransaction$7(DocumentArchiveServiceImpl.java:158) ~[!/:0.1.0-SNAPSHOT]
+	at org.springframework.transaction.support.TransactionOperations.lambda$executeWithoutResult$0(TransactionOperations.java:68) ~[spring-tx-7.0.9.jar!/:7.0.9]
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:137) ~[spring-tx-7.0.9.jar!/:7.0.9]
+	at org.springframework.transaction.support.TransactionOperations.executeWithoutResult(TransactionOperations.java:67) ~[spring-tx-7.0.9.jar!/:7.0.9]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveTransaction(DocumentArchiveServiceImpl.java:157) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveAndPublish(DocumentArchiveServiceImpl.java:117) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.archiveOnce(DocumentArchiveServiceImpl.java:107) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$start$1(DocumentArchiveServiceImpl.java:60) ~[!/:0.1.0-SNAPSHOT]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+Caused by: io.lettuce.core.RedisCommandTimeoutException: Command timed out after 2 second(s)
+	at io.lettuce.core.internal.ExceptionFactory.createTimeoutException(ExceptionFactory.java:63) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at io.lettuce.core.internal.Futures.awaitOrCancel(Futures.java:233) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at io.lettuce.core.LettuceFutures.awaitOrCancel(LettuceFutures.java:59) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.await(LettuceConnection.java:1012) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	... 27 common frames omitted
+
+2026-11-30T19:33:14.069+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=9afcfe47-cdaa-4729-8bb1-df3c3e730c46, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:33:15.620+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=9afcfe47-cdaa-4729-8bb1-df3c3e730c46, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:35:37.980+08:00  WARN 23388 --- [collaboration-service] [ocument-archive] c.c.c.c.s.i.DocumentArchiveServiceImpl   : Document 3 archive failed; will retry
+
+org.springframework.dao.QueryTimeoutException: Redis command timed out
+	at org.springframework.data.redis.connection.lettuce.LettuceExceptionConverter.convert(LettuceExceptionConverter.java:84) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceExceptionConverter.convert(LettuceExceptionConverter.java:44) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.PassThroughExceptionTranslationStrategy.translate(PassThroughExceptionTranslationStrategy.java:39) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.FallbackExceptionTranslationStrategy.translate(FallbackExceptionTranslationStrategy.java:38) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.convertLettuceAccessException(LettuceConnection.java:314) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.await(LettuceConnection.java:1014) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.lambda$doInvoke$2(LettuceConnection.java:451) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceInvoker$Synchronizer.invoke(LettuceInvoker.java:658) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceInvoker.just(LettuceInvoker.java:92) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.lettuce.LettuceStringCommands.get(LettuceStringCommands.java:58) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.connection.DefaultedRedisConnection.get(DefaultedRedisConnection.java:317) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations$FunctionalValueDeserializingRedisCallback.inRedis(AbstractOperations.java:83) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations$ValueDeserializingRedisCallback.doInRedis(AbstractOperations.java:66) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:414) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.RedisTemplate.execute(RedisTemplate.java:381) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.AbstractOperations.execute(AbstractOperations.java:166) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at org.springframework.data.redis.core.DefaultValueOperations.get(DefaultValueOperations.java:51) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentUpdateLogServiceImpl.head(DocumentUpdateLogServiceImpl.java:145) ~[!/:0.1.0-SNAPSHOT]
+	at com.concordia.cloudcowork.collaborationservice.service.impl.DocumentArchiveServiceImpl.lambda$start$1(DocumentArchiveServiceImpl.java:61) ~[!/:0.1.0-SNAPSHOT]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.runAndReset(FutureTask.java:358) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:305) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+Caused by: io.lettuce.core.RedisCommandTimeoutException: Command timed out after 2 second(s)
+	at io.lettuce.core.internal.ExceptionFactory.createTimeoutException(ExceptionFactory.java:63) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at io.lettuce.core.internal.Futures.awaitOrCancel(Futures.java:233) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at io.lettuce.core.LettuceFutures.awaitOrCancel(LettuceFutures.java:59) ~[lettuce-core-6.8.2.RELEASE.jar!/:6.8.2.RELEASE/34f8700]
+	at org.springframework.data.redis.connection.lettuce.LettuceConnection.await(LettuceConnection.java:1012) ~[spring-data-redis-4.0.7.jar!/:4.0.7]
+	... 19 common frames omitted
+
+2026-11-30T19:36:00.435+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-6] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=1874d248-ff75-48db-968e-2bfa9b20c6e4, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null
+2026-11-30T19:36:02.588+08:00  INFO 23388 --- [collaboration-service] [Consumption-0-5] c.c.c.c.mq.PermissionEventListener       : Received permission event, eventId=1874d248-ff75-48db-968e-2bfa9b20c6e4, type=LOGIN_SESSION_REVOKED, workspaceId=null, userId=1, version=null, documentId=null

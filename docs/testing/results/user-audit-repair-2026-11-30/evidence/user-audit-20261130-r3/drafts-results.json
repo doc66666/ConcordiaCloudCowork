@@ -1,0 +1,65 @@
+{
+  "phase": "drafts",
+  "results": [
+    {
+      "name": "D31 普通文件切换到聊天及成员页面再返回仍保留草稿",
+      "status": "PASS",
+      "ms": 1453
+    },
+    {
+      "name": "D32 未保存文件在成员资格失效后仍应保留可导出恢复入口",
+      "status": "FAIL",
+      "ms": 1617,
+      "error": "AssertionError [ERR_ASSERTION]: Workspace access-loss unmounted the only draft without recovery or warning\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/phase-drafts.mjs:3:926\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/phase-drafts.mjs:3:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "D33 登录会话彻底失效后未保存文件应可在本人重新登录时恢复",
+      "status": "FAIL",
+      "ms": 1529,
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /会话失效时重要草稿-D33/. Input:\n\n'服务器原始内容'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/phase-drafts.mjs:4:648\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/phase-drafts.mjs:4:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "D34 用户主动退出时取消确认仍可保留草稿",
+      "status": "PASS",
+      "ms": 310
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1"
+    },
+    {
+      "case": "D32 未保存文件在成员资格失效后仍应保留可导出恢复入口",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1"
+    },
+    {
+      "case": "D33 登录会话彻底失效后未保存文件应可在本人重新登录时恢复",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "D33 登录会话彻底失效后未保存文件应可在本人重新登录时恢复",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

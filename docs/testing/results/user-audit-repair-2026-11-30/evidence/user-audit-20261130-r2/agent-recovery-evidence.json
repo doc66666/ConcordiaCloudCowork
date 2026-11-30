@@ -1,0 +1,149 @@
+{
+  "records": [
+    {
+      "index": 1,
+      "held": true,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": []
+    },
+    {
+      "index": 2,
+      "held": true,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": [
+        "cancelled"
+      ]
+    },
+    {
+      "index": 3,
+      "held": false,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": [
+        "cancelled",
+        "interrupted"
+      ]
+    },
+    {
+      "index": 4,
+      "held": false,
+      "failed": true,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": [
+        "cancelled",
+        "interrupted",
+        "completed"
+      ]
+    },
+    {
+      "index": 5,
+      "held": false,
+      "failed": false,
+      "referenceCount": 0,
+      "references": [],
+      "historyStatuses": [
+        "cancelled",
+        "interrupted",
+        "completed",
+        "failed"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "prompt": "第二个标签不应抢占正在运行会话",
+      "status": "执行未完成",
+      "turn": {
+        "id": "03737e2b-9956-464d-a93f-5736abc5eaba",
+        "sessionId": "3e9669f1-d3ff-4bb3-adb8-38def1936974",
+        "ownerId": 1,
+        "createdAt": 1796032870450,
+        "status": "running",
+        "messages": [
+          {
+            "id": "ed3a332b-f3da-479b-ba5d-6306f17721d1",
+            "createdAt": 1796032870451,
+            "role": "user",
+            "content": "仅回复锁测试。"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "新的独立任务。不调用工具，只回复“恢复完成”。",
+      "status": "本次执行完成",
+      "turn": {
+        "id": "6c09516d-04c7-4170-bc1d-cebd69a6f06f",
+        "sessionId": "3e9669f1-d3ff-4bb3-adb8-38def1936974",
+        "ownerId": 1,
+        "createdAt": 1796032875078,
+        "status": "completed",
+        "messages": [
+          {
+            "id": "dac1ae34-12b9-4060-94a9-28176d065a95",
+            "createdAt": 1796032875078,
+            "role": "user",
+            "content": "新的独立任务。不调用工具，只回复“恢复完成”。"
+          },
+          {
+            "id": "0aa2c646-a096-4df0-a4fb-8596fe199e32",
+            "createdAt": 1796032876017,
+            "role": "assistant",
+            "content": "恢复完成"
+          }
+        ]
+      }
+    },
+    {
+      "prompt": "网络恢复测试，只回复完成。",
+      "status": "执行未完成",
+      "turn": {
+        "id": "23f11981-fd5e-4cf2-8da5-9c2ac69467ee",
+        "sessionId": "3e9669f1-d3ff-4bb3-adb8-38def1936974",
+        "ownerId": 1,
+        "createdAt": 1796032876326,
+        "status": "failed",
+        "messages": [
+          {
+            "id": "4b9dd7ea-8162-4429-b4e9-035d19a1c4c4",
+            "createdAt": 1796032876326,
+            "role": "user",
+            "content": "网络恢复测试，只回复完成。"
+          }
+        ],
+        "partialAnswer": ""
+      }
+    },
+    {
+      "prompt": "网络恢复测试，只回复完成。",
+      "status": "本次执行完成",
+      "turn": {
+        "id": "2853df97-eabc-4224-9c25-0bd98a7c7b95",
+        "sessionId": "3e9669f1-d3ff-4bb3-adb8-38def1936974",
+        "ownerId": 1,
+        "createdAt": 1796032876576,
+        "status": "completed",
+        "messages": [
+          {
+            "id": "1b2bfccb-68eb-428f-9a24-4ac46195d071",
+            "createdAt": 1796032876576,
+            "role": "user",
+            "content": "网络恢复测试，只回复完成。"
+          },
+          {
+            "id": "19d29992-3410-4b59-b13b-62ed101ae544",
+            "createdAt": 1796032877458,
+            "role": "assistant",
+            "content": "完成"
+          }
+        ]
+      }
+    }
+  ]
+}

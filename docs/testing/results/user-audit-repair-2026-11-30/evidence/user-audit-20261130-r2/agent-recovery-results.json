@@ -1,0 +1,33 @@
+{
+  "phase": "agent-recovery",
+  "results": [
+    {
+      "name": "G25 两标签执行同一会话时第二个被阻止，停止后锁释放",
+      "status": "PASS",
+      "ms": 2997
+    },
+    {
+      "name": "G26 标签意外关闭后重新执行将遗留任务标记中断，不重放旧任务",
+      "status": "PASS",
+      "ms": 3127
+    },
+    {
+      "name": "G27 模型网络请求失败后保留输入，恢复后可再次执行",
+      "status": "PASS",
+      "ms": 1231
+    },
+    {
+      "name": "G28 同浏览器切换账号后 Agent 历史、引用与自定义 Skill 隔离",
+      "status": "PASS",
+      "ms": 1104
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

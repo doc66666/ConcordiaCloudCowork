@@ -1,0 +1,110 @@
+{
+  "phase": "collab",
+  "results": [
+    {
+      "name": "I07 移除后的用户可重新邀请并加入",
+      "status": "PASS",
+      "ms": 37
+    },
+    {
+      "name": "R01 两个真实浏览器会话加载同一协作文档",
+      "status": "PASS",
+      "ms": 547
+    },
+    {
+      "name": "R02 双人逐次编辑最终正文一致并云端确认",
+      "status": "PASS",
+      "ms": 994
+    },
+    {
+      "name": "R03 远端光标显示姓名邮箱，切换文件后光标撤销",
+      "status": "PASS",
+      "ms": 624
+    },
+    {
+      "name": "R04 浏览器断网继续本地编辑，恢复后与另一人合并",
+      "status": "FAIL",
+      "ms": 45242,
+      "error": "ReferenceError: Cannot access 'text' before initialization\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:16:399\n    at until (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:23:108)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:16:366\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:16:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "R05 刷新页面后正文从持久化和浏览器记录恢复",
+      "status": "PASS",
+      "ms": 291
+    },
+    {
+      "name": "R06 只打开普通文件标签不阻止 Agent 获取编辑锁",
+      "status": "PASS",
+      "ms": 712
+    },
+    {
+      "name": "R07 人工光标聚焦阻止 Agent；离焦后可以取锁",
+      "status": "PASS",
+      "ms": 296
+    },
+    {
+      "name": "M02 修改成员为只读，已有实时编辑连接失效",
+      "status": "PASS",
+      "ms": 507
+    },
+    {
+      "name": "M03 降权后重新连接可阅读但不能新建/上传/保存",
+      "status": "PASS",
+      "ms": 335
+    },
+    {
+      "name": "M04 恢复编辑者角色后重新打开可继续编辑",
+      "status": "PASS",
+      "ms": 1322
+    },
+    {
+      "name": "M05 移除成员后已有连接关闭，文件/群聊访问拒绝",
+      "status": "PASS",
+      "ms": 363
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "R06 只打开普通文件标签不阻止 Agent 获取编辑锁",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/files/11/edit-lease"
+    },
+    {
+      "case": "R07 人工光标聚焦阻止 Agent；离焦后可以取锁",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/files/11/edit-lease"
+    },
+    {
+      "case": "M03 降权后重新连接可阅读但不能新建/上传/保存",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/2/nodes"
+    },
+    {
+      "case": "M05 移除成员后已有连接关闭，文件/群聊访问拒绝",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/2/files/11"
+    },
+    {
+      "case": "M05 移除成员后已有连接关闭，文件/群聊访问拒绝",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/chat/workspaces/2"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "lostReplyCopy": {
+    "createdAt": "2026-11-30T10:45:53.014810600Z",
+    "createdBy": 1,
+    "id": 10,
+    "name": "重试复核-编辑副本-92d7b693.xlsx",
+    "parentId": null,
+    "path": "w1.n10",
+    "rowVersion": 0,
+    "type": "FILE",
+    "updatedAt": "2026-11-30T10:45:53.014810600Z",
+    "workspaceId": 1
+  },
+  "copiesAfterRetry": [
+    {
+      "createdAt": "2026-11-30T10:45:53.015Z",
+      "createdBy": 1,
+      "id": 10,
+      "name": "重试复核-编辑副本-92d7b693.xlsx",
+      "parentId": null,
+      "path": "w1.n10",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T10:45:53.015Z",
+      "workspaceId": 1
+    },
+    {
+      "createdAt": "2026-11-30T10:45:53.268Z",
+      "createdBy": 1,
+      "id": 11,
+      "name": "重试复核-编辑副本-9dd48224.xlsx",
+      "parentId": null,
+      "path": "w1.n11",
+      "rowVersion": 0,
+      "type": "FILE",
+      "updatedAt": "2026-11-30T10:45:53.268Z",
+      "workspaceId": 1
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "H31",
+    "status": 400,
+    "body": {
+      "code": "INVALID_REQUEST",
+      "data": null,
+      "message": "Request body or parameter has an invalid format"
+    }
+  },
+  {
+    "id": "H32",
+    "status": 415,
+    "body": {
+      "code": "UNSUPPORTED_MEDIA_TYPE",
+      "data": null,
+      "message": "Request Content-Type is not supported"
+    }
+  },
+  {
+    "id": "H33",
+    "status": 400,
+    "body": {
+      "code": "INVALID_FILE_UPLOAD",
+      "data": null,
+      "message": "Expected multipart field 'file'"
+    }
+  },
+  {
+    "status": 404,
+    "allow": null,
+    "body": {
+      "code": "NOT_FOUND",
+      "data": null,
+      "message": "Requested resource does not exist"
+    }
+  },
+  {
+    "status": 405,
+    "allow": "GET",
+    "body": {
+      "code": "METHOD_NOT_ALLOWED",
+      "data": null,
+      "message": "HTTP method is not supported for this resource"
+    }
+  }
+]

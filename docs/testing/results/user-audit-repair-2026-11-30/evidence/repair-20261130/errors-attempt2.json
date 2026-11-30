@@ -1,0 +1,18 @@
+{
+  "phase": "errors",
+  "results": [
+    {
+      "name": "phase setup",
+      "status": "BLOCKED",
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":409,\"code\":\"SESSION_CHANGED\",\"message\":\"登录身份已变化，本次操作已停止。请确认当前账号后重新操作；已发送的修改请核对结果。\"}\n\nfalse !== true\n\n    at good (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:30:90)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-errors.mjs:1:212)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+[
+  {
+    "case": "S21",
+    "otherTabLoggedOut": true,
+    "receivedByIndependentUser": "登出后仍由旧连接写入-S21"
+  },
+  {
+    "case": "S22",
+    "oldPageUserId": "1",
+    "newCookieUserId": "2",
+    "visibleIdentity": "2",
+    "responses": [
+      {
+        "status": 401
+      },
+      {
+        "status": 201
+      }
+    ],
+    "createdNode": {
+      "createdAt": "2026-11-30T09:53:45.453Z",
+      "createdBy": 2,
+      "id": 5,
+      "name": "旧页意图不应由新身份执行",
+      "parentId": null,
+      "path": "w1.n5",
+      "rowVersion": 0,
+      "type": "FOLDER",
+      "updatedAt": "2026-11-30T09:53:45.453Z",
+      "workspaceId": 1
+    }
+  }
+]

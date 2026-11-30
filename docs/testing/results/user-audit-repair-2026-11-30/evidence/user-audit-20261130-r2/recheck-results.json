@@ -1,0 +1,70 @@
+{
+  "phase": "recheck",
+  "results": [
+    {
+      "name": "F22 复核：降权时保存被拒绝且可导出完整草稿",
+      "status": "PASS",
+      "ms": 1034
+    },
+    {
+      "name": "F24 复核：删除后的旧编辑器不能复活文件且可导出草稿",
+      "status": "FAIL",
+      "ms": 642,
+      "error": "locator.waitFor: Error: strict mode violation: getByText(/未取得有效编辑许可/) resolved to 2 elements:\n    1) <div role=\"alert\" class=\"alert\">未取得有效编辑许可，当前修改仍保留。 当前修改仍保留；若保存结果不确定，请先下载备份再重新加载核对。</div> aka getByLabel('编辑 边界.txt').getByText('未取得有效编辑许可，当前修改仍保留。 当前修改仍保留；若保存结果不确定，请先下载备份再重新加载核对。')\n    2) <div role=\"alert\" class=\"alert\">未取得有效编辑许可，当前修改仍保留。 当前修改仍保留；若保存结果不确定，请先下载备份再重新加载核对。</div> aka getByRole('region', { name: '编辑 删除复核.txt' }).getByText('未取得有效编辑许可，当前修改仍保留。 当前修改仍保留；若保存结果不确定，请先下载备份再重新加载核对。')\n\nCall log:\n\u001b[2m  - waiting for getByText(/未取得有效编辑许可/) to be visible\u001b[22m\n\u001b[2m    - locator resolved to hidden <div role=\"alert\" class=\"alert\">未取得有效编辑许可，当前修改仍保留。 当前修改仍保留；若保存结果不确定，请先下载备份再重新加载核对。</div>\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\phase-recheck.mjs:5:428\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r2\\phase-recheck.mjs:5:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "C21 复核：历史翻页能还原全部63条顺序且无重复",
+      "status": "PASS",
+      "ms": 737
+    },
+    {
+      "name": "C27 复核：已进入群聊再撤销成员，草稿保留且发送禁用",
+      "status": "PASS",
+      "ms": 3691
+    },
+    {
+      "name": "S22-R 独立复现旧标签操作被另一个身份执行",
+      "status": "FAIL",
+      "ms": 2522,
+      "error": "AssertionError [ERR_ASSERTION]: Reproduced: owner page submitted folder createdBy editor 2\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-recheck.mjs:9:1154\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/phase-recheck.mjs:9:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r2/browser-audit.mjs:43:53"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "F22 复核：降权时保存被拒绝且可导出完整草稿",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/workspaces/1/files/1/edit-lease"
+    },
+    {
+      "case": "F24 复核：删除后的旧编辑器不能复活文件且可导出草稿",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1/files/6/edit-lease"
+    },
+    {
+      "case": "C27 复核：已进入群聊再撤销成员，草稿保留且发送禁用",
+      "kind": "http",
+      "status": 403,
+      "url": "/api/v1/chat/conversations/06d4f733-c2c2-41e7-acf6-bf6eadcc1f88/messages?afterSeq=0"
+    },
+    {
+      "case": "S22-R 独立复现旧标签操作被另一个身份执行",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/workspaces/1/nodes"
+    }
+  ]
+}

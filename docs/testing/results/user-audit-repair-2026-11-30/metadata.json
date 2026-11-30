@@ -1,0 +1,36 @@
+{
+  "date": "2026-11-30",
+  "baseCommit": "7bee2481fa43de6afce71fe2d8533deafb71c63e",
+  "sourceCommit": "057a6cb5b3db9d35f677aa97d35aba63f7acc9df",
+  "developmentBranch": "agent",
+  "testBranch": "backend/testing-user-audit-repair-20261130",
+  "historyRewritten": false,
+  "loadTest": false,
+  "originalAcceptance": {
+    "browserPassed": 27,
+    "frontendPassed": 234,
+    "javaPassed": 329,
+    "javaSkipped": 136,
+    "includedPreexistingUncommittedAgentExtensions": true
+  },
+  "publishedSourceVerification": {
+    "frontendTestFilesPassed": 29,
+    "frontendTestsPassed": 218,
+    "buildPassed": true,
+    "preexistingAgentExtensionsExcluded": true,
+    "sharedNodeModules": true,
+    "temporaryViteFilesystemAllowanceOnly": true
+  },
+  "omitted": [
+    "private worktree backups and patches",
+    "private model settings and credentials",
+    "temporary release flags",
+    "old audit harness and environment manifests (originals retained locally)"
+  ],
+  "textCopiesAdjusted": [
+    "evidence/repair-20261130/修复验收报告.md",
+    "evidence/user-audit-20261130/用户级全面功能验收报告.md",
+    "evidence/user-audit-20261130-r2/第二轮查缺补漏报告.md",
+    "evidence/user-audit-20261130-r3/第三轮检查报告.md"
+  ]
+}

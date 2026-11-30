@@ -1,0 +1,16 @@
+{
+  "beforeUser": "1",
+  "otherTabUser": "2",
+  "created": {
+    "createdAt": "2026-11-30T09:57:40.051Z",
+    "createdBy": 2,
+    "id": 7,
+    "name": "身份重放独立复核-1796032659899",
+    "parentId": null,
+    "path": "w1.n7",
+    "rowVersion": 0,
+    "type": "FOLDER",
+    "updatedAt": "2026-11-30T09:57:40.051Z",
+    "workspaceId": 1
+  }
+}

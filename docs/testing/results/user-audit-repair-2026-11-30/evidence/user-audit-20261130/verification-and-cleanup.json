@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-30",
+  "verification": {
+    "frontendUnitCommand": "npm test -- --maxWorkers=2",
+    "unitFiles": 32,
+    "unitTestsPassed": 226,
+    "frontendBuildCommand": "npm run build",
+    "frontendBuildPassed": true,
+    "backendRebuiltDuringAudit": false,
+    "backendArtifactNotes": "Existing core/collaboration jars were newer than their latest main source; chat executable newer than main source (test-only source was newer). Actual production services were started for functional tests."
+  },
+  "cleanup": {
+    "baselineCleanupErrors": [],
+    "secondCollabProcessStopped": true,
+    "businessPortsNoLongerListening": [
+      5173,
+      8080,
+      8081,
+      8082,
+      8083,
+      8084,
+      8092,
+      18091,
+      15183
+    ],
+    "wslDistro": "FedoraLinux-43",
+    "wslState": "Stopped",
+    "productCodeChanged": false,
+    "gitCommitted": false,
+    "gitPushed": false
+  }
+}

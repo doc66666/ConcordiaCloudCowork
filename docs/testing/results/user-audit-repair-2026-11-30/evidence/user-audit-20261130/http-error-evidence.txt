@@ -1,0 +1,18 @@
+
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:56:
+> backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:57:org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:58:	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.handleNoMatch(RequestMappingInfoHandlerMapping.java:260) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:59:	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lookupHandlerMethod(AbstractHandlerMethodMapping.java:432) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:60:	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.getHandlerInternal(AbstractHandlerMethodMapping.java:376) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:190:
+> backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:191:org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/v1/nonexistent-user-audit-path for request '/api/v1/nonexistent-user-audit-path'.
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:192:	at org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:527) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:193:	at org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:50) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:194:	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:318:
+> backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:319:org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' is not supported
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:320:	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.handleNoMatch(RequestMappingInfoHandlerMapping.java:260) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:321:	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lookupHandlerMethod(AbstractHandlerMethodMapping.java:432) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+  backend\services\yjs-codec\target\user-journey-732379d3238a\0-core.log:322:	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.getHandlerInternal(AbstractHandlerMethodMapping.java:376) ~[spring-webmvc-7.0.9.jar!/:7.0.9]
+
+

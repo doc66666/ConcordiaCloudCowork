@@ -1,0 +1,11 @@
+{
+  "filesCompared": 583,
+  "existingFilesChanged": [],
+  "branch": "agent",
+  "commitUnchanged": true,
+  "gitStatusAdded": [
+    "?? docs/testing/user-audit-remediation-plan.md"
+  ],
+  "gitStatusRemoved": [],
+  "expectedNewDocument": "docs/testing/user-audit-remediation-plan.md"
+}

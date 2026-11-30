@@ -1,0 +1,556 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "branch": "agent",
+  "commit": "7bee2481fa43de6afce71fe2d8533deafb71c63e",
+  "browserCases": 89,
+  "browserPassed": 86,
+  "browserFailed": 3,
+  "baselinePassed": 14,
+  "extensionsPassed": 11,
+  "frontendUnitFiles": 32,
+  "frontendUnitPassed": 226,
+  "frontendBuild": "passed",
+  "realModelRequests": 35,
+  "model": "deepseek-flash",
+  "loadTest": false,
+  "productChanges": [],
+  "cleanupErrors": [],
+  "cases": [
+    {
+      "id": "A01",
+      "name": "浏览器注册两名用户",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "A02",
+      "name": "重复邮箱注册提示且表单保留",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "A03",
+      "name": "错误密码拒绝，正确密码可继续登录",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "A04",
+      "name": "刷新页面自动恢复登录",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "A05",
+      "name": "登出后刷新不恢复账号，重新登录可正常访问",
+      "status": "PASS",
+      "evidence": "collab-first-attempt.json"
+    },
+    {
+      "id": "A06",
+      "name": "同浏览器两个标签刷新不会相互踢下线",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "A07",
+      "name": "登出请求网络失败应保留会话且提示失败",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "A08",
+      "name": "UI 复现同浏览器一个标签登出后另一个仍能创建文件夹",
+      "status": "FAIL",
+      "evidence": "final-checks-results.json",
+      "detail": "复现动作成功；产品预期失败，对应 UX-002"
+    },
+    {
+      "id": "C01",
+      "name": "双人群聊中文换行和 emoji 正确",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "C02",
+      "name": "空白消息禁用与聊天草稿导航保留",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "C03",
+      "name": "发送失败保留内容，网络恢复可重试且只保存一次",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "CL01",
+      "name": "两名浏览器用户分别连接两个真实协作服务实例",
+      "status": "PASS",
+      "evidence": "cluster-results.json"
+    },
+    {
+      "id": "CL02",
+      "name": "跨节点更新双向广播并持久化确认，光标可见",
+      "status": "PASS",
+      "evidence": "cluster-results.json"
+    },
+    {
+      "id": "CL03",
+      "name": "权限事件广播到第二节点并关闭旧写连接",
+      "status": "PASS",
+      "evidence": "cluster-results.json"
+    },
+    {
+      "id": "CL04",
+      "name": "删除文档同时撤销两个节点的现有连接",
+      "status": "PASS",
+      "evidence": "cluster-results.json"
+    },
+    {
+      "id": "E01",
+      "name": "TXT 编辑保存与 CRLF 换行保留",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E02",
+      "name": "Markdown 编辑与实时预览及保存",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E03",
+      "name": "Markdown HTML/脚本不执行",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E04",
+      "name": "CSV 引号逗号正确加载编辑与下载",
+      "status": "PASS",
+      "evidence": "edit-first-attempt.json"
+    },
+    {
+      "id": "E05",
+      "name": "XLSX 多工作表、数字类型、公式只读与副本保存",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E06",
+      "name": "DOCX 基础正文编辑副本保存且原件不改",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E07",
+      "name": "标签间切换保留未保存内容，关闭取消可保留",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E08",
+      "name": "保存网络失败时草稿保留并可重试",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E09",
+      "name": "两人保存同一普通文件，陈旧版本拒绝且草稿可下载",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E10",
+      "name": "普通文件重载取消不丢草稿、确认恢复最新版本",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "E11",
+      "name": "超过表格编辑容量明确拒绝，不截断覆盖",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "E12",
+      "name": "非 UTF-8 文本显示失败并能下载原件",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "E13",
+      "name": "普通文件未保存修改刷新页面应有丢失提示",
+      "status": "FAIL",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "F01",
+      "name": "创建目录和协作文档",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "F02",
+      "name": "同名节点拒绝且可修正名称继续",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "F03",
+      "name": "名称路径分隔符拒绝，无额外节点产生",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "F04",
+      "name": "删除二次确认与取消保护",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "F05",
+      "name": "UI 上传五种可编辑文件及预览文件",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "F06",
+      "name": "10 MiB 超限上传明确拒绝且目录仍可用",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "F07",
+      "name": "UI 重命名文件后内容及打开标签保持",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "F08",
+      "name": "UI 移动到目录后从新位置打开内容不变",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "F09",
+      "name": "文件夹防环拒绝后原层级完整（最终核对）",
+      "status": "PASS",
+      "evidence": "repro-results.json"
+    },
+    {
+      "id": "F10",
+      "name": "空文件创建上传后仍可编辑保存",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "F11",
+      "name": "删除目录包含后代且不能重新读取",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "F12",
+      "name": "目录超过一页时加载更多无重复，筛选结果正确",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "F13",
+      "name": "文件列表网络失败可刷新恢复，旧数据不误操作",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "G01",
+      "name": "Agent 无密钥时禁止发送，配置界面可用",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G02",
+      "name": "真实模型流式记录来源会话原文",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G03",
+      "name": "UI 接入真实 MCP HTTP 服务",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G04",
+      "name": "跨会话选取原文、调用 MCP 并创建真实文件",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G05",
+      "name": "Agent 加锁下载修改再保存到原文件",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G06",
+      "name": "压缩后仍保留必要引用并可追溯原文",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G07",
+      "name": "Agent 编写安装并加载自定义 Skill",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G08",
+      "name": "刷新保留历史引用和 Skill，清空 API Key",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G09",
+      "name": "真实流式输出可停止，部分回复与已停止状态保存",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G10",
+      "name": "关闭重开面板，历史保留且密钥清除",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G11",
+      "name": "模型地址错误可见且原始请求不丢失",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G12",
+      "name": "浏览器持久化记录不含模型密钥与 MCP Token",
+      "status": "PASS",
+      "evidence": "agent-results.json"
+    },
+    {
+      "id": "G13",
+      "name": "真实 Agent 修改 DOCX 基础正文并保存原文件",
+      "status": "PASS",
+      "evidence": "agent-business-results.json"
+    },
+    {
+      "id": "G14",
+      "name": "真实 Agent 修改 XLSX 单元格保留公式和第二张表",
+      "status": "PASS",
+      "evidence": "agent-business-results.json"
+    },
+    {
+      "id": "G15",
+      "name": "真实 Agent 创建空间目录文件、重命名移动及邀请",
+      "status": "PASS",
+      "evidence": "agent-business-results.json"
+    },
+    {
+      "id": "HTTP01",
+      "name": "不存在路由和不支持的方法返回合理 HTTP 错误",
+      "status": "FAIL",
+      "evidence": "repro-results.json"
+    },
+    {
+      "id": "I01",
+      "name": "邀请不存在的邮箱有明确提示",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "I02",
+      "name": "发送邀请并真实私聊显示卡片",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "I03",
+      "name": "接受邀请后空间可见且卡片状态更新",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "I04",
+      "name": "重复邀请成员返回业务提示",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "I05",
+      "name": "拒绝邀请不产生成员，卡片刷新保持已拒绝",
+      "status": "PASS",
+      "evidence": "collab-first-attempt.json"
+    },
+    {
+      "id": "I06",
+      "name": "拒绝后可重新邀请并以只读身份加入",
+      "status": "PASS",
+      "evidence": "collab-first-attempt.json"
+    },
+    {
+      "id": "I07",
+      "name": "移除后的用户可重新邀请并加入",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "I08",
+      "name": "Agent 创建的真实邀请可在接收人页面接受",
+      "status": "PASS",
+      "evidence": "final-checks-results.json"
+    },
+    {
+      "id": "M01",
+      "name": "成员页面显示姓名邮箱而非裸 ID",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "M02",
+      "name": "修改成员为只读，已有实时编辑连接失效",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "M03",
+      "name": "降权后重新连接可阅读但不能新建/上传/保存",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "M04",
+      "name": "恢复编辑者角色后重新打开可继续编辑",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "M05",
+      "name": "移除成员后已有连接关闭，文件/群聊访问拒绝",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "M06",
+      "name": "被移除后私聊仍可用，空间退出可恢复主界面",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "P01",
+      "name": "图片内联预览且无自动下载",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "P02",
+      "name": "损坏 DOCX 失败可见，其他标签不受影响",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "P03",
+      "name": "不支持的二进制文件提供下载入口",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "P04",
+      "name": "PDF 内联渲染",
+      "status": "PASS",
+      "evidence": "edit-results.json"
+    },
+    {
+      "id": "R01",
+      "name": "两个真实浏览器会话加载同一协作文档",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "R02",
+      "name": "双人逐次编辑最终正文一致并云端确认",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "R03",
+      "name": "远端光标显示姓名邮箱，切换文件后光标撤销",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "R04",
+      "name": "浏览器断网继续本地编辑，恢复后与另一人合并",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "R05",
+      "name": "刷新页面后正文从持久化和浏览器记录恢复",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "R06",
+      "name": "只打开普通文件标签不阻止 Agent 获取编辑锁",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "R07",
+      "name": "人工光标聚焦阻止 Agent；离焦后可以取锁",
+      "status": "PASS",
+      "evidence": "collab-results.json"
+    },
+    {
+      "id": "R08",
+      "name": "离线修改后关闭网页，重开从 IndexedDB 恢复并上传",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "U01",
+      "name": "手机宽度能打开导航、聊天、文件及关闭标签",
+      "status": "PASS",
+      "evidence": "ux-results.json"
+    },
+    {
+      "id": "W01",
+      "name": "UI 创建空间与空名称禁用",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "W02",
+      "name": "未加入用户不可访问空间节点",
+      "status": "PASS",
+      "evidence": "flows-results.json"
+    },
+    {
+      "id": "W03",
+      "name": "空间元信息版本冲突拒绝且权限受限",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "W04",
+      "name": "归档空间后不可读取/创建，列表不再显示",
+      "status": "PASS",
+      "evidence": "boundaries-results.json"
+    },
+    {
+      "id": "W05",
+      "name": "空间列表分页能找回第二页已有空间",
+      "status": "PASS",
+      "evidence": "ux-results.json"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+
+> concordia-web@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.3 D:/ConcordiaCloudCowork/frontend/web
+
+
+ Test Files  33 passed (33)
+      Tests  234 passed (234)
+   Start at  19:29:53
+   Duration  14.59s (environment 51%, import 27%, tests 20%, transform 1%)
+
+    Isolate  33 workers spawned · ~2.23s startup each (spawn + environment, per file)
+             at least ~971ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,0 +1,133 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.0.8)
+
+2026-11-30T19:17:40.635+08:00  INFO 32888 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Starting CoreServiceApplication v0.1.0-SNAPSHOT using Java 21.0.12.1 with PID 32888 (D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar started by 51487 in D:\ConcordiaCloudCowork)
+2026-11-30T19:17:40.641+08:00  INFO 32888 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : The following 2 profiles are active: "local", "mq-dev"
+2026-11-30T19:17:41.622+08:00  INFO 32888 --- [core-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=5bd2ea65-c918-32d4-832c-b8f728405cc4
+2026-11-30T19:17:42.111+08:00  INFO 32888 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-11-30T19:17:42.125+08:00  INFO 32888 --- [core-service] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-30T19:17:42.128+08:00  INFO 32888 --- [core-service] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.24]
+2026-11-30T19:17:42.156+08:00  INFO 32888 --- [core-service] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1466 ms
+2026-11-30T19:17:42.555+08:00  INFO 32888 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-30T19:17:42.703+08:00  INFO 32888 --- [core-service] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@696298ea
+2026-11-30T19:17:42.703+08:00  INFO 32888 --- [core-service] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-30T19:17:42.728+08:00  INFO 32888 --- [core-service] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:15432/ccw_journey_beaf90137585_core (PostgreSQL 18.6)
+2026-11-30T19:17:42.760+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.database.base.Schema   : Creating schema "core" ...
+2026-11-30T19:17:42.760+08:00  INFO 32888 --- [core-service] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "core"."flyway_schema_history" ...
+2026-11-30T19:17:42.840+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "core": null
+2026-11-30T19:17:42.850+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "001 - create identity tables"
+2026-11-30T19:17:42.894+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "002 - create workspace tables"
+2026-11-30T19:17:42.911+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "003 - create workspace invitations"
+2026-11-30T19:17:42.927+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "004 - create document nodes"
+2026-11-30T19:17:42.961+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "005 - create permission event outbox"
+2026-11-30T19:17:42.978+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "006 - document deletion outbox"
+2026-11-30T19:17:42.986+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "007 - chat delivery and declined invitation"
+2026-11-30T19:17:43.002+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "008 - ordinary files"
+2026-11-30T19:17:43.018+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "009 - file edit leases"
+2026-11-30T19:17:43.034+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "core" to version "010 - login sessions and workspace revocation"
+2026-11-30T19:17:43.051+08:00  INFO 32888 --- [core-service] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 10 migrations to schema "core", now at version v010 (execution time 00:00.085s)
+2026-11-30T19:17:43.748+08:00  INFO 32888 --- [core-service] [           main] org.redisson.Version                     : Redisson 4.7.0
+2026-11-30T19:17:44.014+08:00  INFO 32888 --- [core-service] [isson-netty-4-4] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16382
+2026-11-30T19:17:44.014+08:00  INFO 32888 --- [core-service] [isson-netty-4-5] o.redisson.connection.ConnectionsHolder  : 1 connections initialized for 127.0.0.1/127.0.0.1:16382
+2026-11-30T19:17:45.762+08:00  INFO 32888 --- [core-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-11-30T19:17:45.817+08:00  INFO 32888 --- [core-service] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-11-30T19:17:45.847+08:00  INFO 32888 --- [core-service] [           main] o.s.s.config.TaskSchedulerRouter         : More than one TaskScheduler bean exists within the context, and none is named 'taskScheduler'. Mark one of them as primary or name it 'taskScheduler' (possibly as an alias); or implement the SchedulingConfigurer interface and call ScheduledTaskRegistrar#setScheduler explicitly within the configureTasks() callback: [chatDeliveryScheduler, fileCleanupScheduler]
+2026-11-30T19:17:45.849+08:00  INFO 32888 --- [core-service] [           main] c.c.c.core.CoreServiceApplication        : Started CoreServiceApplication in 5.631 seconds (process running for 6.1)
+2026-11-30T19:17:45.986+08:00  INFO 32888 --- [core-service] [0.1-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-30T19:17:45.986+08:00  INFO 32888 --- [core-service] [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-30T19:17:45.987+08:00  INFO 32888 --- [core-service] [0.1-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-30T19:20:01.080+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=26187a50-49c7-4355-bc6f-932ed80fcd38, messageId=0140C2BA57BE5F80780B1EF5E000000000
+2026-11-30T19:20:14.772+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=b551c3e8-ee6f-4be8-bae0-aecbe450f2fd, messageId=0140C2BA57BE5F80780B1EF5ED00000001
+2026-11-30T19:20:15.269+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=7565bc2b-960e-4426-9664-c1ce85bf9ccc, messageId=0140C2BA57BE5F80780B1EF5EE00000002
+2026-11-30T19:20:15.771+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=62e48c02-4df7-46c2-9632-c3dc3d240fa5, messageId=0140C2BA57BE5F80780B1EF5EE00000003
+2026-11-30T19:20:17.314+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=d1849410-591f-4279-834f-f89f41878549, messageId=0140C2BA57BE5F80780B1EF5F000000004
+2026-11-30T19:20:18.335+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=cc9ad8a3-a695-4090-b0f6-4e931318636d, messageId=0140C2BA57BE5F80780B1EF5F100000005
+2026-11-30T19:20:22.417+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=519ad223-b3bf-4617-872b-5cfbe99010bc, messageId=0140C2BA57BE5F80780B1EF5F500000006
+2026-11-30T19:23:47.794+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=a7e0a886-3e7c-426e-976c-0365cf66f793, messageId=0140C2BA57BE5F80780B1EF6C200000007
+2026-11-30T19:23:48.821+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=39a0f860-26b2-4257-bdef-603beae85c19, messageId=0140C2BA57BE5F80780B1EF6C300000008
+2026-11-30T19:24:45.901+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=5d28a1dc-49cc-45e7-ab64-d00d6a9e9351, messageId=0140C2BA57BE5F80780B1EF6FD00000009
+2026-11-30T19:24:49.471+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=4b7ee2d4-ecaf-4b92-9a22-19e54e3d81da, messageId=0140C2BA57BE5F80780B1EF7000000000A
+2026-11-30T19:24:49.972+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=2f53ce18-ddc3-4f9f-bd6d-ef4a274e7bb6, messageId=0140C2BA57BE5F80780B1EF7010000000B
+2026-11-30T19:24:50.492+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=2e3672da-ddf3-4ee7-ae71-1f91b6ae8eda, messageId=0140C2BA57BE5F80780B1EF7010000000C
+2026-11-30T19:25:21.615+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=b3284a56-7227-4725-bfce-4d632dd5ed56, messageId=0140C2BA57BE5F80780B1EF7200000000D
+2026-11-30T19:25:36.926+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=6e02cb89-705b-4b9d-a3df-f2fef2cdd44a, messageId=0140C2BA57BE5F80780B1EF7300000000E
+2026-11-30T19:25:37.942+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=c9db2153-84be-41d3-b0b0-7d0b5437d57d, messageId=0140C2BA57BE5F80780B1EF7310000000F
+2026-11-30T19:25:42.015+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=434d7642-a8ac-4ca2-966b-e6f8fa56964e, messageId=0140C2BA57BE5F80780B1EF73500000010
+2026-11-30T19:25:42.532+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=a5dde725-91ab-4671-ab32-6e63e4c481aa, messageId=0140C2BA57BE5F80780B1EF73500000011
+2026-11-30T19:26:42.286+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=76d8bc0f-1766-4604-9c26-06fe726c4bdc, messageId=0140C2BA57BE5F80780B1EF77100000012
+2026-11-30T19:27:51.189+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=0bc0b782-7693-4783-aac3-6820a69b1269, messageId=0140C2BA57BE5F80780B1EF7B600000013
+2026-11-30T19:29:19.060+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=9ff4af58-8045-4d68-9205-1f36abee8308, messageId=0140C2BA57BE5F80780B1EF80E00000014
+2026-11-30T19:29:23.125+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=b5f3a7bb-89db-4992-8dd6-de94f171dcba, messageId=0140C2BA57BE5F80780B1EF81200000015
+2026-11-30T19:29:23.642+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=c6700061-6b86-40f4-8581-4951a9f06397, messageId=0140C2BA57BE5F80780B1EF81200000016
+2026-11-30T19:29:23.642+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=ac99e447-1946-4c34-b302-7ac69e97e4e1, messageId=0140C2BA57BE5F80780B1EF81200000017
+2026-11-30T19:29:51.510+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=906e0c61-e749-4939-8f5e-95982d5f25b9, messageId=0140C2BA57BE5F80780B1EF82E00000018
+2026-11-30T19:30:30.883+08:00  WARN 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event send failed; scheduling retry, eventId=c0c3b868-b101-4536-afe0-e7afb1050eeb, attempt=1
+
+org.apache.rocketmq.shaded.io.grpc.StatusRuntimeException: DEADLINE_EXCEEDED: deadline exceeded after 2.999395900s. [remote_addr=/127.0.0.1:18081]
+	at org.apache.rocketmq.shaded.io.grpc.Status.asRuntimeException(Status.java:539) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.stub.ClientCalls$UnaryStreamToFuture.onClose(ClientCalls.java:544) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.PartialForwardingClientCallListener.onClose(PartialForwardingClientCallListener.java:39) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.ForwardingClientCallListener.onClose(ForwardingClientCallListener.java:23) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.ForwardingClientCallListener$SimpleForwardingClientCallListener.onClose(ForwardingClientCallListener.java:40) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl.closeObserver(ClientCallImpl.java:563) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl.access$300(ClientCallImpl.java:70) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInternal(ClientCallImpl.java:744) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInContext(ClientCallImpl.java:723) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-11-30T19:30:41.637+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=c0c3b868-b101-4536-afe0-e7afb1050eeb, messageId=0140C2BA57BE5F80780B1EF85B0000001A
+2026-11-30T19:30:43.409+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=c0c3b868-b101-4536-afe0-e7afb1050eeb, messageId=0140C2BA57BE5F80780B1EF8620000001B
+2026-11-30T19:31:23.271+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=8ed256b4-8a21-4b20-80c6-2cb27626145e, messageId=0140C2BA57BE5F80780B1EF88A0000001C
+2026-11-30T19:31:26.348+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=c015e300-f7d4-417f-b18f-66d743e417f0, messageId=0140C2BA57BE5F80780B1EF88D0000001D
+2026-11-30T19:32:48.495+08:00  INFO 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=120cb2c7-9248-4c54-a8c8-3a6b53ac8e3d, messageId=0140C2BA57BE5F80780B1EF8DF0000001E
+2026-11-30T19:33:08.259+08:00  WARN 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event send failed; scheduling retry, eventId=9afcfe47-cdaa-4729-8bb1-df3c3e730c46, attempt=1
+
+org.apache.rocketmq.shaded.io.grpc.StatusRuntimeException: DEADLINE_EXCEEDED: deadline exceeded after 2.999640900s. [remote_addr=/127.0.0.1:18081]
+	at org.apache.rocketmq.shaded.io.grpc.Status.asRuntimeException(Status.java:539) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.stub.ClientCalls$UnaryStreamToFuture.onClose(ClientCalls.java:544) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.PartialForwardingClientCallListener.onClose(PartialForwardingClientCallListener.java:39) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.ForwardingClientCallListener.onClose(ForwardingClientCallListener.java:23) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.ForwardingClientCallListener$SimpleForwardingClientCallListener.onClose(ForwardingClientCallListener.java:40) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl.closeObserver(ClientCallImpl.java:563) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl.access$300(ClientCallImpl.java:70) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInternal(ClientCallImpl.java:744) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInContext(ClientCallImpl.java:723) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-11-30T19:33:14.069+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=9afcfe47-cdaa-4729-8bb1-df3c3e730c46, messageId=0140C2BA57BE5F80780B1EF8F800000020
+2026-11-30T19:33:15.620+08:00  INFO 32888 --- [core-service] [outbox-worker-2] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=9afcfe47-cdaa-4729-8bb1-df3c3e730c46, messageId=0140C2BA57BE5F80780B1EF8FA00000021
+2026-11-30T19:35:51.142+08:00  WARN 32888 --- [core-service] [outbox-worker-3] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event send failed; scheduling retry, eventId=1874d248-ff75-48db-968e-2bfa9b20c6e4, attempt=1
+
+org.apache.rocketmq.shaded.io.grpc.StatusRuntimeException: DEADLINE_EXCEEDED: deadline exceeded after 2.999762400s. [remote_addr=/127.0.0.1:18081]
+	at org.apache.rocketmq.shaded.io.grpc.Status.asRuntimeException(Status.java:539) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.stub.ClientCalls$UnaryStreamToFuture.onClose(ClientCalls.java:544) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.PartialForwardingClientCallListener.onClose(PartialForwardingClientCallListener.java:39) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.ForwardingClientCallListener.onClose(ForwardingClientCallListener.java:23) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.ForwardingClientCallListener$SimpleForwardingClientCallListener.onClose(ForwardingClientCallListener.java:40) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl.closeObserver(ClientCallImpl.java:563) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl.access$300(ClientCallImpl.java:70) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInternal(ClientCallImpl.java:744) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ClientCallImpl$ClientStreamListenerImpl$1StreamClosed.runInContext(ClientCallImpl.java:723) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.ContextRunnable.run(ContextRunnable.java:37) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at org.apache.rocketmq.shaded.io.grpc.internal.SerializingExecutor.run(SerializingExecutor.java:133) ~[rocketmq-client-java-5.2.2.jar!/:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+
+2026-11-30T19:36:00.438+08:00  INFO 32888 --- [core-service] [outbox-worker-4] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=1874d248-ff75-48db-968e-2bfa9b20c6e4, messageId=0140C2BA57BE5F80780B1EF99B00000023
+2026-11-30T19:36:02.588+08:00  INFO 32888 --- [core-service] [outbox-worker-1] c.c.c.c.s.mq.PermissionOutboxDispatcher  : Permission event published and recorded, eventId=1874d248-ff75-48db-968e-2bfa9b20c6e4, messageId=0140C2BA57BE5F80780B1EF9A100000024

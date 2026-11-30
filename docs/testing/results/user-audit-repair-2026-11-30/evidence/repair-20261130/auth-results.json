@@ -1,0 +1,115 @@
+{
+  "phase": "auth",
+  "results": [
+    {
+      "name": "A-family 轮换保持sid，退出撤销旧JWT及双节点连接，独立登录保留",
+      "status": "PASS",
+      "ms": 1943,
+      "detail": {
+        "sidStable": true,
+        "closeLatencyMs": [
+          518,
+          517
+        ],
+        "oldTokensRejected": true,
+        "unusedTicketRejected": true,
+        "independentLoginAlive": true
+      }
+    },
+    {
+      "name": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "status": "PASS",
+      "ms": 1935
+    },
+    {
+      "name": "A-refresh 短暂刷新失败不会误退出，恢复后同一sid可继续",
+      "status": "PASS",
+      "ms": 39
+    },
+    {
+      "name": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "status": "PASS",
+      "ms": 1361
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A-family 轮换保持sid，退出撤销旧JWT及双节点连接，独立登录保留",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-family 轮换保持sid，退出撤销旧JWT及双节点连接，独立登录保留",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/auth/logout"
+    },
+    {
+      "case": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A-refresh 短暂刷新失败不会误退出，恢复后同一sid可继续",
+      "kind": "http",
+      "status": 503,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    }
+  ]
+}

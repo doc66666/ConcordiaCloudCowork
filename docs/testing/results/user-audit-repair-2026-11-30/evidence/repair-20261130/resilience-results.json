@@ -1,0 +1,53 @@
+{
+  "phase": "resilience",
+  "results": [
+    {
+      "name": "R-cache Redis短暂不可用返回503，恢复后保留登录身份",
+      "status": "PASS",
+      "ms": 4817
+    },
+    {
+      "name": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "status": "PASS",
+      "ms": 25963,
+      "detail": {
+        "fallbackCloseMs": 17441,
+        "publishedAfterRecovery": true,
+        "duplicateDeliveryHarmless": true,
+        "coldCacheDatabaseRevocation": true
+      }
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "R-cache Redis短暂不可用返回503，恢复后保留登录身份",
+      "kind": "http",
+      "status": 503,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "phase": "collab",
+  "results": [
+    {
+      "name": "R01 两个真实浏览器会话加载同一协作文档",
+      "status": "PASS",
+      "ms": 597
+    },
+    {
+      "name": "R02 双人逐次编辑最终正文一致并云端确认",
+      "status": "FAIL",
+      "ms": 827,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '甲：真实浏览器协作🙂\\n乙：收到并编辑\\n审计乙（auditmx326bbj.b@example.com） · 正在编辑\\n\\n'\n- '甲：真实浏览器协作🙂\\n乙：收到并编辑\\n审计甲（auditmx326bbj.a@example.com） · 正在编辑\\n\\n'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:11:282\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:11:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "R03 远端光标显示姓名邮箱，切换文件后光标撤销",
+      "status": "PASS",
+      "ms": 811
+    },
+    {
+      "name": "R04 浏览器断网继续本地编辑，恢复后与另一人合并",
+      "status": "FAIL",
+      "ms": 12082,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.document-editor:visible .cm-content')\u001b[22m\n\u001b[2m    - locator resolved to <div tabindex=\"0\" translate=\"no\" role=\"textbox\" autocorrect=\"off\" aria-label=\"协作正文\" spellcheck=\"false\" class=\"cm-content\" autocapitalize=\"off\" aria-multiline=\"true\" contenteditable=\"true\" data-language=\"markdown\" aria-autocomplete=\"list\" writingsuggestions=\"false\">…</div>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\n    at add (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:7:63)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:13:243\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:13:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "R05 刷新页面后正文从持久化和浏览器记录恢复",
+      "status": "FAIL",
+      "ms": 12000,
+      "error": "locator.innerText: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.document-editor:visible .cm-content')\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:14:76\n    at check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:189)\n    at Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:14:7)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "R06 只打开普通文件标签不阻止 Agent 获取编辑锁",
+      "status": "PASS",
+      "ms": 693
+    },
+    {
+      "name": "R07 人工光标聚焦阻止 Agent；离焦后可以取锁",
+      "status": "PASS",
+      "ms": 321
+    },
+    {
+      "name": "M02 修改成员为只读，已有实时编辑连接失效",
+      "status": "FAIL",
+      "ms": 36811,
+      "error": "locator.getAttribute: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.document-editor:visible .cm-content')\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:17:104\n    at until (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:23:108)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:17:71\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:17:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "M03 降权后重新连接可阅读但不能新建/上传/保存",
+      "status": "FAIL",
+      "ms": 12008,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '建立实时连接', exact: true })\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:18:108\n    at check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:189)\n    at Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:18:7)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "M04 恢复编辑者角色后重新打开可继续编辑",
+      "status": "FAIL",
+      "ms": 143,
+      "error": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:19:78\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:19:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "M05 移除成员后已有连接关闭，文件/群聊访问拒绝",
+      "status": "FAIL",
+      "ms": 36676,
+      "error": "locator.getAttribute: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.document-editor:visible .cm-content')\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:20:291\n    at until (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:23:108)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-collab.mjs:20:258\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:20:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "M06 被移除后私聊仍可用，空间退出可恢复主界面",
+      "status": "FAIL",
+      "ms": 9,
+      "error": "page.reload: net::ERR_INTERNET_DISCONNECTED\nCall log:\n\u001b[2m  - waiting for navigation until \"load\"\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:21:91\n    at check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:189)\n    at Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-collab.mjs:21:7)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "I05 拒绝邀请不产生成员，卡片刷新保持已拒绝",
+      "status": "PASS",
+      "ms": 3801
+    },
+    {
+      "name": "I06 拒绝后可重新邀请并以只读身份加入",
+      "status": "PASS",
+      "ms": 3190
+    },
+    {
+      "name": "A05 登出后刷新不恢复账号，重新登录可正常访问",
+      "status": "PASS",
+      "ms": 637
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "R06 只打开普通文件标签不阻止 Agent 获取编辑锁",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/files/11/edit-lease"
+    },
+    {
+      "case": "R07 人工光标聚焦阻止 Agent；离焦后可以取锁",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/files/11/edit-lease"
+    },
+    {
+      "case": "M06 被移除后私聊仍可用，空间退出可恢复主界面",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "A05 登出后刷新不恢复账号，重新登录可正常访问",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

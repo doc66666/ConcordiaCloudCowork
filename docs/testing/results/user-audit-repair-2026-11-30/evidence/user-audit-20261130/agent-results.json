@@ -1,0 +1,73 @@
+{
+  "phase": "agent",
+  "results": [
+    {
+      "name": "G01 Agent 无密钥时禁止发送，配置界面可用",
+      "status": "PASS",
+      "ms": 959
+    },
+    {
+      "name": "G02 真实模型流式记录来源会话原文",
+      "status": "PASS",
+      "ms": 1070
+    },
+    {
+      "name": "G03 UI 接入真实 MCP HTTP 服务",
+      "status": "PASS",
+      "ms": 361
+    },
+    {
+      "name": "G04 跨会话选取原文、调用 MCP 并创建真实文件",
+      "status": "PASS",
+      "ms": 8444
+    },
+    {
+      "name": "G05 Agent 加锁下载修改再保存到原文件",
+      "status": "PASS",
+      "ms": 6261
+    },
+    {
+      "name": "G06 压缩后仍保留必要引用并可追溯原文",
+      "status": "PASS",
+      "ms": 3542
+    },
+    {
+      "name": "G07 Agent 编写安装并加载自定义 Skill",
+      "status": "PASS",
+      "ms": 3974
+    },
+    {
+      "name": "G08 刷新保留历史引用和 Skill，清空 API Key",
+      "status": "PASS",
+      "ms": 1374
+    },
+    {
+      "name": "G09 真实流式输出可停止，部分回复与已停止状态保存",
+      "status": "PASS",
+      "ms": 3246
+    },
+    {
+      "name": "G10 关闭重开面板，历史保留且密钥清除",
+      "status": "PASS",
+      "ms": 360
+    },
+    {
+      "name": "G11 模型地址错误可见且原始请求不丢失",
+      "status": "PASS",
+      "ms": 122
+    },
+    {
+      "name": "G12 浏览器持久化记录不含模型密钥与 MCP Token",
+      "status": "PASS",
+      "ms": 5
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

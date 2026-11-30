@@ -1,0 +1,23 @@
+{
+  "phase": "ux",
+  "results": [
+    {
+      "name": "U01 手机宽度能打开导航、聊天、文件及关闭标签",
+      "status": "PASS",
+      "ms": 1467
+    },
+    {
+      "name": "W05 空间列表分页能找回第二页已有空间",
+      "status": "PASS",
+      "ms": 550
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

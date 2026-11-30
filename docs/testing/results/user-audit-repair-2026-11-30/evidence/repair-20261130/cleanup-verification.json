@@ -1,0 +1,15 @@
+{
+  "isolatedContainersRemaining": [],
+  "isolatedVolumesRemaining": [],
+  "isolatedDatabasesRemaining": [],
+  "temporaryKeyFilesRemaining": [],
+  "runnerCleanupErrors": [],
+  "stoppedContainers": [
+    "concordia-cloud-cowork-local-mq-broker-1",
+    "concordia-cloud-cowork-local-mq-namesrv-1",
+    "concordia-cloud-cowork-local-postgres-1",
+    "nacos"
+  ],
+  "wslDistributionStopped": "FedoraLinux-43",
+  "originalProjectDataRetained": true
+}

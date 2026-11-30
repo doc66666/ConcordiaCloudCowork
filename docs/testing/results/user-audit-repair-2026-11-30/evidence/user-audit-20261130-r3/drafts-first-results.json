@@ -1,0 +1,48 @@
+{
+  "phase": "drafts",
+  "results": [
+    {
+      "name": "D31 普通文件切换到聊天及成员页面再返回仍保留草稿",
+      "status": "PASS",
+      "ms": 1398
+    },
+    {
+      "name": "D32 未保存文件在成员资格失效后仍应保留可导出恢复入口",
+      "status": "FAIL",
+      "ms": 12151,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('空间不存在或你已被移出，请重新确认权限。', { exact: true }) to be visible\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\phase-drafts.mjs:3:270\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\phase-drafts.mjs:3:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "D33 登录会话彻底失效后未保存文件应可在本人重新登录时恢复",
+      "status": "FAIL",
+      "ms": 12012,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.file-editor:visible .cm-content')\u001b[22m\n\n    at codeEdit (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\browser-audit.mjs:41:121)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/phase-drafts.mjs:4:58\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\phase-drafts.mjs:4:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "D34 用户主动退出时取消确认仍可保留草稿",
+      "status": "FAIL",
+      "ms": 12004,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.file-editor:visible .cm-content')\u001b[22m\n\n    at codeEdit (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\browser-audit.mjs:41:121)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/phase-drafts.mjs:5:49\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\phase-drafts.mjs:5:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:43:53"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "D32 未保存文件在成员资格失效后仍应保留可导出恢复入口",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1"
+    }
+  ]
+}

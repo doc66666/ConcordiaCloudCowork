@@ -1,0 +1,63 @@
+{
+  "phase": "edit",
+  "results": [
+    {
+      "name": "E01 TXT 编辑保存与 CRLF 换行保留",
+      "status": "PASS",
+      "ms": 1394
+    },
+    {
+      "name": "E02 Markdown 编辑与实时预览及保存",
+      "status": "PASS",
+      "ms": 558
+    },
+    {
+      "name": "E03 Markdown HTML/脚本不执行",
+      "status": "PASS",
+      "ms": 824
+    },
+    {
+      "name": "E04 CSV 引号逗号正确加载编辑与下载",
+      "status": "PASS",
+      "ms": 749
+    },
+    {
+      "name": "E05 XLSX 多工作表、数字类型、公式只读与副本保存",
+      "status": "FAIL",
+      "ms": 12587,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.file-editor:visible').getByText('已保存到空间', { exact: true }) to be visible\u001b[22m\n\n    at save (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:5:400)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-edit.mjs:11:456\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:109)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:11:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "E06 DOCX 基础正文编辑副本保存且原件不改",
+      "status": "FAIL",
+      "ms": 13422,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.file-editor:visible').getByText('已保存到空间', { exact: true }) to be visible\u001b[22m\n\n    at save (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:5:400)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-edit.mjs:12:412\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:109)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:12:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "E07 标签间切换保留未保存内容，关闭取消可保留",
+      "status": "FAIL",
+      "ms": 12482,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '关闭 notes.txt', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button class=\"tab-close\" aria-label=\"关闭 notes.txt\">×</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m    - done scrolling\u001b[22m\n\u001b[2m    - performing click action\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:13:433\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:109)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:13:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "E08 保存网络失败时草稿保留并可重试",
+      "status": "FAIL",
+      "ms": 12016,
+      "error": "locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.file-editor:visible .cm-content')\u001b[22m\n\n    at codeEdit (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:41:121)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-edit.mjs:14:47\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\browser-audit.mjs:25:109)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130\\phase-edit.mjs:14:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

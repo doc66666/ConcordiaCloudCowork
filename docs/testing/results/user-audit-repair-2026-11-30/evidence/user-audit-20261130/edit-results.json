@@ -1,0 +1,122 @@
+{
+  "phase": "edit",
+  "results": [
+    {
+      "name": "E01 TXT 编辑保存与 CRLF 换行保留",
+      "status": "PASS",
+      "ms": 1396
+    },
+    {
+      "name": "E02 Markdown 编辑与实时预览及保存",
+      "status": "PASS",
+      "ms": 580
+    },
+    {
+      "name": "E03 Markdown HTML/脚本不执行",
+      "status": "PASS",
+      "ms": 810
+    },
+    {
+      "name": "E05 XLSX 多工作表、数字类型、公式只读与副本保存",
+      "status": "PASS",
+      "ms": 1758
+    },
+    {
+      "name": "E06 DOCX 基础正文编辑副本保存且原件不改",
+      "status": "PASS",
+      "ms": 1771
+    },
+    {
+      "name": "E07 标签间切换保留未保存内容，关闭取消可保留",
+      "status": "PASS",
+      "ms": 608
+    },
+    {
+      "name": "E08 保存网络失败时草稿保留并可重试",
+      "status": "PASS",
+      "ms": 554
+    },
+    {
+      "name": "E09 两人保存同一普通文件，陈旧版本拒绝且草稿可下载",
+      "status": "PASS",
+      "ms": 2272
+    },
+    {
+      "name": "E10 普通文件重载取消不丢草稿、确认恢复最新版本",
+      "status": "PASS",
+      "ms": 269
+    },
+    {
+      "name": "P01 图片内联预览且无自动下载",
+      "status": "PASS",
+      "ms": 199
+    },
+    {
+      "name": "P02 损坏 DOCX 失败可见，其他标签不受影响",
+      "status": "PASS",
+      "ms": 181
+    },
+    {
+      "name": "P03 不支持的二进制文件提供下载入口",
+      "status": "PASS",
+      "ms": 351
+    },
+    {
+      "name": "P04 PDF 内联渲染",
+      "status": "PASS",
+      "ms": 294
+    },
+    {
+      "name": "F07 UI 重命名文件后内容及打开标签保持",
+      "status": "PASS",
+      "ms": 216
+    },
+    {
+      "name": "F08 UI 移动到目录后从新位置打开内容不变",
+      "status": "PASS",
+      "ms": 364
+    },
+    {
+      "name": "F09 文件夹不可移入自身或后代",
+      "status": "FAIL",
+      "ms": 45,
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":409,\"code\":\"DOCUMENT_MOVE_INVALID_TARGET\",\"message\":\"A node cannot be moved into itself or its descendants\"}\n\n409 !== 400\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-edit.mjs:23:377\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/phase-edit.mjs:23:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130/browser-audit.mjs:69:2"
+    },
+    {
+      "name": "F10 空文件创建上传后仍可编辑保存",
+      "status": "PASS",
+      "ms": 622
+    },
+    {
+      "name": "F11 删除目录包含后代且不能重新读取",
+      "status": "PASS",
+      "ms": 181
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "E09 两人保存同一普通文件，陈旧版本拒绝且草稿可下载",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/files/10/content?rowVersion=4&leaseToken=[redacted]"
+    },
+    {
+      "case": "F09 文件夹不可移入自身或后代",
+      "kind": "http",
+      "status": 409,
+      "url": "/api/v1/workspaces/2/nodes/5/parent"
+    }
+  ]
+}

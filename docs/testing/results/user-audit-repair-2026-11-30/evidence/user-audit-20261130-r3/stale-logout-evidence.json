@@ -1,0 +1,14 @@
+{
+  "oldPageUser": "1",
+  "newPageUser": "2",
+  "accessBeforeRefresh": {
+    "ok": true,
+    "data": "2"
+  },
+  "refresh": {
+    "ok": false,
+    "status": 401,
+    "code": "INVALID_REFRESH_TOKEN",
+    "message": "Refresh token is missing, expired, revoked, or invalid"
+  }
+}

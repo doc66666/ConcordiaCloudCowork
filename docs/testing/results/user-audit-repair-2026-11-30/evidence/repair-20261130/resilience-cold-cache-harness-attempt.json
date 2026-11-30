@@ -1,0 +1,48 @@
+{
+  "phase": "resilience",
+  "results": [
+    {
+      "name": "R-cache Redis短暂不可用返回503，恢复后保留登录身份",
+      "status": "PASS",
+      "ms": 3372
+    },
+    {
+      "name": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "status": "FAIL",
+      "ms": 20719,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'' !== 'REVOKED'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-resilience.mjs:36:11\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-resilience.mjs:14:2)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "R-cache Redis短暂不可用返回503，恢复后保留登录身份",
+      "kind": "http",
+      "status": 503,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    }
+  ]
+}

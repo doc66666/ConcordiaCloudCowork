@@ -1,0 +1,250 @@
+{
+  "date": "2026-11-30",
+  "branch": "agent",
+  "baseCommit": "7bee2481fa43de6afce71fe2d8533deafb71c63e",
+  "loadTest": false,
+  "commitOrPush": false,
+  "browser": {
+    "passed": 27,
+    "failed": 0,
+    "blocked": 0,
+    "uncaughtPageErrors": []
+  },
+  "frontend": {
+    "testFilesPassed": 33,
+    "testsPassed": 234,
+    "buildPassed": true
+  },
+  "java": {
+    "passed": 329,
+    "skipped": 136,
+    "failed": 0
+  },
+  "results": [
+    {
+      "phase": "files",
+      "name": "F-txt 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3069,
+      "detail": {
+        "fileId": 24,
+        "format": "txt"
+      }
+    },
+    {
+      "phase": "files",
+      "name": "F-md 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3039,
+      "detail": {
+        "fileId": 25,
+        "format": "md"
+      }
+    },
+    {
+      "phase": "files",
+      "name": "F-csv 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3854,
+      "detail": {
+        "fileId": 26,
+        "format": "csv"
+      }
+    },
+    {
+      "phase": "files",
+      "name": "F-xlsx 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3887,
+      "detail": {
+        "fileId": 27,
+        "format": "xlsx"
+      }
+    },
+    {
+      "phase": "files",
+      "name": "F-docx 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 4859,
+      "detail": {
+        "fileId": 29,
+        "format": "docx"
+      }
+    },
+    {
+      "phase": "files",
+      "name": "O-xlsx 入库后丢回执不能再创建副本，核对可恢复",
+      "status": "PASS",
+      "ms": 4204,
+      "detail": {
+        "copies": 1,
+        "commits": 1
+      }
+    },
+    {
+      "phase": "files",
+      "name": "O-docx 入库后丢回执不能再创建副本，核对可恢复",
+      "status": "PASS",
+      "ms": 3919,
+      "detail": {
+        "copies": 1,
+        "commits": 1
+      }
+    },
+    {
+      "phase": "files",
+      "name": "O-before 请求未到达服务器时核对后可使用同一目标重试",
+      "status": "PASS",
+      "ms": 1774
+    },
+    {
+      "phase": "files",
+      "name": "D-owner 草稿按账号隔离，退出重登录后原账号可取回",
+      "status": "PASS",
+      "ms": 2128
+    },
+    {
+      "phase": "files",
+      "name": "D-permission 被移出空间后本地草稿可导出但上传权限不恢复",
+      "status": "PASS",
+      "ms": 3271
+    },
+    {
+      "phase": "auth",
+      "name": "A-family 轮换保持sid，退出撤销旧JWT及双节点连接，独立登录保留",
+      "status": "PASS",
+      "ms": 1943,
+      "detail": {
+        "sidStable": true,
+        "closeLatencyMs": [
+          518,
+          517
+        ],
+        "oldTokensRejected": true,
+        "unusedTicketRejected": true,
+        "independentLoginAlive": true
+      }
+    },
+    {
+      "phase": "auth",
+      "name": "A-stale 旧页退出或刷新不能撤销另一个账号的新Cookie",
+      "status": "PASS",
+      "ms": 1935
+    },
+    {
+      "phase": "auth",
+      "name": "A-refresh 短暂刷新失败不会误退出，恢复后同一sid可继续",
+      "status": "PASS",
+      "ms": 39
+    },
+    {
+      "phase": "auth",
+      "name": "A-race 少量刷新与退出交错后不存在有效的旧家族JWT",
+      "status": "PASS",
+      "ms": 1361
+    },
+    {
+      "phase": "archive",
+      "name": "W-sync 双人跨节点协作、光标和聊天正常",
+      "status": "PASS",
+      "ms": 1044
+    },
+    {
+      "phase": "archive",
+      "name": "W-archive 归档经MQ迅速关闭两个节点的连接并保留正文",
+      "status": "PASS",
+      "ms": 688,
+      "detail": {
+        "workspaceId": 4,
+        "documentId": 40,
+        "closes": [
+          {
+            "peer": "a",
+            "ms": 378
+          },
+          {
+            "peer": "b",
+            "ms": 384
+          }
+        ]
+      }
+    },
+    {
+      "phase": "archive",
+      "name": "W-chat 归档停止群聊且不影响其他空间",
+      "status": "PASS",
+      "ms": 2498
+    },
+    {
+      "phase": "errors",
+      "name": "H31 畸形JSON明确返回400而不是500",
+      "status": "PASS",
+      "ms": 12
+    },
+    {
+      "phase": "errors",
+      "name": "H32 不支持的Content-Type应返回415",
+      "status": "PASS",
+      "ms": 11
+    },
+    {
+      "phase": "errors",
+      "name": "H33 上传缺少file字段应返回400",
+      "status": "PASS",
+      "ms": 53
+    },
+    {
+      "phase": "errors",
+      "name": "H34 未知路径404、错误方法405保留Allow",
+      "status": "PASS",
+      "ms": 51
+    },
+    {
+      "phase": "agent",
+      "name": "G-draft 真实模型编辑后强制退出，原账号可下载Agent草稿",
+      "status": "PASS",
+      "ms": 4107,
+      "detail": {
+        "modelCalls": 3,
+        "draftRecovered": true,
+        "originalUnchanged": true
+      }
+    },
+    {
+      "phase": "draft-boundaries",
+      "name": "D-five-auth 五格式草稿强制登录失效后均可由原账号导出",
+      "status": "PASS",
+      "ms": 2969
+    },
+    {
+      "phase": "draft-boundaries",
+      "name": "D-five-membership 五格式草稿被移出空间后仍可导出",
+      "status": "PASS",
+      "ms": 1941
+    },
+    {
+      "phase": "draft-boundaries",
+      "name": "D-storage 本地存储失败明确告知并保留内存下载",
+      "status": "PASS",
+      "ms": 1927
+    },
+    {
+      "phase": "resilience",
+      "name": "R-cache Redis短暂不可用返回503，恢复后保留登录身份",
+      "status": "PASS",
+      "ms": 4817
+    },
+    {
+      "phase": "resilience",
+      "name": "R-mq MQ不可达时退出仍撤销HTTP，周期复核关连接，恢复后Outbox补发",
+      "status": "PASS",
+      "ms": 25963,
+      "detail": {
+        "fallbackCloseMs": 17441,
+        "publishedAfterRecovery": true,
+        "duplicateDeliveryHarmless": true,
+        "coldCacheDatabaseRevocation": true
+      }
+    }
+  ]
+}

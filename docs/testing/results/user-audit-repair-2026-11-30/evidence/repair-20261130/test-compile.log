@@ -1,0 +1,76 @@
+[ERROR] COMPILATION ERROR : 
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java:[145,34] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java:[247,24] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java:[50,34] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java:[51,34] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java:[69,22] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSessionServiceTest.java:[36,23] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeJoinTest.java:[90,36] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ProcessCollaborationNode.java:[167,24] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+  required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+  found:    long,long,long
+  reason: actual and formal argument lists differ in length
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project collaboration-service: Compilation failure: Compilation failure: 
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java:[145,34] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java:[247,24] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java:[50,34] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java:[51,34] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentPresenceIntegrationTest.java:[69,22] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentSessionServiceTest.java:[36,23] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/RealtimeJoinTest.java:[90,36] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/ProcessCollaborationNode.java:[167,24] method check in class com.concordia.cloudcowork.collaborationservice.client.CoreDocumentAccessClient cannot be applied to given types;
+[ERROR]   required: java.lang.Long,java.lang.Long,java.lang.Long,java.lang.String
+[ERROR]   found:    long,long,long
+[ERROR]   reason: actual and formal argument lists differ in length
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :collaboration-service

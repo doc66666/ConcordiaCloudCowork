@@ -1,0 +1,92 @@
+{
+  "peers": {
+    "one": {
+      "frames": [
+        {
+          "type": "HELLO"
+        },
+        {
+          "type": "JOIN_ACCEPTED"
+        },
+        {
+          "type": "SNAPSHOT_BEGIN"
+        },
+        {
+          "type": "SNAPSHOT_CHUNK"
+        },
+        {
+          "type": "SNAPSHOT_END"
+        },
+        {
+          "type": "SYNC_READY"
+        },
+        {
+          "type": "PROGRESS"
+        },
+        {
+          "type": "PRESENCE_SNAPSHOT"
+        },
+        {
+          "type": "PRESENCE_SNAPSHOT"
+        },
+        {
+          "type": "PROGRESS"
+        },
+        {
+          "type": "PRESENCE_SNAPSHOT"
+        },
+        {
+          "type": "ERROR",
+          "code": "DOCUMENT_NOT_ACCESSIBLE"
+        }
+      ],
+      "closed": {
+        "code": 4403,
+        "at": 1796038159071
+      }
+    },
+    "two": {
+      "frames": [
+        {
+          "type": "HELLO"
+        },
+        {
+          "type": "JOIN_ACCEPTED"
+        },
+        {
+          "type": "SNAPSHOT_BEGIN"
+        },
+        {
+          "type": "SNAPSHOT_CHUNK"
+        },
+        {
+          "type": "SNAPSHOT_END"
+        },
+        {
+          "type": "SYNC_READY"
+        },
+        {
+          "type": "PROGRESS"
+        },
+        {
+          "type": "PROGRESS"
+        },
+        {
+          "type": "PRESENCE_SNAPSHOT"
+        },
+        {
+          "type": "PRESENCE_SNAPSHOT"
+        },
+        {
+          "type": "ERROR",
+          "code": "DOCUMENT_NOT_ACCESSIBLE"
+        }
+      ],
+      "closed": {
+        "code": 4403,
+        "at": 1796038159070
+      }
+    }
+  },
+  "start": 1796038158553
+}

@@ -1,0 +1,36 @@
+{
+  "phase": "file-deleted",
+  "results": [
+    {
+      "name": "F24 删除后旧编辑器不能复活文件且草稿可下载",
+      "status": "PASS",
+      "ms": 1563
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "F24 删除后旧编辑器不能复活文件且草稿可下载",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1/files/8/edit-lease"
+    },
+    {
+      "case": "F24 删除后旧编辑器不能复活文件且草稿可下载",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1/files/8"
+    }
+  ]
+}

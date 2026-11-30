@@ -1,0 +1,24 @@
+{
+  "phase": "office-retry",
+  "results": [
+    {
+      "name": "F31 Office首次另存响应丢失，重试不应创建重复副本",
+      "status": "FAIL",
+      "ms": 13464,
+      "error": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.file-editor:visible').getByText('已保存到空间', { exact: true }) to be visible\u001b[22m\n\n    at D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\phase-office-retry.mjs:2:842\n    at async check (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\browser-audit.mjs:25:183)\n    at async Module.default (D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\user-audit-20261130-r3\\phase-office-retry.mjs:2:1)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/user-audit-20261130-r3/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "F32 Office不确定重试没有覆盖原件，成功副本正文可读取",
+      "status": "PASS",
+      "ms": 480
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}

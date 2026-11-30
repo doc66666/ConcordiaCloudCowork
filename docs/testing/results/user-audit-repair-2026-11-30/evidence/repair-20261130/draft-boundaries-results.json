@@ -1,0 +1,52 @@
+{
+  "phase": "draft-boundaries",
+  "results": [
+    {
+      "name": "D-five-auth 五格式草稿强制登录失效后均可由原账号导出",
+      "status": "PASS",
+      "ms": 2969
+    },
+    {
+      "name": "D-five-membership 五格式草稿被移出空间后仍可导出",
+      "status": "PASS",
+      "ms": 1941
+    },
+    {
+      "name": "D-storage 本地存储失败明确告知并保留内存下载",
+      "status": "PASS",
+      "ms": 1927
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "D-five-auth 五格式草稿强制登录失效后均可由原账号导出",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/me"
+    },
+    {
+      "case": "D-five-auth 五格式草稿强制登录失效后均可由原账号导出",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "D-five-membership 五格式草稿被移出空间后仍可导出",
+      "kind": "http",
+      "status": 404,
+      "url": "/api/v1/workspaces/1"
+    }
+  ]
+}

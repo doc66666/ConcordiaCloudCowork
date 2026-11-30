@@ -1,0 +1,21 @@
+{
+  "runId": "b71fc4e4ca99",
+  "mainRunnerCleanupErrors": [],
+  "applicationProcessesLeft": [],
+  "databasesLeft": "0",
+  "containersLeft": [],
+  "volumesLeft": [],
+  "sharedContainersStopped": [
+    "concordia-cloud-cowork-local-mq-broker-1",
+    "concordia-cloud-cowork-local-mq-namesrv-1",
+    "concordia-cloud-cowork-local-postgres-1",
+    "nacos"
+  ],
+  "wslAfter": [
+    "  NAME              STATE           VERSION",
+    "",
+    "* FedoraLinux-43    Stopped         2",
+    "",
+    ""
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "phase": "files",
+  "results": [
+    {
+      "name": "F-txt 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 2811,
+      "detail": {
+        "fileId": 15,
+        "format": "txt"
+      }
+    },
+    {
+      "name": "F-md 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3173,
+      "detail": {
+        "fileId": 16,
+        "format": "md"
+      }
+    },
+    {
+      "name": "F-csv 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3755,
+      "detail": {
+        "fileId": 17,
+        "format": "csv"
+      }
+    },
+    {
+      "name": "F-xlsx 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 3872,
+      "detail": {
+        "fileId": 18,
+        "format": "xlsx"
+      }
+    },
+    {
+      "name": "F-docx 刷新后显式恢复本地草稿并下载",
+      "status": "PASS",
+      "ms": 4507,
+      "detail": {
+        "fileId": 19,
+        "format": "docx"
+      }
+    },
+    {
+      "name": "O-xlsx 入库后丢回执不能再创建副本，核对可恢复",
+      "status": "FAIL",
+      "ms": 3530,
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":409,\"code\":\"SESSION_CHANGED\",\"message\":\"登录身份已变化，本次操作已停止。请确认当前账号后重新操作；已发送的修改请核对结果。\"}\n\nfalse !== true\n\n    at good (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:30:90)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:41:23\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:28:37)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "O-docx 入库后丢回执不能再创建副本，核对可恢复",
+      "status": "FAIL",
+      "ms": 3430,
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":409,\"code\":\"SESSION_CHANGED\",\"message\":\"登录身份已变化，本次操作已停止。请确认当前账号后重新操作；已发送的修改请核对结果。\"}\n\nfalse !== true\n\n    at good (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:30:90)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:41:23\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:28:37)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "O-before 请求未到达服务器时核对后可使用同一目标重试",
+      "status": "FAIL",
+      "ms": 1545,
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":409,\"code\":\"SESSION_CHANGED\",\"message\":\"登录身份已变化，本次操作已停止。请确认当前账号后重新操作；已发送的修改请核对结果。\"}\n\nfalse !== true\n\n    at good (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:30:90)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:51:23\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:45:3)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    },
+    {
+      "name": "D-owner 草稿按账号隔离，退出重登录后原账号可取回",
+      "status": "PASS",
+      "ms": 2183
+    },
+    {
+      "name": "D-permission 被移出空间后本地草稿可导出但上传权限不恢复",
+      "status": "FAIL",
+      "ms": 2806,
+      "error": "AssertionError [ERR_ASSERTION]: {\"ok\":false,\"status\":409,\"code\":\"SESSION_CHANGED\",\"message\":\"登录身份已变化，本次操作已停止。请确认当前账号后重新操作；已发送的修改请核对结果。\"}\n\nfalse !== true\n\n    at good (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:30:90)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:60:89\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:25:183)\n    at async Module.default (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/phase-files.mjs:58:3)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/repair-20261130/browser-audit.mjs:43:53"
+    }
+  ],
+  "errors": [
+    {
+      "case": "setup",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    },
+    {
+      "case": "D-permission 被移出空间后本地草稿可导出但上传权限不恢复",
+      "kind": "http",
+      "status": 401,
+      "url": "/api/v1/auth/refresh"
+    }
+  ]
+}
