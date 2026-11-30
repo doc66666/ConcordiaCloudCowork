@@ -1,0 +1,33 @@
+{
+    admin off
+    default_sni {$PUBLIC_HOST}
+}
+
+https://{$PUBLIC_HOST} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+        }
+    }
+    encode zstd gzip
+    @private path /internal /internal/* /actuator /actuator/*
+    handle @private {
+        respond 404
+    }
+    handle /api/v1/chat/* {
+        reverse_proxy 127.0.0.1:8092
+    }
+    handle /api/* {
+        reverse_proxy 127.0.0.1:8080
+    }
+    handle /realtime {
+        reverse_proxy 127.0.0.1:8082
+    }
+    handle {
+        root * /opt/concordia/current/frontend
+        header X-Content-Type-Options nosniff
+        try_files {path} /index.html
+        file_server
+    }
+}

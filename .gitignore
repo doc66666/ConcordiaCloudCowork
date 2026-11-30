@@ -12,6 +12,8 @@ frontend/web/.vite/
 !**/.env.example
 *.log
 .secrets/
+.release/
+**/__pycache__/
 *.pem
 *.key
 *.p12
