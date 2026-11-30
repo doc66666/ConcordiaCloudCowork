@@ -56,6 +56,8 @@ export default function FileEditor({ workspaceId, node, canEdit, active = true, 
   }
   async function restore(draft: FileDraft) {
     try {
+      // Block publishing before rendering the draft or awaiting IndexedDB writes.
+      if (draft.rowVersion !== current.rowVersion) { setLocked(true); setError("服务器版本已变化，恢复内容仅供下载比较，请勿直接覆盖。"); }
       if (draft.content.kind === "text") { setText(draft.content.text); bom.current = draft.content.bom; crlf.current = draft.content.crlf; }
       else if (draft.content.kind === "sheet") { const { default: Excel } = await import("exceljs"); const restored = new Excel.Workbook(); restored.model = draft.content.model; setBook(restored); setRichVersion(v => v + 1); }
       else if (draft.content.kind === "word") { json.current = draft.content.json; setInitialJson(draft.content.json); setRichVersion(v => v + 1); }
@@ -65,7 +67,6 @@ export default function FileEditor({ workspaceId, node, canEdit, active = true, 
       const fork = { ...draft, id: draftId.current, revision: crypto.randomUUID(), updatedAt: Date.now() };
       localDraft.current = fork; await fileDrafts.save(fork); await fileDrafts.remove(draft.id, draft.revision);
       setLocalStatus("本地草稿已恢复");
-      if (draft.rowVersion !== current.rowVersion) { setLocked(true); setError("服务器版本已变化，恢复内容仅供下载比较，请勿直接覆盖。"); }
     } catch (e) { setLocalStatus(errorText(e)); }
   }
   useEffect(() => {

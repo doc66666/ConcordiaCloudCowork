@@ -37,12 +37,26 @@ it("restores a draft after unmount and keeps newer server versions read-only", a
     name: "readme.md", rowVersion: 1, updatedAt: Date.now(), source: "human" as const,
     content: { kind: "text" as const, text: "must survive forced logout", bom: false, crlf: false } };
   await fileDrafts.save(saved); load();
+  // Slow storage must never expose a publish action for a conflicting draft.
+  let resume!: () => void;
+  const pending = new Promise<void>(resolve => { resume = resolve; });
+  const saveDraft = fileDrafts.save.bind(fileDrafts);
+  const delayedSave = vi.spyOn(fileDrafts, "save").mockImplementationOnce(async draft => {
+    await pending;
+    return saveDraft(draft);
+  });
+  try {
   render(<FileEditor workspaceId={7} node={node} canEdit onDirty={vi.fn()} onSaved={vi.fn()} />);
   await userEvent.setup().click(await screen.findByRole("button", { name: "恢复本地草稿" }));
   expect((screen.getByLabelText("文本正文") as HTMLTextAreaElement).value).toBe("must survive forced logout");
   expect((screen.getByLabelText("文本正文") as HTMLTextAreaElement).readOnly).toBe(true);
   expect(screen.queryByRole("button", { name: "保存" })).toBeNull();
   expect(screen.getByRole("button", { name: "下载当前内容" })).toBeTruthy();
+  } finally {
+    resume();
+    delayedSave.mockRestore();
+  }
+  await screen.findByText("本地草稿已恢复");
   for (const draft of await fileDrafts.list("1")) await fileDrafts.remove(draft.id, draft.revision);
 });
 it("saves using the version paired with the loaded bytes and clears dirty only on success", async () => {
