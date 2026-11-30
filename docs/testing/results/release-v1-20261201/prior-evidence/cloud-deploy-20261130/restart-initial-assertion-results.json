@@ -1,0 +1,13 @@
+{
+  "base": "https://49.232.205.234",
+  "sourceCommit": "8eadfc01f3b1aa77787b1844e64378940791f756",
+  "loadTest": false,
+  "results": [
+    {
+      "name": "全部容器重启后正文与文件仍存在",
+      "status": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '甲：公网部署后的协作正文。\\n乙：不同浏览器同步成功。'\n- '甲：公网部署后的协作正文。\\n乙：不同浏览器同步成功。\\n云端验收乙（cloudmx3b5ttt.b@example.com） · 正在编辑\\n\\n'\n\n    at file:///D:/ConcordiaCloudCowork/frontend/web/test-results/cloud-deploy-20261130/browser-smoke.mjs:54:101\n    at async check (file:///D:/ConcordiaCloudCowork/frontend/web/test-results/cloud-deploy-20261130/browser-smoke.mjs:19:111)\n    at async file:///D:/ConcordiaCloudCowork/frontend/web/test-results/cloud-deploy-20261130/browser-smoke.mjs:54:3"
+    }
+  ],
+  "errors": []
+}

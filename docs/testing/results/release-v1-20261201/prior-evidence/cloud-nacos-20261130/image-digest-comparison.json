@@ -1,0 +1,14 @@
+{
+  "registry-1.docker.io": {
+    "digest": "sha256:9e4d25248c4a60212829e6ee49350af3d2a2e2c2849c789e80bffd25870a7e79",
+    "seconds": 2.7
+  },
+  "docker.m.daocloud.io": {
+    "digest": "sha256:9e4d25248c4a60212829e6ee49350af3d2a2e2c2849c789e80bffd25870a7e79",
+    "seconds": 6.79
+  },
+  "registry.cn-hangzhou.aliyuncs.com": {
+    "error": "HTTPError",
+    "seconds": 0.47
+  }
+}

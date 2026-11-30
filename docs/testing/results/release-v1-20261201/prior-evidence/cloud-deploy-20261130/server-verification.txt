@@ -1,0 +1,38 @@
+Restored core: 14 application tables
+Restored collab: 3 application tables
+Restored chat: 4 application tables
+655M	/opt/concordia/releases/8eadfc0/chat-src/target
+Untagged: rust:1.99.0-bookworm
+Deleted: sha256:114c7a4425406451c2866b6aafe69fe29b1b298832db1277d411ac73c82d04d6
+Concordia application endpoints are healthy.
+               total        used        free      shared  buff/cache   available
+Mem:            3723        2040         328          34        1715        1682
+Swap:          10179         207        9972
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda2        40G   22G   16G  59% /
+concordia-small-collaboration-1 283.1MiB / 576MiB 1.58%
+concordia-small-chat-1 1000KiB / 96MiB 0.00%
+concordia-small-codec-1 30.96MiB / 256MiB 0.00%
+concordia-small-core-1 327.1MiB / 640MiB 0.92%
+concordia-small-mq-broker-1 334.6MiB / 640MiB 15.14%
+concordia-small-postgres-1 63.07MiB / 320MiB 0.51%
+concordia-small-redis-1 5.773MiB / 192MiB 0.54%
+concordia-small-mq-namesrv-1 112.6MiB / 160MiB 0.22%
+concordia-small-files-1 77.47MiB / 384MiB 0.04%
+/concordia-small-chat-1 restarts=0 OOM=false running=true
+/concordia-small-codec-1 restarts=0 OOM=false running=true
+/concordia-small-collaboration-1 restarts=0 OOM=false running=true
+/concordia-small-core-1 restarts=0 OOM=false running=true
+/concordia-small-files-1 restarts=0 OOM=false running=true
+/concordia-small-mq-broker-1 restarts=0 OOM=false running=true
+/concordia-small-mq-namesrv-1 restarts=0 OOM=false running=true
+/concordia-small-postgres-1 restarts=0 OOM=false running=true
+/concordia-small-redis-1 restarts=0 OOM=false running=true
+disabled
+disabled
+/buzz-prod-relay-1 exited restart=no
+/buzz-prod-redis-1 exited restart=no
+/buzz-prod-postgres-1 exited restart=no
+/buzz-prod-minio-1 exited restart=no
+Public HTTPS: OK
+Internal endpoint publicly: 404

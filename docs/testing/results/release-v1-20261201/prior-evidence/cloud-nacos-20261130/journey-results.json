@@ -1,0 +1,48 @@
+{
+  "base": "https://49.232.205.234",
+  "sourceCommit": "8eadfc01f3b1aa77787b1844e64378940791f756",
+  "loadTest": false,
+  "discovery": "Nacos 3.1.1",
+  "routing": "soft-affinity",
+  "results": [
+    {
+      "name": "HTTPS、注册登录和安全Cookie",
+      "status": "PASS",
+      "ms": 3854
+    },
+    {
+      "name": "创建空间、邀请卡片投递与接受",
+      "status": "PASS",
+      "ms": 6275
+    },
+    {
+      "name": "双人WSS正文、光标与持久化确认",
+      "status": "PASS",
+      "ms": 3884
+    },
+    {
+      "name": "上传、编辑保存与下载正文",
+      "status": "PASS",
+      "ms": 3075
+    },
+    {
+      "name": "空间群聊消息",
+      "status": "PASS",
+      "ms": 527
+    },
+    {
+      "name": "移除成员触发MQ撤权",
+      "status": "PASS",
+      "ms": 1070,
+      "detail": {
+        "closeMs": 851
+      }
+    },
+    {
+      "name": "退出拒绝旧JWT",
+      "status": "PASS",
+      "ms": 339
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,44 @@
+Host resources:
+               total        used        free      shared  buff/cache   available
+Mem:            3723        2175         413          34        1612        1548
+Swap:          10179         214        9965
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda2        40G   23G   16G  60% /
+Runtime memory:
+concordia-small-collaboration-1 293.1MiB / 576MiB 1.04%
+concordia-small-chat-1 1.195MiB / 96MiB 0.00%
+concordia-small-codec-1 31.34MiB / 256MiB 0.00%
+concordia-small-core-1 330.6MiB / 640MiB 0.40%
+concordia-small-mq-broker-1 355.6MiB / 640MiB 9.15%
+concordia-small-postgres-1 63.2MiB / 320MiB 0.50%
+concordia-small-redis-1 6.129MiB / 192MiB 0.53%
+concordia-small-mq-namesrv-1 111.3MiB / 160MiB 0.16%
+concordia-small-files-1 83.21MiB / 384MiB 0.03%
+Process RSS (KiB):
+COMMAND           RSS
+java            412716
+java            347852
+java            308356
+java            114980
+minio           105472
+dockerd         68528
+node            65380
+codex           47172
+YDService       46416
+containerd      37644
+systemd-journal 37060
+docker          29268
+multipathd      27008
+postgres        21248
+caddy           21216
+Memory pressure:
+some avg10=0.00 avg60=0.00 avg300=0.00 total=39303208
+full avg10=0.00 avg60=0.00 avg300=0.00 total=27353746
+Swap activity:
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0 219588 411524  45636 1608100    0    0     2    73 1115    4  1  1 99  0  0  0
+ 0  0 219588 409364  45660 1608156    0    0    32   212 5934 10608  4  2 94  0  0  0
+ 0  0 219588 409364  45708 1608180    0    0     0   412 5709 10256  4  1 95  0  0  0
+Port conflicts:
+Existing nacos image:

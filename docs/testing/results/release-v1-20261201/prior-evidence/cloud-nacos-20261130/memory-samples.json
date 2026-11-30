@@ -1,0 +1,698 @@
+[
+  {
+    "timeUtc": "2026-11-30T14:04:11.804681+00:00",
+    "availableMiB": 1238.2,
+    "swapUsedMiB": 360.6,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "299.8MiB / 576MiB",
+        "cpu": "2.50%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "339.1MiB / 640MiB",
+        "cpu": "1.06%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "566.6MiB / 640MiB",
+        "cpu": "11.79%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "4.305MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "40.14MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "270.8MiB / 640MiB",
+        "cpu": "6.27%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "52.31MiB / 320MiB",
+        "cpu": "0.54%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "4.551MiB / 192MiB",
+        "cpu": "0.50%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.95MiB / 160MiB",
+        "cpu": "0.30%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "76.91MiB / 384MiB",
+        "cpu": "0.00%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=39484244\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=27502551"
+  },
+  {
+    "timeUtc": "2026-11-30T14:04:18.891363+00:00",
+    "availableMiB": 1233.5,
+    "swapUsedMiB": 360.6,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "299.9MiB / 576MiB",
+        "cpu": "2.61%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "352.1MiB / 640MiB",
+        "cpu": "46.09%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "566.7MiB / 640MiB",
+        "cpu": "3.45%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.684MiB / 96MiB",
+        "cpu": "0.72%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "39.39MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "269.2MiB / 640MiB",
+        "cpu": "7.63%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "55.56MiB / 320MiB",
+        "cpu": "2.27%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "4.758MiB / 192MiB",
+        "cpu": "0.69%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.95MiB / 160MiB",
+        "cpu": "0.18%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "76.91MiB / 384MiB",
+        "cpu": "0.03%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=39486214\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=27504476"
+  },
+  {
+    "timeUtc": "2026-11-30T14:04:26.008569+00:00",
+    "availableMiB": 1219.0,
+    "swapUsedMiB": 363.1,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "316.9MiB / 576MiB",
+        "cpu": "40.97%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "359MiB / 640MiB",
+        "cpu": "14.56%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "566.9MiB / 640MiB",
+        "cpu": "4.06%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.703MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "42.28MiB / 256MiB",
+        "cpu": "1.52%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "268.1MiB / 640MiB",
+        "cpu": "6.58%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "55.54MiB / 320MiB",
+        "cpu": "7.75%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.066MiB / 192MiB",
+        "cpu": "1.10%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.96MiB / 160MiB",
+        "cpu": "0.16%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "74.93MiB / 384MiB",
+        "cpu": "0.03%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=39508871\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=27522977"
+  },
+  {
+    "timeUtc": "2026-11-30T14:04:33.116604+00:00",
+    "availableMiB": 1206.7,
+    "swapUsedMiB": 375.2,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.6MiB / 576MiB",
+        "cpu": "4.03%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.1MiB / 640MiB",
+        "cpu": "0.79%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567MiB / 640MiB",
+        "cpu": "0.78%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.734MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "41.08MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "275.8MiB / 640MiB",
+        "cpu": "26.93%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "57.2MiB / 320MiB",
+        "cpu": "0.65%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.137MiB / 192MiB",
+        "cpu": "0.89%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.96MiB / 160MiB",
+        "cpu": "0.19%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "79.43MiB / 384MiB",
+        "cpu": "0.01%"
+      }
+    ],
+    "pressure": "some avg10=0.18 avg60=0.03 avg300=0.00 total=39538134\nfull avg10=0.18 avg60=0.03 avg300=0.00 total=27548944"
+  },
+  {
+    "timeUtc": "2026-11-30T14:04:40.204114+00:00",
+    "availableMiB": 1187.9,
+    "swapUsedMiB": 376.9,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.6MiB / 576MiB",
+        "cpu": "2.67%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.2MiB / 640MiB",
+        "cpu": "0.71%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567MiB / 640MiB",
+        "cpu": "0.53%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.734MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "40.36MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "274.1MiB / 640MiB",
+        "cpu": "16.47%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "61.55MiB / 320MiB",
+        "cpu": "0.62%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.137MiB / 192MiB",
+        "cpu": "0.62%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.98MiB / 160MiB",
+        "cpu": "0.18%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "79.4MiB / 384MiB",
+        "cpu": "0.05%"
+      }
+    ],
+    "pressure": "some avg10=0.08 avg60=0.02 avg300=0.00 total=39546026\nfull avg10=0.08 avg60=0.02 avg300=0.00 total=27556142"
+  },
+  {
+    "timeUtc": "2026-11-30T14:04:47.294962+00:00",
+    "availableMiB": 1184.8,
+    "swapUsedMiB": 384.9,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.6MiB / 576MiB",
+        "cpu": "2.85%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.1MiB / 640MiB",
+        "cpu": "0.66%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.1MiB / 640MiB",
+        "cpu": "1.17%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.734MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "37.72MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "264.2MiB / 640MiB",
+        "cpu": "15.91%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.75MiB / 320MiB",
+        "cpu": "0.72%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.133MiB / 192MiB",
+        "cpu": "0.59%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.98MiB / 160MiB",
+        "cpu": "0.29%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "76.32MiB / 384MiB",
+        "cpu": "0.03%"
+      }
+    ],
+    "pressure": "some avg10=0.03 avg60=0.02 avg300=0.00 total=39552803\nfull avg10=0.03 avg60=0.02 avg300=0.00 total=27562120"
+  },
+  {
+    "timeUtc": "2026-11-30T14:04:54.388407+00:00",
+    "availableMiB": 1186.9,
+    "swapUsedMiB": 390.0,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.7MiB / 576MiB",
+        "cpu": "2.93%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.2MiB / 640MiB",
+        "cpu": "0.69%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.2MiB / 640MiB",
+        "cpu": "0.49%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.73MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "37.72MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "264.2MiB / 640MiB",
+        "cpu": "15.20%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.76MiB / 320MiB",
+        "cpu": "0.71%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.129MiB / 192MiB",
+        "cpu": "0.55%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.99MiB / 160MiB",
+        "cpu": "0.17%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "76.32MiB / 384MiB",
+        "cpu": "0.07%"
+      }
+    ],
+    "pressure": "some avg10=0.01 avg60=0.02 avg300=0.00 total=39555743\nfull avg10=0.01 avg60=0.02 avg300=0.00 total=27564604"
+  },
+  {
+    "timeUtc": "2026-11-30T14:05:01.473388+00:00",
+    "availableMiB": 1194.9,
+    "swapUsedMiB": 388.5,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.8MiB / 576MiB",
+        "cpu": "2.16%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.2MiB / 640MiB",
+        "cpu": "1.61%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.3MiB / 640MiB",
+        "cpu": "0.71%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.73MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "37.72MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "267.6MiB / 640MiB",
+        "cpu": "15.25%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.85MiB / 320MiB",
+        "cpu": "0.77%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.129MiB / 192MiB",
+        "cpu": "3.37%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "95MiB / 160MiB",
+        "cpu": "3.23%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "76.34MiB / 384MiB",
+        "cpu": "0.00%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.01 avg300=0.00 total=39555748\nfull avg10=0.00 avg60=0.01 avg300=0.00 total=27564609"
+  },
+  {
+    "timeUtc": "2026-11-30T14:05:08.563340+00:00",
+    "availableMiB": 1179.8,
+    "swapUsedMiB": 388.5,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.8MiB / 576MiB",
+        "cpu": "3.89%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.3MiB / 640MiB",
+        "cpu": "0.84%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.5MiB / 640MiB",
+        "cpu": "13.32%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.73MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "37.72MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "267.6MiB / 640MiB",
+        "cpu": "15.64%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.88MiB / 320MiB",
+        "cpu": "0.64%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.129MiB / 192MiB",
+        "cpu": "0.54%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "94.99MiB / 160MiB",
+        "cpu": "0.38%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "76.34MiB / 384MiB",
+        "cpu": "0.03%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.01 avg300=0.00 total=39555843\nfull avg10=0.00 avg60=0.01 avg300=0.00 total=27564649"
+  },
+  {
+    "timeUtc": "2026-11-30T14:05:15.651337+00:00",
+    "availableMiB": 1167.6,
+    "swapUsedMiB": 388.5,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.9MiB / 576MiB",
+        "cpu": "5.71%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.4MiB / 640MiB",
+        "cpu": "0.56%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.5MiB / 640MiB",
+        "cpu": "4.33%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.73MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "37.25MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "267.6MiB / 640MiB",
+        "cpu": "14.70%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.88MiB / 320MiB",
+        "cpu": "0.63%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.129MiB / 192MiB",
+        "cpu": "0.55%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "95.04MiB / 160MiB",
+        "cpu": "0.19%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "75.86MiB / 384MiB",
+        "cpu": "0.03%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.01 avg300=0.00 total=39557017\nfull avg10=0.00 avg60=0.01 avg300=0.00 total=27565823"
+  },
+  {
+    "timeUtc": "2026-11-30T14:05:22.744424+00:00",
+    "availableMiB": 1177.7,
+    "swapUsedMiB": 389.2,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.9MiB / 576MiB",
+        "cpu": "2.99%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.2MiB / 640MiB",
+        "cpu": "0.78%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.6MiB / 640MiB",
+        "cpu": "2.34%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.73MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "36.97MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "267.6MiB / 640MiB",
+        "cpu": "16.04%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.88MiB / 320MiB",
+        "cpu": "0.58%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.129MiB / 192MiB",
+        "cpu": "0.55%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "95.04MiB / 160MiB",
+        "cpu": "0.18%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "75.35MiB / 384MiB",
+        "cpu": "0.00%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.01 avg300=0.00 total=39559188\nfull avg10=0.00 avg60=0.01 avg300=0.00 total=27567924"
+  },
+  {
+    "timeUtc": "2026-11-30T14:05:29.835021+00:00",
+    "availableMiB": 1186.1,
+    "swapUsedMiB": 390.2,
+    "containers": [
+      {
+        "name": "concordia-small-collaboration-1",
+        "memory": "321.9MiB / 576MiB",
+        "cpu": "2.56%"
+      },
+      {
+        "name": "concordia-small-core-1",
+        "memory": "368.4MiB / 640MiB",
+        "cpu": "0.60%"
+      },
+      {
+        "name": "concordia-small-nacos-1",
+        "memory": "567.6MiB / 640MiB",
+        "cpu": "1.79%"
+      },
+      {
+        "name": "concordia-small-chat-1",
+        "memory": "5.73MiB / 96MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-codec-1",
+        "memory": "36.97MiB / 256MiB",
+        "cpu": "0.00%"
+      },
+      {
+        "name": "concordia-small-mq-broker-1",
+        "memory": "267.7MiB / 640MiB",
+        "cpu": "8.24%"
+      },
+      {
+        "name": "concordia-small-postgres-1",
+        "memory": "56.88MiB / 320MiB",
+        "cpu": "0.63%"
+      },
+      {
+        "name": "concordia-small-redis-1",
+        "memory": "5.129MiB / 192MiB",
+        "cpu": "0.57%"
+      },
+      {
+        "name": "concordia-small-mq-namesrv-1",
+        "memory": "95.04MiB / 160MiB",
+        "cpu": "0.18%"
+      },
+      {
+        "name": "concordia-small-files-1",
+        "memory": "75.35MiB / 384MiB",
+        "cpu": "0.06%"
+      }
+    ],
+    "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=39559188\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=27567924"
+  }
+]

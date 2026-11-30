@@ -1,0 +1,15 @@
+{
+  "base": "https://49.232.205.234",
+  "sourceCommit": "8eadfc01f3b1aa77787b1844e64378940791f756",
+  "loadTest": false,
+  "discovery": "Nacos 3.1.1",
+  "routing": "soft-affinity",
+  "results": [
+    {
+      "name": "全部容器重启后正文与文件仍存在",
+      "status": "PASS",
+      "ms": 1924
+    }
+  ],
+  "errors": []
+}

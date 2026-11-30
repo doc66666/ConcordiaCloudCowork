@@ -1,0 +1,37 @@
+{
+  "codeBase": "8bb09a6e07e9377ac962b58f7e6dec64ef086dd3",
+  "recordedAt": "2026-11-30T16:30:51.672073+00:00",
+  "loadTest": false,
+  "frontend": {
+    "total": 234,
+    "passed": 234,
+    "initialFailures": 2,
+    "notes": "Initial directory pagination timeout under default workers; rerun with two workers. Conflicting draft restore race fixed before asynchronous IndexedDB write; 7 targeted tests passed including delayed-write regression."
+  },
+  "browser": {
+    "total": 11,
+    "passed": 11,
+    "scope": "Real Chromium, LangGraph/IndexedDB, SDK HTTP/SSE/stdio/OAuth fixture services; deterministic local model and Core API fixtures, no paid inference or load."
+  },
+  "build": {
+    "frontend": "passed; large-chunk warnings retained",
+    "java": "Both Core and Collaboration compile/package passed, including test compilation; -DskipTests, no Java test execution.",
+    "codec": "TypeScript check and server/worker esbuild bundles passed",
+    "rust": "No source changes; previous Linux build evidence retained, not rebuilt in this release check."
+  },
+  "deployment": {
+    "inputAndManifestTests": 2,
+    "shellSyntax": "passed",
+    "composeConfig": "passed",
+    "caddyDomainAndIp": "passed",
+    "freshServerInstall": "not run"
+  },
+  "secretScan": {
+    "tool": "gitleaks 8.30.1",
+    "historyCommits": 133,
+    "historyBytes": 506664607,
+    "realCredentialsFound": 0,
+    "allowlisted": "152 SHA256 evidence entries, one example idempotency UUID, one localhost tutorial Nacos token; exact scoped allowlists in .gitleaks.toml"
+  },
+  "priorEvidence": "Copied as historical records, not rerun; see README. No paid model calls in current browser tests."
+}

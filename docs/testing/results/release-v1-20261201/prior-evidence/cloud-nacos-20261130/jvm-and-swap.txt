@@ -1,0 +1,8 @@
+Runtime Nacos heap verified: Xms128m Xmx256m.
+Nacos pids limit: 512
+Nacos image digests: ['nacos/nacos-server@sha256:13e74786507abbacebe080fae2fc9c05aa2591eb99c97a0a78ff0e72beb21b13']
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 2  0 399320 126468  27684 1378240    0    0     2    73 1115    4  1  1 99  0  0  0
+ 0  1 399320 122700  27752 1378292    0    0    12   356 5418 9388  5  2 93  0  0  0
+ 0  0 399320 122896  27784 1378308    0    0     4   220 4944 8594  6  1 93  0  0  0

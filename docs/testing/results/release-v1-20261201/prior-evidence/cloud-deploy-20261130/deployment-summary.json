@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-30",
+  "url": "https://49.232.205.234",
+  "sourceCommit": "8eadfc01f3b1aa77787b1844e64378940791f756",
+  "loadTest": false,
+  "results": [
+    {
+      "name": "HTTPS、注册登录和安全Cookie",
+      "status": "PASS",
+      "ms": 3942
+    },
+    {
+      "name": "创建空间、邀请卡片投递与接受",
+      "status": "PASS",
+      "ms": 2549
+    },
+    {
+      "name": "双人WSS正文、光标与持久化确认",
+      "status": "PASS",
+      "ms": 3837
+    },
+    {
+      "name": "上传、编辑保存与下载正文",
+      "status": "PASS",
+      "ms": 2663
+    },
+    {
+      "name": "空间群聊消息",
+      "status": "PASS",
+      "ms": 424
+    },
+    {
+      "name": "客户端Agent真实模型与业务工具",
+      "status": "PASS",
+      "ms": 4183,
+      "detail": {
+        "modelCalls": 2
+      }
+    },
+    {
+      "name": "移除成员触发MQ撤权",
+      "status": "PASS",
+      "ms": 1060,
+      "detail": {
+        "closeMs": 848
+      }
+    },
+    {
+      "name": "退出拒绝旧JWT",
+      "status": "PASS",
+      "ms": 354
+    },
+    {
+      "name": "全部容器重启后正文与文件仍存在",
+      "status": "PASS",
+      "ms": 1131
+    }
+  ],
+  "browserErrors": [],
+  "databaseBackupRestore": "3 databases restored in isolated temporary databases; temporary copies then removed",
+  "backupDirectory": "/opt/concordia/backups/20261130T133634Z",
+  "wholeHostRebootTested": false,
+  "containerStopStartTested": true,
+  "excludedChanges": "Uncommitted local Agent MCP/Skill extensions",
+  "notes": [
+    "Initial restart assertion included remote cursor labels; preserved separately, corrected test extraction, then passed. No application data was changed to make the assertion pass.",
+    "Screenshots and results contain no test passwords or model API keys."
+  ]
+}

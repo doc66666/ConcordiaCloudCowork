@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-25",
+  "files": [
+    {
+      "sha256": "D1636BF4A6FF7C130D60C09A579D1BE3E2D5224120B0710C0DE801796F94C26A",
+      "path": "docs/agent-extensions.md"
+    },
+    {
+      "sha256": "FFF9BEC97231C935E8DF211F80DB0BF9E08DBAD4C323A1DD9B2B30270EEF8272",
+      "path": "docs/agent-state-graph.md"
+    },
+    {
+      "sha256": "F4D05B76EA362541C48F1E8276F0A29747B3D36AE2B3AEA43A319CC6D37E5FF4",
+      "path": "docs/README.md"
+    },
+    {
+      "sha256": "ACCEBA67BEFF702441508E3068B4F72EE3C5E1505825A384F3DBE1433375291D",
+      "path": "frontend/web/package-lock.json"
+    },
+    {
+      "sha256": "47091AFA07791E8F652ED8652B1E1D9402AD6F0BD5CC218D917E1CDE369E4BBF",
+      "path": "frontend/web/package.json"
+    },
+    {
+      "sha256": "64A0D99C2C390B65E9E25AF209A4971CFA637E4847F9883194A4EBF5FE903252",
+      "path": "frontend/web/public/mcp-oauth-callback.html"
+    },
+    {
+      "sha256": "47A8F569F4A0B9955C384436C668E600B5908766B1F299F16F9431F15DE80C5E",
+      "path": "frontend/web/scripts/agent-extensions-browser.mjs"
+    },
+    {
+      "sha256": "809F7D07C48860BE07EA8B0A9B5E9A423F142F682BBED4B6762193C04D764370",
+      "path": "frontend/web/scripts/agent-final-real.mjs"
+    },
+    {
+      "sha256": "8913B50298AB0F03922AABA39E85E81FF2757D8488AB3CEA1EF52C76F192B165",
+      "path": "frontend/web/scripts/agent-general-extensions-browser.mjs"
+    },
+    {
+      "sha256": "B94807984444BC7733538B72FFE079C27A41C6378C1E440856ED5C1392756F68",
+      "path": "frontend/web/scripts/agent-mcp-bridge.mjs"
+    },
+    {
+      "sha256": "4A05EA80B528B1423DB2E95D8A071C36F0217E97DB8E5700E9EB3C39C222A239",
+      "path": "frontend/web/scripts/agent-mcp-demo.mjs"
+    },
+    {
+      "sha256": "86067AAF6B6EEDFE4A43C0A21731A845D43BEAD6F898BBF7C05C268290047185",
+      "path": "frontend/web/scripts/mcp-fixture-service.mjs"
+    },
+    {
+      "sha256": "11B53558E7B2289BAEF04677EB324987CB45622DC111E779105F7E8011721ED2",
+      "path": "frontend/web/src/agent/agent.css"
+    },
+    {
+      "sha256": "30D39D372946CA652D8033002716F75FEFDD30B407F59E7A7C550991F7F105F0",
+      "path": "frontend/web/src/agent/AgentConversation.tsx"
+    },
+    {
+      "sha256": "5F071FD76E683FABD5340B6BBCA609F9521E4323EEEF92AB90731F559B00F5F9",
+      "path": "frontend/web/src/agent/AgentExtensions.test.tsx"
+    },
+    {
+      "sha256": "F8C43D04D50C37F6ED2598D54B2D20D1F9E14F4FD769BD1F4937C526D86A81F8",
+      "path": "frontend/web/src/agent/AgentExtensions.tsx"
+    },
+    {
+      "sha256": "CCFDEC8D8EDFDC56B2E69CD1FD87C8FF2FB946C1203C20F8C5245A4DF8938CA5",
+      "path": "frontend/web/src/agent/AgentPanel.tsx"
+    },
+    {
+      "sha256": "0B60C207BFE243B30011890B72067D15F505EA76729B3FD166A7244622A6F1DF",
+      "path": "frontend/web/src/agent/graph.ts"
+    },
+    {
+      "sha256": "2A9A603C8E42D54E5CB634CD78A5042AA7738A64DB2367F851E7CABDCE92A492",
+      "path": "frontend/web/src/agent/mcp.test.ts"
+    },
+    {
+      "sha256": "72891D81BA9D24334591AA3C36DCBFCFDE04F8B0631055AC05295F7F49C4EE87",
+      "path": "frontend/web/src/agent/mcp.ts"
+    },
+    {
+      "sha256": "273A2E2B416B73F7854E1445C6FFBA7190AA5BEB1F26D8B8C1402143BD98E78E",
+      "path": "frontend/web/src/agent/mcpOAuth.ts"
+    },
+    {
+      "sha256": "E5CEEB24AECFCA74671F965AB6FF5E04E02E200E5765B11533271417BDC53B87",
+      "path": "frontend/web/src/agent/memory.test.ts"
+    },
+    {
+      "sha256": "5C8D176F56D5AF6E172CE15FEE02EC5E1A242AE7B8B5461B0C228C24B9B09356",
+      "path": "frontend/web/src/agent/memory.ts"
+    },
+    {
+      "sha256": "D8E6B7DADD34C745EF3A8043820182CBB42A8CA9A386519BE0BC3389C69771B3",
+      "path": "frontend/web/src/agent/runtime.ts"
+    },
+    {
+      "sha256": "D8292E1ACEBFEC0BF4663978A03A369C8AECD7AC70046FAE4367F969507AE584",
+      "path": "frontend/web/src/agent/SkillManager.tsx"
+    },
+    {
+      "sha256": "53DA75E930154FF79A1A633B95CAEE9D011749BF7E51ADFF35B6D5C39E55D473",
+      "path": "frontend/web/src/agent/skills.test.ts"
+    },
+    {
+      "sha256": "E17ECDB680119D79C3101BA89D820D3B722F350F77444BD444B41968BC1BD73B",
+      "path": "frontend/web/src/agent/skills.ts"
+    },
+    {
+      "sha256": "5F3A72D23FBAEE983ED46B8A3940520B4329F656F57017173F8D0B8CB7C212F6",
+      "path": "frontend/web/src/agent/skills/edit-file/SKILL.md"
+    },
+    {
+      "sha256": "2A752F9AEE9F4B1242A5100DD87DC55069B3F6303312F57DAEE9677F59D4AD37",
+      "path": "frontend/web/src/agent/skills/organize-workspace/SKILL.md"
+    },
+    {
+      "sha256": "30C6472E45BDFEB2B91070C339CA63423F3A5590FB438DC2927107811A8D3480",
+      "path": "frontend/web/src/agent/skills/write-document/SKILL.md"
+    },
+    {
+      "sha256": "63E32D342A9EDA26BCB2F781DFADBA3E30E6AE866C7404B6462A45F89693209B",
+      "path": "frontend/web/src/agent/skillStore.test.ts"
+    },
+    {
+      "sha256": "E582D0F004BCFDD3E9C11BD05EA0C908A29BC5E76903C698A1337096E44A41A8",
+      "path": "frontend/web/src/agent/skillStore.ts"
+    }
+  ],
+  "baseCommit": "7bee2481fa43de6afce71fe2d8533deafb71c63e",
+  "coreJarSha256": "4B8080E3456A5A25E34EE7C26D15BD9D222EC0AC7F97959BC85A80046FF223B4",
+  "workingTree": true,
+  "branch": "agent"
+}

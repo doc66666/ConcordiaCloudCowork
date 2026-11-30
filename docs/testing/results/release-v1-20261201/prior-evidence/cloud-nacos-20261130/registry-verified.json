@@ -1,0 +1,20 @@
+{
+  "core-service": {
+    "ip": "127.0.0.1",
+    "port": 8080,
+    "healthy": true,
+    "metadata": {
+      "preserved.register.source": "SPRING_CLOUD"
+    }
+  },
+  "collaboration-service": {
+    "ip": "127.0.0.1",
+    "port": 8081,
+    "healthy": true,
+    "metadata": {
+      "realtime-enabled": "true",
+      "preserved.register.source": "SPRING_CLOUD",
+      "realtime-public-url": "wss://49.232.205.234/realtime"
+    }
+  }
+}

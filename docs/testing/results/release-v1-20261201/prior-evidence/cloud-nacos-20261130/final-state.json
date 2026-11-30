@@ -1,0 +1,56 @@
+{
+  "concordia-small-chat-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-codec-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-collaboration-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-core-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-files-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-mq-broker-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-mq-namesrv-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-nacos-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false,
+    "memory.peak": "663937024",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+    "pids.current": "234",
+    "pids.events": "max 0"
+  },
+  "concordia-small-postgres-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  },
+  "concordia-small-redis-1": {
+    "running": true,
+    "restarts": 0,
+    "oomKilled": false
+  }
+}

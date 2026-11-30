@@ -1,0 +1,880 @@
+{
+  "id": "559f1b9aa050",
+  "startedAt": "2026-11-25T15:07:32.511Z",
+  "scope": "Real browser/real model/real Core, PostgreSQL, Redis, S3; local standard MCP service. Synthetic isolated data; no load test.",
+  "provider": {
+    "baseUrl": "https://api.deepseek.com/v1",
+    "model": "deepseek-flash"
+  },
+  "modelRequestLimit": 32,
+  "cases": [
+    {
+      "name": "real UI registration, login and workspace creation",
+      "passed": true,
+      "durationMs": 4376
+    },
+    {
+      "name": "real model records source session original",
+      "passed": true,
+      "durationMs": 1460
+    },
+    {
+      "name": "real model selects cross-session original, calls MCP and creates a persisted document",
+      "passed": true,
+      "durationMs": 8394
+    },
+    {
+      "name": "real model locks, downloads, locally edits and saves the same file; concurrent human is rejected",
+      "passed": true,
+      "durationMs": 9075
+    },
+    {
+      "name": "real model writes and installs a custom Skill, then loads it in the same task",
+      "passed": true,
+      "durationMs": 5005
+    },
+    {
+      "name": "reload retains references and Skill; real model uses the installed Skill in a new session",
+      "passed": true,
+      "durationMs": 4942
+    },
+    {
+      "name": "real streaming cancellation preserves partial text without continuing requests",
+      "passed": true,
+      "durationMs": 2629
+    }
+  ],
+  "tasks": [
+    {
+      "prompt": "这是交付设计会话：项目代号 RELEASE-559F1B，负责人阿青，失败处理原话是“上传失败保留客户端草稿，不自动重试上传”。另一会话稍后编写文档。现在不要调用工具，只回复“已记录”。",
+      "answer": "空间助手\n已完成\n\n已记录",
+      "status": "本次执行完成",
+      "calls": [],
+      "requests": 1,
+      "durationMs": 1355
+    },
+    {
+      "prompt": "读取我勾选的设计会话，把其中的用户原始约定选为长期引用。调用已接入的“文档模板” MCP 服务获取项目交付说明模板，然后在当前空间根目录创建普通文件“验收说明.md”。正文保留模板编号，包含来源会话的项目代号、负责人、失败处理原话；加一行“状态：待复核”（待复核只出现一次），全文不超过250字。实际保存后简短报告。",
+      "answer": "空间助手\n已完成\n\n我会先读取被引用的会话，然后查看当前用户和空间。\n\n已完成。保存下来的结果如下：\n\n长期引用：会话 53627e72 中用户原始约定（消息 b69fe60b）已选为长期引用。\n模板：调用“文档模板”服务的 document_outline，取得模板编号 TEMPLATE-5ac4a35d，正文中保留了该编号。\n文件：已在当前空间「Agent 最终功能验收」根目录创建普通文件 验收说明.md（工具返回 saved=true，nodeId=1）。正文包含项目代号 RELEASE-559F1B、负责人阿青，以及失败处理原话“上传失败保留客户端草稿，不自动重试上传”；“状态：待复核”只出现一次，全书不到 250 字。\n\n建议打开文件并刷新页面，确认内容和版本。\n\n工具执行记录 · 6 项",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_V77Jaf6pZgQZE2hPYmnf8800",
+          "name": "read_session_history",
+          "args": {
+            "sessionId": "53627e72-bc3d-49ef-bb27-dfb76bb5c1d1",
+            "cursor": null,
+            "limit": 12
+          }
+        },
+        {
+          "id": "call_01_6HvBktE5XDoScxjxw1LK7482",
+          "name": "current_user",
+          "args": {}
+        },
+        {
+          "id": "call_00_ZC7jzRTga54457Cir8qU0454",
+          "name": "select_session_context",
+          "args": {
+            "sessionId": "53627e72-bc3d-49ef-bb27-dfb76bb5c1d1",
+            "messageIds": [
+              "b69fe60b-ed16-43f2-a0c1-c009038712f3"
+            ],
+            "reason": "用户要求把该会话中用户原始约定选为长期引用，用于提取项目代号、负责人和失败处理原话。"
+          }
+        },
+        {
+          "id": "call_01_BQpcTCmLkLLwFLumFdZN9767",
+          "name": "list_mcp_tools",
+          "args": {
+            "serverId": "820a858f-848c-4401-9ba7-ffc5c9b6685d",
+            "query": "模板",
+            "offset": 0,
+            "limit": 20
+          }
+        },
+        {
+          "id": "call_00_lAeyms63ckTZKzcg3tfM6791",
+          "name": "call_mcp_tool",
+          "args": {
+            "serverId": "820a858f-848c-4401-9ba7-ffc5c9b6685d",
+            "name": "document_outline",
+            "argumentsJson": "{\"topic\":\"项目交付说明\"}"
+          }
+        },
+        {
+          "id": "call_00_nBCyIFQd21FeVXFkMu532498",
+          "name": "create_document",
+          "args": {
+            "name": "验收说明.md",
+            "parentId": null,
+            "content": "# 验收说明\n\n模板编号：TEMPLATE-5ac4a35d\n\n## 约定\n\n- 项目代号：RELEASE-559F1B\n- 负责人：阿青\n- 失败处理原话：“上传失败保留客户端草稿，不自动重试上传”\n\n## 当前状态\n\n状态：待复核\n\n## 下一步\n\n按上述约定完成验收复核。\n"
+          }
+        }
+      ],
+      "requests": 5,
+      "durationMs": 7700
+    },
+    {
+      "prompt": "修改刚创建的“验收说明.md”：把唯一的“待复核”改为“已验收”，其他正文逐字保持不变，保存回原文件，不另建副本。",
+      "answer": "空间助手\n已完成\n\n我会先核实当前空间和该文件的最新版本，然后获取编辑锁进行修改。\n\n已完成保存。\n\n文件：当前空间「Agent 最终功能验收」根目录 验收说明.md（nodeId=1），未另建副本。\n修改：仅把“状态：待复核”改为“状态：已验收”，其余正文逐字未动（模板编号、项目代号、负责人、失败处理原话均保持原样）。\n结果：工具返回 saved=true，版本由 rowVersion 0 升为 1。\n\n建议刷新页面核对内容与版本。\n\n工具执行记录 · 5 项",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_tJtoETkQk2kAwSQGyAUb9859",
+          "name": "current_user",
+          "args": {}
+        },
+        {
+          "id": "call_01_A5EKyRknX2yw4JzpuWl34734",
+          "name": "list_nodes",
+          "args": {
+            "parentId": null,
+            "afterId": 0
+          }
+        },
+        {
+          "id": "call_00_l45CRk9TfuvnCTqKsmYW2312",
+          "name": "open_file_for_edit",
+          "args": {
+            "nodeId": 1
+          }
+        },
+        {
+          "id": "call_00_3yjmfh2zC4QNp5g6Qgp66064",
+          "name": "replace_file_text",
+          "args": {
+            "oldText": "状态：待复核",
+            "newText": "状态：已验收"
+          }
+        },
+        {
+          "id": "call_00_1FaFKykdo86oujRrDtWk9269",
+          "name": "save_file",
+          "args": {}
+        }
+      ],
+      "requests": 5,
+      "durationMs": 6987
+    },
+    {
+      "prompt": "请编写并安装名为 final-review 的自定义 Skill，description 为“交付文档验收清单”。正文要求：核对来源原文；核对模板编号；只在工具明确确认保存后报告成功。保持三条简短规则，注明这是我要求你编写的。安装到我的技能库后立即加载，确认可用。不创建业务文件。",
+      "answer": "空间助手\n已完成\n\n我会先编写并安装这个 Skill。\n\nSkill 已安装成功，现在立即加载验证可用性。\n\n已完成。\n\n安装结果\n\n名称：final-review，版本 1，状态：已安装到你的本机技能库（工具返回 installed=true，刷新后仍保留）\ndescription：交付文档验收清单\n来源已标注为你（当前用户）要求我编写：user-requested: 当前用户要求编写 final-review 交付文档验收清单\n\n加载验证：已用 load_skill 读取，全文 242 字符返回正常，三条规则完整可见，说明技能可用。\n\n正文规则（共三条）\n\n核对来源原文：引用、结论、数据回到原文核实，不用摘要或转述替代。\n核对模板编号：确认所用模板及编号与要求一致。\n只在工具明确确认保存后报告成功：保存失败或不确定时如实说明，不自动重试并提醒刷新核对。\n\n未创建任何业务文件。\n\n工具执行记录 · 2 项",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_RzKentvkdrA0EJKESL7l0939",
+          "name": "install_skill",
+          "args": {
+            "markdown": "---\nname: final-review\ndescription: 交付文档验收清单\n---\n\n# final-review\n\n交付文档验收清单。以下三条规则由用户（当前登录用户）明确要求编写，适用于交付文档的最终验收：\n\n1. **核对来源原文**：任何引用、结论或数据都要回到来源原文核实，不以摘要、转述或记忆替代原文。\n2. **核对模板编号**：确认文档使用的模板及其编号与要求一致，不凭印象填写或沿用旧编号。\n3. **只在工具明确确认保存后报告成功**：只有写入/保存工具明确返回成功时才声称完成；保存失败、结果不确定或中断时如实说明，不自动重试，并提醒用户刷新核对。\n",
+            "url": null,
+            "source": "user-requested: 当前用户要求编写 final-review 交付文档验收清单",
+            "files": [],
+            "expectedVersion": null
+          }
+        },
+        {
+          "id": "call_00_bDDcdk88Ja4WCqOfyUrI9359",
+          "name": "load_skill",
+          "args": {
+            "name": "final-review",
+            "offset": 0
+          }
+        }
+      ],
+      "requests": 3,
+      "durationMs": 4639
+    },
+    {
+      "prompt": "查找并加载我的自定义 Skill final-review，读取后用80字以内概述三条验收规则。不要重新安装，不操作业务文件。",
+      "answer": "空间助手\n已完成\n\n我先查看你的技能库，找出这个自定义 Skill。\n\n已加载自定义 Skill final-review（v1，已启用），三条验收规则：\n\n核对来源原文：引用、结论、数据须回原文核实，不用摘要或记忆替代。\n核对模板编号：模板及编号须与要求一致，不沿用旧编号。\n工具确认保存后才报成功：保存失败或结果不确定时如实说明，不自动重试。\n\n未重新安装，也未改动任何文件。\n\n工具执行记录 · 2 项",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_RNE3Yc2qgfclfQnxfqfJ7494",
+          "name": "list_skills",
+          "args": {}
+        },
+        {
+          "id": "call_00_BH5fmbyl7YblOe1pEIn43916",
+          "name": "load_skill",
+          "args": {
+            "name": "final-review",
+            "offset": 0
+          }
+        }
+      ],
+      "requests": 3,
+      "durationMs": 2717
+    }
+  ],
+  "requests": [
+    {
+      "number": 1,
+      "inputChars": 1804,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:06.194Z"
+    },
+    {
+      "number": 2,
+      "inputChars": 2007,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:08.116Z"
+    },
+    {
+      "number": 3,
+      "inputChars": 3538,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:09.511Z"
+    },
+    {
+      "number": 4,
+      "inputChars": 5007,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:11.107Z"
+    },
+    {
+      "number": 5,
+      "inputChars": 5763,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:12.190Z"
+    },
+    {
+      "number": 6,
+      "inputChars": 6394,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:14.012Z"
+    },
+    {
+      "number": 7,
+      "inputChars": 8257,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:16.012Z"
+    },
+    {
+      "number": 8,
+      "inputChars": 8995,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:16.932Z"
+    },
+    {
+      "number": 9,
+      "inputChars": 9623,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:17.637Z"
+    },
+    {
+      "number": 10,
+      "inputChars": 10024,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:18.523Z"
+    },
+    {
+      "number": 11,
+      "inputChars": 10343,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:21.633Z"
+    },
+    {
+      "number": 12,
+      "inputChars": 1851,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:25.362Z"
+    },
+    {
+      "number": 13,
+      "inputChars": 2797,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:26.962Z"
+    },
+    {
+      "number": 14,
+      "inputChars": 3582,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:28.024Z"
+    },
+    {
+      "number": 15,
+      "inputChars": 1526,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:32.194Z"
+    },
+    {
+      "number": 16,
+      "inputChars": 2534,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:32.784Z"
+    },
+    {
+      "number": 17,
+      "inputChars": 3295,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:33.391Z"
+    },
+    {
+      "number": 18,
+      "inputChars": 4319,
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "read_session_history",
+        "select_session_context",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "at": "2026-11-25T15:08:35.079Z"
+    }
+  ],
+  "traffic": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/nodes",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/1/files",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/nodes",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/nodes",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workspaces/1/files/1/edit-lease",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/files/1",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/files/1/content",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/workspaces/1/files/1/content",
+      "leaseTokenPresent": true
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/1/files/1/edit-lease",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/nodes",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1",
+      "leaseTokenPresent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workspaces/1/nodes",
+      "leaseTokenPresent": false
+    }
+  ],
+  "mcpCalls": [
+    {
+      "name": "document_outline",
+      "args": {
+        "topic": "项目交付说明"
+      },
+      "authenticated": true,
+      "cookieAbsent": true
+    }
+  ],
+  "screenshots": [
+    "01-source.png",
+    "02-created-document.png",
+    "03-edited-saved.png",
+    "04-agent-installed-skill.png",
+    "05-restored-skill.png",
+    "06-cancelled-stream.png"
+  ],
+  "cleanup": {
+    "ccw_final_559f1b9aa050-s3": true,
+    "ccw_final_559f1b9aa050-redis": true,
+    "volume": true,
+    "database": true
+  },
+  "passed": true,
+  "sourceCommit": "7bee2481fa43de6afce71fe2d8533deafb71c63e",
+  "uploadLeaseVerified": true,
+  "file": {
+    "id": 1,
+    "originalVersion": 0,
+    "savedVersion": 1,
+    "sha256": "fa4ea2b794e3c69a279d4727e0f9dad8acaac15892cf5a7bf9c12e68fd9fdbd8"
+  },
+  "finishedAt": "2026-11-25T15:08:45.426Z",
+  "modelRequests": 18,
+  "pageErrors": []
+}

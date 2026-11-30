@@ -1,0 +1,35 @@
+{
+  "core-service": {
+    "ip": "127.0.0.1",
+    "port": 8080,
+    "healthy": true,
+    "metadata": {
+      "preserved.register.source": "SPRING_CLOUD"
+    }
+  },
+  "collaboration-service": {
+    "ip": "127.0.0.1",
+    "port": 8081,
+    "healthy": true,
+    "metadata": {
+      "realtime-enabled": "true",
+      "preserved.register.source": "SPRING_CLOUD",
+      "realtime-public-url": "wss://49.232.205.234/realtime"
+    }
+  }
+}
+Verified: discovery on, Feign URL override absent, soft-affinity on.
+NAME                              IMAGE                                      COMMAND                  SERVICE         CREATED              STATUS                        PORTS
+concordia-small-chat-1            debian:bookworm-slim                       "/app/chat-service"      chat            36 minutes ago       Up 39 seconds                 
+concordia-small-codec-1           node:22-alpine                             "docker-entrypoint.s…"   codec           36 minutes ago       Up About a minute             
+concordia-small-collaboration-1   eclipse-temurin:21-jre-jammy               "/__cacert_entrypoin…"   collaboration   7 minutes ago        Up 39 seconds                 
+concordia-small-core-1            eclipse-temurin:21-jre-jammy               "/__cacert_entrypoin…"   core            7 minutes ago        Up 39 seconds                 
+concordia-small-files-1           minio/minio:RELEASE.2025-09-07T16-13-09Z   "/usr/bin/docker-ent…"   files           40 minutes ago       Up About a minute             127.0.0.1:19000->9000/tcp
+concordia-small-mq-broker-1       apache/rocketmq:5.5.0                      "./docker-entrypoint…"   mq-broker       37 minutes ago       Up 50 seconds (healthy)       9876/tcp, 10909/tcp, 127.0.0.1:10911->10911/tcp, 10912/tcp, 127.0.0.1:18081->18081/tcp
+concordia-small-mq-namesrv-1      apache/rocketmq:5.5.0                      "./docker-entrypoint…"   mq-namesrv      40 minutes ago       Up About a minute (healthy)   9876/tcp, 10909/tcp, 10911-10912/tcp
+concordia-small-nacos-1           nacos/nacos-server:v3.1.1                  "sh bin/docker-start…"   nacos           About a minute ago   Up About a minute (healthy)   127.0.0.1:18080->8080/tcp, 127.0.0.1:18848->8848/tcp, 127.0.0.1:19848->9848/tcp
+concordia-small-postgres-1        postgres:18.6                              "docker-entrypoint.s…"   postgres        40 minutes ago       Up About a minute (healthy)   127.0.0.1:15432->5432/tcp
+concordia-small-redis-1           redis:7-alpine                             "docker-entrypoint.s…"   redis           40 minutes ago       Up About a minute (healthy)   127.0.0.1:16379->6379/tcp
+               total        used        free      shared  buff/cache   available
+Mem:            3723        2563         121          18        1346        1159
+Swap:          10179         209        9970

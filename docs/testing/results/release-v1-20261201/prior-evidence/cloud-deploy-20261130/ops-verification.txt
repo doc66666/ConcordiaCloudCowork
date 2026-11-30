@@ -1,0 +1,8 @@
+Concordia application endpoints are healthy.
+ACME directory egress: 200
+Certificate validity:
+notBefore=Nov 27 11:29:47 2026 GMT
+notAfter=Dec  4 03:29:46 2026 GMT
+issuer=C = US, O = Let's Encrypt, CN = YE1
+Caddy certificate storage writable: yes
+Runtime compose hash: a7206cb99d226aa99bc1a27fbcc06536cadf047eee0855d9910ce4137e6f30a2  /opt/concordia/compose/compose.yml
