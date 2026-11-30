@@ -235,3 +235,5 @@ npm run test:agent-memory
 依据：[Agent Skills 规范](https://agentskills.io/specification)、[MCP 传输规范](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)、[官方 SDK](https://github.com/modelcontextprotocol/typescript-sdk)。
 
 继续阅读：[LangGraph 状态图](agent-state-graph.md) → [跨会话记忆](agent-memory.md) → [文件锁与保存](agent-file-editing.md)。
+
+2026-12-01 归档更新：上述历史真实模型记录与本轮浏览器复验已保存至[独立测试提交](https://github.com/doc66666/ConcordiaCloudCowork/blob/5300431372da6f2b105f2d15f1239445b25aa5af/docs/testing/results/release-v1-20261201/README.md)，本轮未重跑付费模型。

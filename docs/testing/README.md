@@ -1,27 +1,26 @@
 # 测试记录与开发入口
 
-2026-10-28：Agent 功能开发在 `agent` 分支，基于原 `backend/development` 历史；原开发分支未改写。[客户端 Agent 验收](agent.md)已完成，原始记录和截图在独立分支 `backend/testing-agent-20261028`，固定证据提交 `28b29a2675a7da3ecc7f69ae10b677eb6974fd2d`。以下早期“日常开发分支”说明保留其时间语境。
+历史更新（当时的分支状态，不代表首版入口）：2026-10-28，Agent 功能开发在 `agent` 分支，基于原 `backend/development` 历史；原开发分支未改写。[客户端 Agent 验收](agent.md)已完成，原始记录和截图在独立分支 `backend/testing-agent-20261028`，固定证据提交 `28b29a2675a7da3ecc7f69ae10b677eb6974fd2d`。以下早期“日常开发分支”说明保留其时间语境。
 
 2026-10-27：[轻量文件编辑功能验收](file-editing.md)，覆盖五种格式编辑保存、权限、版本冲突和 Office 副本保护。原始报告、日志与截图单独归档到 `backend/testing-file-editing-20261027`，包括失败记录；此次归档不重新测试或压测。
 
 > 整理日期：2026-10-22。当前固定范围的云端对照验收已完成；本文是索引，不是新一轮压测任务。
 
-## 从哪里继续开发
+## 从哪里继续开发（v1.0.0 更新）
 
-2026-10-25 新增前端视觉美化归档：`backend/testing-web-visual-20261025`。深绿导航、空间欢迎区、文件图标、编辑器与聊天/成员视觉优化的 83 项测试结果、浏览器检查摘要和 5 张截图单独保存；固定证据提交见下表。本次仅归档已有验证，没有重跑测试或压测。
+- 默认 `main` 已接入完整开发历史，是今后的克隆/部署入口；`v1.0.0` 固定首版源码。
+- `agent` 保留功能开发线，旧 `backend/development` / `backend/workspace-foundation` 保留历史角色，不再作为最新入口。
+- 所有既有测试分支保留，不删除、不移动历史记录。本地 `backend/testing` 与远端的差异也没有强行同步。
+- 分支清单与归档标签见[发行分支规则](../releases/branch-policy.md)。以下早期测试条目的结论、源码和日期保持原意。
 
-2026-10-25 新增编辑工作台与用户体验验收归档：`backend/testing-web-experience-20261025`。涵盖多标签协作编辑、远端光标、文件预览、聊天邀请和第二轮体验优化；固定证据提交见下表。日常开发仍使用 `backend/development`。
+## 首版新增归档
 
-2026-10-23 新增[两人用户旅程](two-user-journey.md)：文件/成员阶段和恢复通知阶段的有界功能验收，分别归档到 `backend/testing-files-members-20261023`、`backend/testing-recovery-notifications-20261023`（固定提交见下表），不替换任何历史压测记录。
+[发布验收与历史补档](https://github.com/doc66666/ConcordiaCloudCowork/blob/5300431372da6f2b105f2d15f1239445b25aa5af/docs/testing/results/release-v1-20261201/README.md)，独立分支 `backend/testing-release-v1-20261201`。
 
-- 日常开发使用 `backend/development`。本次整理只更新文档，不修改后端业务、测试逻辑或历史报告。
-- GitHub 当前默认分支 `main` 仍是项目初始基线，不代表最新代码；本次不改变默认分支或发布状态。
-- `backend/workspace-foundation` 保留早期功能里程碑；本地 `backend/experiment-document-affinity` 保留实验历史，正式路线已纳入开发分支。
-- 四个现有远端测试分支保留原名、原提交。后续测试从当时的开发基线创建新的 `backend/testing-主题-时间戳` 分支，不复用旧结果分支。
-
-从当前分支继续即可。新环境可用 `git clone --branch backend/development https://github.com/doc66666/ConcordiaCloudCowork.git` 获取开发代码与完整历史；不要使用浅克隆作为测试记录归档。
-
-注意：本机的 `backend/testing` 比同名远端分支多 17 个历史提交，并非远端归档尖端。本次保留两者，不执行 `git push --all`、重置或强行同步。查阅旧测试以以下固定提交为准，不依赖本地同名分支。
+- 本轮：前端234项、草稿专项7项、MCP/Skill浏览器11项通过；Java两模块打包（跳过测试运行）、前端/Codec构建、部署配置校验通过。
+- 原始失败结果、截图保留；共78份文件另加SHA256SUMS，逐个Git blob校验一致，包含31张截图。
+- 另归档11月25日真实模型/扩展记录、11月30日单机部署及Nacos双人/重启记录，保留原日期与8eadfc0等源码范围，不宣称本轮重新执行。
+- 本轮无付费模型推理、无并发压测、没有在空白云主机重新安装。详见固定报告。
 
 ## 已保留的测试记录
 
