@@ -1,0 +1,110 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] concordia-cloud-cowork-parent                                      [pom]
+[INFO] core-service                                                       [jar]
+[INFO] collaboration-service                                              [jar]
+[INFO] 
+[INFO] ------< com.concordia.cloudcowork:concordia-cloud-cowork-parent >-------
+[INFO] Building concordia-cloud-cowork-parent 0.1.0-SNAPSHOT              [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------< com.concordia.cloudcowork:core-service >---------------
+[INFO] Building core-service 0.1.0-SNAPSHOT                               [2/3]
+[INFO]   from backend\services\core-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ core-service ---
+[INFO] Copying 4 resources from src\main\resources to target\classes
+[INFO] Copying 12 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ core-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 160 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/ConcordiaCloudCowork/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/chat/ChatDeliveryDispatcher.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[INFO] /D:/ConcordiaCloudCowork/backend/services/core-service/src/main/java/com/concordia/cloudcowork/core/chat/ChatDeliveryDispatcher.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ core-service ---
+[INFO] skip non existing resourceDirectory D:\ConcordiaCloudCowork\backend\services\core-service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ core-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 43 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /D:/ConcordiaCloudCowork/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/chat/RecoveryNotificationServiceTest.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[INFO] /D:/ConcordiaCloudCowork/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/chat/RecoveryNotificationServiceTest.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO] /D:/ConcordiaCloudCowork/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentMoveServiceTest.java: ĳЩ�����ļ�ʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /D:/ConcordiaCloudCowork/backend/services/core-service/src/test/java/com/concordia/cloudcowork/core/document/DocumentMoveServiceTest.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ core-service ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ core-service ---
+[INFO] Building jar: D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.0.8:repackage (repackage) @ core-service ---
+[INFO] Replacing main artifact D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to D:\ConcordiaCloudCowork\backend\services\core-service\target\core-service-0.1.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] ----------< com.concordia.cloudcowork:collaboration-service >-----------
+[INFO] Building collaboration-service 0.1.0-SNAPSHOT                      [3/3]
+[INFO]   from backend\services\collaboration-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ collaboration-service ---
+[INFO] Copying 7 resources from src\main\resources to target\classes
+[INFO] Copying 3 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ collaboration-service ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 73 source files with javac [debug parameters release 21] to target\classes
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentAccessClient.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/client/CoreDocumentAccessClient.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java: D:\ConcordiaCloudCowork\backend\services\collaboration-service\src\main\java\com\concordia\cloudcowork\collaborationservice\service\impl\DocumentUpdateLogServiceImpl.javaʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/main/java/com/concordia/cloudcowork/collaborationservice/service/impl/DocumentUpdateLogServiceImpl.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ collaboration-service ---
+[INFO] skip non existing resourceDirectory D:\ConcordiaCloudCowork\backend\services\collaboration-service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ collaboration-service ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 46 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java: ĳЩ�����ļ�ʹ�û򸲸����ѹ�ʱ�� API��
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentContentClusterTest.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:deprecation ���±��롣
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java: ĳЩ�����ļ�ʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentCatchupSchedulingTest.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentTextServiceTest.java:[64,93] �Ҳ�������
+  ����:   ���� DOCUMENT_DELETED
+  λ��: �� com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for concordia-cloud-cowork-parent 0.1.0-SNAPSHOT:
+[INFO] 
+[INFO] concordia-cloud-cowork-parent ...................... SUCCESS [  0.011 s]
+[INFO] core-service ....................................... SUCCESS [01:29 min]
+[INFO] collaboration-service .............................. FAILURE [ 19.846 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:53 min
+[INFO] Finished at: 2026-12-01T16:54:04+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project collaboration-service: Compilation failure
+[ERROR] /D:/ConcordiaCloudCowork/backend/services/collaboration-service/src/test/java/com/concordia/cloudcowork/collaborationservice/DocumentTextServiceTest.java:[64,93] �Ҳ�������
+[ERROR]   ����:   ���� DOCUMENT_DELETED
+[ERROR]   λ��: �� com.concordia.cloudcowork.collaborationservice.model.enums.RealtimeErrorCode
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :collaboration-service

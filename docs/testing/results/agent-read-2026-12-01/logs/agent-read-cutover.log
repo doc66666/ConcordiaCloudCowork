@@ -1,0 +1,27 @@
+New artifact hashes verified
+ Container concordia-small-collaboration-1 Stopping 
+ Container concordia-small-chat-1 Stopping 
+ Container concordia-small-chat-1 Stopped 
+ Container concordia-small-collaboration-1 Stopped 
+ Container concordia-small-core-1 Stopping 
+ Container concordia-small-codec-1 Stopping 
+ Container concordia-small-codec-1 Stopped 
+ Container concordia-small-core-1 Stopped 
+ Container concordia-small-core-1 Recreate 
+ Container concordia-small-codec-1 Recreate 
+ Container concordia-small-codec-1 Recreated 
+ Container concordia-small-core-1 Recreated 
+ Container concordia-small-chat-1 Recreate 
+ Container concordia-small-collaboration-1 Recreate 
+ Container concordia-small-collaboration-1 Recreated 
+ Container concordia-small-chat-1 Recreated 
+ Container concordia-small-codec-1 Starting 
+ Container concordia-small-core-1 Starting 
+ Container concordia-small-codec-1 Started 
+ Container concordia-small-core-1 Started 
+ Container concordia-small-collaboration-1 Starting 
+ Container concordia-small-chat-1 Starting 
+ Container concordia-small-chat-1 Started 
+ Container concordia-small-collaboration-1 Started 
+Terminated
+Update failed; previous release restored. See private rollback log.

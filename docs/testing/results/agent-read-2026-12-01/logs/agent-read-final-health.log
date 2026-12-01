@@ -1,0 +1,27 @@
+Concordia application endpoints are healthy.
+/opt/concordia/releases/a46f0b355166
+{"service": "core-service", "healthyInstances": 1, "ports": [8080]}
+{"service": "collaboration-service", "healthyInstances": 1, "ports": [8081]}
+{
+  "sourceCommit": "a46f0b3551666cd507ebc6a46b51bccfd78b19b6",
+  "previousRelease": "8eadfc0",
+  "updatedAt": "2026-12-01T09:12:06.922318+00:00",
+  "health": "passed",
+  "schemaMigrations": "none",
+  "architecture": "single-node, Nacos discovery retained"
+}
+concordia-small-chat-1 1.191MiB / 96MiB
+concordia-small-collaboration-1 315MiB / 576MiB
+concordia-small-core-1 398.6MiB / 640MiB
+concordia-small-codec-1 30.96MiB / 256MiB
+concordia-small-nacos-1 463.3MiB / 768MiB
+concordia-small-mq-broker-1 364.3MiB / 640MiB
+concordia-small-postgres-1 60.74MiB / 320MiB
+concordia-small-redis-1 7.812MiB / 192MiB
+concordia-small-mq-namesrv-1 108.5MiB / 160MiB
+concordia-small-files-1 74.4MiB / 384MiB
+/concordia-small-core-1 restarts=0 oom=false
+/concordia-small-collaboration-1 restarts=0 oom=false
+               total        used        free      shared  buff/cache   available
+Mem:            3723        2590         118          19        1323        1132
+Swap:          10179         372        9807

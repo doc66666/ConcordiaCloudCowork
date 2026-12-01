@@ -1,0 +1,7 @@
+PASS empty view and collapsed configuration keep the composer visible
+PASS source and target conversations show Markdown with attributed original reference
+PASS real paused SSE renders before completion; scrolling old messages does not jump
+PASS stop aborts the HTTP stream and preserves partial history without duplicate text
+PASS refresh and session switching restore normal chat bubbles and references
+PASS model failure keeps history and restores the question for correction
+PASS narrow screen keeps input accessible and messages inside the panel
