@@ -1,0 +1,25 @@
+{
+  "scope": "Real browser/app + native IndexedDB/LangGraph, fixture business APIs and local HTTP SSE model. No real provider/backend or load test.",
+  "cases": [
+    "empty view and collapsed configuration keep the composer visible",
+    "source and target conversations show Markdown with attributed original reference",
+    "real paused SSE renders before completion; scrolling old messages does not jump",
+    "stop aborts the HTTP stream and preserves partial history without duplicate text",
+    "refresh and session switching restore normal chat bubbles and references",
+    "model failure keeps history and restores the question for correction",
+    "narrow screen keeps input accessible and messages inside the panel"
+  ],
+  "screenshots": [
+    "01-empty-desktop.png",
+    "02-conversation-desktop.png",
+    "02-conversation-panel.png",
+    "03-original-reference.png",
+    "04-streaming.png",
+    "05-stopped.png",
+    "06-mobile.png"
+  ],
+  "modelRequests": 8,
+  "pageErrors": [],
+  "unexpectedRequests": [],
+  "status": "passed"
+}

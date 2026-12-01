@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.798" tests="15" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="expiredStagingCannotPublishAnObjectAlreadyClaimedForCleanup" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.018" />
+  <testcase name="viewerAndInvisibleUsersNeverUploadOrAccessStorage" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.003" />
+  <testcase name="missingOrForeignLeaseCannotStageBytes" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.004" />
+  <testcase name="permissionsAreCheckedAgainAfterUpload" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.004" />
+  <testcase name="competingSaveRollsBackWithoutReplacingOrRetiringLiveObject" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.006" />
+  <testcase name="revokedEditorCannotPublishAfterSlowUpload" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.004" />
+  <testcase name="oversizedReadIsRejectedBeforeAccessingObjectStorage" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.002" />
+  <testcase name="slowStorageIsOutsideDatabaseTransactionAndTreeLock" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.018" />
+  <testcase name="rejectsPathsAndOversizeBeforeStaging" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.031" />
+  <testcase name="failedOrAmbiguousCommitNeverDeletesUploadedObjectDirectly" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.003" />
+  <testcase name="replacementPublishesNewReferenceAndCleanupInSameTransaction" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.005" />
+  <testcase name="staleDownloadAndStaleSaveDoNotTouchObjectStorage" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.003" />
+  <testcase name="expiryAtFinalCasIsReportedAsLostLeaseAndRollsBack" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.003" />
+  <testcase name="expiredDuringUploadCannotPublishOrRetireTheLiveObject" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.005" />
+  <testcase name="viewerDownloadsCurrentNameAndStreamWithBoundedLength" classname="com.concordia.cloudcowork.core.file.FileServiceTest" time="0.055" />
+</testsuite>
