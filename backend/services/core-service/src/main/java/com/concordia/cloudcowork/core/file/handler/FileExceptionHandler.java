@@ -15,6 +15,10 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class FileExceptionHandler {
+    @ExceptionHandler(com.concordia.cloudcowork.core.file.exception.FileReadTooLargeException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public ApiResponse<Void> readTooLarge() { return ApiResponse.fail("FILE_TOO_LARGE","File exceeds the requested read size limit"); }
+
     @ExceptionHandler(FileEditBusyException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
     public ApiResponse<Void> busy(FileEditBusyException e) { return ApiResponse.fail("FILE_EDIT_BUSY",e.getMessage()); }

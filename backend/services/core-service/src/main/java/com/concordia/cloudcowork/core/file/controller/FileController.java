@@ -30,8 +30,9 @@ public class FileController {
     @GetMapping("/{nodeId}/content")
     public ResponseEntity<Resource> download(@PathVariable long workspaceId,@PathVariable long nodeId,
             @RequestParam(required=false) Long rowVersion,
+            @RequestParam(required=false) Long maxBytes,
             @AuthenticationPrincipal Jwt jwt) throws IOException {
-        Resource file=files.download(Long.parseLong(jwt.getSubject()),workspaceId,nodeId,rowVersion);
+        Resource file=files.download(Long.parseLong(jwt.getSubject()),workspaceId,nodeId,rowVersion,maxBytes);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
                 .contentLength(file.contentLength())
                 .header(HttpHeaders.CONTENT_DISPOSITION,ContentDisposition.attachment()
