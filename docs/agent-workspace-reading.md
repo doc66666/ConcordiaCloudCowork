@@ -70,7 +70,7 @@ GET  /api/v1/workspaces/{w}/read/documents/{id}?offset=0&limit=4000
 GET  /api/v1/workspaces/{w}/files/{id}/content?rowVersion=0&maxBytes=2097152
 ```
 
-内部入口是 Collaboration 的 `GET /internal/v1/documents/{id}/text`，只接受已配置的 `X-Internal-Service-Token`。复用两端 `INTERNAL_SERVICE_TOKEN`、Nacos 的 `collaboration-service` 服务名和已有 codec 配置，不新增数据库表或独立 Agent 服务。内部 HTTP 端口不能暴露公网；部署入口仍阻止 `/internal` 路径。Core 新增 OpenFeign starter，连接超时 2 秒、读取超时 12 秒、关闭重定向与 LoadBalancer 重试。
+内部入口是 Collaboration 的 `GET /internal/v1/documents/{id}/text`，只接受已配置的 `X-Internal-Service-Token`。复用两端 `INTERNAL_SERVICE_TOKEN`、Nacos 的 `collaboration-service` 服务名和已有 codec 配置，不新增数据库表或独立 Agent 服务。内部 HTTP 端口不能暴露公网；部署入口仍阻止 `/internal` 路径。Core 同时引入 OpenFeign 与 LoadBalancer starter：只有 OpenFeign 不足以按 Nacos 服务名调用。连接超时 2 秒、读取超时 12 秒、关闭重定向与 LoadBalancer 重试。
 
 ## 验证与代码路线
 

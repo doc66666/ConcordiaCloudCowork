@@ -1,5 +1,11 @@
 # 测试记录与开发入口
 
+## 2026-12-01：Agent 空间读取与远端更新
+
+[固定测试记录、截图和日志](https://github.com/doc66666/ConcordiaCloudCowork/blob/1cad4ab10bf082b6ddd352e27c90f51dc55ef8f9/docs/testing/results/agent-read-2026-12-01/README.md)位于独立分支 `backend/testing-agent-read-20261201`。已部署并实测业务源码为 `a46f0b3`：前端 242 项、相关后端 24 项、本地浏览器 UI 7 个场景、云端双账号真实业务 8 个场景全部通过。覆盖跨空间隔离、无锁批量读取、实时正文、缓存验权、加锁重读和人工编辑冲突。云端仅模型响应采用确定性 SSE 测试替身，业务服务真实；不做压测、不使用付费模型。首次 Feign 缺少 LoadBalancer 的部署回滚记录和修复后的健康状态一并保留，30 份文件的 Git blob 校验和已验证。
+
+用法和实现边界见[空间读取工具](../agent-workspace-reading.md)。以下既有测试历史保持原样。
+
 历史更新（当时的分支状态，不代表首版入口）：2026-10-28，Agent 功能开发在 `agent` 分支，基于原 `backend/development` 历史；原开发分支未改写。[客户端 Agent 验收](agent.md)已完成，原始记录和截图在独立分支 `backend/testing-agent-20261028`，固定证据提交 `28b29a2675a7da3ecc7f69ae10b677eb6974fd2d`。以下早期“日常开发分支”说明保留其时间语境。
 
 2026-10-27：[轻量文件编辑功能验收](file-editing.md)，覆盖五种格式编辑保存、权限、版本冲突和 Office 副本保护。原始报告、日志与截图单独归档到 `backend/testing-file-editing-20261027`，包括失败记录；此次归档不重新测试或压测。
