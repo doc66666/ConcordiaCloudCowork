@@ -17,12 +17,13 @@ function setup(canCreate = () => true) {
   return { context, controller, emit, uncertain, request, currentUserId, tools, call };
 }
 
-it("creates a run-local workspace, targets subsequent folders there, and never creates a second space", async () => {
+it("creates a workspace without changing the user-selected scope and never creates a second space", async () => {
   const s = setup(); s.request.mockResolvedValueOnce({ id: 99, name: "New" });
   expect(await s.call("create_workspace", { name: "New", description: null })).toMatchObject({ created: true, id: 99 });
   await s.call("create_folder", { name: "Docs", parentId: null });
   expect(s.request.mock.calls[0]).toEqual(["/workspaces", { method: "POST", body: JSON.stringify({ name: "New", description: null }), signal: s.controller.signal }]);
-  expect(s.request.mock.calls[1][0]).toBe("/workspaces/99/nodes");
+  expect(s.request.mock.calls[1][0]).toBe("/workspaces/23/nodes");
+  expect(s.context.workspace?.id).toBe(23);
   expect(JSON.parse(String(s.request.mock.calls[1][1]?.body))).toEqual({ name: "Docs", parentId: null, type: "FOLDER" });
   expect(await s.call("create_workspace", { name: "Second", description: null })).toMatchObject({ error: "WORKSPACE_ALREADY_CREATED" });
   expect(s.request).toHaveBeenCalledTimes(2);

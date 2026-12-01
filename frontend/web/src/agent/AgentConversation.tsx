@@ -8,7 +8,7 @@ const toolNames: Record<string, string> = {
   list_skills: "查看技能库", install_skill: "安装技能", manage_skill: "管理技能", read_skill_file: "读取技能附件",
   list_mcp_tools: "发现外部工具", call_mcp_tool: "调用外部工具", read_mcp_result: "读取工具结果", mcp_resource: "读取 MCP 资源",
   read_session_history: "读取会话历史", select_session_context: "保留原文引用",
-  list_nodes: "查看空间文件", create_document: "创建文档", create_folder: "创建文件夹",
+  list_nodes: "查看空间文件", list_tree: "浏览空间目录树", read_documents: "只读查阅文档", create_document: "创建文档", create_folder: "创建文件夹",
 };
 export function AgentAttachment({ attachment }: { attachment: Extract<AgentEvent, { type: "attachment" }> }) {
   const [url, setUrl] = useState("");

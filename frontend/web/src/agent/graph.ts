@@ -6,7 +6,7 @@ import type { ChatOpenAI } from "@langchain/openai";
 
 export const MAX_TOOL_CALLS = 16;
 const MAX_MODEL_CALLS = 18;
-const READ_ONLY_TOOLS = new Set(["current_user", "list_nodes", "read_session_history", "load_skill", "list_skills", "read_skill_file", "list_mcp_tools", "read_mcp_result", "mcp_resource"]);
+const READ_ONLY_TOOLS = new Set(["current_user", "list_nodes", "list_tree", "read_documents", "read_session_history", "load_skill", "list_skills", "read_skill_file", "list_mcp_tools", "read_mcp_result", "mcp_resource"]);
 
 // Only conversation and scheduling state belong in the graph. Credentials,
 // file Blobs and live leases stay in the existing per-run runtime/tool closures.

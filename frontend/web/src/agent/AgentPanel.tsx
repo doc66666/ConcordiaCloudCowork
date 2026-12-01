@@ -99,7 +99,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   }, [session.id, workspace?.id]);
 
   async function start() {
-    if (controller.current || discovering || !prompt.trim() || !apiKey.trim() || !memory) return;
+    if (controller.current || discovering || !workspace || !prompt.trim() || !apiKey.trim() || !memory) return;
     if (hasDraft && !window.confirm("助手还有未确认保存的本地草稿。建议先下载；开始新任务会替换这份草稿，是否继续？")) return;
     const abort = new AbortController(), run = ++generation.current;
     const question = prompt.trim();
@@ -173,7 +173,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       <button className="icon-button" aria-label="关闭空间助手" onClick={close}><Icon name="close" /></button>
     </header>
     <div className="agent-controls">
-      <p className="agent-context"><strong>{workspace?.name ?? "尚未选择空间"}</strong><span>以 {session.displayName || session.email} 的身份操作</span></p>
+      <p className="agent-context"><strong>{workspace?.name ?? "请先从侧栏选择工作空间，再开始对话"}</strong><span>以 {session.displayName || session.email} 的身份操作</span></p>
       <AgentSessions key={`${session.id}:${workspace?.id ?? "none"}`} ownerId={session.id} workspaceId={workspace?.id ?? null}
         disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory} onHistory={readHistory}
         onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setAttachments([]); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
@@ -185,6 +185,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         <small>密钥仅保留在当前面板内存中，关闭面板或切换空间后清除；不写入浏览器存储。浏览器直连需要模型服务允许跨域请求。</small>
         <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => setVision(e.target.checked)} />模型支持图片输入（将 MCP 图片提供给模型）</label>
         <details className="agent-capabilities"><summary>支持的操作与限制</summary>
+          <p>先选择工作空间。助手可整树查找文件、批量只读正文；只读不占编辑锁，写入前仍会拿锁并重读最新内容。支持实时协作文档的正文读取。</p>
           <p>可管理空间、文件夹、文档和成员邀请。支持 MD/TXT/CSV 全文改写、DOCX 基础正文和 XLSX 单元格修改；先获取文件锁再保存，编辑区有人聚焦时不能取锁。</p>
           <p>Office 限 5 MiB，提取正文限 64 KiB / 32000 字符。DOCX 复杂排版不保留，XLSX 公式不重算，可下载原文件备份。Yjs 实时文档不走附件覆盖接口。</p>
           <p>正文会发送到你配置的模型服务。停止或关闭面板会中断后续处理，但不会撤销已完成的操作，也不能保证模型服务不计费。</p>
@@ -245,7 +246,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
           settings.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus();
         }}>先配置模型，即可开始</button>}</span>
           {busy ? <button type="button" className="secondary" disabled={stopping} onClick={() => { controller.current?.abort(); setStopping(true); setStatus("正在停止…"); }}>{stopping ? "正在停止…" : "停止"}</button>
-            : <button type="submit" className="primary" disabled={discovering || !memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>发送</button>}
+            : <button type="submit" className="primary" disabled={!workspace || discovering || !memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>发送</button>}
         </div>
       </form>
       <small className="agent-footer-note">历史保存在本机 · 停止不会撤销已完成的操作</small>

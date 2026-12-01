@@ -100,6 +100,13 @@ class FileServiceTest {
         assertThrows(WorkspaceForbiddenException.class,()->service.upload(1,7,null,body));
         verify(files,never()).complete(anyString()); verifyNoInteractions(docs); verify(storage,never()).delete(anyString());
     }
+    @Test void oversizedReadIsRejectedBeforeAccessingObjectStorage() {
+        var metadata=new FileObject();metadata.setSizeBytes(3*1024*1024);metadata.setRowVersion(2L);
+        when(files.find(7,9)).thenReturn(Optional.of(metadata));
+        assertThrows(com.concordia.cloudcowork.core.file.exception.FileReadTooLargeException.class,
+                ()->service.download(1,7,9,2L,2L*1024*1024));
+        verifyNoInteractions(storage);
+    }
     @Test void viewerDownloadsCurrentNameAndStreamWithBoundedLength() throws Exception {
         visible("VIEWER");
         var metadata=new FileObject(); metadata.setName("renamed.bin"); metadata.setObjectKey("files/7/id"); metadata.setSizeBytes(3);

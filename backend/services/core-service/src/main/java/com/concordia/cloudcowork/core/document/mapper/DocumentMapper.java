@@ -16,6 +16,28 @@ import java.util.List;
 
 @Mapper
 public interface DocumentMapper {
+    @Select("""
+            <script>
+            SELECT id, workspace_id, parent_id, name, type, path::text AS path,
+                   created_by, created_at, updated_at, row_version
+            FROM core.document_node WHERE workspace_id=#{workspaceId} AND id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+            ORDER BY id
+            </script>
+            """)
+    List<DocumentNode> findReadNodes(@Param("workspaceId") long workspaceId, @Param("ids") List<Long> ids);
+
+    @Select("""
+            SELECT id, workspace_id, parent_id, name, type, path::text AS path,
+                   created_by, created_at, updated_at, row_version
+            FROM core.document_node
+            WHERE workspace_id=#{workspaceId} AND id>#{afterId}
+              AND path <@ CAST(#{rootPath} AS public.ltree) AND id!=#{rootId}
+              AND (#{query}='' OR position(lower(#{query}) in lower(name))>0)
+            ORDER BY id LIMIT #{limit}
+            """)
+    List<DocumentNode> findReadTree(@Param("workspaceId") long workspaceId, @Param("rootPath") String rootPath,
+            @Param("rootId") long rootId, @Param("query") String query, @Param("afterId") long afterId, @Param("limit") int limit);
     // 与 FILE 租约申请、续约、保存共用节点行锁。必须在同一事务内先锁再检查租约。
     @Select("""
             SELECT id FROM core.document_node

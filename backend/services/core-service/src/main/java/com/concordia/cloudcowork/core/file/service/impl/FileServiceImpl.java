@@ -103,10 +103,19 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public Resource download(long userId,long workspaceId,long nodeId,Long rowVersion) {
+        return download(userId,workspaceId,nodeId,rowVersion,null);
+    }
+
+    @Override
+    public Resource download(long userId,long workspaceId,long nodeId,Long rowVersion,Long maxBytes) {
+        if(maxBytes!=null && (maxBytes<1 || maxBytes>MAX_BYTES)) throw new InvalidDocumentRequestException();
         requireAccess(userId,workspaceId,false);
         FileObject file=files.find(workspaceId,nodeId).orElseThrow(DocumentNotFoundException::new);
         // 元数据与对象key来自同一查询，编辑器不会将新字节误配到旧版本上。
         if(rowVersion!=null && !rowVersion.equals(file.getRowVersion())) throw new DocumentVersionConflictException();
+        // Reject before opening S3 or transferring bytes; read tools need only small documents.
+        if(maxBytes!=null && file.getSizeBytes()>maxBytes)
+            throw new com.concordia.cloudcowork.core.file.exception.FileReadTooLargeException();
         var input=storage.open(file.getObjectKey());
         // 不把 bytes 放入 byte[]，Resource 转换器流式写响应并关闭输入流。
         return new InputStreamResource(input) {

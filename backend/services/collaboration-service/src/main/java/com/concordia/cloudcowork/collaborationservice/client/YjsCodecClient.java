@@ -49,6 +49,12 @@ public class YjsCodecClient implements AutoCloseable {
                 .disableContentCompression().build();
     }
     public void validate(byte[] update) { call("/validate", Map.of("update", Base64.getEncoder().encodeToString(update))); }
+    public String materialize(byte[] snapshot) {
+        String body=call("/materialize",Map.of("snapshot",Base64.getEncoder().encodeToString(snapshot),"updates",List.of()));
+        var value=json.readTree(body).get("text");
+        if(value==null || !value.isString()) throw unavailable();
+        return value.asString();
+    }
     public byte[] merge(byte[] snapshot, List<byte[]> updates) {
         String body = call("/merge", Map.of("snapshot", Base64.getEncoder().encodeToString(snapshot),
                 "updates", updates.stream().map(Base64.getEncoder()::encodeToString).toList()));

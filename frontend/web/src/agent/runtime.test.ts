@@ -337,9 +337,9 @@ describe("explicit LangGraph with a local fake SSE provider", () => {
     expect(emit).not.toHaveBeenCalled();
   });
 
-  it("registers all business tools, carries created IDs between steps and keeps the UI context unchanged", async () => {
+  it("registers business tools and keeps subsequent operations scoped to the user-selected workspace", async () => {
     const { controller, client, request, emit } = setup();
-    request.mockResolvedValueOnce({ id: 99, name: "New" }).mockResolvedValueOnce({ id: 50, workspaceId: 99, name: "Docs", type: "FOLDER", rowVersion: 0 });
+    request.mockResolvedValueOnce({ id: 99, name: "New" }).mockResolvedValueOnce({ id: 50, workspaceId: 23, name: "Docs", type: "FOLDER", rowVersion: 0 });
     const call = (name: string, args: object) => sse([{ role: "assistant", tool_calls: [{ index: 0, id: "call_" + name, type: "function", function: { name, arguments: JSON.stringify(args) } }] }]);
     const network = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(call("create_workspace", { name: "New", description: null }))
@@ -348,7 +348,7 @@ describe("explicit LangGraph with a local fake SSE provider", () => {
     vi.stubGlobal("fetch", network);
     await runAgent({ config, prompt: "创建New空间及Docs文件夹", context, signal: controller.signal, onEvent: emit, client });
     expect(context.workspace?.id).toBe(23);
-    expect(request.mock.calls.map(([path]) => path)).toEqual(["/workspaces", "/workspaces/99/nodes"]);
+    expect(request.mock.calls.map(([path]) => path)).toEqual(["/workspaces", "/workspaces/23/nodes"]);
     const first = JSON.parse(String(network.mock.calls[0][1]?.body));
     expect(first.tools.map((t: { function: { name: string } }) => t.function.name)).toEqual(expect.arrayContaining([
       "create_workspace", "create_folder", "create_document", "invite_member", "rename_node", "move_node",
