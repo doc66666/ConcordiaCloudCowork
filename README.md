@@ -13,6 +13,7 @@
 - **普通文件**：上传下载，MD/TXT/CSV/XLSX/基础 DOCX 编辑保存，图片/PDF/表格预览；人工编辑与 Agent 共享文件租约。
 - **聊天**：Rust 私聊、空间群聊、邀请/恢复通知卡片、可靠投递和去重。
 - **客户端 Agent**：LangGraph 状态图、OpenAI 兼容模型、流式输出/取消、业务工具、IndexedDB 多会话、带原文来源的跨会话引用、MCP HTTP/SSE/OAuth、本机 stdio 桥接和自定义 Skills。
+- **空间内读取**：Agent 先选择工作空间，可批量查目录和只读正文（含实时文档）；缓存仍验权、验版本，编辑前重新加锁并重读。见[读取工具说明](docs/agent-workspace-reading.md)。
 
 ## 架构
 

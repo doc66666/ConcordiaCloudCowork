@@ -49,15 +49,14 @@ export function businessTools(context: AgentContext, signal: AbortSignal, emit: 
   }
   return [
     tool(({ name, description }) => write("create_workspace", { name, description }, async () => {
-      if (createdWorkspace) return { error: "WORKSPACE_ALREADY_CREATED", message: "每次任务只创建一个空间；本轮后续操作已指向该新空间。" };
+      if (createdWorkspace) return { error: "WORKSPACE_ALREADY_CREATED", message: "每次任务只创建一个空间；当前任务仍绑定原空间，切换空间需要用户选择。" };
       if (!canCreateWorkspace()) return { error: "FILE_TASK_ACTIVE", message: "本轮已打开编辑文件，不能再切换空间；请另起任务创建空间。" };
       const w = await request<Workspace>("/workspaces", "POST", { name, description });
       createdWorkspace = true;
-      context.workspace = { id: w.id, name: w.name };
       changed(w.id);
-      emit({ type: "notice", message: `已创建空间「${w.name}」。本轮后续工具将在这个新空间操作；结束后可从侧栏打开。` });
-      return { created: true, id: w.id, name: w.name, message: "本轮当前空间已切到新空间。" };
-    }), { name: "create_workspace", description: "按用户要求创建空间，当前登录者为所有者。本轮后续所有工具切到这个新空间；不改变页面选中空间。每任务最多一个。",
+      emit({ type: "notice", message: `已创建空间「${w.name}」。当前对话仍绑定原空间；请从侧栏选择新空间后开始对话。` });
+      return { created: true, id: w.id, name: w.name, message: "当前对话仍绑定原空间，请用户自行选择新空间。" };
+    }), { name: "create_workspace", description: "按用户要求创建空间，当前登录者为所有者；每任务最多一个。不会切换本轮已选工作空间，用户需从侧栏选择新空间后再对话。",
       schema: z.object({ name: z.string().trim().min(1).max(100), description: z.string().max(500).nullable() }).strict() }),
     tool(({ name, parentId }) => write("create_folder", { name, parentId }, async () => {
       const w = space(), n = await request<DocumentNode>(`/workspaces/${w}/nodes`, "POST", { name, parentId, type: "FOLDER" });

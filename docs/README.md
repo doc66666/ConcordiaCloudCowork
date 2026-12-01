@@ -20,6 +20,7 @@
 | 上传下载和删除清理 | [普通文件](../backend/services/core-service/FILES.md) |
 | Office / 文本编辑保存 | [文件编辑](file-editing.md)、[前端工作台](../frontend/web/README.md) |
 | Agent 调用与业务操作 | [LangGraph 状态图](agent-state-graph.md)、[工具](agent-business-tools.md)、[文件租约](agent-file-editing.md) |
+| 选定空间、快速读正文与编辑前重读 | [空间读取工具](agent-workspace-reading.md) |
 | Agent 多会话与原文引用 | [IndexedDB 记忆系统](agent-memory.md) |
 | 通用工具与自定义能力 | [MCP / OAuth / stdio / Skills](agent-extensions.md) |
 
