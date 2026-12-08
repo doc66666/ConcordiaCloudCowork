@@ -48,6 +48,16 @@ it("creates full UTF-8 text by multipart upload and deduplicates identical succe
   expect(s.emit).toHaveBeenCalledWith(expect.objectContaining({ type: "business-changed", workspaceId: 23 }));
 });
 
+it("creates cpp via the existing upload endpoint and deletes only the exact selected node version", async () => {
+  const s = setup();
+  expect(await s.call("create_document", { name: "hello.cpp", content: "int main(){}" })).toMatchObject({ saved: true });
+  const form = s.request.mock.calls[0][1]!.body as FormData;
+  expect((form.get("file") as File).name).toBe("hello.cpp");
+  await s.call("delete_node", { nodeId: 45, rowVersion: 2 });
+  expect(s.request.mock.calls[1][0]).toBe("/workspaces/23/nodes/45?rowVersion=2");
+  expect(s.request.mock.calls[1][1]!.method).toBe("DELETE");
+});
+
 it("rejects unsupported types, paths, arbitrary authority, and oversized UTF-8 without uploading", async () => {
   const s = setup();
   for (const name of ["../a.md", "a.docx", "a/b.txt", "a\\b.csv"]) await expect(s.call("create_document", { name, parentId: null, content: "x" })).rejects.toThrow();

@@ -9,7 +9,7 @@ type Coordinator = {
 const contents = ".cm-content, .rich-document, .editable-grid input, [data-file-edit-content]";
 
 /** A tab being mounted is not activity. Only focused content holds a human permit. */
-export function useFileEditLease(workspaceId: number, nodeId: number, enabled: boolean, active: boolean) {
+export function useFileEditLease(workspaceId: number, nodeId: number, enabled: boolean, active: boolean, resource = "files") {
   const root = useRef<HTMLElement>(null), manager = useRef<Coordinator | null>(null);
   const [granted, setGranted] = useState(false), [notice, setNotice] = useState("");
   useEffect(() => {
@@ -24,7 +24,7 @@ export function useFileEditLease(workspaceId: number, nodeId: number, enabled: b
     const publish = (allowed: boolean, text: string) => { if (alive) { setGranted(allowed); setNotice(text); } };
     const release = async (value: FileLease) => {
       // If identity has changed the old token must not be sent as the new user; TTL recovers it.
-      if (api.currentUserId() === identity) await releaseFileLease(workspaceId, nodeId, value.token).catch(() => {});
+      if (api.currentUserId() === identity) await releaseFileLease(workspaceId, nodeId, value.token, resource).catch(() => {});
     };
     const drop = async () => { timers(); const old = lease; lease = null; publish(false, ""); if (old) await release(old); };
     const reject = (error: unknown) => {
@@ -47,7 +47,7 @@ export function useFileEditLease(workspaceId: number, nodeId: number, enabled: b
         const previous = lease;
         if (!previous) return;
         try {
-          const next = await renewFileLease(workspaceId, nodeId, previous.token);
+          const next = await renewFileLease(workspaceId, nodeId, previous.token, undefined, resource);
           // An expiry, blur or unmount while the renewal was in flight cannot resurrect activity.
           if (!usable() || lease?.token !== previous.token || (!focused && saving === 0)) { await release(next); return; }
           install(next);
@@ -60,7 +60,7 @@ export function useFileEditLease(workspaceId: number, nodeId: number, enabled: b
       publish(false, "正在申请编辑许可，请稍候…");
       try {
         // Do not abort on blur: receive the token so a late successful acquisition can be released.
-        const acquired = await acquireFileLease(workspaceId, nodeId, clientId, "HUMAN");
+        const acquired = await acquireFileLease(workspaceId, nodeId, clientId, "HUMAN", undefined, resource);
         if (!usable() || (!focused && saving === 0)) { await release(acquired); publish(false, ""); return; }
         install(acquired);
       } catch (error) { reject(error); }
@@ -118,7 +118,7 @@ export function useFileEditLease(workspaceId: number, nodeId: number, enabled: b
       document.removeEventListener("visibilitychange", onVisibility);
       void enqueue(drop);
     };
-  }, [workspaceId, nodeId, enabled, active]);
+  }, [workspaceId, nodeId, enabled, active, resource]);
   return { root, granted: enabled && active && granted, notice,
     withLease: <T,>(action: (lease: FileLease, signal: AbortSignal) => Promise<T>) => {
       if (!manager.current) return Promise.reject<T>(new Error("编辑器尚未就绪，请稍后重试。"));

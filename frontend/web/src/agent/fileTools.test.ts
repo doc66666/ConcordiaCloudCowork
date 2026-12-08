@@ -14,6 +14,7 @@ function setup(content: Blob = new Blob(["old text\n"])) {
   const identity = vi.fn(() => "7");
   const lease = () => ({ token, expiresAt: new Date(Date.now() + 30000).toISOString(), mode: "AGENT" });
   const transport = vi.fn<BusinessClient["request"]>(async <T>(path: string, options: RequestInit = {}) => {
+    if (path.endsWith("/read/nodes")) return [node] as T;
     if (path.includes("edit-lease")) return (options.method === "DELETE" ? true : lease()) as T;
     if (path.includes("/content?")) return (options.method === "PUT" ? { ...node, rowVersion: 3 } : content) as T;
     return node as T;
@@ -72,9 +73,9 @@ describe("agent local file editing", () => {
     expect(opened).toMatchObject({ id: 13, text: "old text\nsecond line\n", rowVersion: 2 });
     expect(JSON.stringify(opened)).not.toContain(token);
     expect(s.transport.mock.calls.map(([url]) => url)).toEqual([
-      "/workspaces/9/files/13/edit-lease", "/workspaces/9/files/13", "/workspaces/9/files/13/content?rowVersion=2",
+      "/workspaces/9/read/nodes", "/workspaces/9/files/13/edit-lease", "/workspaces/9/files/13", "/workspaces/9/files/13/content?rowVersion=2&maxBytes=5242880",
     ]);
-    expect(JSON.parse(String(s.transport.mock.calls[0][1]?.body))).toMatchObject({ mode: "AGENT", clientId: expect.any(String) });
+    expect(JSON.parse(String(s.transport.mock.calls[1][1]?.body))).toMatchObject({ mode: "AGENT", clientId: expect.any(String) });
     const calls = s.transport.mock.calls.length;
     expect(await s.invoke("replace_file_text", { oldText: "old text", newText: "new text" })).toMatchObject({ changed: true, saved: false });
     expect(s.transport.mock.calls).toHaveLength(calls);
@@ -130,16 +131,15 @@ describe("agent local file editing", () => {
     expect(await s.invoke("replace_file_text", { oldText: "", newText: "new document" })).toMatchObject({ changed: true });
   });
 
-  it("releases unsupported legacy DOC files without downloading their content", async () => {
-    const s = setup();
-    s.transport.mockResolvedValueOnce(s.lease()).mockResolvedValueOnce({ ...node, name: "legacy.doc" });
-    expect(await s.invoke("open_file_for_edit", { nodeId: 13 })).toMatchObject({ error: "UNSUPPORTED_AGENT_FILE" });
-    expect(s.transport).toHaveBeenCalledTimes(3);
-    expect(s.transport.mock.calls[2][1]?.method).toBe("DELETE");
+  it("opens C++ text and supports explicit byte replacement for binary attachments", async () => {
+    const s = setup(new Blob([new Uint8Array([255, 254, 1])]));
+    expect(await s.invoke("open_file_for_edit", { nodeId: 13 })).toMatchObject({ format: "base64", content: "//4B" });
+    expect(await s.invoke("write_file", { content: "description" })).toMatchObject({ error: "FORMAT_MISMATCH" });
+    expect(await s.invoke("write_file", { content: "AQID", format: "base64" })).toMatchObject({ changed: true });
+    expect(await s.invoke("save_file")).toMatchObject({ saved: true });
   });
 
   it.each([
-    [new Blob([new Uint8Array([255, 254])]), "UNSUPPORTED_ENCODING"],
     [new Blob(["a".repeat(MAX_AGENT_FILE_BYTES + 1)]), "FILE_TOO_LARGE"],
     [new Blob(["a".repeat(32001)]), "FILE_TOO_LARGE"],
   ])("rejects invalid or oversized content rather than truncating", async (content, code) => {
@@ -150,11 +150,11 @@ describe("agent local file editing", () => {
 
   it("releases a late lock grant after cancellation without starting the download", async () => {
     const s = setup();
-    s.transport.mockImplementationOnce(async <T>() => { s.abort.abort(); return s.lease() as T; });
+    s.transport.mockResolvedValueOnce([node]).mockImplementationOnce(async <T>() => { s.abort.abort(); return s.lease() as T; });
     await expect(s.invoke("open_file_for_edit", { nodeId: 13 })).rejects.toMatchObject({ name: "AbortError" });
-    expect(s.transport).toHaveBeenCalledTimes(2);
-    expect(s.transport.mock.calls[1][1]?.method).toBe("DELETE");
-    expect(s.transport.mock.calls[1][1]?.signal?.aborted).toBe(false);
+    expect(s.transport).toHaveBeenCalledTimes(3);
+    expect(s.transport.mock.calls[2][1]?.method).toBe("DELETE");
+    expect(s.transport.mock.calls[2][1]?.signal?.aborted).toBe(false);
   });
 
   it("keeps local draft but issues no upload after cancellation", async () => {
@@ -193,7 +193,7 @@ describe("agent local file editing", () => {
 
   it("blocks malformed CSV at the upload boundary and allows a corrected local draft", async () => {
     const s = setup(new Blob(['编号,内容\n001,草稿\n']));
-    s.transport.mockResolvedValueOnce(s.lease()).mockResolvedValueOnce({ ...node, name: "notes.csv" });
+    s.transport.mockResolvedValueOnce([node]).mockResolvedValueOnce(s.lease()).mockResolvedValueOnce({ ...node, name: "notes.csv" });
     await s.invoke("open_file_for_edit", { nodeId: 13 });
     await s.invoke("write_file", { content: '编号,内容\n001,"unterminated' });
     expect(await s.invoke("save_file")).toMatchObject({ error: "INVALID_CSV" });
@@ -224,7 +224,7 @@ describe("agent local file editing", () => {
 
   it("renews on the short server lease schedule and aborts after renewal failure", async () => {
     vi.useFakeTimers(); const s = setup();
-    s.transport.mockResolvedValueOnce({ ...s.lease(), expiresAt: new Date(Date.now() + 3000).toISOString() });
+    s.transport.mockResolvedValueOnce([node]).mockResolvedValueOnce({ ...s.lease(), expiresAt: new Date(Date.now() + 3000).toISOString() });
     await s.invoke("open_file_for_edit", { nodeId: 13 });
     await s.invoke("replace_file_text", { oldText: "old", newText: "new" });
     s.transport.mockRejectedValueOnce(new ApiError("FILE_EDIT_LEASE_LOST", 409, "lost"));

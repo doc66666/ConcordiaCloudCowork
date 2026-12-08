@@ -8,7 +8,7 @@ import type { DocumentNode, Workspace } from "./types";
 
 vi.mock("./api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./api")>()),
-  api: { request: vi.fn(), download: vi.fn() },
+  api: { currentUserId: () => "11", request: vi.fn(), download: vi.fn() },
 }));
 const request = vi.mocked(api.request);
 const workspace: Workspace = {

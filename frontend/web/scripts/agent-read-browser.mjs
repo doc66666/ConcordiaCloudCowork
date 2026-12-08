@@ -91,10 +91,10 @@ async function choose(p) {
 async function panel(p) {
   await p.getByRole('button', { name: '空间助手', exact: true }).click();
   await until(async () => await p.getByLabel('当前 Agent 会话').isEnabled());
-  await p.locator('.agent-settings > summary').click();
+  await p.getByRole('button', { name: '设置', exact: true }).click();
   await p.getByLabel('Agent API 地址').fill(base + '/__agent_read_fixture/v1');
   await p.getByLabel('Agent 模型名称').fill('acceptance'); await p.getByLabel('Agent API Key').fill('fixture-not-a-secret');
-  await p.locator('.agent-settings > summary').click();
+  await p.getByRole('button', { name: '返回对话', exact: true }).click();
 }
 async function task(p, prompt, steps) {
   const errorsBefore = report.modelErrors.length; plans.set(p, { index: 0, steps });
@@ -137,7 +137,7 @@ try {
   await check('Yjs text includes accepted changes and exact-watermark cache invalidates', a, async () => {
     const empty = await good(a, `/workspaces/${w.id}/read/documents/${realtime.id}`); assert.equal(empty.text, '');
     await a.locator('button.file-name').filter({ hasText: realtime.name }).click();
-    const editor = a.locator('.document-editor:visible .cm-content'); await until(async () => await editor.getAttribute('contenteditable') === 'true');
+    const editor = a.locator('.document-editor:visible .cm-content'); await editor.click(); await until(async () => await editor.getAttribute('contenteditable') === 'true');
     await editor.click(); await a.keyboard.insertText('实时正文：甲乙协作。');
     await until(async () => (await good(a, `/workspaces/${w.id}/read/documents/${realtime.id}`)).text === '实时正文：甲乙协作。');
     const start = Date.now(); const cold = await good(a, `/workspaces/${w.id}/read/documents/${realtime.id}`); const coldMs = Date.now() - start;

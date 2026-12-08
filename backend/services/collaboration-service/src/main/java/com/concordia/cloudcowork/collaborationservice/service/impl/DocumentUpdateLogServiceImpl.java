@@ -56,7 +56,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
         try {
             long documentId = update.getDocumentId();
             List<String> scriptKeys = List.of(
-                    keys.updates(documentId), keys.head(documentId), keys.dedup(documentId), keys.generation(documentId));
+                    keys.updates(documentId), keys.head(documentId), keys.dedup(documentId), keys.generation(documentId), keys.agentEditLease(documentId));
             String clientId = UUID.fromString(update.getClientInstanceId()).toString();
             String clientSeq = Long.toString(update.getClientSeq());
             byte[] payload = update.getPayload();
@@ -68,7 +68,7 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
                     clientId.getBytes(StandardCharsets.UTF_8),
                     clientSeq.getBytes(StandardCharsets.UTF_8),
                     hash.getBytes(StandardCharsets.UTF_8),
-                    payload, bytes(update.getGeneration()));
+                    payload, bytes(update.getGeneration()), bytes(update.getAgentEditIdentity()), bytes(update.getExpectedHead()));
             return toResult(result);
         } catch (DataAccessException e) {
             // Redis 超时不证明未写入；调用者必须保留原身份与 payload，稍后进行幂等重试。
@@ -292,6 +292,8 @@ public class DocumentUpdateLogServiceImpl implements DocumentUpdateLogService {
         if ("INVALID_ARGUMENT".equals(status)) {
             throw new RealtimeRequestException(RealtimeErrorCode.INTERNAL_ERROR, "Document log request was rejected");
         }
+        if (java.util.Set.of("FILE_EDIT_BUSY","FILE_EDIT_LEASE_LOST","DOCUMENT_VERSION_CONFLICT").contains(status))
+            throw new RealtimeRequestException(RealtimeErrorCode.valueOf(status),status);
         if ("GENERATION_CHANGED".equals(status)) throw resyncRequired();
         if ("DOCUMENT_DELETED".equals(status)) throw documentDeleted();
         // CORRUPT / RECOVERY_REQUIRED / SEQUENCE_EXHAUSTED / WRITE_FAILED / 未知结果均禁止确认成功。

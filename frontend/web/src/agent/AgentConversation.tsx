@@ -4,6 +4,9 @@ import type { HistoryTurn } from "./history";
 import type { AgentEvent } from "./runtime";
 
 const toolNames: Record<string, string> = {
+  current_user: "当前身份", create_file: "生成并上传文件", delete_node: "删除文件或文件夹",
+  open_file_for_edit: "加锁并读取最新内容", write_file: "修改本地草稿", save_file: "保存到空间",
+  replace_file_text: "替换本地文本", rename_node: "重命名", move_node: "移动文件", create_workspace: "创建空间", invite_member: "邀请成员",
   load_skill: "加载工作指引",
   list_skills: "查看技能库", install_skill: "安装技能", manage_skill: "管理技能", read_skill_file: "读取技能附件",
   list_mcp_tools: "发现外部工具", call_mcp_tool: "调用外部工具", read_mcp_result: "读取工具结果", mcp_resource: "读取 MCP 资源",

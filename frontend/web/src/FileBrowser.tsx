@@ -7,7 +7,7 @@ import RealtimeConnection from "./RealtimeConnection";
 import FilePreview from "./FilePreview";
 import InviteMember from "./InviteMember";
 const FileEditor = lazy(() => import("./file-editing/FileEditor"));
-const isEditableFile = (name: string) => /\.(txt|md|markdown|csv|xlsx|docx)$/i.test(name);
+const isEditableFile = (name: string) => /\.(txt|md|markdown|csv|xlsx|docx|cpp|c|h|hpp|cc|java|py|rs|js|jsx|ts|tsx|json|yaml|yml|xml|html|css|scss|sql|sh|toml|ini|log)$/i.test(name);
 
 type Action =
   | { kind: "create"; type: "FOLDER" | "DOCUMENT" }

@@ -51,47 +51,12 @@ public class DocumentTextServiceImpl implements DocumentTextService {
         }
         if(!readers.tryAcquire()) throw unavailable();
         try {
-            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
-            var base=archive.snapshot(id,false,false);
-            if(base==null) {
-                // Brand-new DOCUMENT has no archive row yet. Reuse the existing bounded empty initialization.
-                base=content.initialize(id);
-                before=new DocumentWatermarksDto(base.getGeneration(),base.getServerSeq(),base.getDurableSeq());
-            }
-            if(base.isDeleted() || before==null) throw unavailable();
-            var target=logs.watermarks(id);
-            if(!before.getGeneration().equals(target.getGeneration()) || base.getServerSeq()>target.getHead()) throw unavailable();
-            byte[] payload=base.getPayload();
-            long cursor=base.getServerSeq(); int bytes=payload.length,batches=0;
-            if(bytes>8*1024*1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
-            while(cursor<target.getHead()) {
-                if(++batches>128 || System.nanoTime()>deadline) throw unavailable();
-                List<ServerUpdateDto> updates;
-                if(cursor<base.getDurableSeq()) {
-                    updates=archive.snapshotUpdates(id,cursor,Math.min(base.getDurableSeq(),target.getHead()),64,1024*1024);
-                } else {
-                    try { updates=logs.readForArchive(id,cursor,64,1024*1024); }
-                    catch(RealtimeRequestException e) {
-                        if(e.getCode()!=RealtimeErrorCode.RESYNC_REQUIRED) throw e;
-                        updates=archive.snapshotUpdates(id,cursor,target.getHead(),64,1024*1024);
-                    }
-                }
-                var delta=new ArrayList<byte[]>();
-                for(var update:updates) {
-                    if(update.getServerSeq()>target.getHead()) break;
-                    if(update.getServerSeq()!=cursor+1) throw unavailable();
-                    cursor=update.getServerSeq(); bytes+=update.getPayload().length;
-                    if(bytes>8*1024*1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
-                    delta.add(update.getPayload());
-                }
-                if(delta.isEmpty()) throw unavailable(); // Never return a silently incomplete document.
-                payload=codec.merge(payload,delta);
-            }
-            if(System.nanoTime()>deadline) throw unavailable();
+            var snapshot=collectSnapshot(id);
+            byte[] payload=snapshot.getPayload();
             String text=codec.materialize(payload);
+            if(!snapshot.getGeneration().equals(logs.generation(id))) throw unavailable();
             if(text.length()>2_000_000) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
-            if(!target.getGeneration().equals(logs.generation(id))) throw unavailable();
-            var result=new Entry(target.getGeneration(),target.getHead(),text);
+            var result=new Entry(snapshot.getGeneration(),snapshot.getServerSeq(),text);
             synchronized(cache) {
                 var old=cache.remove(id); if(old!=null) cachedCharacters-=old.text.length();
                 cache.put(id,result);cachedCharacters+=text.length();
@@ -102,6 +67,57 @@ public class DocumentTextServiceImpl implements DocumentTextService {
             }
             return page(result,offset,limit,false);
         } finally { readers.release(); }
+    }
+    @Override public com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot snapshot(long id) {
+        if(id<=0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if(!readers.tryAcquire()) throw unavailable();
+        try { return collectSnapshot(id); } finally { readers.release(); }
+    }
+    private com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot collectSnapshot(long id) {
+        String before=null;
+        try { before=logs.generation(id); }
+        catch(RealtimeRequestException e) { if(e.getCode()!=RealtimeErrorCode.RESYNC_REQUIRED) throw e; }
+        long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+        var base=archive.snapshot(id,false,false);
+        if(base==null) {
+            // Brand-new DOCUMENT has no archive row yet. Reuse the existing bounded empty initialization.
+            base=content.initialize(id);
+            before=base.getGeneration();
+        }
+        if(base.isDeleted()) throw unavailable();
+        var target=logs.watermarks(id);
+        if(before==null || !before.equals(target.getGeneration())) throw unavailable();
+        if(base.getServerSeq()>target.getHead()) throw unavailable();
+        byte[] payload=base.getPayload();
+        long cursor=base.getServerSeq(); int bytes=payload.length,batches=0;
+        if(bytes>8*1024*1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
+        while(cursor<target.getHead()) {
+            if(++batches>128 || System.nanoTime()>deadline) throw unavailable();
+            List<ServerUpdateDto> updates;
+            if(cursor<base.getDurableSeq()) {
+                updates=archive.snapshotUpdates(id,cursor,Math.min(base.getDurableSeq(),target.getHead()),64,1024*1024);
+            } else {
+                try { updates=logs.readForArchive(id,cursor,64,1024*1024); }
+                catch(RealtimeRequestException e) {
+                if(e.getCode()!=RealtimeErrorCode.RESYNC_REQUIRED) throw e;
+                updates=archive.snapshotUpdates(id,cursor,target.getHead(),64,1024*1024);
+                }
+            }
+            var delta=new ArrayList<byte[]>();
+            for(var update:updates) {
+                if(update.getServerSeq()>target.getHead()) break;
+                if(update.getServerSeq()!=cursor+1) throw unavailable();
+                cursor=update.getServerSeq(); bytes+=update.getPayload().length;
+                if(bytes>8*1024*1024) throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE);
+                delta.add(update.getPayload());
+            }
+            if(delta.isEmpty()) throw unavailable(); // Never return a silently incomplete document.
+            payload=codec.merge(payload,delta);
+        }
+        if(System.nanoTime()>deadline) throw unavailable();
+        if(!target.getGeneration().equals(logs.generation(id))) throw unavailable();
+        var result=new com.concordia.cloudcowork.collaborationservice.model.entity.DocumentSnapshot(target.getHead(),payload);
+        result.setGeneration(target.getGeneration()); return result;
     }
     private Map<String,Object> page(Entry entry,int offset,int limit,boolean cached) {
         int start=Math.min(offset,entry.text.length());

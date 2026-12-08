@@ -79,7 +79,7 @@ local function failed(result)
     return type(result) == 'table' and result.err ~= nil
 end
 
-if #KEYS ~= 4 or #ARGV ~= 5 or KEYS[1] == KEYS[2] or KEYS[1] == KEYS[3] or KEYS[2] == KEYS[3]
+if #KEYS ~= 5 or #ARGV ~= 7 or KEYS[1] == KEYS[2] or KEYS[1] == KEYS[3] or KEYS[2] == KEYS[3]
     or not valid_uuid(ARGV[1]) or not valid_seq(ARGV[2], false) or not valid_hash(ARGV[3])
     or #ARGV[4] == 0 or #ARGV[4] > MAX_PAYLOAD_BYTES then
     return {'INVALID_ARGUMENT'}
@@ -160,6 +160,12 @@ if existing then
     return {'CONFLICT', original_seq}
 end
 
+-- The same atomic operation enforces exclusivity and compare-and-set.
+-- Dedup precedes this check so an already committed update remains identifiable.
+local agent = redis.call('GET', KEYS[5])
+if ARGV[6] ~= '' and agent ~= ARGV[6] then return {'FILE_EDIT_LEASE_LOST'} end
+if agent and agent ~= ARGV[6] then return {'FILE_EDIT_BUSY'} end
+if ARGV[7] ~= '' and head ~= ARGV[7] then return {'DOCUMENT_VERSION_CONFLICT'} end
 local allocated = next_seq(head)
 if not allocated then return {'SEQUENCE_EXHAUSTED'} end
 

@@ -6,6 +6,12 @@ public class ClientUpdateDto {
     private String generation;
     public String getGeneration() { return generation; }
     public void setGeneration(String generation) { this.generation = generation; }
+    private String agentEditIdentity = "";
+    private String expectedHead = "";
+    public String getAgentEditIdentity() { return agentEditIdentity; }
+    public void setAgentEditIdentity(String value) { agentEditIdentity=value; }
+    public String getExpectedHead() { return expectedHead; }
+    public void setExpectedHead(String value) { expectedHead=value; }
     private long documentId;
     private long ownerEpoch;
     private String clientInstanceId;

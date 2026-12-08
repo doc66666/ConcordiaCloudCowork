@@ -11,6 +11,8 @@ public final class DocumentUpdateLogKeys {
         this.scope = scope;
     }
 
+    public String agentEditLease(long id) { return prefix(id) + ":edit:agent"; }
+    public String humanEditLeases(long id) { return prefix(id) + ":edit:humans"; }
     public String updates(long documentId) { return prefix(documentId) + ":updates"; }
     public String head(long documentId) { return prefix(documentId) + ":head"; }
     public String dedup(long documentId) { return prefix(documentId) + ":dedup"; }

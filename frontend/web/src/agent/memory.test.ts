@@ -82,6 +82,35 @@ it("requires explicit user selection and cannot invent records or override owner
   await expect(bad.start("test")).rejects.toThrow("不属于");
 });
 
+it("can select the first complete message before reading the rest, and preserves unselected results from the same page", async () => {
+  const f = await setup();
+  const extra = historyMessage(new HumanMessage("第二条也要根据任务决定，不能被第一条选择误删。"));
+  const long = historyMessage(new HumanMessage("未读".repeat(9000)));
+  await f.store.putTurn(11, { ...f.turn, messages: [f.message, extra, long] });
+  const output = await f.readSource(), result = JSON.parse(output);
+  expect(result.nextCursor).not.toBeNull();
+  expect(result.records[0].messageComplete).toBe(true);
+  expect(JSON.parse(await f.selectMessage()).status).toBe("added");
+  const context = f.memory.buildContext([new ToolMessage({ name: "read_session_history", tool_call_id: "read", content: output })]);
+  expect(String(context[1].content)).toContain(extra.content);
+  const selected = await f.select.invoke({ sessionId: f.source.id, messageIds: [extra.id], reason: "第二个约束" });
+  expect(JSON.parse(selected).status).toBe("added");
+});
+
+it("labels omitted historical reads as successful historical receipts, never a failed live read", async () => {
+  const f = await setup(); const result = await f.readSource();
+  await f.memory.record([new ToolMessage({ name: "read_session_history", tool_call_id: "old-read", content: result })]);
+  await f.memory.finish("completed");
+  const next = new SessionMemory(f.store,11,21,{sessionId:f.target.id,allowedSessionIds:[f.source.id]},()=>{},vi.fn());
+  await next.start("继续挑选");
+  const context = String(next.buildContext([])[0].content);
+  expect(context).toContain("historical_read_receipt"); expect(context).toContain("previously_returned");
+  expect(context).not.toContain("历史读取结果不重复展开；请按来源重新读取。");
+  const [read] = next.tools(vi.fn());
+  const fresh = JSON.parse(await read.invoke({sessionId:f.source.id,cursor:null,limit:1}));
+  expect(fresh.records[0].text).toBe(f.message.content);
+});
+
 it("paginates a large original without silently selecting unread text, and enforces the reference budget", async () => {
   const f = await setup("甲".repeat(18000));
   const first = JSON.parse(await f.readSource());

@@ -8,6 +8,8 @@ import type { MemoryOptions } from "./memory";
 import type { HistoryTurn } from "./history";
 import { AgentAttachment, AgentReply, SavedConversation, ToolEvents } from "./AgentConversation";
 import "./agent.css";
+import { loadPreferences, savePreferences, clearPreferences, defaultPreferences } from "./preferences";
+import { useFloatingPanel } from "./useFloatingPanel";
 
 export default function AgentPanel({ session, workspace, close, onPendingChange }: {
   session: Session;
@@ -15,10 +17,17 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   close: () => void;
   onPendingChange?: (pending: boolean) => void;
 }) {
-  const [baseUrl, setBaseUrl] = useState("https://api.deepseek.com/v1");
-  const [model, setModel] = useState("deepseek-flash");
-  const [apiKey, setApiKey] = useState("");
-  const [vision, setVision] = useState(false);
+  const [preferences, setPreferences] = useState(() => loadPreferences(String(session.id)));
+  const { baseUrl, model, apiKey, vision } = preferences;
+  const floating = useFloatingPanel();
+  const [storageNotice, setStorageNotice] = useState("");
+  function configure(patch: Partial<typeof preferences>) {
+    const next = { ...preferences, ...patch }; setPreferences(next);
+    try { savePreferences(String(session.id), next); setStorageNotice(""); }
+    catch { setStorageNotice("浏览器未允许保存设置，本次仍可使用；关闭页面后需要重新填写。"); }
+  }
+  useEffect(() => { setPreferences(loadPreferences(String(session.id))); }, [session.id]);
+  const [view, setView] = useState<"chat" | "sessions" | "settings">("chat");
   const [extensions, setExtensions] = useState<ExtensionOptions>({ skills: true, maxToolCalls: 32 });
   const [skillRevision, setSkillRevision] = useState(0);
   const [attachments, setAttachments] = useState<Extract<AgentEvent, { type: "attachment" }>[]>([]);
@@ -40,7 +49,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const lastRun = useRef<string | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
   const followTail = useRef(true);
-  const settings = useRef<HTMLDetailsElement>(null);
+  const settings = useRef<HTMLElement>(null);
   const pendingCallback = useRef(onPendingChange); pendingCallback.current = onPendingChange;
   const hasDraft = draft !== null && !["loaded", "saved"].includes(draft.state);
   useEffect(() => { pendingCallback.current?.(busy || hasDraft); }, [busy, hasDraft]);
@@ -92,8 +101,8 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     controller.current?.abort();
     controller.current = null;
     setBusy(false); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice("");
-    setApiKey(""); setPrompt(""); setMemory(null);
-    setExtensions({ skills: true, maxToolCalls: 32 }); setDiscovering(false); setVision(false); setAttachments([]);
+    setPrompt(""); setMemory(null);
+    setExtensions({ skills: true, maxToolCalls: 32 }); setDiscovering(false); setAttachments([]);
     setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest();
     setStatus("准备就绪");
   }, [session.id, workspace?.id]);
@@ -105,7 +114,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     const question = prompt.trim();
     lastRun.current = null;
     setSubmittedPrompt(question); setPrompt(""); showLatest();
-    if (settings.current) settings.current.open = false;
+    setView("chat");
     controller.current = abort;
     const current = () => mounted.current && generation.current === run;
     setBusy(true); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice(""); setAttachments([]); setStatus("正在连接模型…");
@@ -167,34 +176,52 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     }
   }
 
-  return <aside id="agent-panel" className="agent-panel" aria-labelledby="agent-title">
-    <header className="agent-heading">
-      <div><span className="eyebrow">CONCORDIA AGENT · 文件助手</span><h2 id="agent-title">空间助手</h2></div>
-      <button className="icon-button" aria-label="关闭空间助手" onClick={close}><Icon name="close" /></button>
+  return <aside id="agent-panel" className="agent-panel" style={floating.style} aria-labelledby="agent-title">
+    <header className="agent-heading" onPointerDown={floating.move} onDoubleClick={floating.reset} title="拖动标题栏移动窗口；双击恢复位置">
+      <div><span className="eyebrow">CONCORDIA AGENT</span><h2 id="agent-title">空间助手 <span className="agent-workspace-name">{workspace?.name ?? "未选择空间"}</span></h2></div>
+      <div className="agent-window-actions"><button className="icon-button" aria-label="恢复助手窗口位置" onClick={floating.reset}>↗</button><button className="icon-button" aria-label="关闭空间助手" onClick={close}><Icon name="close" /></button></div>
     </header>
-    <div className="agent-controls">
+    <nav className="agent-navigation" aria-label="助手功能">
+      <button type="button" aria-pressed={view === "chat"} onClick={() => setView("chat")}>对话</button>
+      <button type="button" aria-pressed={view === "sessions"} onClick={() => setView("sessions")}>会话与记忆</button>
+      <button type="button" aria-pressed={view === "settings"} onClick={() => setView("settings")}>设置</button>
+      <span className="agent-model-badge">{apiKey.trim() ? model : "尚未连接模型"}</span>
+    </nav>
+    <div className={`agent-controls ${view === "sessions" ? "is-managing" : ""}`} hidden={view === "settings"}>
       <p className="agent-context"><strong>{workspace?.name ?? "请先从侧栏选择工作空间，再开始对话"}</strong><span>以 {session.displayName || session.email} 的身份操作</span></p>
       <AgentSessions key={`${session.id}:${workspace?.id ?? "none"}`} ownerId={session.id} workspaceId={workspace?.id ?? null}
+        expanded={view === "sessions"}
         disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory} onHistory={readHistory}
         onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setAttachments([]); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
-      <details className="agent-settings" ref={settings}>
-        <summary>模型接入配置 <span>{apiKey.trim() ? model : "未配置"}</span></summary>
-        <label>API 地址<input type="url" aria-label="Agent API 地址" value={baseUrl} onChange={e => setBaseUrl(e.target.value)} disabled={busy} spellCheck={false} /></label>
-        <label>模型名称<input aria-label="Agent 模型名称" value={model} onChange={e => setModel(e.target.value)} disabled={busy} spellCheck={false} /></label>
-        <label>API Key<input type="password" aria-label="Agent API Key" value={apiKey} onChange={e => setApiKey(e.target.value)} disabled={busy} autoComplete="off" spellCheck={false} /></label>
-        <small>密钥仅保留在当前面板内存中，关闭面板或切换空间后清除；不写入浏览器存储。浏览器直连需要模型服务允许跨域请求。</small>
-        <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => setVision(e.target.checked)} />模型支持图片输入（将 MCP 图片提供给模型）</label>
+    </div>
+    <div className="agent-preferences" hidden={view !== "settings"}>
+      <div className="agent-page-title"><h3>助手设置</h3><p>连接你的模型，按需添加工具和技能。</p></div>
+      <section className="agent-settings agent-setting-card" ref={settings} aria-label="模型接入配置">
+        <div className="agent-card-heading"><span className="agent-card-icon">◇</span><div><h4>模型连接</h4><p>支持 OpenAI 兼容接口，直接从当前浏览器调用。</p></div></div>
+        <label>API 地址<input type="url" aria-label="Agent API 地址" value={baseUrl} onChange={e => configure({ baseUrl: e.target.value })} disabled={busy} spellCheck={false} /></label>
+        <label>模型名称<input aria-label="Agent 模型名称" value={model} onChange={e => configure({ model: e.target.value })} disabled={busy} spellCheck={false} /></label>
+        <label>API Key<input type="password" aria-label="Agent API Key" value={apiKey} onChange={e => configure({ apiKey: e.target.value })} disabled={busy} autoComplete="off" spellCheck={false} /></label>
+        <small>配置保存在当前浏览器，按登录账号隔离；新对话、切换空间和重新打开窗口都会沿用。密钥不会上传到 Concordia，只用于你配置的模型服务；公共设备使用后请清除。</small>
+        <button className="agent-clear-config" type="button" disabled={busy} onClick={() => {
+          try { clearPreferences(String(session.id)); setPreferences({ ...defaultPreferences }); setStorageNotice(""); }
+          catch { setStorageNotice("未能清除本机配置，请检查浏览器存储权限。"); }
+        }}>清除本机模型配置</button>
+        <Alert message={storageNotice} />
+        <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => configure({ vision: e.target.checked })} />模型支持图片输入（将 MCP 图片提供给模型）</label>
         <details className="agent-capabilities"><summary>支持的操作与限制</summary>
           <p>先选择工作空间。助手可整树查找文件、批量只读正文；只读不占编辑锁，写入前仍会拿锁并重读最新内容。支持实时协作文档的正文读取。</p>
-          <p>可管理空间、文件夹、文档和成员邀请。支持 MD/TXT/CSV 全文改写、DOCX 基础正文和 XLSX 单元格修改；先获取文件锁再保存，编辑区有人聚焦时不能取锁。</p>
-          <p>Office 限 5 MiB，提取正文限 64 KiB / 32000 字符。DOCX 复杂排版不保留，XLSX 公式不重算，可下载原文件备份。Yjs 实时文档不走附件覆盖接口。</p>
+          <p>可生成上传代码和文本、基础 Office 或二进制文件，管理文件夹和邀请，按要求移动、重命名和删除。编辑已有文件会先拿锁重读。</p>
+          <p>Office 编辑源文件限 5 MiB，编辑正文限 64 KiB / 32000 字符。实时文档保存为 Yjs 更新并同步到其他连接。DOCX 复杂排版不保留，XLSX 公式不重算。</p>
           <p>正文会发送到你配置的模型服务。停止或关闭面板会中断后续处理，但不会撤销已完成的操作，也不能保证模型服务不计费。</p>
         </details>
-      </details>
+      </section>
+      <section className="agent-setting-card"><div className="agent-card-heading"><span className="agent-card-icon">✧</span><div><h4>工具与技能</h4><p>扩展工具连接和可复用的任务说明。</p></div></div>
       <AgentExtensions key={`extensions:${session.id}:${workspace?.id ?? "none"}`} value={extensions} onChange={setExtensions}
         busy={busy} onDiscovering={setDiscovering} ownerId={session.id} revision={skillRevision} />
+      </section>
+      <button className="primary agent-back-to-chat" type="button" onClick={() => setView("chat")}>返回对话</button>
     </div>
-    <div className="agent-scroll agent-answer" ref={scroll} aria-label="Agent 输出" aria-busy={busy} tabIndex={0} onScroll={event => {
+    <div className="agent-scroll agent-answer" hidden={view !== "chat"} ref={scroll} aria-label="Agent 输出" aria-busy={busy} tabIndex={0} onScroll={event => {
       const node = event.currentTarget;
       followTail.current = node.scrollHeight - node.scrollTop - node.clientHeight < 60;
       setAwayFromLatest(!followTail.current);
@@ -232,7 +259,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         {hasDraft && <small>停止不等于撤销已发送的保存请求；确认服务器内容前不要重复上传。</small>}
       </section>}
     </div>
-    <footer className="agent-composer">
+    <footer className="agent-composer" hidden={view !== "chat"}>
       {awayFromLatest && <button type="button" className="agent-latest" onClick={showLatest}>↓ 回到最新消息</button>}
       <p className="agent-status" role="status"><span className={busy ? "agent-status-dot is-busy" : "agent-status-dot"} />{status}</p>
       <form className="agent-form" onSubmit={event => { event.preventDefault(); void start(); }}>
@@ -242,8 +269,8 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
             if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); }
           }} placeholder="输入你的要求，例如：帮我整理项目说明…" />
         <div className="agent-actions"><span>{apiKey.trim() ? "Ctrl / ⌘ + Enter 发送" : <button type="button" className="agent-configure" onClick={() => {
-          if (settings.current) settings.current.open = true;
-          settings.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus();
+          setView("settings");
+          requestAnimationFrame(() => settings.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus());
         }}>先配置模型，即可开始</button>}</span>
           {busy ? <button type="button" className="secondary" disabled={stopping} onClick={() => { controller.current?.abort(); setStopping(true); setStatus("正在停止…"); }}>{stopping ? "正在停止…" : "停止"}</button>
             : <button type="submit" className="primary" disabled={!workspace || discovering || !memory || !prompt.trim() || !apiKey.trim() || !baseUrl.trim() || !model.trim()}>发送</button>}
@@ -251,5 +278,6 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       </form>
       <small className="agent-footer-note">历史保存在本机 · 停止不会撤销已完成的操作</small>
     </footer>
+    <div className="agent-resize-handle" onPointerDown={floating.resize} title="拖动调整窗口大小" aria-hidden="true" />
   </aside>;
 }

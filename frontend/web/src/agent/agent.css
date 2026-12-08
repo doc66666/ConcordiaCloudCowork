@@ -106,5 +106,50 @@
 .agent-latest{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 10px);padding:6px 12px;font-size:11px;border:1px solid #d8e2d0;border-radius:20px;box-shadow:0 3px 12px #263d3014;background:#fff;white-space:nowrap}
 .agent-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .topbar .agent-toggle{font-size:12px;padding:7px 12px;white-space:nowrap;flex-shrink:0}
+.agent-panel{width:min(780px,calc(100vw - 40px));top:72px;bottom:16px;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;box-shadow:0 24px 90px #173b3430}
+.agent-panel [hidden]{display:none!important}
+.agent-heading{padding:18px 24px;background:#fff}
+.agent-heading h2{font-size:21px;display:flex;align-items:center;gap:12px}
+.agent-workspace-name{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:400;padding:4px 9px;background:#edf4ee;border-radius:7px;color:#61796a}
+.agent-navigation{display:flex;align-items:center;gap:5px;padding:10px 24px;background:#f8faf7;border-bottom:1px solid #e5ebe1;flex-shrink:0}
+.agent-navigation button{padding:8px 16px;font:inherit;font-size:13px;border:0;border-radius:8px;box-shadow:none;background:transparent;color:#738277}
+.agent-navigation button[aria-pressed=true]{background:#fff;color:#235c48;box-shadow:0 1px 5px #173b3414;font-weight:600}
+.agent-model-badge{margin-left:auto;font-size:11px;color:#718576;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agent-controls{max-height:none;overflow:visible;padding:12px 24px;background:#fff}
+.agent-controls.is-managing{flex:1;min-height:0;overflow:auto;background:#f8faf7;padding-bottom:24px}
+.agent-context{margin-bottom:8px}.agent-context strong{display:none}
+.agent-session-toolbar select{font-size:13px;padding:9px 12px;min-height:38px;background:#f8faf7;border-color:#e4ebe5}
+.agent-session-toolbar>button{padding:9px 14px;background:#edf4ee;color:#315f48;font-size:12px;min-height:38px}
+.agent-scroll{padding:24px 32px}.agent-message{font-size:14px;line-height:1.85}
+.agent-markdown pre{background:#f4f6f7;border-color:#e4e8e7;padding:16px}.agent-markdown pre code{font-size:13px}
+.agent-message-user{margin-left:70px;padding:14px 18px}.agent-message-assistant{margin-top:22px}
+.agent-composer{padding:14px 24px 12px;background:#fff}.agent-form{padding:12px 14px;border-radius:14px}
+.agent-form textarea{font-size:14px;min-height:52px}.agent-actions button{padding:7px 18px}
+.agent-preferences{flex:1;min-height:0;overflow:auto;background:#f8faf7;padding:26px 32px}
+.agent-page-title h3{margin:0;font-size:22px;letter-spacing:-.02em}.agent-page-title p{font-size:13px;color:#748278;line-height:1.7;margin:7px 0 22px}
+.agent-setting-card{border:1px solid #e2e9e2;border-radius:14px;background:#fff;padding:22px;margin:0 0 18px;box-shadow:0 2px 5px #203e2812}
+.agent-card-heading{display:flex;gap:12px;align-items:center;margin-bottom:20px}.agent-card-heading h4{font-size:15px;margin:0 0 5px}.agent-card-heading p{font-size:12px;color:#77867c;margin:0;line-height:1.6}
+.agent-card-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:12px;background:#eef5ef;color:#3f7156;font-size:24px}
+.agent-settings{border-top:1px solid #e2e9e2}.agent-settings label{font-size:12px;font-weight:600;color:#506758;margin-top:18px}
+.agent-settings input{font-size:14px;padding:11px 13px;min-height:43px;border-radius:9px;background:#fafcf9;border:1px solid #dce6dd;margin-top:7px}
+.agent-settings small{font-size:11px;color:#829087;line-height:1.8}.agent-settings .agent-extension-choice{font-weight:400}
+.agent-settings .agent-extension-choice input{width:16px;height:16px;min-height:0;padding:0;accent-color:#2d6650}
+.agent-capabilities{background:#f7faf6;border:1px solid #e7eee5;padding:12px;border-radius:9px;margin-top:20px;color:#63776b}
+.agent-back-to-chat{display:block;margin-left:auto;padding:10px 22px;font-size:13px}
+.agent-session-management{padding-top:22px}.agent-session-management h3{display:flex;align-items:center;justify-content:space-between;font-size:16px;margin:0 0 10px}
+.agent-session-management p{font-size:12px;line-height:1.8;color:#77867c}.agent-count{font-size:11px;font-weight:400;color:#688071;background:#eef5ef;padding:3px 9px;border-radius:12px}
+.agent-history-details{padding:22px}.agent-history-details .agent-session-choice{padding:12px;border:1px solid #e4ebe2;border-radius:9px;background:#fafcf8;gap:11px;font-size:13px}
+.agent-session-choice:has(input:checked){border-color:#9ebaa6;background:#f0f6ed}.agent-session-choice input{accent-color:#285e48}
+.agent-session-stats{display:flex;gap:10px}.agent-session-stats span{border:1px solid #e4ebe2;border-radius:8px;padding:6px 10px;background:#f8faf6}
+.agent-session-management .agent-actions{margin:16px 0}.agent-session-management .agent-actions button{padding:8px 13px;font-size:12px;background:#fff;border-radius:8px}
+.agent-session-management .agent-actions button:last-child{color:#a35f55;border-color:#eadad6}
+.agent-extensions{border-top:0;margin:0;padding:0}.agent-extensions summary{font-size:13px}.agent-extensions input:not([type=checkbox]),.agent-extensions textarea,.agent-extensions select{background:#fafcf9;border-color:#dce6dd;border-radius:8px;padding:10px}
+.agent-extensions button{padding:8px 12px;border-radius:8px;background:#f3f7ef}.agent-extensions details{padding:14px;border-color:#e3ebe1;border-radius:10px}
+@media(max-width:760px){.agent-navigation{padding:8px 12px}.agent-navigation button{padding:8px 10px;font-size:12px}.agent-model-badge{max-width:110px;font-size:10px}.agent-preferences{padding:18px 14px}.agent-setting-card{padding:17px}.agent-heading h2{font-size:18px}.agent-workspace-name{max-width:150px}.agent-message-user{margin-left:24px}}
 @media(max-width:760px){.agent-panel{inset:70px 8px 8px;width:auto;border-radius:12px}.agent-heading{padding:12px 14px}.agent-controls{padding:8px 14px;max-height:32%}.agent-scroll{padding:15px}.agent-composer{padding:8px 12px}.agent-form textarea{min-height:46px}.topbar .agent-toggle{font-size:11px;padding:6px 9px}}
-@media(max-height:650px){.agent-panel{top:8px;bottom:8px}.agent-heading{padding-block:8px}.agent-controls{max-height:28%}.agent-form textarea{min-height:36px;height:40px}.agent-footer-note{display:none}}
+@media(max-height:650px){.agent-panel{top:8px;bottom:8px}.agent-heading{padding-block:8px}.agent-form textarea{min-height:36px;height:40px}.agent-footer-note{display:none}}
+.agent-heading{cursor:grab;touch-action:none;user-select:none}.agent-heading:active{cursor:grabbing}
+.agent-window-actions{display:flex;gap:4px}.agent-window-actions button{cursor:pointer}
+.agent-resize-handle{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none;background:repeating-linear-gradient(135deg,transparent 0 4px,#98afa0 5px 6px,transparent 7px 10px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.agent-clear-config{display:block;margin:14px 0 0;padding:7px 10px;font-size:12px;color:#8b655b;border:1px solid #e6dcd8;border-radius:7px;background:#fff}
+.agent-controls.is-managing{max-height:none}.agent-controls:not(.is-managing){max-height:none;flex-shrink:0}

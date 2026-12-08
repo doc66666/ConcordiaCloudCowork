@@ -48,7 +48,7 @@ class DocumentUpdateDedupRedisTest {
 
     @BeforeEach void fixture() {
         var names = new DocumentUpdateLogKeys("test-" + UUID.randomUUID().toString().substring(0, 16));
-        keys = List.of(names.updates(10), names.head(10), names.dedup(10), names.generation(10));
+        keys = List.of(names.updates(10), names.head(10), names.dedup(10), names.generation(10), names.agentEditLease(10));
         redis.opsForValue().set(keys.get(3),"test-generation",Duration.ofMinutes(2));
         baselineHead = "1000";
         // 模拟已初始化的历史文档；脚本禁止在 head>0、Stream 消失时盲目继续追加。
@@ -107,7 +107,7 @@ class DocumentUpdateDedupRedisTest {
 
     private List<?> execute(String hash) {
         // 此夹具仅用 ASCII；Java 在线调用的任意二进制序列化另在完整需求测试阶段覆盖。
-        return redis.execute(script, keys, CLIENT, "7", hash, "fixture-payload", "test-generation");
+        return redis.execute(script, keys, CLIENT, "7", hash, "fixture-payload", "test-generation", "", "");
     }
 
     private void assertUnchanged(String value) {

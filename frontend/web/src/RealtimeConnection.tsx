@@ -6,6 +6,7 @@ import type { OnlineParticipant } from "./realtime/presence";
 import type { RecoveryDraft } from "./realtime/outbox";
 import CodeEditor, { type CodeEditorHandle } from "./CodeEditor";
 import { personLabel, usePeople } from "./people";
+import { useFileEditLease } from "./file-editing/useFileEditLease";
 
 type Ticket = {
   webSocketUrl: string;
@@ -76,6 +77,7 @@ export default function RealtimeConnection({
   const [ready, setReady] = useState(false);
   const [editable, setEditable] = useState(false);
   const [canDraft, setCanDraft] = useState(false);
+  const editing = useFileEditLease(workspaceId ?? 0, documentId, canDraft && editable && !!workspaceId, active, "documents");
   const [recoveryNotice, setRecoveryNotice] = useState("");
   const [drafts, setDrafts] = useState<RecoveryDraft[]>([]);
   const retries = useRef(0);
@@ -408,7 +410,8 @@ export default function RealtimeConnection({
   }
 
   return (
-    <section className="document-editor" aria-label="文档编辑器">
+    <section ref={editing.root} className="document-editor" aria-label="文档编辑器">
+      <Alert message={editing.notice} />
       <div className="editor-toolbar">
         <span className={`save-state ${ready ? "synced" : ""}`} role="status">
           {unsaved ? "正在保存…" : ready ? "已保存到云端" : status}
@@ -481,12 +484,13 @@ export default function RealtimeConnection({
         ref={editorView}
         text={text}
         name={name}
-        readOnly={!canDraft || !editable}
+        readOnly={!canDraft || !editable || (!!workspaceId && !editing.granted)}
         participants={participants}
         people={people}
         onPosition={(line, column) => setPosition([line, column])}
         onSelection={(start, end) => document.current?.setSelection(start, end)}
         onEdit={(_value, edits) => {
+          if (workspaceId && !editing.granted) { editorView.current?.setText(text); return; }
           try {
             document.current?.applyEdits(edits);
           } catch (failure) {

@@ -2,6 +2,9 @@ package com.concordia.cloudcowork.collaborationservice.model.enums;
 
 /** 沿用实时协议中已经约定的错误码；按实际实现逐步补充。 */
 public enum RealtimeErrorCode {
+    FILE_EDIT_BUSY,
+    FILE_EDIT_LEASE_LOST,
+    DOCUMENT_VERSION_CONFLICT,
     AUTH_REQUIRED,
     MALFORMED_CONTROL_FRAME,
     DOCUMENT_NOT_ACCESSIBLE,

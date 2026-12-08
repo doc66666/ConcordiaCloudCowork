@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { agentHistory, originalText, withAgentSessionLock, type AgentSession, type HistoryTurn } from "./history";
 import type { MemoryOptions } from "./memory";
 
-export default function AgentSessions({ ownerId, workspaceId, disabled, revision, onReady, onSwitch, onHistory }: {
+export default function AgentSessions({ ownerId, workspaceId, disabled, revision, onReady, onSwitch, onHistory, expanded = false }: {
+  expanded?: boolean;
   ownerId: number; workspaceId: number | null; disabled: boolean; revision: number;
   onReady: (memory: MemoryOptions | null) => void; onSwitch: () => void;
   onHistory?: (turns: HistoryTurn[]) => void;
@@ -75,8 +76,9 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
       }, true)}>新建会话</button>
     </div>
     {error && <p role="alert">{error} <button type="button" onClick={() => void load()}>重试</button></p>}
-    <details className="agent-history-details">
-      <summary>引用其他会话{active?.allowedSessionIds.length ? `（${active.allowedSessionIds.length}）` : ""}</summary>
+    <div className="agent-session-management" hidden={!expanded}>
+    <section className="agent-history-details agent-setting-card">
+      <h3>引用其他会话 <span className="agent-count">{active?.allowedSessionIds.length ?? 0} / 8</span></h3>
       <p>选择允许助手读取的会话，最多 8 个；助手会按需要读取并选择原文。</p>
       {sources.map(s => <label className="agent-session-choice" key={s.id}>
         <input type="checkbox" disabled={blocked || (!active?.allowedSessionIds.includes(s.id) && (active?.allowedSessionIds.length ?? 0) >= 8)}
@@ -90,9 +92,9 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
         <span>{s.title}<small>{s.updatedAt ? `${s.workspaceId === workspaceId ? "当前空间" : "其他空间"} · ${new Date(s.updatedAt).toLocaleString()}` : "已有原文引用仍可查看；可取消选择此来源"}</small></span>
       </label>)}
       {!sources.length && <p>新建另一个会话后，可在这里引用已有会话。</p>}
-    </details>
-    <details className="agent-history-details">
-      <summary>会话资料 · {turns.length} 轮记录 · {active?.references.length ?? 0} 条引用</summary>
+    </section>
+    <section className="agent-history-details agent-setting-card">
+      <h3>当前会话</h3><p className="agent-session-stats"><span>{turns.length} 轮对话</span><span>{active?.references.length ?? 0} 条原文引用</span></p>
       <div className="agent-actions">
         <button type="button" disabled={blocked} onClick={() => void load()}>刷新列表</button>
         <button type="button" disabled={blocked || !active} onClick={() => {
@@ -117,6 +119,7 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
       </details>)}</details>
     <label className="agent-session-choice"><input type="checkbox" checked={compact} disabled={blocked} onChange={e => setCompact(e.target.checked)} />下次执行前整理历史与引用</label>
     <small>会话仅保存在此浏览器，刷新后可恢复；较长历史自动整理。清理站点数据会删除历史，文件草稿仍需自行下载。</small>
-    </details>
+    </section>
+    </div>
   </section>;
 }

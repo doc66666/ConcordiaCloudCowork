@@ -19,9 +19,21 @@ export interface MemoryOptions {
 }
 interface SourceRecord { turnId: string; status: HistoryTurn["status"]; message: HistoryMessage }
 
+function historicalReadReceipt(message: HistoryMessage) {
+  try {
+    const result = JSON.parse(message.content);
+    // Preserve failed results as errors. A successful old read is a receipt, not a new failed call.
+    if (result.error || !Array.isArray(result.records)) return message;
+    return { ...message, content: JSON.stringify({ kind: "historical_read_receipt", status: "previously_returned",
+      sourceSessionId: result.sessionId, returnedMessageIds: result.records.map((r: { messageId: string }) => r.messageId),
+      nextCursor: result.nextCursor, bodyOmittedFromHistoricalContext: true,
+      note: "这是以前成功读取的记录索引，为减少重复上下文省略旧返回正文，不是本次工具失败。原文仍在本机；本轮需要时可按来源读取，不需要为验证工具可用性反复翻页。" }) };
+  } catch { return message; }
+}
+
 function turnContext(turn: HistoryTurn) {
   return { turnId: turn.id, status: turn.status, messages: turn.messages.map(m =>
-    m.name === "read_session_history" ? { ...m, content: "历史读取结果不重复展开；请按来源重新读取。" } : m),
+    m.name === "read_session_history" ? historicalReadReceipt(m) : m),
   ...(turn.status !== "completed" ? { caution: "任务未完成，不能据此推断操作成功，不自动重做。", partialAnswer: turn.partialAnswer } : {}) };
 }
 function referenceContext(ref: HistoryReference) {
@@ -34,7 +46,7 @@ function referenceContext(ref: HistoryReference) {
 export class SessionMemory {
   private sources = new Map<string, { session: AgentSession; records: SourceRecord[] }>();
   private readLengths = new Map<string, number>();
-  private readOutputs = new Set<string>();
+  private readOutputs = new Map<string, { sessionId: string; messageIds: string[] }>();
   private consumedOutputs = new Set<string>();
   private past: HistoryTurn[] = [];
   private session!: AgentSession;
@@ -190,7 +202,7 @@ export class SessionMemory {
 
   private async source(id: string) {
     this.guard();
-    if (!this.allowed.has(id)) throw new HistoryError("只能读取用户在界面上明确引用的会话。");
+    if (!this.allowed.has(id)) throw new HistoryError("请用户在助手的‘会话与记忆’中勾选来源会话，随后再读取。不支持@引用入口。");
     if (!this.sources.has(id)) {
       const session = await this.store.get(this.ownerId, id);
       const turns = await this.store.turns(this.ownerId, id);
@@ -224,7 +236,8 @@ export class SessionMemory {
             const chunk = text.slice(offset, offset + budget), end = offset + chunk.length;
             records.push({ messageId: record.message.id, turnId: record.turnId, turnStatus: record.status,
               role: record.message.role, createdAt: record.message.createdAt, name: record.message.name,
-              toolCallId: record.message.toolCallId, text: chunk, offset, totalLength: text.length });
+              toolCallId: record.message.toolCallId, text: chunk, offset, totalLength: text.length,
+              messageComplete: end === text.length });
             const key = sessionId + ":" + record.message.id;
             if (offset <= (this.readLengths.get(key) ?? 0)) this.readLengths.set(key, Math.max(end, this.readLengths.get(key) ?? 0));
             budget -= chunk.length;
@@ -233,9 +246,12 @@ export class SessionMemory {
           }
           return { readId: crypto.randomUUID(), sessionId, title: source.session.title, workspaceId: source.session.workspaceId, records,
             nextCursor: index < source.records.length ? `${index}:${offset}` : null,
-            note: "仅包含已结束的任务；失败记录不代表业务成功。长原文按游标继续读取，选择前需读完整条消息。" };
+            note: "可以立即选择已读完的单条消息，不必读完整个会话。仅包含已结束的任务；失败记录不代表业务成功。助手历史结论可能有误，不等同于当前工具能力。长消息按nextCursor读完该条后再选。" };
         });
-        this.readOutputs.add(output); return output;
+        const result = JSON.parse(output);
+        if (Array.isArray(result.records)) this.readOutputs.set(output, { sessionId,
+          messageIds: result.records.map((r: { messageId: string }) => r.messageId) });
+        return output;
       }, { name: "read_session_history", description: "分页读取用户明确引用的会话原文。只可使用参考资料中的 allowedSessions ID。首个cursor=null，后续用nextCursor；长消息会分段，未读完不能选择。",
         schema: z.object({ sessionId: z.string().max(100), cursor: z.string().max(100).nullable(), limit: z.number().int().min(1).max(12) }).strict() }),
       tool(({ sessionId, messageIds, reason }) => execute("select_session_context", async () => {
@@ -255,7 +271,10 @@ export class SessionMemory {
           throw new HistoryError("引用原文超过限制（16条 / 24000字符）。请减少选择或在会话资料中移除旧引用。");
         this.guard();
         this.session = await this.store.update(this.ownerId, this.session.id, { references });
-        this.readOutputs.forEach(output => this.consumedOutputs.add(output));
+        this.readOutputs.forEach((read, output) => {
+          if (read.messageIds.length && read.messageIds.every(id => references.some(r => r.mode === "original"
+            && r.sourceSessionId === read.sessionId && r.message.id === id))) this.consumedOutputs.add(output);
+        });
         return { status: "added", references: references.filter(r => r.sourceSessionId === sessionId && messageIds.includes(r.message.id))
           .map(r => ({ referenceId: r.id, messageId: r.message.id })), note: "引用原文已加入下一次模型上下文，不需要再次抄写。" };
       }), { name: "select_session_context", description: "选择本轮已读完的历史消息作为持续参考。只传原消息ID与原因，程序保存原文和来源，不接收改写内容。重复选择不会复制。",

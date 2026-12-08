@@ -76,6 +76,7 @@ describe("workspace read tools", () => {
     const s = setup();await s.read();
     s.node.rowVersion = 3;
     s.request.mockImplementation(async (path, options) => {
+      if (path.endsWith("/read/nodes")) return [s.node];
       if (path.endsWith("/edit-lease")) return options?.method === "DELETE" ? true : { token: "fixture-lease", mode: "AGENT", expiresAt: new Date(Date.now() + 30000).toISOString() };
       if (path.includes("/content?")) return new Blob(["new server content"]);
       return s.node;
@@ -85,7 +86,7 @@ describe("workspace read tools", () => {
       const result = JSON.parse(await (files.tools.find(t => t.name === "open_file_for_edit")! as any).invoke({ nodeId: 11 }));
       expect(result).toMatchObject({ rowVersion: 3, text: "new server content" });
       expect(s.request.mock.calls.slice(-3).map(([p]) => p)).toEqual([
-        "/workspaces/7/files/11/edit-lease", "/workspaces/7/files/11", "/workspaces/7/files/11/content?rowVersion=3"]);
+        "/workspaces/7/files/11/edit-lease", "/workspaces/7/files/11", "/workspaces/7/files/11/content?rowVersion=3&maxBytes=5242880"]);
     } finally { await files.dispose(); }
   });
   it("enforces batch budgets, UTF8 integrity and complete source size limits", async () => {

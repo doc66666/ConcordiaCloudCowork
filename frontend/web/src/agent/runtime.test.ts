@@ -377,6 +377,7 @@ describe("explicit LangGraph with a local fake SSE provider", () => {
     const node = { id: 45, name: "notes.md", type: "FILE", rowVersion: 2 };
     const privateToken = "11111111-2222-4333-8444-555555555555";
     request.mockImplementation(async <T>(path: string, options: RequestInit = {}) => {
+      if (path.endsWith("/read/nodes")) return [node] as T;
       if (path.includes("edit-lease")) return (options.method === "DELETE" ? true : {
         token: privateToken, expiresAt: new Date(Date.now() + 30000).toISOString(), mode: "AGENT",
       }) as T;
@@ -406,6 +407,7 @@ describe("explicit LangGraph with a local fake SSE provider", () => {
   it("halts the entire agent after an ambiguous file save and explains the real cause", async () => {
     const { controller, client, request, emit } = setup();
     request.mockImplementation(async <T>(path: string, options: RequestInit = {}) => {
+      if (path.endsWith("/read/nodes")) return [{ id: 45, workspaceId: 23, name: "notes.md", type: "FILE", rowVersion: 2 }] as T;
       if (path.includes("edit-lease")) return (options.method === "DELETE" ? true : { token: crypto.randomUUID(), expiresAt: new Date(Date.now() + 30000).toISOString(), mode: "AGENT" }) as T;
       if (path.includes("/content?")) {
         if (options.method === "PUT") throw new Error("lost upload reply");

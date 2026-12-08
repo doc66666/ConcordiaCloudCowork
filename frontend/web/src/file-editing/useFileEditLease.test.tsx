@@ -30,10 +30,10 @@ it("only acquires on content focus and releases on blur, with no lease for an op
   render(<Harness />);
   expect(acquireFileLease).not.toHaveBeenCalled(); expect(input().readOnly).toBe(true);
   await focus();
-  expect(acquireFileLease).toHaveBeenCalledWith(7, 9, expect.any(String), "HUMAN");
+  expect(acquireFileLease).toHaveBeenCalledWith(7, 9, expect.any(String), "HUMAN", undefined, "files");
   expect(input().readOnly).toBe(false);
   await blur();
-  expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token"); expect(input().readOnly).toBe(true);
+  expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token", "files"); expect(input().readOnly).toBe(true);
 });
 
 it("a late acquire after focus has left is released and cannot enable editing", async () => {
@@ -41,7 +41,7 @@ it("a late acquire after focus has left is released and cannot enable editing", 
   vi.mocked(acquireFileLease).mockReturnValue(new Promise(r => { resolve = r; }));
   render(<Harness />); await focus(); expect(input().readOnly).toBe(true); await blur();
   await act(async () => { resolve(lease()); });
-  expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token"); expect(input().readOnly).toBe(true);
+  expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token", "files"); expect(input().readOnly).toBe(true);
 });
 
 it("a late acquire after unmount is released", async () => {
@@ -49,7 +49,7 @@ it("a late acquire after unmount is released", async () => {
   vi.mocked(acquireFileLease).mockReturnValue(new Promise(r => { resolve = r; }));
   const view = render(<Harness />); await focus(); view.unmount();
   await act(async () => { resolve(lease()); });
-  expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token");
+  expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token", "files");
 });
 
 it("hidden tabs and window blur release activity immediately", async () => {
@@ -129,6 +129,6 @@ it("releases a pending save acquisition when its tab becomes inactive", async ()
   await act(async () => { screen.getByRole("button", { name: "save" }).click(); });
   view.rerender(<Harness active={false} />);
   await act(async () => { resolve(lease()); });
-  expect(operation).not.toHaveBeenCalled(); expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token");
+  expect(operation).not.toHaveBeenCalled(); expect(releaseFileLease).toHaveBeenCalledWith(7, 9, "test-token", "files");
   expect(input().readOnly).toBe(true);
 });

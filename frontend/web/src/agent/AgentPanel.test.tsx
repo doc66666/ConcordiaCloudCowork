@@ -33,14 +33,16 @@ function pendingRun() {
 }
 
 async function start(user: ReturnType<typeof userEvent.setup>) {
-  if (!(screen.getByText(/模型接入配置/).closest("details") as HTMLDetailsElement).open) await user.click(screen.getByText(/模型接入配置/));
+  await user.click(screen.getByRole("button", { name: "设置" }));
+  await user.clear(screen.getByLabelText("Agent API Key"));
   await user.type(screen.getByLabelText("Agent API Key"), "test-only-key");
+  await user.click(screen.getByRole("button", { name: "返回对话" }));
   await user.type(screen.getByLabelText("希望助手做什么？"), "列出空间文件");
   await waitFor(() => expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(false));
   await user.click(screen.getByRole("button", { name: "发送" }));
 }
 
-beforeEach(installHistoryBrowser);
+beforeEach(() => { installHistoryBrowser(); localStorage.clear(); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
 
 it("keeps recovery draft and cleanup notice even when cancellation preceded the response", async () => {
@@ -166,7 +168,7 @@ it("aborts on unmount such as logout, without relying on the close button", asyn
   await run.finish({ status: "cancelled", text: "" });
 });
 
-it.each(["user", "workspace"])("clears the key and conversation on %s change and ignores the previous result", async change => {
+it.each(["user", "workspace"])("isolates account credentials but preserves settings across workspace changes on %s change and ignores the previous result", async change => {
   const run = pendingRun(), user = userEvent.setup(), close = vi.fn();
   const view = render(<AgentPanel session={session} workspace={workspace} close={close} />);
   await start(user);
@@ -175,7 +177,7 @@ it.each(["user", "workspace"])("clears the key and conversation on %s change and
   view.rerender(<AgentPanel session={change === "user" ? { ...session, id: 12, displayName: "Bob" } : session}
     workspace={change === "workspace" ? { ...workspace, id: 22, name: "Other" } : workspace} close={close} />);
   expect(run.options.signal.aborted).toBe(true);
-  expect((screen.getByLabelText("Agent API Key") as HTMLInputElement).value).toBe("");
+  expect((screen.getByLabelText("Agent API Key") as HTMLInputElement).value).toBe(change === "user" ? "" : "test-only-key");
   expect((screen.getByLabelText("希望助手做什么？") as HTMLTextAreaElement).value).toBe("");
   expect(screen.queryByText("旧用户或空间的回复")).toBeNull();
   expect(screen.queryByText(/old_tool/)).toBeNull();
