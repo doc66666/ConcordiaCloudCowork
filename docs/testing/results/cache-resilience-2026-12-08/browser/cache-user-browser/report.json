@@ -1,0 +1,39 @@
+{
+  "base": "https://49.232.205.234",
+  "sourceCommit": "2d46edf9b9f5f392e2c885336f81be06e086e713",
+  "loadTest": false,
+  "cases": [
+    {
+      "name": "UI registration/login and new workspace are immediately usable",
+      "status": "PASS"
+    },
+    {
+      "name": "UI invitation card acceptance replaces previously absent membership",
+      "status": "PASS"
+    },
+    {
+      "name": "Private and workspace chat work after cached membership changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Role changes immediately affect cached reads and authoritative writes",
+      "status": "PASS"
+    },
+    {
+      "name": "Member removal denies previously cached access while private chat survives",
+      "status": "PASS"
+    },
+    {
+      "name": "Logout revokes previous JWT and workspace archive removes visibility",
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    "01-invitation-accepted.png",
+    "02-workspace-chat.png",
+    "03-viewer-permissions.png",
+    "04-revoked-still-private-chat.png",
+    "05-archived-space.png"
+  ],
+  "pageErrors": []
+}

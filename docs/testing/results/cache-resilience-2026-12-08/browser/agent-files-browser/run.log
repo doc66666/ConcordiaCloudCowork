@@ -1,0 +1,15 @@
+RUN Open tab does not hold lease; content focus acquires and blur releases
+PASS Open tab does not hold lease; content focus acquires and blur releases
+RUN Agent creates actual cpp and binary bytes locally then uploads
+PASS Agent creates actual cpp and binary bytes locally then uploads
+RUN Active human blocks Agent; Agent lock blocks humans; Yjs saves reach second browser
+PASS Active human blocks Agent; Agent lock blocks humans; Yjs saves reach second browser
+RUN Agent edits cpp attachment, creates real DOCX, moves renames and deletes exact node
+PASS Agent edits cpp attachment, creates real DOCX, moves renames and deletes exact node
+RUN Floating window moves resizes; settings occupy separate view
+PASS Floating window moves resizes; settings occupy separate view
+RUN Preferences survive new session and remount; select original memory without reading whole source
+PASS Preferences survive new session and remount; select original memory without reading whole source
+RUN Mobile bounds and memory/settings remain readable
+PASS Mobile bounds and memory/settings remain readable
+{"passed":7,"failed":0,"output":"D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\agent-files-browser"}

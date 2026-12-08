@@ -1,0 +1,125 @@
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\51487\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+21:58:51.411 [main] WARN com.concordia.cloudcowork.core.shared.cache.RedisLookupCache -- Lookup cache read failed; checking database instead (RedisConnectionFailureException)
+21:58:51.423 [main] WARN com.concordia.cloudcowork.core.shared.cache.RedisLookupCache -- Lookup cache read failed; checking database instead (RedisConnectionFailureException)
+21:58:51.432 [main] ERROR com.concordia.cloudcowork.core.shared.cache.RedisLookupCache -- Database committed but lookup cache refresh failed; TTL bounds stale data (RedisConnectionFailureException)
+21:58:56.534 [main] WARN com.concordia.cloudcowork.core.shared.cache.RedisLookupCache -- Lookup cache read failed; checking database instead (StreamReadException)
+21:58:59.023 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Starting...
+21:59:00.042 [main] INFO com.zaxxer.hikari.pool.HikariPool -- HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@1e66bf2d
+21:59:00.044 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Start completed.
+21:59:00.518 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:35432/concordia_cache_test_20261208 (PostgreSQL 18.6)
+21:59:01.630 [main] INFO org.flywaydb.core.internal.database.base.Schema -- Creating schema "core" ...
+21:59:02.117 [main] INFO org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory -- Creating Schema History table "core"."flyway_schema_history" ...
+21:59:04.788 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Current version of schema "core": null
+21:59:05.104 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "001 - create identity tables"
+21:59:07.414 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "002 - create workspace tables"
+21:59:09.756 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "003 - create workspace invitations"
+21:59:12.077 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "004 - create document nodes"
+21:59:15.249 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "005 - create permission event outbox"
+21:59:17.470 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "006 - document deletion outbox"
+21:59:19.775 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "007 - chat delivery and declined invitation"
+21:59:22.260 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "008 - ordinary files"
+21:59:24.674 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "009 - file edit leases"
+21:59:27.137 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" to version "010 - login sessions and workspace revocation"
+21:59:29.894 [main] INFO org.flywaydb.core.internal.command.DbMigrate -- Migrating schema "core" with repeatable migration "seed local identity data"
+21:59:30.375 [main] ERROR org.flywaydb.core.internal.command.DbMigrate -- Migration of schema "core" with repeatable migration "seed local identity data" failed! Changes successfully rolled back.
+21:59:31.278 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown initiated...
+21:59:31.281 [main] INFO com.zaxxer.hikari.HikariDataSource -- HikariPool-1 - Shutdown completed.
+[ERROR] Tests run: 1, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 32.28 s <<< FAILURE! -- in com.concordia.cloudcowork.core.shared.cache.ReferenceDataCacheIntegrationTest
+[ERROR] com.concordia.cloudcowork.core.shared.cache.ReferenceDataCacheIntegrationTest -- Time elapsed: 32.28 s <<< ERROR!
+org.flywaydb.core.internal.exception.FlywayMigrateException: 
+Failed to execute script R__seed_local_identity_data.sql
+--------------------------------------------------------
+SQL State  : 23503
+Error Code : 0
+Message    : ERROR: insert or update on table "refresh_session" violates foreign key constraint "fk_refresh_login_session"
+  ��ϸ��Key (family_id)=(10000000-0000-0000-0000-000000000100) is not present in table "login_session".
+Location   : db/local/R__seed_local_identity_data.sql (D:\ConcordiaCloudCowork\backend\services\core-service\target\classes\db\local\R__seed_local_identity_data.sql)
+Line       : 79
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+	at org.flywaydb.core.internal.command.DbMigrate.doMigrateGroup(DbMigrate.java:399)
+	at org.flywaydb.core.internal.command.DbMigrate.lambda$applyMigrations$1(DbMigrate.java:283)
+	at org.flywaydb.core.internal.jdbc.TransactionalExecutionTemplate.execute(TransactionalExecutionTemplate.java:59)
+	at org.flywaydb.core.internal.command.DbMigrate.applyMigrations(DbMigrate.java:282)
+	at org.flywaydb.core.internal.command.DbMigrate.migrateGroup(DbMigrate.java:255)
+	at org.flywaydb.core.internal.command.DbMigrate.lambda$migrateAll$0(DbMigrate.java:153)
+	at org.flywaydb.database.postgresql.PostgreSQLAdvisoryLockTemplate.execute(PostgreSQLAdvisoryLockTemplate.java:77)
+	at org.flywaydb.database.postgresql.PostgreSQLAdvisoryLockTemplate.lambda$execute$0(PostgreSQLAdvisoryLockTemplate.java:60)
+	at org.flywaydb.core.internal.jdbc.TransactionalExecutionTemplate.execute(TransactionalExecutionTemplate.java:59)
+	at org.flywaydb.database.postgresql.PostgreSQLAdvisoryLockTemplate.execute(PostgreSQLAdvisoryLockTemplate.java:60)
+	at org.flywaydb.database.postgresql.PostgreSQLConnection.lock(PostgreSQLConnection.java:105)
+	at org.flywaydb.core.internal.schemahistory.JdbcTableSchemaHistory.lock(JdbcTableSchemaHistory.java:164)
+	at org.flywaydb.core.internal.command.DbMigrate.migrateAll(DbMigrate.java:153)
+	at org.flywaydb.core.internal.command.DbMigrate.migrate(DbMigrate.java:104)
+	at org.flywaydb.core.Flyway.lambda$migrate$3(Flyway.java:245)
+	at org.flywaydb.core.FlywayExecutor.execute(FlywayExecutor.java:240)
+	at org.flywaydb.core.Flyway.migrate(Flyway.java:186)
+	at com.concordia.cloudcowork.core.shared.cache.ReferenceDataCacheIntegrationTest.connect(ReferenceDataCacheIntegrationTest.java:77)
+Caused by: org.flywaydb.core.internal.sqlscript.FlywaySqlScriptException: Failed to execute script R__seed_local_identity_data.sql
+--------------------------------------------------------
+SQL State  : 23503
+Error Code : 0
+Message    : ERROR: insert or update on table "refresh_session" violates foreign key constraint "fk_refresh_login_session"
+  ��ϸ��Key (family_id)=(10000000-0000-0000-0000-000000000100) is not present in table "login_session".
+Location   : db/local/R__seed_local_identity_data.sql (D:\ConcordiaCloudCowork\backend\services\core-service\target\classes\db\local\R__seed_local_identity_data.sql)
+Line       : 79
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.handleException(DefaultSqlScriptExecutor.java:255)
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.executeStatement(DefaultSqlScriptExecutor.java:216)
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.execute(DefaultSqlScriptExecutor.java:136)
+	at org.flywaydb.core.internal.resolver.sql.SqlMigrationExecutor.executeOnce(SqlMigrationExecutor.java:75)
+	at org.flywaydb.core.internal.resolver.sql.SqlMigrationExecutor.lambda$execute$0(SqlMigrationExecutor.java:66)
+	at org.flywaydb.core.internal.database.DefaultExecutionStrategy.execute(DefaultExecutionStrategy.java:31)
+	at org.flywaydb.core.internal.resolver.sql.SqlMigrationExecutor.execute(SqlMigrationExecutor.java:65)
+	at org.flywaydb.core.internal.command.DbMigrate.doMigrateGroup(DbMigrate.java:391)
+	... 17 more
+Caused by: org.postgresql.util.PSQLException: ERROR: insert or update on table "refresh_session" violates foreign key constraint "fk_refresh_login_session"
+  ��ϸ��Key (family_id)=(10000000-0000-0000-0000-000000000100) is not present in table "login_session".
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2993)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2656)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:446)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:533)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:449)
+	at org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:371)
+	at org.postgresql.jdbc.PgStatement.executeCachedSql(PgStatement.java:356)
+	at org.postgresql.jdbc.PgStatement.executeWithFlags(PgStatement.java:332)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:327)
+	at com.zaxxer.hikari.pool.ProxyStatement.execute(ProxyStatement.java:95)
+	at com.zaxxer.hikari.pool.HikariProxyStatement.execute(HikariProxyStatement.java)
+	at org.flywaydb.core.internal.jdbc.JdbcTemplate.executeStatement(JdbcTemplate.java:215)
+	at org.flywaydb.core.internal.sqlscript.ParsedSqlStatement.execute(ParsedSqlStatement.java:88)
+	at org.flywaydb.core.internal.sqlscript.DefaultSqlScriptExecutor.executeStatement(DefaultSqlScriptExecutor.java:211)
+	... 23 more
+
+[ERROR] Errors: 
+[ERROR]   ReferenceDataCacheIntegrationTest.connect:77 ? FlywayMigrate Failed to execute script R__seed_local_identity_data.sql
+--------------------------------------------------------
+SQL State  : 23503
+Error Code : 0
+Message    : ERROR: insert or update on table "refresh_session" violates foreign key constraint "fk_refresh_login_session"
+  ��ϸ��Key (family_id)=(10000000-0000-0000-0000-000000000100) is not present in table "login_session".
+Location   : db/local/R__seed_local_identity_data.sql (D:\ConcordiaCloudCowork\backend\services\core-service\target\classes\db\local\R__seed_local_identity_data.sql)
+Line       : 79
+Statement  : Run Flyway with -X option to see the actual statement causing the problem
+
+[ERROR] Tests run: 24, Failures: 0, Errors: 1, Skipped: 0
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project core-service: 
+[ERROR] 
+[ERROR] See D:\ConcordiaCloudCowork\backend\services\core-service\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :core-service

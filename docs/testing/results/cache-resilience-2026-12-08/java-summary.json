@@ -1,0 +1,9 @@
+{
+  "tests": 318,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 83,
+  "passed": 235,
+  "realStoreAdditionalPassed": 27,
+  "uniquePassedAcrossRuns": 262
+}

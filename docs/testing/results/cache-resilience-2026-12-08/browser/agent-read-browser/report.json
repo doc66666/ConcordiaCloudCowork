@@ -1,0 +1,308 @@
+{
+  "base": "https://49.232.205.234",
+  "sourceCommit": "766a34b2f3d1da337394b85d7a50ff6808bd4529",
+  "loadTest": false,
+  "scope": "Real browser, LangGraph, business APIs, Nacos, storage, Yjs. Deterministic model SSE, no paid provider.",
+  "cases": [
+    {
+      "name": "No workspace blocks Agent conversation",
+      "status": "PASS",
+      "ms": 1635
+    },
+    {
+      "name": "Create isolated fixtures and shared membership",
+      "status": "PASS",
+      "ms": 6073
+    },
+    {
+      "name": "Yjs text includes accepted changes and exact-watermark cache invalidates",
+      "status": "PASS",
+      "ms": 1548,
+      "detail": {
+        "requestMs": [
+          64,
+          78
+        ],
+        "note": "Functional requests over WAN, not a benchmark",
+        "serverSeq": "1"
+      }
+    },
+    {
+      "name": "Real Agent reads tree, multiple formats, cache continuation and denies foreign ID",
+      "status": "PASS",
+      "ms": 3417
+    },
+    {
+      "name": "Read followed by edit locks and re-reads newly saved bytes before upload",
+      "status": "PASS",
+      "ms": 1428
+    },
+    {
+      "name": "Human editor focus allows reading but blocks Agent editing",
+      "status": "PASS",
+      "ms": 1954
+    },
+    {
+      "name": "Cached read is rejected immediately after member revocation",
+      "status": "PASS",
+      "ms": 2525
+    },
+    {
+      "name": "Oversized read rejected without transferring file and version mismatch is explicit",
+      "status": "PASS",
+      "ms": 327
+    }
+  ],
+  "screenshots": [
+    "01-select-workspace.png",
+    "02-realtime-source.png",
+    "03-agent-read-summary.png",
+    "04-lock-reread-save.png",
+    "05-human-edit-lock.png",
+    "06-revoked-cache.png"
+  ],
+  "pageErrors": [],
+  "requests": [
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/documents/36",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/documents/36/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/documents/36",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/documents/36",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/documents/36",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/documents/36/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/tree",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/33/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/34/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/documents/36",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/35/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/tree",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 404
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/11/read/documents/36",
+      "method": "GET",
+      "status": 404
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 413
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/files/32/content",
+      "method": "GET",
+      "status": 409
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 400
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/11/read/nodes",
+      "method": "POST",
+      "status": 200
+    }
+  ],
+  "modelErrors": []
+}

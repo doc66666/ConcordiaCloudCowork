@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "766a34b2f3d1da337394b85d7a50ff6808bd4529",
+  "previousRelease": "2d46edf9b9f5",
+  "updatedAt": "2026-12-08T14:08:24.256447+00:00",
+  "health": "passed",
+  "bloomWarmup": "ready",
+  "schemaMigration": false,
+  "restarted": [
+    "core"
+  ],
+  "nacos": [
+    {
+      "service": "core-service",
+      "healthyInstances": 1
+    },
+    {
+      "service": "collaboration-service",
+      "healthyInstances": 1
+    }
+  ],
+  "loadTest": false
+}

@@ -1,0 +1,13 @@
+RUN UI registration/login and new workspace are immediately usable
+PASS UI registration/login and new workspace are immediately usable
+RUN UI invitation card acceptance replaces previously absent membership
+PASS UI invitation card acceptance replaces previously absent membership
+RUN Private and workspace chat work after cached membership changes
+PASS Private and workspace chat work after cached membership changes
+RUN Role changes immediately affect cached reads and authoritative writes
+PASS Role changes immediately affect cached reads and authoritative writes
+RUN Member removal denies previously cached access while private chat survives
+PASS Member removal denies previously cached access while private chat survives
+RUN Logout revokes previous JWT and workspace archive removes visibility
+PASS Logout revokes previous JWT and workspace archive removes visibility
+{"passed":6,"failed":0,"output":"D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\cache-user-browser"}

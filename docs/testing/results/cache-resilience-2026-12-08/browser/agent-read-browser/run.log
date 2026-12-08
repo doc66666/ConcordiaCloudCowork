@@ -1,0 +1,17 @@
+RUN No workspace blocks Agent conversation
+PASS No workspace blocks Agent conversation
+RUN Create isolated fixtures and shared membership
+PASS Create isolated fixtures and shared membership
+RUN Yjs text includes accepted changes and exact-watermark cache invalidates
+PASS Yjs text includes accepted changes and exact-watermark cache invalidates
+RUN Real Agent reads tree, multiple formats, cache continuation and denies foreign ID
+PASS Real Agent reads tree, multiple formats, cache continuation and denies foreign ID
+RUN Read followed by edit locks and re-reads newly saved bytes before upload
+PASS Read followed by edit locks and re-reads newly saved bytes before upload
+RUN Human editor focus allows reading but blocks Agent editing
+PASS Human editor focus allows reading but blocks Agent editing
+RUN Cached read is rejected immediately after member revocation
+PASS Cached read is rejected immediately after member revocation
+RUN Oversized read rejected without transferring file and version mismatch is explicit
+PASS Oversized read rejected without transferring file and version mismatch is explicit
+{"passed":8,"failed":0,"output":"D:\\ConcordiaCloudCowork\\frontend\\web\\test-results\\agent-read-browser"}

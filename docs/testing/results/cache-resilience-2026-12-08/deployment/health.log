@@ -1,0 +1,2 @@
+Concordia application endpoints are healthy.
+{"checkedAt": "2026-12-08T14:08:57.291493+00:00", "sourceCommit": "766a34b2f3d1da337394b85d7a50ff6808bd4529", "bloomReady": true, "bloomBytes": 262144, "coreArtifactHashMatches": true, "containers": [{"name": "/concordia-small-core-1", "running": true, "oomKilled": false, "restarts": 0}, {"name": "/concordia-small-collaboration-1", "running": true, "oomKilled": false, "restarts": 0}], "loadTest": false}
