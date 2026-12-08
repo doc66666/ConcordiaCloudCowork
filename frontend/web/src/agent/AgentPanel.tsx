@@ -48,6 +48,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const [awayFromLatest, setAwayFromLatest] = useState(false);
   const lastRun = useRef<string | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
+  const preferencesScroll = useRef<HTMLDivElement>(null);
   const followTail = useRef(true);
   const settings = useRef<HTMLElement>(null);
   const pendingCallback = useRef(onPendingChange); pendingCallback.current = onPendingChange;
@@ -67,6 +68,15 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   useEffect(() => {
     if (followTail.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [answer, turns, events, submittedPrompt, draft, error, notice]);
+  useEffect(() => {
+    if (view === "settings" && preferencesScroll.current) preferencesScroll.current.scrollTop = 0;
+  }, [view]);
+  useEffect(() => {
+    const area = scroll.current;
+    if (!area || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => { if (followTail.current) area.scrollTop = area.scrollHeight; });
+    observer.observe(area); return () => observer.disconnect();
+  }, []);
 
   function readHistory(history: HistoryTurn[]) {
     setTurns(history);
@@ -194,7 +204,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory} onHistory={readHistory}
         onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setAttachments([]); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
     </div>
-    <div className="agent-preferences" hidden={view !== "settings"}>
+    <div className="agent-preferences" ref={preferencesScroll} hidden={view !== "settings"}>
       <div className="agent-page-title"><h3>助手设置</h3><p>连接你的模型，按需添加工具和技能。</p></div>
       <section className="agent-settings agent-setting-card" ref={settings} aria-label="模型接入配置">
         <div className="agent-card-heading"><span className="agent-card-icon">◇</span><div><h4>模型连接</h4><p>支持 OpenAI 兼容接口，直接从当前浏览器调用。</p></div></div>

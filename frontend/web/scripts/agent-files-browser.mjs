@@ -104,7 +104,7 @@ async function task(p, prompt, steps) {
   assert.equal(plans.get(p).index, steps.length); assert.match(await p.locator('.agent-status').innerText(), /本次执行完成/);
 }
 async function screenshot(p, name) {
-  await p.screenshot({ path: path.join(output, name), fullPage: true }); report.screenshots.push(name);
+  await p.screenshot({ path: path.join(output, name), fullPage: true, animations: 'disabled' }); report.screenshots.push(name);
 }
 async function check(name, p, fn) {
   console.log('RUN ' + name); const start = Date.now();
@@ -119,7 +119,7 @@ try {
   await good(b, `/invitations/${invitation.id}/accept`, 'POST'); await choose(a); await choose(b);
   await check('Open tab does not hold lease; content focus acquires and blur releases', a, async () => {
     await a.locator('button.file-name').filter({ hasText: 'test.cpp' }).click();
-    await until(async () => (await a.locator('.document-editor').innerText()).includes('正文同步完成'));
+    await until(async () => (await a.locator('.document-editor').innerText()).includes('已保存到云端'));
     assert.equal(report.requests.filter(r => r.user === 'A' && r.path.endsWith('/edit-lease') && r.method === 'POST').length, 0);
     const editor = a.locator('.document-editor:visible .cm-content'); await editor.click();
     await until(async () => await editor.getAttribute('contenteditable') === 'true');
@@ -202,6 +202,7 @@ try {
     await screenshot(a,'04-floating-chat.png');
     await a.getByRole('button',{name:'设置',exact:true}).click();
     assert.equal(await a.locator('.agent-scroll').isVisible(),false);assert.equal(await a.locator('.agent-composer').isVisible(),false);
+    await until(async()=>await a.locator('.agent-preferences').evaluate(e=>e.scrollTop)===0);
     await screenshot(a,'05-separate-settings.png');await a.getByRole('button',{name:'返回对话'}).click();
   });
   await check('Preferences survive new session and remount; select original memory without reading whole source',a,async()=>{
