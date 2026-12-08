@@ -28,6 +28,7 @@ class LookupCacheRedisTest {
     @BeforeAll static void connect() {
         URI uri = URI.create(System.getenv("REDIS_LOCK_TEST_ADDRESS"));
         var config = new RedisStandaloneConfiguration(uri.getHost(), uri.getPort());
+        config.setDatabase(Integer.parseInt(System.getenv().getOrDefault("REDIS_LOCK_TEST_DATABASE", "0")));
         String password = System.getenv("REDIS_LOCK_TEST_PASSWORD");
         if (password != null && !password.isBlank()) config.setPassword(password);
         factory = new LettuceConnectionFactory(config);
@@ -38,7 +39,7 @@ class LookupCacheRedisTest {
     @BeforeEach void prepare() {
         var tx = mock(PlatformTransactionManager.class);
         when(tx.getTransaction(any())).thenAnswer(call -> new SimpleTransactionStatus());
-        cache = new RedisLookupCache(redis, JsonMapper.builder().build(), tx, 30);
+        cache = new RedisLookupCache(redis, JsonMapper.builder().build(), tx, new LookupCachePolicy(30,10,5,2), mock(LookupBloomFilter.class));
         key = "ccw:test:lookup:{" + UUID.randomUUID() + "}:data";
     }
     @AfterEach void cleanup() {
@@ -59,8 +60,12 @@ class LookupCacheRedisTest {
         assertTrue(redis.getExpire(key, TimeUnit.MILLISECONDS) > 0);
     }
 
-    @Test void missesAndDatabaseErrorsAreNotCached() {
+    @Test void missesAreShortCachedButDatabaseErrorsAreNotCached() {
         assertTrue(cache.get(key, Workspace.class, Optional::empty).isEmpty());
+        assertEquals("null", redis.opsForValue().get(key));
+        assertTrue(redis.getExpire(key, TimeUnit.MILLISECONDS) <= 7000);
+        assertTrue(cache.get(key, Workspace.class, () -> { fail("negative hit must not query DB"); return Optional.empty(); }).isEmpty());
+        redis.delete(key);
         assertFalse(redis.hasKey(key));
         var error = new IllegalStateException("DB unavailable");
         assertSame(error, assertThrows(IllegalStateException.class,
@@ -75,7 +80,7 @@ class LookupCacheRedisTest {
         cache.refreshAfterCommit(key, () -> Optional.of(workspace("after")));
         assertEquals("after", cached().getName());
         cache.refreshAfterCommit(key, Optional::empty);
-        assertFalse(redis.hasKey(key));
+        assertEquals("null", redis.opsForValue().get(key));
     }
 
     @Test void rolledBackWriteLeavesCacheUntouched() {

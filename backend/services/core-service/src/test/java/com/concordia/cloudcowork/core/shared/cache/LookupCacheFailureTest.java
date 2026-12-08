@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 class LookupCacheFailureTest {
     final StringRedisTemplate redis = mock(StringRedisTemplate.class);
     final RedisLookupCache cache = new RedisLookupCache(redis, JsonMapper.builder().build(),
-            mock(PlatformTransactionManager.class), 30);
+            mock(PlatformTransactionManager.class), new LookupCachePolicy(30,10,5,2), mock(LookupBloomFilter.class));
 
     @Test void redisReadFailureChecksDatabaseRatherThanGrantingAccessOrReturningEmpty() {
         doThrow(new RedisConnectionFailureException("test offline")).when(redis)
@@ -51,7 +51,12 @@ class LookupCacheFailureTest {
             assertEquals(tag, versionKey.substring(versionKey.indexOf('{') + 1, versionKey.indexOf('}')));
         }
         assertNotEquals(LookupCacheKeys.user(1), LookupCacheKeys.document(1));
-        assertThrows(IllegalArgumentException.class, () -> new RedisLookupCache(redis,
-                JsonMapper.builder().build(), mock(PlatformTransactionManager.class), 0));
+        assertThrows(IllegalArgumentException.class, () -> new LookupCachePolicy(0,10,5,2));
+    }
+
+    @Test void bloomTransportFailureNeverClaimsThatAnExistingEntityIsAbsent() {
+        doThrow(new RedisConnectionFailureException("test offline")).when(redis)
+                .execute(any(RedisScript.class), anyList(), any(Object[].class));
+        assertFalse(new LookupBloomFilter(redis,true,"test").definitelyAbsent(LookupCacheKeys.document(1)));
     }
 }

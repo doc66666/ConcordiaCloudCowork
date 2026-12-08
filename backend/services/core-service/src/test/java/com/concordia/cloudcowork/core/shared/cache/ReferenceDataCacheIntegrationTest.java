@@ -56,6 +56,7 @@ class ReferenceDataCacheIntegrationTest {
     WorkspaceMemberMapper members;
     DocumentMapper documents;
     ReferenceDataService references;
+    LookupBloomFilter bloom;
     WorkSpaceServiceImpl workspaceService;
     WorkspaceMemberServiceImpl memberService;
     WorkspaceInvitationServiceImpl invitationService;
@@ -73,7 +74,7 @@ class ReferenceDataCacheIntegrationTest {
         config.setMaximumPoolSize(4);
         dataSource = new HikariDataSource(config);
         Flyway.configure().dataSource(dataSource).defaultSchema("core").schemas("core")
-                .locations("classpath:db/migration", "classpath:db/local").load().migrate();
+                .locations("classpath:db/migration").load().migrate();
         jdbc = new JdbcTemplate(dataSource);
         manager = new DataSourceTransactionManager(dataSource);
         var mybatis = new Configuration(new Environment("cache-integration", new SpringManagedTransactionFactory(), dataSource));
@@ -85,6 +86,7 @@ class ReferenceDataCacheIntegrationTest {
         sql = new SqlSessionTemplate(new SqlSessionFactoryBuilder().build(mybatis));
         URI uri = URI.create(System.getenv("REDIS_LOCK_TEST_ADDRESS"));
         var redisConfig = new RedisStandaloneConfiguration(uri.getHost(), uri.getPort());
+        redisConfig.setDatabase(Integer.parseInt(System.getenv().getOrDefault("REDIS_LOCK_TEST_DATABASE", "0")));
         String password = System.getenv("REDIS_LOCK_TEST_PASSWORD");
         if (password != null && !password.isBlank()) redisConfig.setPassword(password);
         factory = new LettuceConnectionFactory(redisConfig);
@@ -98,8 +100,11 @@ class ReferenceDataCacheIntegrationTest {
         workspaces = mock(WorkspaceMapper.class, delegatesTo(sql.getMapper(WorkspaceMapper.class)));
         members = mock(WorkspaceMemberMapper.class, delegatesTo(sql.getMapper(WorkspaceMemberMapper.class)));
         documents = mock(DocumentMapper.class, delegatesTo(sql.getMapper(DocumentMapper.class)));
-        var cache = new RedisLookupCache(redis, JsonMapper.builder().build(), manager, 30);
-        references = new ReferenceDataServiceImpl(cache, users, workspaces, members, documents);
+        bloom = new LookupBloomFilter(redis,true,"ccw:test:directory:{"+UUID.randomUUID()+"}");
+        var cache = new RedisLookupCache(redis, JsonMapper.builder().build(), manager, new LookupCachePolicy(30,10,5,2), bloom);
+        var proxy = new org.springframework.aop.aspectj.annotation.AspectJProxyFactory(new LookupDataServiceImpl(users,workspaces,members,documents));
+        proxy.addAspect(new LookupCacheAspect(cache));
+        references = new ReferenceDataServiceImpl(cache, users, workspaces, members, documents, proxy.getProxy());
         workspaceService = new WorkSpaceServiceImpl(workspaces, Clock.systemUTC(), references, sql.getMapper(com.concordia.cloudcowork.core.shared.mapper.PermissionOutboxMapper.class));
         memberService = new WorkspaceMemberServiceImpl(members, workspaces, Clock.systemUTC(), references,
                 sql.getMapper(PermissionOutboxMapper.class));
@@ -120,6 +125,8 @@ class ReferenceDataCacheIntegrationTest {
         workspaces.insertMember(member);
         root = createNode(null, "root", DocumentNodeType.FOLDER);
         document = createNode(root.getId(), "doc", DocumentNodeType.DOCUMENT);
+        new LookupBloomWarmup(bloom,jdbc,manager).warm(true);
+        assertTrue(bloom.ready());
         clearInvocations(users, workspaces, members, documents);
     }
 
@@ -144,6 +151,7 @@ class ReferenceDataCacheIntegrationTest {
         nodeIds.forEach(id -> keys.add(LookupCacheKeys.document(id)));
         List.copyOf(keys).forEach(key -> keys.add(LookupCacheKeys.revision(key)));
         redis.delete(keys);
+        if(bloom!=null)redis.delete(bloom.keys());
     }
     @AfterAll static void disconnect() {
         if (factory != null) factory.destroy();
@@ -256,6 +264,46 @@ class ReferenceDataCacheIntegrationTest {
         assertTrue(references.findReadableAccess(Long.MAX_VALUE, workspaceId, document.getId()).isEmpty());
         assertTrue(references.findDocument(workspaceId, Long.MAX_VALUE).isEmpty());
         assertFalse(redis.hasKey(LookupCacheKeys.document(Long.MAX_VALUE)));
+    }
+
+    @Test void previouslyMissingEmailBecomesVisibleImmediatelyAfterRegistration() {
+        String email="new-"+UUID.randomUUID()+"@example.test";String key=LookupCacheKeys.userEmail(email);
+        bloom.add(List.of(key)); // 回滚/删除留下的 bit，模拟误判后产生空值缓存。
+        assertTrue(references.findUserByEmail(email).isEmpty());assertEquals("null",redis.opsForValue().get(key));
+        long id=tx.execute(status->{long user=createUser(email);references.userChanged(user,email);return user;});
+        try {
+            assertEquals(id,references.findUserByEmail(email).orElseThrow().getId());
+            assertFalse(bloom.definitelyAbsent(LookupCacheKeys.user(id)));
+        } finally {jdbc.update("DELETE FROM core.app_user WHERE id=?",id);redis.delete(List.of(key,LookupCacheKeys.revision(key),LookupCacheKeys.user(id),LookupCacheKeys.revision(LookupCacheKeys.user(id))));}
+    }
+
+    @Test void failedBloomRegistrationRollsBackSqlInsteadOfHidingCommittedData() {
+        var offline=mock(StringRedisTemplate.class);
+        doThrow(new org.springframework.data.redis.RedisConnectionFailureException("fixture offline"))
+                .when(offline).execute(any(org.springframework.data.redis.core.script.RedisScript.class),anyList(),any(Object[].class));
+        var unavailable=new LookupBloomFilter(offline,true,"test");
+        var failing=new RedisLookupCache(redis,JsonMapper.builder().build(),manager,new LookupCachePolicy(30,10,5,2),unavailable);
+        String before=jdbc.queryForObject("SELECT name FROM core.workspace WHERE id=?",String.class,workspaceId);
+        assertThrows(org.springframework.data.redis.RedisConnectionFailureException.class,()->tx.executeWithoutResult(status->{
+            jdbc.update("UPDATE core.workspace SET name='must rollback' WHERE id=?",workspaceId);
+            failing.refreshAfterCommit(LookupCacheKeys.workspace(workspaceId),Optional::empty);
+        }));
+        assertEquals(before,jdbc.queryForObject("SELECT name FROM core.workspace WHERE id=?",String.class,workspaceId));
+    }
+
+    @Test void rebuildWaitsForAnInFlightInsertAndIncludesItsCommittedIdentity() throws Exception {
+        var inserted=new java.util.concurrent.CountDownLatch(1);var release=new java.util.concurrent.CountDownLatch(1);
+        String email="warming-"+UUID.randomUUID()+"@example.test";
+        try(var workers=java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()){
+            var write=workers.submit(()->tx.execute(status->{long id=createUser(email);inserted.countDown();
+                try{assertTrue(release.await(5,java.util.concurrent.TimeUnit.SECONDS));}catch(InterruptedException e){throw new RuntimeException(e);}return id;}));
+            assertTrue(inserted.await(5,java.util.concurrent.TimeUnit.SECONDS));
+            redis.delete(bloom.keys());
+            var warm=workers.submit(()->new LookupBloomWarmup(bloom,jdbc,manager).warm(true));
+            release.countDown();long id=write.get(8,java.util.concurrent.TimeUnit.SECONDS);warm.get(15,java.util.concurrent.TimeUnit.SECONDS);
+            try{assertTrue(bloom.ready());assertFalse(bloom.definitelyAbsent(LookupCacheKeys.user(id)));assertFalse(bloom.definitelyAbsent(LookupCacheKeys.userEmail(email)));}
+            finally{jdbc.update("DELETE FROM core.app_user WHERE id=?",id);}
+        }finally{release.countDown();}
     }
 
     private long createUser(String email) {
