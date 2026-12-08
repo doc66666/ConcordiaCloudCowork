@@ -2,7 +2,7 @@ package com.concordia.cloudcowork.core.document.controller;
 
 import com.concordia.cloudcowork.core.document.service.DocumentEditService;
 import com.concordia.cloudcowork.core.shared.model.vo.ApiResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
