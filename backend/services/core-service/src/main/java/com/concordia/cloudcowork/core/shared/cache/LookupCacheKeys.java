@@ -21,6 +21,8 @@ public final class LookupCacheKeys {
     }
     public static String document(long nodeId) { return key("document:" + nodeId); }
     public static String revision(String dataKey) { return dataKey + ":revision"; }
+    /** 固定算法版本；bitmap、generation、ready 必须同一个 Cluster slot。 */
+    public static String bloomPrefix() { return "ccw:lookup:bloom:v1:{lookup-directory}"; }
 
     private static String key(String identity) {
         // 数据与 revision 使用相同 Redis Cluster hash tag，Lua 不跨 slot。

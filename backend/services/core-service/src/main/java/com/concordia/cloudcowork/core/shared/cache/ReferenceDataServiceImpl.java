@@ -32,38 +32,39 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
     private final WorkspaceMapper workspaces;
     private final WorkspaceMemberMapper members;
     private final DocumentMapper documents;
+    private final LookupDataService data;
 
     public ReferenceDataServiceImpl(LookupCache cache, UserMapper users, WorkspaceMapper workspaces,
-            WorkspaceMemberMapper members, DocumentMapper documents) {
+            WorkspaceMemberMapper members, DocumentMapper documents, LookupDataService data) {
         this.cache = cache;
         this.users = users;
         this.workspaces = workspaces;
         this.members = members;
         this.documents = documents;
+        this.data = data;
     }
 
     @Override
     public Optional<User> findUser(long userId) {
         if (inWriteTransaction()) return users.findById(userId);
-        return cache.get(LookupCacheKeys.user(userId), User.class, () -> users.findById(userId));
+        return data.user(userId);
     }
 
     @Override
     public Optional<User> findUserByEmail(String email) {
         String normalized = email.strip().toLowerCase(Locale.ROOT);
-        return cache.get(LookupCacheKeys.userEmail(normalized), User.class, () -> users.findByEmailNormalized(normalized));
+        return data.userEmail(normalized);
     }
 
     @Override
     public Optional<Workspace> findVisibleWorkspace(long workspaceId, long userId) {
         // 写事务中的授权复核（尤其 FOR UPDATE 之后）必须看数据库当前状态。
         if (inWriteTransaction()) return workspaces.findVisibleById(workspaceId, userId);
-        Optional<User> user = cache.get(LookupCacheKeys.user(userId), User.class, () -> users.findById(userId));
+        Optional<User> user = data.user(userId);
         if (user.isEmpty() || user.get().getStatus() != UserStatus.ACTIVE) return Optional.empty();
         Optional<WorkspaceMember> member = findMember(workspaceId, userId);
         if (member.isEmpty() || member.get().getStatus() != WorkspaceMemberStatus.ACTIVE) return Optional.empty();
-        Optional<Workspace> workspace = cache.get(LookupCacheKeys.workspace(workspaceId), Workspace.class,
-                () -> workspaces.findById(workspaceId));
+        Optional<Workspace> workspace = data.workspace(workspaceId);
         return workspace.filter(w -> "ACTIVE".equals(w.getStatus())).map(w -> {
             // Redis 中的 Workspace 不保存用户角色；角色来自唯一一份 member 缓存。
             w.setCurrentUserRole(member.get().getRole());
@@ -74,8 +75,7 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
     @Override
     public Optional<WorkspaceMember> findMember(long workspaceId, long userId) {
         if (inWriteTransaction()) return members.findByWorkspaceAndUser(workspaceId, userId);
-        return cache.get(LookupCacheKeys.member(workspaceId, userId), WorkspaceMember.class,
-                () -> members.findByWorkspaceAndUser(workspaceId, userId));
+        return data.member(workspaceId, userId);
     }
 
     @Override
@@ -85,7 +85,7 @@ public class ReferenceDataServiceImpl implements ReferenceDataService {
     }
 
     private Optional<DocumentNode> node(long nodeId) {
-        return cache.get(LookupCacheKeys.document(nodeId), DocumentNode.class, () -> documents.findByNodeId(nodeId));
+        return data.document(nodeId);
     }
 
     @Override

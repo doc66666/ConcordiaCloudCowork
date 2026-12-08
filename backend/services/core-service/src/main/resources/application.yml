@@ -56,6 +56,11 @@ app:
   lookup-cache:
     # 仅基础数据查询缓存；不是 JWT、刷新令牌或 WebSocket 票据有效期。
     ttl-seconds: ${LOOKUP_CACHE_TTL_SECONDS:30}
+    jitter-seconds: ${LOOKUP_CACHE_JITTER_SECONDS:10}
+    null-ttl-seconds: ${LOOKUP_CACHE_NULL_TTL_SECONDS:5}
+    null-jitter-seconds: ${LOOKUP_CACHE_NULL_JITTER_SECONDS:2}
+    bloom-enabled: ${LOOKUP_CACHE_BLOOM_ENABLED:true}
+    bloom-repair-ms: ${LOOKUP_CACHE_BLOOM_REPAIR_MS:30000}
   realtime:
     # 浏览器通过一次性票据接入 Collaboration 的实时正文与在线状态协议。
     public-url: ${REALTIME_PUBLIC_URL:ws://127.0.0.1:8082/realtime}

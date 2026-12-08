@@ -2,7 +2,6 @@ package com.concordia.cloudcowork.core.shared.cache;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-/** Cache-aside；无空值缓存，不缓存密码/令牌，也不替代数据库锁和约束。 */
+/** Cache-aside + 短空值 + 随机 TTL；不缓存密码/令牌，也不替代数据库锁和约束。 */
 @Service
 public class RedisLookupCache implements LookupCache {
     private static final Logger log = LoggerFactory.getLogger(RedisLookupCache.class);
@@ -50,17 +49,18 @@ public class RedisLookupCache implements LookupCache {
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
     private final Duration ttl;
+    private final LookupCachePolicy policy;
+    private final LookupBloomFilter bloom;
     private final TransactionTemplate freshRead;
 
     public RedisLookupCache(StringRedisTemplate redis, ObjectMapper json,
             PlatformTransactionManager transactions,
-            @Value("${app.lookup-cache.ttl-seconds:30}") long ttlSeconds) {
-        if (ttlSeconds < 1 || ttlSeconds > 300) {
-            throw new IllegalArgumentException("lookup cache TTL must be between 1 and 300 seconds");
-        }
+            LookupCachePolicy policy, LookupBloomFilter bloom) {
         this.redis = redis;
         this.json = json;
-        this.ttl = Duration.ofSeconds(ttlSeconds);
+        this.policy = policy;
+        this.bloom = bloom;
+        this.ttl = policy.maxTtl();
         this.freshRead = new TransactionTemplate(transactions);
         this.freshRead.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.freshRead.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
@@ -76,6 +76,7 @@ public class RedisLookupCache implements LookupCache {
             values = redis.execute(READ, keys(key));
             if (values != null && values.size() == 2) {
                 String cached = (String) values.get(1);
+                if ("null".equals(cached)) return Optional.empty();
                 if (!cached.isEmpty()) return Optional.of(json.readValue(cached, type));
             }
         } catch (RuntimeException error) {
@@ -85,21 +86,22 @@ public class RedisLookupCache implements LookupCache {
         }
         if (values == null || values.size() != 2) return database.get();
         String revision = (String) values.get(0);
+        // 未就绪/损坏/不可用时 Bloom 返回 unknown，仍按正常逻辑回源。
+        if (bloom.definitelyAbsent(key)) return Optional.empty();
         Optional<T> result = database.get(); // 数据库异常必须原样抛出。
-        if (result.isEmpty()) return result;
         // 立即序列化，防止调用方稍后 setRole / setToken 污染缓存内容。
-        String payload = json.writeValueAsString(result.get());
+        String payload = result.isEmpty() ? "null" : json.writeValueAsString(result.get());
         afterCommit(() -> {
             // revision 至少存活 2 TTL；过慢的加载不回填，避免 revision 过期后的 ABA。
             if (System.nanoTime() - started >= ttl.toNanos()) return;
             try {
-                redis.execute(FILL, keys(key), revision, payload, Long.toString(ttl.toMillis()));
+                redis.execute(FILL, keys(key), revision, payload, Long.toString(policy.ttlMillis(result.isEmpty())));
             } catch (RuntimeException error) {
                 log.warn("Lookup cache fill failed ({})", error.getClass().getSimpleName());
             }
         });
         // 不把 MyBatis 一级缓存中的可变实体直接交给调用方修改。
-        return Optional.of(json.readValue(payload, type));
+        return result.isEmpty() ? Optional.empty() : Optional.of(json.readValue(payload, type));
     }
 
     @Override
@@ -111,6 +113,7 @@ public class RedisLookupCache implements LookupCache {
     @Override
     public <T> void refreshAllAfterCommit(List<String> keys, Function<List<String>, Map<String, T>> database) {
         List<String> targets = List.copyOf(keys);
+        bloom.registerBeforeCommit(targets);
         afterCommit(() -> {
             String revision = UUID.randomUUID().toString();
             try {
@@ -127,8 +130,8 @@ public class RedisLookupCache implements LookupCache {
                 if (latest == null) throw new IllegalStateException("Cache refresh loader returned null");
                 for (String key : present) {
                     T value = latest.get(key);
-                    String payload = value == null ? "" : json.writeValueAsString(value);
-                    redis.execute(FINISH_REFRESH, keys(key), revision, payload, Long.toString(ttl.toMillis()));
+                    String payload = value == null ? "null" : json.writeValueAsString(value);
+                    redis.execute(FINISH_REFRESH, keys(key), revision, payload, Long.toString(policy.ttlMillis(value == null)));
                 }
             } catch (RuntimeException error) {
                 // DB 已提交，不能假装回滚；尽力清除旧值，并保留日志和短 TTL 兜底。
