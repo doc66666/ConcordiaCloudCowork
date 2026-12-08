@@ -24,3 +24,10 @@ condition = "AND"
 paths = ['''^docs/10-day-1-bootstrap\.md$''']
 regexTarget = "match"
 regexes = ['''NACOS_AUTH_TOKEN=VGhpc0lzQUNvbmNvcmRpYUxvY2FsRGV2U2VjcmV0S2V5MDEyMzQ1Njc4OQ==''']
+
+[[allowlists]]
+description = "Verified SHA-256 of the MCP OAuth callback HTML in the Agent deployment manifest"
+condition = "AND"
+paths = ['''^docs/testing/results/agent-files-2026-12-08/deployment/release-manifest\.json$''']
+regexTarget = "secret"
+regexes = ['''^df1c89d6a29f0a2edade601fffd7000195cbdc1d18ef00d8534fa8c4a03b24f0$''']

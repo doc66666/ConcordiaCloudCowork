@@ -1,0 +1,64 @@
+Concordia application endpoints are healthy.
+PASS 22 isolated real-Redis lease and atomic append checks
+{
+  "checkedAt": "2026-12-08T13:21:24.549282+00:00",
+  "sourceCommit": "374b151605671bb8f565bbc0115249f81d45512d",
+  "currentRelease": "374b15160567",
+  "publicUrl": "https://49.232.205.234",
+  "health": "passed",
+  "artifactHashes": "all matched",
+  "nacos": [
+    {
+      "service": "core-service",
+      "healthyInstances": 1,
+      "ports": [
+        8080
+      ]
+    },
+    {
+      "service": "collaboration-service",
+      "healthyInstances": 1,
+      "ports": [
+        8081
+      ]
+    }
+  ],
+  "containers": [
+    {
+      "name": "/concordia-small-core-1",
+      "running": true,
+      "oomKilled": false,
+      "restartCount": 0,
+      "artifacts": [
+        {
+          "artifact": "core.jar",
+          "release": "ff74f22034f9",
+          "hashMatchesCurrent": true
+        }
+      ]
+    },
+    {
+      "name": "/concordia-small-collaboration-1",
+      "running": true,
+      "oomKilled": false,
+      "restartCount": 0,
+      "artifacts": [
+        {
+          "artifact": "collaboration.jar",
+          "release": "ff74f22034f9",
+          "hashMatchesCurrent": true
+        }
+      ]
+    }
+  ],
+  "latestUpdate": "frontend only; unchanged backend artifacts remain mounted from ff74f22034f9",
+  "databaseMigration": false,
+  "loadTest": false,
+  "backup": "20261208T130614Z",
+  "previousStableRelease": "a46f0b355166",
+  "notes": [
+    "Initial ebed2cc deployment failed Spring startup due to Jackson 2 versus Jackson 3 injection; automated rollback restored prior release.",
+    "ff74f22 corrected mapper type, passed targeted tests and deployed successfully.",
+    "374b151 changed UI scroll behavior only; backend hashes match the successfully running ff74f22 build."
+  ]
+}

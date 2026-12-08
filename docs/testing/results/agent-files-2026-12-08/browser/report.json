@@ -1,0 +1,172 @@
+{
+  "base": "https://49.232.205.234",
+  "sourceCommit": "374b151605671bb8f565bbc0115249f81d45512d",
+  "loadTest": false,
+  "scope": "Real browser, LangGraph, business APIs, Nacos, storage, Yjs. Deterministic model SSE, no paid provider.",
+  "cases": [
+    {
+      "name": "Open tab does not hold lease; content focus acquires and blur releases",
+      "status": "PASS",
+      "ms": 3445
+    },
+    {
+      "name": "Agent creates actual cpp and binary bytes locally then uploads",
+      "status": "PASS",
+      "ms": 1320
+    },
+    {
+      "name": "Active human blocks Agent; Agent lock blocks humans; Yjs saves reach second browser",
+      "status": "PASS",
+      "ms": 1843
+    },
+    {
+      "name": "Agent edits cpp attachment, creates real DOCX, moves renames and deletes exact node",
+      "status": "PASS",
+      "ms": 2805
+    },
+    {
+      "name": "Floating window moves resizes; settings occupy separate view",
+      "status": "PASS",
+      "ms": 764
+    },
+    {
+      "name": "Preferences survive new session and remount; select original memory without reading whole source",
+      "status": "PASS",
+      "ms": 1753
+    },
+    {
+      "name": "Mobile bounds and memory/settings remain readable",
+      "status": "PASS",
+      "ms": 327
+    }
+  ],
+  "screenshots": [
+    "01-chat-code.png",
+    "02-agent-yjs-save.png",
+    "03-second-collaborator.png",
+    "04-floating-chat.png",
+    "05-separate-settings.png",
+    "06-session-memory.png",
+    "07-memory-reference.png",
+    "08-mobile-chat.png",
+    "09-mobile-settings.png"
+  ],
+  "pageErrors": [],
+  "requests": [
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/documents/25",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "B",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "POST",
+      "status": 409
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/documents/25/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/documents/25",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/nodes",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/files/26/edit-lease",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/files/26/content",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/files/26/content",
+      "method": "PUT",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/files/26/edit-lease",
+      "method": "DELETE",
+      "status": 200
+    },
+    {
+      "user": "A",
+      "path": "/api/v1/workspaces/8/read/nodes",
+      "method": "POST",
+      "status": 200
+    }
+  ],
+  "modelErrors": []
+}
