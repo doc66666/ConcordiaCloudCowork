@@ -26,7 +26,7 @@ async function register(label){const context=await browser.newContext({viewport:
 async function choose(p){await p.reload();await p.locator('.space-nav button').filter({hasText:space.name}).click();await p.getByRole('button',{name:'刷新目录',exact:true}).waitFor();}
 async function chat(p){await p.getByRole('button',{name:'聊天与邀请',exact:true}).click();await p.getByLabel('发起私聊',{exact:true}).waitFor();}
 async function send(p,text){await p.getByPlaceholder('输入文本消息（最多 4000 字）').fill(text);await p.getByRole('button',{name:'发送',exact:true}).click();}
-async function role(value){await a.getByRole('button',{name:'成员与权限',exact:true}).click();await a.getByRole('button',{name:`修改用户 ${sessions.get(b).id} 的角色`,exact:true}).click();await a.getByLabel('新角色',{exact:true}).selectOption(value);await a.getByRole('button',{name:'保存角色',exact:true}).click();await until(async()=>!(await a.getByRole('dialog').count()));}
+async function role(value){await a.getByRole('button',{name:'成员与权限',exact:true}).click();await a.getByRole('button',{name:`修改用户 ${sessions.get(b).id} 的角色`,exact:true}).click();await a.getByRole('dialog',{name:'修改成员角色',exact:true}).getByRole('combobox').selectOption(value);await a.getByRole('button',{name:'保存角色',exact:true}).click();await until(async()=>!(await a.getByRole('dialog').count()));}
 try{
  await check('UI registration/login and new workspace are immediately usable',async()=>{
   a=await register('A');b=await register('B');await a.getByRole('button',{name:'新建空间',exact:true}).click();await a.getByLabel('空间名称',{exact:true}).fill('缓存用户验收-'+tag);

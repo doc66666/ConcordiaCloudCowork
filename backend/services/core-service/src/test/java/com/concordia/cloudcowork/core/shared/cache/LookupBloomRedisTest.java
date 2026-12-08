@@ -65,6 +65,13 @@ class LookupBloomRedisTest {
         bloom.add(List.of(key));bloom.markReady(replacement);assertFalse(bloom.definitelyAbsent(key));
         redis.delete(bloom.keys().get(1));assertFalse(bloom.definitelyAbsent("unknown"));
     }
+    @Test void malformedBitmapLengthIsResetBeforePublishingAnotherGeneration(){
+        String old=bloom.add(List.of(key));bloom.markReady(old);
+        redis.opsForValue().setBit(bloom.keys().get(0),LookupBloomFilter.BITS+8,true);
+        assertFalse(bloom.definitelyAbsent("unknown"));String replacement=bloom.add(List.of(key));
+        assertNotEquals(old,replacement);assertEquals((long)LookupBloomFilter.BITS/8,redis.opsForValue().size(bloom.keys().get(0)));
+        assertFalse(bloom.ready());bloom.markReady(replacement);assertFalse(bloom.definitelyAbsent(key));
+    }
     @Test void aDelayedEmptyQueryCannotOverwriteAConcurrentCreate()throws Exception{
         var loaded=new CountDownLatch(1);var release=new CountDownLatch(1);
         try(var executor=Executors.newVirtualThreadPerTaskExecutor()){

@@ -23,6 +23,7 @@ public class LookupBloomFilter {
     private static final DefaultRedisScript<String> ADD = new DefaultRedisScript<>("""
         if redis.call('STRLEN', KEYS[1]) ~= tonumber(ARGV[2]) or redis.call('EXISTS', KEYS[2]) == 0 then
             redis.call('DEL', KEYS[3])
+            if redis.call('STRLEN', KEYS[1]) ~= tonumber(ARGV[2]) then redis.call('DEL', KEYS[1]) end
             redis.call('SETBIT', KEYS[1], tonumber(ARGV[2])*8-1, 0)
             redis.call('SET', KEYS[2], ARGV[1])
         end
