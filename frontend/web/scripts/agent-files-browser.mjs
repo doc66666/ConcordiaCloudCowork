@@ -213,11 +213,11 @@ try {
     await a.getByRole('checkbox',{name:/请创建 Hello World 示例/}).check();
     await until(async()=>!(await a.getByLabel('当前 Agent 会话').isDisabled()));
     await screenshot(a,'06-session-memory.png');await a.getByRole('button',{name:'对话',exact:true}).click();
-    let messageId;
+    let selectedTurnId;
     await task(a,'提取刚才会话中的代码风格约定，加入当前上下文，不要全量引用。',[
       {tool:'read_session_history',args:{sessionId:source,cursor:null,limit:1}},
-      {check:r=>{assert.ok(r.nextCursor);assert.equal(r.records.length,1);assert.match(r.records[0].text,/四个空格缩进/);messageId=r.records[0].messageId;},
-        tool:'select_session_context',args:()=>({sessionId:source,messageIds:[messageId],reason:'保留用户的代码风格约束'})},
+      {check:r=>{assert.ok(r.nextCursor);assert.equal(r.records.length,1);assert.match(r.records[0].question,/四个空格缩进/);selectedTurnId=r.records[0].turnId;},
+        tool:'select_session_context',args:()=>({sessionId:source,turnIds:[selectedTurnId],reason:'保留用户的代码风格约束'})},
       {check:(r,body)=>{assert.equal(r.status,'added');assert.ok(JSON.stringify(body.messages).includes('四个空格缩进'));assert.ok(JSON.stringify(body.messages).includes(source));},
         answer:'已选择并保留原会话中的一条原文：使用四个空格缩进。无需读完整个会话。'},
     ]);

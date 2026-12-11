@@ -81,12 +81,12 @@ try {
       const question = body.messages.filter(m => m.role === 'user').at(-1).content;
       const tools = body.messages.filter(m => m.role === 'tool');
       if (question.includes('参考已引用会话')) {
-        if (!tools.length) result = { name: 'read_session_history', args: { sessionId: data.allowedSessions[0].sessionId, cursor: null, limit: 12 } };
+        if (!tools.length) result = { name: 'read_session_history', args: { sessionId: data.allowedSessions[0].sessionId, cursor: null, limit: 5 } };
         else if (tools.length === 1) {
           const original = JSON.parse(tools[0].content);
-          result = { name: 'select_session_context', args: { sessionId: original.sessionId, messageIds: [original.records[0].messageId], reason: '保存失败时保护草稿' } };
+          result = { name: 'select_session_context', args: { sessionId: original.sessionId, readId: original.readId, turnIds: [original.records[0].turnId], reason: '保存失败时保护草稿' } };
         } else {
-          assert.equal(data.references[0].text, '规则：保存失败必须保留草稿。');
+          assert.equal(data.references[0].overview.question, '规则：保存失败必须保留草稿。');
           assert.ok(!tools[0].content.includes('保存失败必须保留草稿'));
           result = '已引用保存规则原文，后续会保留失败草稿。';
         }

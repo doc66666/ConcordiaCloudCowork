@@ -43,12 +43,12 @@ const model = http.createServer(async (request, response) => {
     if (prompt.includes('参考引用')) {
       const data = JSON.parse(body.messages[1].content.replace('【会话参考资料】\n', '').replace('\n【参考资料结束】', ''));
       const tools = body.messages.filter(m => m.role === 'tool');
-      if (!tools.length) result = { name: 'read_session_history', args: { sessionId: data.allowedSessions[0].sessionId, cursor: null, limit: 12 } };
+      if (!tools.length) result = { name: 'read_session_history', args: { sessionId: data.allowedSessions[0].sessionId, cursor: null, limit: 5 } };
       else if (tools.length === 1) {
         const source = JSON.parse(tools[0].content);
-        result = { name: 'select_session_context', args: { sessionId: source.sessionId, messageIds: [source.records[0].messageId], reason: '沿用已确认的失败处理约定' } };
+        result = { name: 'select_session_context', args: { sessionId: source.sessionId, readId: source.readId, turnIds: [source.records[0].turnId], reason: '沿用已确认的失败处理约定' } };
       } else {
-        assert.equal(data.references[0].text, rule);
+        assert.equal(data.references[0].overview.question, rule);
         result = '## 文档保存清单\n\n已参考 **保存约定**，建议按以下顺序实现：\n\n1. 获取文件锁并下载当前版本。\n2. 在客户端修改，确认后上传。\n3. 保存成功后释放锁并刷新目录。\n\n> ' + rule + '\n\n```ts\nawait saveFile(draft, { expectedVersion: 3 });\n```\n\n本次仅整理实施清单，未修改业务文件。';
       }
     }
