@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-12-11T06:16:24.463Z",
+  "nativeImageInActualSummaryRequest170": true,
+  "base64NotMasqueradingAsText": true,
+  "summaryRequest184OmitsOriginalOverview": true,
+  "finalProgressiveRequest140OmitsNoiseBodies": true,
+  "secretScan": {
+    "files": 505,
+    "knownSecretValues": 3,
+    "matches": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "note": "Actual TypeScript/Vite command completed successfully; existing large chunk warnings remain."
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "cleanup": {
+    "workspacesArchived": [
+      15,
+      16
+    ],
+    "fileIdsDeleted": [
+      45,
+      46
+    ],
+    "ports15188_15189_15190NotListening": true
+  },
+  "notRun": [
+    "mock suites",
+    "load tests",
+    "git push",
+    "production deployment"
+  ]
+}

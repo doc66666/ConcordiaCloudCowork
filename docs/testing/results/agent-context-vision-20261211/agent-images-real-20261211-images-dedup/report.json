@@ -1,0 +1,979 @@
+{
+  "run": "20261211-images-dedup",
+  "startedAt": "2026-12-11T06:39:48.074Z",
+  "scope": "No mocks. Full current frontend + deployed Core/storage + real DeepSeek API + official Playwright MCP. Isolated synthetic test accounts/data; no load testing.",
+  "provider": {
+    "baseUrl": "https://api.deepseek.com/v1",
+    "model": "deepseek-flash"
+  },
+  "backend": "https://49.232.205.234",
+  "modelRequestLimit": 100,
+  "cases": [
+    {
+      "name": "deduplicated blob retains explicit reference and current-session provenance",
+      "passed": true,
+      "durationMs": 14983,
+      "details": {
+        "blobShared": true,
+        "explicitReferencePreserved": true
+      }
+    },
+    {
+      "name": "cleanup own test files and images only",
+      "passed": true,
+      "durationMs": 1757
+    }
+  ],
+  "tasks": [
+    {
+      "prompt": "用read_image实际查看当前空间的duplicate.png，只回答已查看，不读其他图片。",
+      "answer": "我先找一下这张图片。\n\n已查看 duplicate.png（640×480，nodeId 54）。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_L3C1ANeVSFuAI2hVapHP1877",
+          "name": "list_tree",
+          "args": {
+            "parentId": null,
+            "afterId": 0,
+            "query": "duplicate.png"
+          }
+        },
+        {
+          "id": "call_00_ENVXYDP63xlf3fOpiYgQ1107",
+          "name": "read_image",
+          "args": {
+            "nodeId": 54,
+            "expectedRevision": null
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "e2ce91c1-a42c-4147-aacf-adde96dc8dfd",
+          "createdAt": 1796971196808,
+          "role": "tool",
+          "content": "{\"items\":[{\"nodeId\":54,\"workspaceId\":20,\"name\":\"duplicate.png\",\"type\":\"FILE\",\"parentId\":null,\"path\":\"w20.n54\",\"rowVersion\":0}],\"nextAfterId\":54,\"more\":false,\"workspaceId\":20,\"note\":\"包含所有层级，parentId表示父目录；path是稳定ID结构路径。query只筛选文件名，不是正文检索。\"}",
+          "toolCallId": "call_00_L3C1ANeVSFuAI2hVapHP1877",
+          "name": "list_tree"
+        },
+        {
+          "id": "58d045ea-f6ab-4e42-bf8a-b4072b069686",
+          "createdAt": 1796971198426,
+          "role": "tool",
+          "content": "{\"workspaceId\":20,\"nodeId\":54,\"name\":\"duplicate.png\",\"revision\":\"file:0\",\"images\":[{\"mimeType\":\"image/png\",\"bytes\":6788,\"width\":640,\"height\":480,\"sha256\":\"584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3\",\"id\":\"d4a5074c-e5cc-49fd-84c7-16bdf078de66\",\"name\":\"duplicate.png\",\"sourceSessionId\":\"6904ab89-ae8c-4003-9285-6a5dd849edb8\",\"sourceTurnId\":\"8d63f84e-cf60-4318-9adb-0adc87fbbae8\"}],\"note\":\"已按当前用户权限读取原图；随后image_url为真实像素，不是OCR。已保存本机历史，压缩后用read_history_image按ID恢复；没有取得编辑锁。\"}",
+          "toolCallId": "call_00_ENVXYDP63xlf3fOpiYgQ1107",
+          "name": "read_image",
+          "images": [
+            {
+              "mimeType": "image/png",
+              "bytes": 6788,
+              "width": 640,
+              "height": 480,
+              "sha256": "584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3",
+              "id": "d4a5074c-e5cc-49fd-84c7-16bdf078de66",
+              "name": "duplicate.png",
+              "sourceSessionId": "6904ab89-ae8c-4003-9285-6a5dd849edb8",
+              "sourceTurnId": "8d63f84e-cf60-4318-9adb-0adc87fbbae8"
+            }
+          ]
+        }
+      ],
+      "sessionId": "6904ab89-ae8c-4003-9285-6a5dd849edb8",
+      "turnId": "8d63f84e-cf60-4318-9adb-0adc87fbbae8",
+      "requestStart": 1,
+      "requestEnd": 3,
+      "durationMs": 4034,
+      "traffic": [
+        {
+          "at": 1796971196638,
+          "method": "GET",
+          "path": "/api/v1/workspaces/20/read/tree"
+        },
+        {
+          "at": 1796971198057,
+          "method": "POST",
+          "path": "/api/v1/workspaces/20/read/nodes"
+        },
+        {
+          "at": 1796971198221,
+          "method": "GET",
+          "path": "/api/v1/workspaces/20/files/54/content"
+        }
+      ],
+      "notices": [
+        "已启用 1 个 MCP 服务，工具定义按需读取。"
+      ],
+      "alerts": []
+    },
+    {
+      "prompt": "用read_image实际查看当前空间的duplicate.png，只回答已查看，不读其他图片。",
+      "answer": "I'll locate the file first, then read it.\n\n\n已查看当前空间的 duplicate.png（640×480，nodeId 54），未读取其他图片。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_RjXvp3QB4FwoeTptwZ1T4639",
+          "name": "list_tree",
+          "args": {
+            "parentId": null,
+            "afterId": 0,
+            "query": "duplicate.png"
+          }
+        },
+        {
+          "id": "call_00_QtS5yvhtBmKLJT0zBAfG6920",
+          "name": "read_image",
+          "args": {
+            "nodeId": 54,
+            "expectedRevision": "0"
+          }
+        },
+        {
+          "id": "call_00_0BMUT9MrIrlNNhRbTjPp8515",
+          "name": "read_image",
+          "args": {
+            "nodeId": 54,
+            "expectedRevision": "file:0"
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "daf6d6ca-b1f6-4772-850a-45e46bdbf5a7",
+          "createdAt": 1796971201053,
+          "role": "tool",
+          "content": "{\"items\":[{\"nodeId\":54,\"workspaceId\":20,\"name\":\"duplicate.png\",\"type\":\"FILE\",\"parentId\":null,\"path\":\"w20.n54\",\"rowVersion\":0}],\"nextAfterId\":54,\"more\":false,\"workspaceId\":20,\"note\":\"包含所有层级，parentId表示父目录；path是稳定ID结构路径。query只筛选文件名，不是正文检索。\"}",
+          "toolCallId": "call_00_RjXvp3QB4FwoeTptwZ1T4639",
+          "name": "list_tree"
+        },
+        {
+          "id": "43638b40-915d-4cda-9bd3-e8ed01b6ccea",
+          "createdAt": 1796971201840,
+          "role": "tool",
+          "content": "{\"error\":\"READ_VERSION_CHANGED\",\"revision\":\"file:0\"}",
+          "toolCallId": "call_00_QtS5yvhtBmKLJT0zBAfG6920",
+          "name": "read_image"
+        },
+        {
+          "id": "94b4ae33-d7ab-4da5-8816-378b30d109ef",
+          "createdAt": 1796971203434,
+          "role": "tool",
+          "content": "{\"workspaceId\":20,\"nodeId\":54,\"name\":\"duplicate.png\",\"revision\":\"file:0\",\"images\":[{\"mimeType\":\"image/png\",\"bytes\":6788,\"width\":640,\"height\":480,\"sha256\":\"584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3\",\"id\":\"d4a5074c-e5cc-49fd-84c7-16bdf078de66\",\"name\":\"duplicate.png\",\"sourceSessionId\":\"ff9ddd34-8228-4893-bc60-85244d71244b\",\"sourceTurnId\":\"f4cc7570-53eb-44f1-b188-933ea4f671f6\"}],\"note\":\"已按当前用户权限读取原图；随后image_url为真实像素，不是OCR。已保存本机历史，压缩后用read_history_image按ID恢复；没有取得编辑锁。\"}",
+          "toolCallId": "call_00_0BMUT9MrIrlNNhRbTjPp8515",
+          "name": "read_image",
+          "images": [
+            {
+              "mimeType": "image/png",
+              "bytes": 6788,
+              "width": 640,
+              "height": 480,
+              "sha256": "584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3",
+              "id": "d4a5074c-e5cc-49fd-84c7-16bdf078de66",
+              "name": "duplicate.png",
+              "sourceSessionId": "ff9ddd34-8228-4893-bc60-85244d71244b",
+              "sourceTurnId": "f4cc7570-53eb-44f1-b188-933ea4f671f6"
+            }
+          ]
+        }
+      ],
+      "sessionId": "ff9ddd34-8228-4893-bc60-85244d71244b",
+      "turnId": "f4cc7570-53eb-44f1-b188-933ea4f671f6",
+      "requestStart": 4,
+      "requestEnd": 7,
+      "durationMs": 4031,
+      "traffic": [
+        {
+          "at": 1796971200899,
+          "method": "GET",
+          "path": "/api/v1/workspaces/20/read/tree"
+        },
+        {
+          "at": 1796971201666,
+          "method": "POST",
+          "path": "/api/v1/workspaces/20/read/nodes"
+        },
+        {
+          "at": 1796971203086,
+          "method": "POST",
+          "path": "/api/v1/workspaces/20/read/nodes"
+        },
+        {
+          "at": 1796971203245,
+          "method": "GET",
+          "path": "/api/v1/workspaces/20/files/54/content"
+        }
+      ],
+      "notices": [
+        "已启用 1 个 MCP 服务，工具定义按需读取。"
+      ],
+      "alerts": []
+    },
+    {
+      "prompt": "浏览已勾选会话，把其中查看duplicate.png的那轮引入作为引用；本轮只筛选，不要加载像素。",
+      "answer": "我先读取已勾选会话的历史记录，找到查看 duplicate.png 的那一轮。\n\n已引入引用：会话 ff9ddd34… 中查看 duplicate.png 的那一轮（turnId f4cc7570…），referenceId 为 064215a6-c43e-4efe-bc1c-e22e73553e76，来源空间 20，状态 completed。\n\n本轮只做筛选，未加载任何图片像素；该轮原图可通过 imageId d4a5074c… 按需恢复。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_MafbbKTgiUdOH47wc3sx7597",
+          "name": "read_session_history",
+          "args": {
+            "sessionId": "ff9ddd34-8228-4893-bc60-85244d71244b",
+            "cursor": null,
+            "limit": 5
+          }
+        },
+        {
+          "id": "call_00_Y2gAfV6Ln6EpCKZryPU65421",
+          "name": "select_session_context",
+          "args": {
+            "sessionId": "ff9ddd34-8228-4893-bc60-85244d71244b",
+            "readId": "9f1e8783-e5d5-49dd-87bb-b195dcd0f179",
+            "turnIds": [
+              "f4cc7570-53eb-44f1-b188-933ea4f671f6"
+            ],
+            "messageIds": [],
+            "reason": "用户要求引入查看 duplicate.png 的那一轮作为引用"
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "791b9494-74a0-4b80-a575-2e67eeec510f",
+          "createdAt": 1796971205647,
+          "role": "tool",
+          "content": "{\"readId\":\"9f1e8783-e5d5-49dd-87bb-b195dcd0f179\",\"sessionId\":\"ff9ddd34-8228-4893-bc60-85244d71244b\",\"title\":\"用read_image实际查看当前空间的duplicate.png，只回答已查看，不读其他图片。\",\"workspaceId\":20,\"records\":[{\"turnId\":\"f4cc7570-53eb-44f1-b188-933ea4f671f6\",\"turnStatus\":\"completed\",\"createdAt\":1796971200153,\"question\":\"用read_image实际查看当前空间的duplicate.png，只回答已查看，不读其他图片。\",\"answer\":\"已查看当前空间的 duplicate.png（640×480，nodeId 54），未读取其他图片。\",\"questionTruncated\":false,\"answerTruncated\":false,\"messageIds\":[\"fafe7203-2785-4186-9d27-cd650592c5fb\",\"976f542d-fbca-454d-9ee4-bf9b0043e94e\"],\"toolCount\":3,\"tools\":[{\"messageId\":\"daf6d6ca-b1f6-4772-850a-45e46bdbf5a7\",\"name\":\"list_tree\",\"outcome\":\"已返回（详细结果按需读取）\"},{\"messageId\":\"43638b40-915d-4cda-9bd3-e8ed01b6ccea\",\"name\":\"read_image\",\"outcome\":\"返回错误\"},{\"messageId\":\"94b4ae33-d7ab-4da5-8816-378b30d109ef\",\"name\":\"read_image\",\"outcome\":\"已返回（详细结果按需读取）\"}],\"moreTools\":false,\"images\":[{\"mimeType\":\"image/png\",\"bytes\":6788,\"width\":640,\"height\":480,\"sha256\":\"584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3\",\"id\":\"d4a5074c-e5cc-49fd-84c7-16bdf078de66\",\"name\":\"duplicate.png\",\"sourceSessionId\":\"ff9ddd34-8228-4893-bc60-85244d71244b\",\"sourceTurnId\":\"f4cc7570-53eb-44f1-b188-933ea4f671f6\"}],\"imageCount\":1,\"caution\":\"助手回答是历史陈述，操作结果需按需核对工具原文。\"}],\"nextCursor\":null,\"level\":\"turn_overviews\",\"note\":\"每条是一轮问答概要，不是全部原文。先select_session_context传readId和有用turnIds，空数组表示都不用；未选正文移出上下文，再按nextCursor翻页。需要工具原始输出用read_session_details。\"}",
+          "toolCallId": "call_00_MafbbKTgiUdOH47wc3sx7597",
+          "name": "read_session_history"
+        },
+        {
+          "id": "124265c6-3a66-4c08-9455-5e3f43e3ec7a",
+          "createdAt": 1796971206798,
+          "role": "tool",
+          "content": "{\"status\":\"added\",\"references\":[{\"referenceId\":\"064215a6-c43e-4efe-bc1c-e22e73553e76\",\"sourceSessionId\":\"ff9ddd34-8228-4893-bc60-85244d71244b\",\"sourceTitle\":\"用read_image实际查看当前空间的duplicate.png，只回答已查看，不读其他图片。\",\"sourceWorkspaceId\":20,\"sourceTurnId\":\"f4cc7570-53eb-44f1-b188-933ea4f671f6\",\"sourceTurnStatus\":\"completed\",\"messageId\":\"fafe7203-2785-4186-9d27-cd650592c5fb\",\"mode\":\"original\",\"reason\":\"用户要求引入查看 duplicate.png 的那一轮作为引用\",\"preview\":\"用read_image实际查看当前空间的duplicate.png，只回答已查看，不读其他图片。\",\"recoverable\":true}],\"nextCursor\":null,\"note\":\"已选问答概要和来源索引进入上下文，原始问答与工具输出快照保存在本机；未选浏览正文已移出。细节用read_session_details按referenceId恢复。\"}",
+          "toolCallId": "call_00_Y2gAfV6Ln6EpCKZryPU65421",
+          "name": "select_session_context"
+        }
+      ],
+      "sessionId": "6904ab89-ae8c-4003-9285-6a5dd849edb8",
+      "turnId": "932280c0-2bf8-4dac-bc1c-8c436ed0ce66",
+      "requestStart": 8,
+      "requestEnd": 10,
+      "durationMs": 3269,
+      "traffic": [],
+      "notices": [
+        "已启用 1 个 MCP 服务，工具定义按需读取。"
+      ],
+      "alerts": []
+    },
+    {
+      "prompt": "只调用一次read_history_image，按这个JSON定位到指定引用：{\"imageId\":\"d4a5074c-e5cc-49fd-84c7-16bdf078de66\",\"referenceId\":\"064215a6-c43e-4efe-bc1c-e22e73553e76\",\"offset\":0}。实际看图后只答红圆数量，不要通过本会话其他来源替代。",
+      "answer": "\n红圆数量：3 个。",
+      "status": "本次执行完成",
+      "calls": [
+        {
+          "id": "call_00_61UxkqgUnH5fCeSgPGXG0027",
+          "name": "read_history_image",
+          "args": {
+            "imageId": "d4a5074c-e5cc-49fd-84c7-16bdf078de66",
+            "referenceId": "064215a6-c43e-4efe-bc1c-e22e73553e76",
+            "offset": 0
+          }
+        }
+      ],
+      "results": [
+        {
+          "id": "aa0d95a3-693e-479a-895a-0b6501ed89b7",
+          "createdAt": 1796971209246,
+          "role": "tool",
+          "content": "{\"level\":\"original_image\",\"images\":[{\"mimeType\":\"image/png\",\"bytes\":6788,\"width\":640,\"height\":480,\"sha256\":\"584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3\",\"id\":\"d4a5074c-e5cc-49fd-84c7-16bdf078de66\",\"name\":\"duplicate.png\",\"sourceSessionId\":\"ff9ddd34-8228-4893-bc60-85244d71244b\",\"sourceTurnId\":\"f4cc7570-53eb-44f1-b188-933ea4f671f6\",\"referenceId\":\"064215a6-c43e-4efe-bc1c-e22e73553e76\"}],\"note\":\"随后图片块是本机保存的原始像素，不是OCR或摘要；历史快照不代表服务器文件的当前版本。\"}",
+          "toolCallId": "call_00_61UxkqgUnH5fCeSgPGXG0027",
+          "name": "read_history_image",
+          "images": [
+            {
+              "mimeType": "image/png",
+              "bytes": 6788,
+              "width": 640,
+              "height": 480,
+              "sha256": "584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3",
+              "id": "d4a5074c-e5cc-49fd-84c7-16bdf078de66",
+              "name": "duplicate.png",
+              "sourceSessionId": "ff9ddd34-8228-4893-bc60-85244d71244b",
+              "sourceTurnId": "f4cc7570-53eb-44f1-b188-933ea4f671f6",
+              "referenceId": "064215a6-c43e-4efe-bc1c-e22e73553e76"
+            }
+          ]
+        }
+      ],
+      "sessionId": "6904ab89-ae8c-4003-9285-6a5dd849edb8",
+      "turnId": "bb704d01-d5df-4577-9048-4d2792e642e7",
+      "requestStart": 11,
+      "requestEnd": 12,
+      "durationMs": 2150,
+      "traffic": [],
+      "notices": [
+        "已启用 1 个 MCP 服务，工具定义按需读取。"
+      ],
+      "alerts": []
+    }
+  ],
+  "requests": [
+    {
+      "n": 1,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:39:55.808Z",
+      "kind": "agent",
+      "chars": 19358,
+      "sha256": "a273068a63988763001970a20e9511ae348a9c05833d3f961ea7bbf6ac3579d2",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 2,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:39:56.822Z",
+      "kind": "agent",
+      "chars": 19953,
+      "sha256": "5a58ea97b925cbf5e87c2dec6ec4d0833f67dece2f3fd3f015c603a0c3528359",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 3,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:39:58.435Z",
+      "kind": "agent",
+      "chars": 30299,
+      "sha256": "6c0aca2b6d587de0fb905fe43f46542bdc21a13cadc19857a0acd7e0c9858c6a",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 4,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:00.163Z",
+      "kind": "agent",
+      "chars": 19358,
+      "sha256": "7a7165e955ca92aeb4c761a08881807b460ce43e804707715dcd6bf4afa1423b",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 5,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:01.068Z",
+      "kind": "agent",
+      "chars": 19984,
+      "sha256": "5ca0b2320a6c3b11944468adc63a7fc32e993584e34566e8a30a66a43b31ab69",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 6,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:01.853Z",
+      "kind": "agent",
+      "chars": 20342,
+      "sha256": "0829f78dd7cd0bab0cccf4d88759dbaf929c5cf6b6efb9442972dfd156ab33cd",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 7,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:03.444Z",
+      "kind": "agent",
+      "chars": 30694,
+      "sha256": "105fac8e61591e8ed4a2141f841f1710ff6cbad7aa2947fecd012dbabf546fb1",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 8,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:04.662Z",
+      "kind": "agent",
+      "chars": 22518,
+      "sha256": "cf60a5f25649a5c2ba6dec264ec9ca0059c1528201bf1f1bc7d6bd36f2dbd523",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 9,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:05.660Z",
+      "kind": "agent",
+      "chars": 24536,
+      "sha256": "eadfc49a1bfbee3db8687222dab323ae4fd18fc9c255fc7a418bb23e4f5c8f1b",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 10,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:06.811Z",
+      "kind": "agent",
+      "chars": 26956,
+      "sha256": "d31aa311f13170b53f856200a9a54c0a2b6738f9fe40fce4fd0cd6275d175d82",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 11,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:07.945Z",
+      "kind": "agent",
+      "chars": 28312,
+      "sha256": "c982c28011ce1e3ea104bab4d2c1a936c971d6e7c0af88ead8d63db3b844585b",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 12,
+      "case": "deduplicated blob retains explicit reference and current-session provenance",
+      "at": "2026-12-11T06:40:09.256Z",
+      "kind": "agent",
+      "chars": 38355,
+      "sha256": "83868b69d562a4c77151553f5f575cff00ce67abc4c9f817fa42a4fc8dbb8823",
+      "tools": [
+        "current_user",
+        "list_nodes",
+        "list_tree",
+        "read_documents",
+        "open_file_for_edit",
+        "replace_file_text",
+        "save_file",
+        "write_file",
+        "read_image",
+        "load_skill",
+        "list_skills",
+        "read_skill_file",
+        "install_skill",
+        "manage_skill",
+        "list_mcp_tools",
+        "call_mcp_tool",
+        "read_mcp_result",
+        "mcp_resource",
+        "read_session_history",
+        "select_session_context",
+        "read_session_details",
+        "read_history_image",
+        "create_workspace",
+        "create_folder",
+        "create_document",
+        "create_file",
+        "delete_node",
+        "invite_member",
+        "rename_node",
+        "move_node"
+      ],
+      "httpStatus": 200,
+      "responseCaptured": true
+    }
+  ],
+  "traffic": [
+    {
+      "at": 1796971189139,
+      "method": "POST",
+      "path": "/api/v1/auth/refresh"
+    },
+    {
+      "at": 1796971189529,
+      "method": "POST",
+      "path": "/api/v1/auth/register"
+    },
+    {
+      "at": 1796971190423,
+      "method": "POST",
+      "path": "/api/v1/auth/login"
+    },
+    {
+      "at": 1796971190920,
+      "method": "GET",
+      "path": "/api/v1/workspaces"
+    },
+    {
+      "at": 1796971191361,
+      "method": "POST",
+      "path": "/api/v1/workspaces"
+    },
+    {
+      "at": 1796971191371,
+      "method": "GET",
+      "path": "/api/v1/workspaces"
+    },
+    {
+      "at": 1796971191542,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20/nodes"
+    },
+    {
+      "at": 1796971191542,
+      "method": "GET",
+      "path": "/api/v1/workspaces"
+    },
+    {
+      "at": 1796971191549,
+      "method": "GET",
+      "path": "/api/v1/workspaces"
+    },
+    {
+      "at": 1796971191770,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20"
+    },
+    {
+      "at": 1796971194207,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/files"
+    },
+    {
+      "at": 1796971194452,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/files"
+    },
+    {
+      "at": 1796971194705,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/files"
+    },
+    {
+      "at": 1796971195128,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/files"
+    },
+    {
+      "at": 1796971196638,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20/read/tree"
+    },
+    {
+      "at": 1796971198057,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/read/nodes"
+    },
+    {
+      "at": 1796971198221,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20/files/54/content"
+    },
+    {
+      "at": 1796971200899,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20/read/tree"
+    },
+    {
+      "at": 1796971201666,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/read/nodes"
+    },
+    {
+      "at": 1796971203086,
+      "method": "POST",
+      "path": "/api/v1/workspaces/20/read/nodes"
+    },
+    {
+      "at": 1796971203245,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20/files/54/content"
+    },
+    {
+      "at": 1796971210100,
+      "method": "GET",
+      "path": "/api/v1/workspaces/20/nodes"
+    },
+    {
+      "at": 1796971210273,
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/20/nodes/51"
+    },
+    {
+      "at": 1796971210450,
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/20/nodes/52"
+    },
+    {
+      "at": 1796971210642,
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/20/nodes/53"
+    },
+    {
+      "at": 1796971210859,
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/20/nodes/54"
+    },
+    {
+      "at": 1796971211681,
+      "method": "DELETE",
+      "path": "/api/v1/workspaces/20"
+    }
+  ],
+  "mcp": [],
+  "screenshots": [
+    "08-deduplicated-provenance.png"
+  ],
+  "errors": [],
+  "untested": [],
+  "passed": true,
+  "finishedAt": "2026-12-11T06:40:11.857Z",
+  "lastStartedAt": "2026-12-11T06:39:48.075Z",
+  "cleanup": {
+    "workspaceIds": [
+      20
+    ],
+    "archived": true,
+    "imagesRemaining": 0,
+    "syntheticAccountsRetained": 1
+  }
+}

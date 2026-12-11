@@ -1,0 +1,40 @@
+{
+  "verifiedAt": "2026-12-11T06:41:09.969Z",
+  "actualModelRequests": 47,
+  "http200": 47,
+  "secretScan": {
+    "files": 127,
+    "values": 4,
+    "matches": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "warning": "Existing large chunks"
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "cleanup": {
+    "workspaceIds": [
+      17,
+      18,
+      19
+    ],
+    "archived": true,
+    "imagesRemaining": 0,
+    "syntheticAccountsRetained": 2
+  },
+  "notRun": [
+    "mock tests",
+    "load tests",
+    "git push",
+    "production deployment"
+  ],
+  "historyCompressionRequests20_21HaveNoPixels": true,
+  "restoredImageRequest23MatchesOriginal": true,
+  "revokedSourceRequest25HasNoPixels": true,
+  "mcpRestorationRequest34MatchesOriginal": true,
+  "otherAccountRequest47HasNoPixels": true
+}

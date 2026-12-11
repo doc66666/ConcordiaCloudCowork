@@ -1,0 +1,33 @@
+{
+  "verifiedAt": "2026-12-11T06:41:10.003Z",
+  "actualModelRequests": 12,
+  "http200": 12,
+  "secretScan": {
+    "files": 33,
+    "values": 3,
+    "matches": 0
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0,
+    "warning": "Existing large chunks"
+  },
+  "diffCheck": {
+    "command": "git diff --check",
+    "exitCode": 0
+  },
+  "cleanup": {
+    "workspaceIds": [
+      20
+    ],
+    "archived": true,
+    "imagesRemaining": 0,
+    "syntheticAccountsRetained": 1
+  },
+  "notRun": [
+    "mock tests",
+    "load tests",
+    "git push",
+    "production deployment"
+  ]
+}

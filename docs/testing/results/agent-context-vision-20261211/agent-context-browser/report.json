@@ -1,0 +1,19 @@
+{
+  "scope": "Real browser/UI/LangGraph/IndexedDB; deterministic model and identity fixtures. No backend or load test.",
+  "liveSearch": false,
+  "cases": [
+    "create seven source turns through the UI, including an actual tool exchange",
+    "five-turn disclosure, selective retention, empty selection, exact tool output on demand",
+    "provider context overflow is compacted mid-task and streaming does not leak summary JSON",
+    "reload retains index-only references and retrieves the original tool result"
+  ],
+  "errors": [],
+  "screenshots": [
+    "01-selective-memory.png",
+    "02-compaction-continued.png",
+    "03-reference-index.png"
+  ],
+  "requests": 22,
+  "compactions": 2,
+  "passed": true
+}

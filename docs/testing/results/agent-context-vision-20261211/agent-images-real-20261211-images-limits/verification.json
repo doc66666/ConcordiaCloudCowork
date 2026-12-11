@@ -1,0 +1,173 @@
+{
+  "run": "20261211-images-limits",
+  "modelRequests": 14,
+  "pageTasks": 7,
+  "cancelledTasks": 0,
+  "capturedResponses": 14,
+  "finalChecks": [
+    {
+      "name": "boundary native PNG JPEG WebP GIF formats and MIME sniffing",
+      "passed": true
+    },
+    {
+      "name": "boundary safety rejects oversized headers before decoding and preserves storage quota",
+      "passed": true
+    },
+    {
+      "name": "cleanup own test files and images only",
+      "passed": true
+    }
+  ],
+  "nativeImages": [
+    {
+      "sha256": "584a7ecac1a1459ae63d95c04fcad1142ebf6a92e1a0d154793be94313494ad3",
+      "mime": "image/png",
+      "bytes": 6788
+    },
+    {
+      "sha256": "88ed1749b4b059406bad5ce28cbf707b65114ed9f4e30a6b9dba565b533c098f",
+      "mime": "image/jpeg",
+      "bytes": 10793
+    },
+    {
+      "sha256": "8f25c0e955dbe5286a13e9515648754a26b2202833f30f3a627c58bc126e9098",
+      "mime": "image/webp",
+      "bytes": 5714
+    },
+    {
+      "sha256": "5783e9b1e8f199137b89c996ddfa31d78b189832d772b068920b0ac74a8dc238",
+      "mime": "image/gif",
+      "bytes": 49396
+    },
+    {
+      "sha256": "446f2e338f47b031ce65c7e72c3c0ab39e8ae946feb59950eae30755e49df71e",
+      "mime": "image/png",
+      "bytes": 6723
+    },
+    {
+      "sha256": "8e7a1eebd20fa10860b297060aef7800f81cc3944539eaecb7bc7d254367241d",
+      "mime": "image/gif",
+      "bytes": 49396
+    }
+  ],
+  "requests": [
+    {
+      "n": 1,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 2,
+      "kind": "agent",
+      "nativeParts": 1,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 3,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 4,
+      "kind": "agent",
+      "nativeParts": 1,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 5,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 6,
+      "kind": "agent",
+      "nativeParts": 1,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 7,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 8,
+      "kind": "agent",
+      "nativeParts": 1,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 9,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 10,
+      "kind": "agent",
+      "nativeParts": 1,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 11,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 12,
+      "kind": "agent",
+      "nativeParts": 1,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 13,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    },
+    {
+      "n": 14,
+      "kind": "agent",
+      "nativeParts": 0,
+      "httpStatus": 200,
+      "responseCaptured": true
+    }
+  ],
+  "cleanup": {
+    "workspaceIds": [
+      22
+    ],
+    "archived": true,
+    "imagesRemaining": 0,
+    "syntheticAccountsRetained": 1
+  },
+  "build": "npm run build passed after final code changes",
+  "boundaries": [
+    "Local latest Vite frontend against real deployed business APIs; no cloud frontend redeployment.",
+    "Actual DeepSeek API, no mocked model/tool replies; no load testing.",
+    "One request was intentionally cancelled during streaming; HTTP 200 does not mean that response completed.",
+    "Native IndexedDB quota/header checks are supplemental module checks, not model tasks.",
+    "Animated GIF frame coverage, all providers, mobile browsers and the 64MiB aggregate boundary were not exhausted."
+  ],
+  "secretScan": {
+    "files": 42,
+    "credentialMatches": 0
+  }
+}
