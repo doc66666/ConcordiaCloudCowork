@@ -130,7 +130,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     setBusy(true); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice(""); setAttachments([]); setStatus("正在连接模型…");
     try {
       const result = await runAgent({
-        config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim(), vision },
+        config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim(), vision, contextWindowTokens: preferences.contextWindowTokens },
         prompt: question,
         memory,
         extensions,
@@ -217,7 +217,12 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
           catch { setStorageNotice("未能清除本机配置，请检查浏览器存储权限。"); }
         }}>清除本机模型配置</button>
         <Alert message={storageNotice} />
-        <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => configure({ vision: e.target.checked })} />模型支持图片输入（将 MCP 图片提供给模型）</label>
+        <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => configure({ vision: e.target.checked })} />模型支持图片输入（空间、历史与 MCP 原图）</label>
+        <details><summary>上下文预算</summary>
+          <label>模型上下文窗口（tokens）<input aria-label="模型上下文窗口" type="number" min={8192} max={1048576}
+            value={preferences.contextWindowTokens ?? 32768} disabled={busy} onChange={e => configure({ contextWindowTokens: Number(e.target.value) })} /></label>
+          <small>按模型实际能力填写，默认保守使用 32768。客户端估算输入并预留输出空间；长任务会自动整理，原记录与引用索引保留。</small>
+        </details>
         <details className="agent-capabilities"><summary>支持的操作与限制</summary>
           <p>先选择工作空间。助手可整树查找文件、批量只读正文；只读不占编辑锁，写入前仍会拿锁并重读最新内容。支持实时协作文档的正文读取。</p>
           <p>可生成上传代码和文本、基础 Office 或二进制文件，管理文件夹和邀请，按要求移动、重命名和删除。编辑已有文件会先拿锁重读。</p>

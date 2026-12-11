@@ -1,4 +1,13 @@
 import { isAIMessage, isHumanMessage, isToolMessage, type BaseMessage } from "@langchain/core/messages";
+import { AgentImageError, inspectImage, MAX_STORED_IMAGE_BYTES, MAX_STORED_IMAGES } from "./images";
+
+export interface HistoryImage {
+  id: string; name: string; mimeType: string; bytes: number; width: number; height: number; sha256: string;
+  sourceSessionId: string; sourceTurnId: string;
+}
+interface StoredImage {
+  id: string; ownerId: number; blob: Blob; bytes: number; sha256: string; sessionIds: string[];
+}
 
 export interface HistoryMessage {
   id: string;
@@ -8,6 +17,7 @@ export interface HistoryMessage {
   toolCalls?: { id: string; name: string; args: Record<string, unknown> }[];
   toolCallId?: string;
   name?: string;
+  images?: HistoryImage[];
 }
 export interface HistoryTurn {
   id: string; sessionId: string; ownerId: number; createdAt: number;
@@ -20,11 +30,14 @@ export interface HistoryReference {
   sourceTurnId: string; sourceTurnStatus: HistoryTurn["status"];
   message: HistoryMessage; reason: string; selectedAt: number;
   mode: "original" | "summary" | "dropped"; summary?: string;
+  // Immutable selected-turn snapshot. Kept locally, never injected wholesale into model requests.
+  turnSnapshot?: HistoryTurn;
 }
 export interface AgentSession {
   id: string; ownerId: number; workspaceId: number | null; title: string;
   createdAt: number; updatedAt: number; allowedSessionIds: string[];
   references: HistoryReference[]; summary: string; summarizedThrough: string | null;
+  historyCursors?: Record<string, string | null>;
 }
 
 export class HistoryError extends Error {}
@@ -34,17 +47,18 @@ function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(storageFailure()); });
 }
 
-// Native IndexedDB only. No credentials, SDK objects, file Blobs or live leases belong here.
+// Original images live in a separate Blob store; no base64, credentials or live leases in chat records.
 export class AgentHistoryStore {
   constructor(private readonly databaseName = "concordia-agent-history-v1") {}
 
   private open(): Promise<IDBDatabase> {
     return new Promise((resolve, reject) => {
       if (typeof indexedDB === "undefined") { reject(storageFailure()); return; }
-      const req = indexedDB.open(this.databaseName, 1);
+      const req = indexedDB.open(this.databaseName, 2);
       req.onupgradeneeded = () => {
-        req.result.createObjectStore("sessions", { keyPath: "id" }).createIndex("ownerId", "ownerId");
-        req.result.createObjectStore("turns", { keyPath: "id" }).createIndex("sessionId", "sessionId");
+        if (!req.result.objectStoreNames.contains("sessions")) req.result.createObjectStore("sessions", { keyPath: "id" }).createIndex("ownerId", "ownerId");
+        if (!req.result.objectStoreNames.contains("turns")) req.result.createObjectStore("turns", { keyPath: "id" }).createIndex("sessionId", "sessionId");
+        if (!req.result.objectStoreNames.contains("images")) req.result.createObjectStore("images", { keyPath: "id" }).createIndex("ownerId", "ownerId");
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(storageFailure());
@@ -86,9 +100,10 @@ export class AgentHistoryStore {
     await this.transaction(["sessions"], "readwrite", async tx => { await request(tx.objectStore("sessions").add(session)); });
     return session;
   }
-  update(ownerId: number, id: string, patch: Partial<Pick<AgentSession, "title" | "allowedSessionIds" | "references" | "summary" | "summarizedThrough">>) {
-    return this.transaction(["sessions"], "readwrite", async tx => {
+  update(ownerId: number, id: string, patch: Partial<Pick<AgentSession, "title" | "allowedSessionIds" | "references" | "summary" | "summarizedThrough" | "historyCursors">>) {
+    return this.transaction(["sessions", "turns", "images"], "readwrite", async tx => {
       const session = { ...await this.owned(tx, ownerId, id), ...patch, updatedAt: Date.now() };
+      if (patch.references) await this.syncImages(tx, ownerId, session);
       await request(tx.objectStore("sessions").put(session)); return session;
     });
   }
@@ -108,12 +123,69 @@ export class AgentHistoryStore {
     });
   }
   remove(ownerId: number, id: string) {
-    return this.transaction(["sessions", "turns"], "readwrite", async tx => {
+    return this.transaction(["sessions", "turns", "images"], "readwrite", async tx => {
       await this.owned(tx, ownerId, id);
       const keys = await request(tx.objectStore("turns").index("sessionId").getAllKeys(id));
       for (const key of keys) tx.objectStore("turns").delete(key);
       await request(tx.objectStore("sessions").delete(id));
-      // References in other sessions deliberately retain their immutable original snapshots.
+      const images = await request<StoredImage[]>(tx.objectStore("images").index("ownerId").getAll(ownerId));
+      for (const image of images.filter(i => i.sessionIds.includes(id))) {
+        image.sessionIds = image.sessionIds.filter(s => s !== id);
+        if (image.sessionIds.length) await request(tx.objectStore("images").put(image));
+        else await request(tx.objectStore("images").delete(image.id));
+      }
+      // Other sessions' selected snapshots pin their original image Blobs too.
+    });
+  }
+
+  private async syncImages(tx: IDBTransaction, ownerId: number, session: AgentSession) {
+    const turns = await request<HistoryTurn[]>(tx.objectStore("turns").index("sessionId").getAll(session.id));
+    const wanted = new Set([
+      ...turns.filter(t => t.ownerId === ownerId).flatMap(t => t.messages.flatMap(m => m.images ?? [])).filter(i => i.sourceSessionId === session.id),
+      ...session.references.flatMap(r => (r.turnSnapshot?.messages ?? [r.message]).flatMap(m => m.images ?? [])),
+    ].map(i => i.id));
+    const images = await request<StoredImage[]>(tx.objectStore("images").index("ownerId").getAll(ownerId));
+    if ([...wanted].some(id => !images.some(i => i.id === id))) throw new HistoryError("引用图片已不存在，未保存不完整的引用。请重新读取来源。");
+    for (const image of images) {
+      const pinned = image.sessionIds.includes(session.id), needed = wanted.has(image.id);
+      if (pinned === needed) continue;
+      image.sessionIds = needed ? [...image.sessionIds, session.id] : image.sessionIds.filter(id => id !== session.id);
+      if (image.sessionIds.length) await request(tx.objectStore("images").put(image));
+      else await request(tx.objectStore("images").delete(image.id));
+    }
+  }
+
+  async saveImage(ownerId: number, sessionId: string, turnId: string, blob: Blob, name: string): Promise<HistoryImage> {
+    const inspected = await inspectImage(blob);
+    return this.transaction(["sessions", "images"], "readwrite", async tx => {
+      await this.owned(tx, ownerId, sessionId);
+      const all = await request<StoredImage[]>(tx.objectStore("images").index("ownerId").getAll(ownerId));
+      let row = all.find(i => i.sha256 === inspected.sha256);
+      if (!row) {
+        if (all.length >= MAX_STORED_IMAGES || all.reduce((sum, i) => sum + i.bytes, 0) + inspected.bytes > MAX_STORED_IMAGE_BYTES)
+          throw new AgentImageError("IMAGE_HISTORY_FULL", "本机图片历史已达64MiB或256张上限，请删除不用的会话/引用后重试；未静默丢弃原图。");
+        row = { id: crypto.randomUUID(), ownerId, blob: inspected.blob, bytes: inspected.bytes, sha256: inspected.sha256, sessionIds: [] };
+      }
+      if (!row.sessionIds.includes(sessionId)) row.sessionIds.push(sessionId);
+      await request(tx.objectStore("images").put(row));
+      const { blob: _blob, ...metadata } = inspected;
+      return { ...metadata, id: row.id, name: name.slice(0, 255), sourceSessionId: sessionId, sourceTurnId: turnId };
+    });
+  }
+
+  readImage(ownerId: number, sessionId: string, imageId: string) {
+    return this.transaction(["sessions", "turns", "images"], "readonly", async tx => {
+      const session = await this.owned(tx, ownerId, sessionId);
+      const turns = await request<HistoryTurn[]>(tx.objectStore("turns").index("sessionId").getAll(sessionId));
+      const allowed = [
+        ...turns.filter(t => t.ownerId === ownerId).flatMap(t => t.messages.flatMap(m => m.images ?? [])).filter(i => i.sourceSessionId === sessionId),
+        ...session.references.filter(r => session.allowedSessionIds.includes(r.sourceSessionId))
+          .flatMap(r => (r.turnSnapshot?.messages ?? [r.message]).flatMap(m => m.images ?? [])),
+      ];
+      if (!allowed.some(i => i.id === imageId)) throw new HistoryError("图片不存在或来源未授权，请先选择来源并引入该轮记录。");
+      const image = await request<StoredImage | undefined>(tx.objectStore("images").get(imageId));
+      if (!image || image.ownerId !== ownerId || !image.sessionIds.includes(sessionId)) throw new HistoryError("原图未保存或已被清理，不能通过占位信息恢复。");
+      return image.blob;
     });
   }
 }

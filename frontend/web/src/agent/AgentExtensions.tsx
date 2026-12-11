@@ -3,6 +3,7 @@ import { discoverMcpTools, type McpSelection } from "./mcp";
 import { BrowserMcpOAuth } from "./mcpOAuth";
 import SkillManager from "./SkillManager";
 import type { AgentExtensions as ExtensionOptions } from "./runtime";
+import { WEB_SEARCH_SERVER } from "./webSearch";
 
 export function parseMcpConfig(text: string): McpSelection[] {
   const input = JSON.parse(text), entries = input.mcpServers ?? input.servers ?? input;
@@ -60,6 +61,16 @@ export default function AgentExtensions({ value, onChange, busy, onDiscovering, 
     <label className="agent-extension-choice"><input type="checkbox" checked={value.skills} disabled={blocked}
       onChange={event => onChange({ ...value, skills: event.target.checked })} />使用 Skills（内置与自定义）</label>
     <SkillManager ownerId={ownerId} disabled={blocked} revision={revision} />
+    <div className="agent-setting-card">
+      <h3>联网搜索</h3>
+      <p>让当前模型通过搜索工具查找资料，再按需读取网页。与模型品牌无关。</p>
+      <button type="button" disabled={blocked || servers.some(s => s.id === WEB_SEARCH_SERVER.id)} onClick={() => void action(async signal => {
+        const result = await discoverMcpTools(WEB_SEARCH_SERVER, signal); signal.throwIfAborted();
+        if (!result.tools.some(t => t.name === "web_search_exa")) throw new Error("该服务没有返回搜索工具，请稍后重试或配置其他搜索 MCP。");
+        update([...servers, { ...WEB_SEARCH_SERVER }]); setMessage("联网搜索已接入，可在对话中要求搜索并引用来源。");
+      })}>{servers.some(s => s.id === WEB_SEARCH_SERVER.id) ? "联网搜索已接入" : "接入联网搜索（Exa）"}</button>
+      <small>查询发送至 Exa；提供限额试用，额度和可用性由服务方决定。也可以在下方配置自己的搜索 MCP。</small>
+    </div>
     <p className="agent-extension-caption">MCP 服务</p>
     <small>启用服务后，其工具可按任务调用；输入发往该服务，结果交给模型。不再要求逐个勾选工具。</small>
     {servers.map((server, i) => <div className="agent-skill-row" key={server.id || i}>

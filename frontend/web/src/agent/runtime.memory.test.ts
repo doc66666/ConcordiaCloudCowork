@@ -32,7 +32,7 @@ async function setup() {
 it("runs real LangGraph read → select → answer, restores the next turn, and persists no provider credentials", async () => {
   const f = await setup();
   const network = vi.fn<typeof fetch>()
-    .mockResolvedValueOnce(response({ name: "read_session_history", args: { sessionId: f.source.id, cursor: null, limit: 12 } }))
+    .mockResolvedValueOnce(response({ name: "read_session_history", args: { sessionId: f.source.id, cursor: null, limit: 5 } }))
     .mockResolvedValueOnce(response({ name: "select_session_context", args: { sessionId: f.source.id, messageIds: [f.message.id], reason: "遵守失败规则" } }))
     .mockResolvedValueOnce(response("已经引用原文。"))
     .mockResolvedValueOnce(response("继续遵守原会话规则。"));
@@ -70,7 +70,8 @@ it("uses compaction decisions in the next model request without streaming the co
   vi.stubGlobal("fetch", network);
   await runAgent({ ...f.options, memory: { ...f.options.memory, compact: true } });
   expect(f.events.filter(e => e.type === "text")).toEqual([{ type: "text", text: "开始新的任务。" }]);
-  expect(JSON.parse(String(network.mock.calls[1][1]?.body)).messages[1].content).not.toContain(ref.id);
+  const memory = JSON.parse(JSON.parse(String(network.mock.calls[1][1]?.body)).messages[1].content.replace("【会话参考资料】\n", "").replace("\n【参考资料结束】", ""));
+  expect(memory.references).toEqual([]); expect(memory.referenceIndex[0].referenceId).toBe(ref.id);
   expect((await f.store.get(11, f.target.id)).references[0]).toMatchObject({ mode: "dropped", message: f.message });
 });
 
@@ -104,4 +105,32 @@ it("rejects foreign session IDs and storage failures before reaching the model o
   vi.stubGlobal("indexedDB", undefined);
   await expect(runAgent(f.options)).rejects.toThrow("未能保存");
   expect(network).not.toHaveBeenCalled();
+});
+
+it("recovers an explicit context overflow mid-task, keeps compactor JSON out of streaming and never repeats a write", async () => {
+  const f = await setup();
+  f.request.mockResolvedValue({ id: 80, name: "仅创建一次", currentUserRole: "OWNER", rowVersion: 0 });
+  let normalCalls = 0, summaries = 0;
+  const requests: unknown[] = [];
+  const network = vi.fn<typeof fetch>(async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    requests.push(body.messages);
+    if (body.messages[0].content.startsWith("你是任务工作记忆整理器")) {
+      summaries++; return response(JSON.stringify({ summary: "空间已创建，ID=80。不要再次创建，直接报告结果。" }));
+    }
+    if (++normalCalls === 1) return response({ name: "create_workspace", args: { name: "仅创建一次", description: "" } });
+    if (normalCalls === 2) return new Response(JSON.stringify({ error: { code: "context_length_exceeded", message: "maximum context length exceeded" } }), { status: 400, headers: { "Content-Type": "application/json" } });
+    return response("空间已创建一次，ID=80。");
+  });
+  vi.stubGlobal("fetch", network);
+  let result;
+  try { result = await runAgent({ ...f.options, extensions: { skills: false } }); }
+  catch (error) { throw new Error(JSON.stringify({ error: String(error), normalCalls, summaries, notices: f.events.filter(e => e.type === "notice") })); }
+  expect(result.status).toBe("completed");
+  expect(summaries).toBeGreaterThan(0); expect(normalCalls).toBe(3);
+  expect(f.request).toHaveBeenCalledTimes(1);
+  expect(JSON.stringify(requests.at(-1))).toContain("ID=80");
+  expect(f.events.filter(e => e.type === "text").map(e => e.text).join("")).toBe("空间已创建一次，ID=80。");
+  const journal = (await f.store.turns(11, f.target.id))[0];
+  expect(journal.messages.filter(m => m.role === "tool" && m.name === "create_workspace")).toHaveLength(1);
 });

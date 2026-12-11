@@ -29,7 +29,7 @@ async function setup(text = "保存失败必须保留原始草稿。", extra: Pa
     () => controller.signal.throwIfAborted(), notice);
   await memory.start("请参考原会话继续");
   const [read, select] = memory.tools(vi.fn());
-  const readSource = (cursor: string | null = null) => read.invoke({ sessionId: source.id, cursor, limit: 12 });
+  const readSource = (cursor: string | null = null) => read.invoke({ sessionId: source.id, cursor, limit: 5 });
   const selectMessage = () => select.invoke({ sessionId: source.id, messageIds: [message.id], reason: "保留失败处理约定" });
   return { store, source, target, message, turn, memory, notice, controller, read, select, readSource, selectMessage };
 }
@@ -51,7 +51,7 @@ it("selects only read originals, preserves provenance, deduplicates, and compact
   const f = await setup();
   expect(JSON.parse(await f.selectMessage()).error).toBe("HISTORY_UNAVAILABLE");
   const output = await f.readSource();
-  expect(JSON.parse(output).records[0]).toMatchObject({ messageId: f.message.id, text: f.message.content, role: "user" });
+  expect(JSON.parse(output).records[0]).toMatchObject({ turnId: f.turn.id, question: f.message.content });
   expect(JSON.parse(await f.selectMessage()).status).toBe("added");
   await f.selectMessage();
   const session = await f.store.get(11, f.target.id);
@@ -73,7 +73,7 @@ it("selects only read originals, preserves provenance, deduplicates, and compact
 
 it("requires explicit user selection and cannot invent records or override owner IDs", async () => {
   const f = await setup(), unselected = await f.store.create(11, 21);
-  expect(JSON.parse(await f.read.invoke({ sessionId: unselected.id, cursor: null, limit: 12 })).error).toBe("HISTORY_UNAVAILABLE");
+  expect(JSON.parse(await f.read.invoke({ sessionId: unselected.id, cursor: null, limit: 5 })).error).toBe("HISTORY_UNAVAILABLE");
   await f.readSource();
   expect(JSON.parse(await f.select.invoke({ sessionId: f.source.id, messageIds: ["fake"], reason: "test" })).error).toBe("HISTORY_UNAVAILABLE");
   await expect(f.select.invoke({ sessionId: f.source.id, messageIds: [f.message.id], reason: "test", ownerId: 99 })).rejects.toThrow();
@@ -82,17 +82,15 @@ it("requires explicit user selection and cannot invent records or override owner
   await expect(bad.start("test")).rejects.toThrow("不属于");
 });
 
-it("can select the first complete message before reading the rest, and preserves unselected results from the same page", async () => {
+it("selects useful turns and removes unselected previews from the same page", async () => {
   const f = await setup();
   const extra = historyMessage(new HumanMessage("第二条也要根据任务决定，不能被第一条选择误删。"));
-  const long = historyMessage(new HumanMessage("未读".repeat(9000)));
-  await f.store.putTurn(11, { ...f.turn, messages: [f.message, extra, long] });
+  await f.store.putTurn(11, { ...f.turn, id: "unrelated", createdAt: f.turn.createdAt + 1, messages: [extra] });
   const output = await f.readSource(), result = JSON.parse(output);
-  expect(result.nextCursor).not.toBeNull();
-  expect(result.records[0].messageComplete).toBe(true);
+  expect(result.records).toHaveLength(2);
   expect(JSON.parse(await f.selectMessage()).status).toBe("added");
   const context = f.memory.buildContext([new ToolMessage({ name: "read_session_history", tool_call_id: "read", content: output })]);
-  expect(String(context[1].content)).toContain(extra.content);
+  expect(JSON.stringify(context.map(m => m.content))).not.toContain(extra.content);
   const selected = await f.select.invoke({ sessionId: f.source.id, messageIds: [extra.id], reason: "第二个约束" });
   expect(JSON.parse(selected).status).toBe("added");
 });
@@ -108,20 +106,25 @@ it("labels omitted historical reads as successful historical receipts, never a f
   expect(context).not.toContain("历史读取结果不重复展开；请按来源重新读取。");
   const [read] = next.tools(vi.fn());
   const fresh = JSON.parse(await read.invoke({sessionId:f.source.id,cursor:null,limit:1}));
-  expect(fresh.records[0].text).toBe(f.message.content);
+  expect(fresh.records[0].question).toBe(f.message.content);
 });
 
-it("paginates a large original without silently selecting unread text, and enforces the reference budget", async () => {
+it("stores a selected full snapshot locally, expands details in bounded pages and enforces snapshot storage budget", async () => {
   const f = await setup("甲".repeat(18000));
   const first = JSON.parse(await f.readSource());
-  expect(first.records[0].text).toHaveLength(12000);
-  expect(JSON.parse(await f.selectMessage()).error).toBe("HISTORY_UNAVAILABLE");
-  const second = JSON.parse(await f.readSource(first.nextCursor));
-  expect(first.records[0].text + second.records[0].text).toBe(f.message.content);
+  expect(first.records[0].question).toHaveLength(700);
+  expect(first.records[0].questionTruncated).toBe(true);
   expect(JSON.parse(await f.selectMessage()).status).toBe("added");
-  const big = await setup("乙".repeat(25000));
-  let cursor = null;
-  do { cursor = JSON.parse(await big.readSource(cursor)).nextCursor; } while (cursor);
+  const ref = (await f.store.get(11, f.target.id)).references[0];
+  const [, , detail] = f.memory.tools(vi.fn());
+  let offset = 0, original = "";
+  do {
+    const page = JSON.parse(await detail.invoke({ referenceId: ref.id, messageId: f.message.id, offset }));
+    expect(page.records).toHaveLength(1); original += page.records[0].text; offset = page.nextOffset;
+  } while (offset !== null);
+  expect(original).toBe(f.message.content);
+  const big = await setup("乙".repeat(1500000));
+  await big.readSource();
   expect(JSON.parse(await big.selectMessage()).message).toContain("超过限制");
   expect((await big.store.get(11, big.target.id)).references).toEqual([]);
 });
@@ -137,8 +140,9 @@ it.each(["keep", "summarize", "drop"] as const)("applies the model's %s decision
   expect(stored.mode).toBe(action === "keep" ? "original" : action === "drop" ? "dropped" : "summary");
   expect(stored.message).toEqual(f.message);
   const context = String(f.memory.buildContext([])[0].content);
-  if (action === "drop") expect(context).not.toContain(ref.id);
-  else expect(context).toContain(ref.id);
+  expect(context).toContain(ref.id); // Even dropped bodies retain a recoverable index.
+  const data = JSON.parse(context.replace("【会话参考资料】\n", "").replace("\n【参考资料结束】", ""));
+  if (action === "drop") expect(data.references).toEqual([]);
   if (action === "summarize") expect(context).toContain("失败保留草稿");
 });
 

@@ -20,7 +20,8 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
   const callbacks = useRef({ onReady, onSwitch, onHistory }); callbacks.current = { onReady, onSwitch, onHistory };
   const blocked = disabled || loading;
   const sources = [...sessions.filter(s => s.id !== active?.id),
-    ...(active?.allowedSessionIds ?? []).filter(id => !sessions.some(s => s.id === id)).map(id => ({
+    ...[...new Set([...(active?.allowedSessionIds ?? []), ...(active?.references.map(r => r.sourceSessionId) ?? [])])]
+      .filter(id => !sessions.some(s => s.id === id)).map(id => ({
       id, title: (active?.references.find(r => r.sourceSessionId === id)?.sourceTitle ?? "来源会话") + "（已删除）",
       workspaceId, updatedAt: 0,
     }))];
@@ -79,8 +80,8 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
     <div className="agent-session-management" hidden={!expanded}>
     <section className="agent-history-details agent-setting-card">
       <h3>引用其他会话 <span className="agent-count">{active?.allowedSessionIds.length ?? 0} / 8</span></h3>
-      <p>选择允许助手读取的会话，最多 8 个；助手会按需要读取并选择原文。</p>
-      {sources.map(s => <label className="agent-session-choice" key={s.id}>
+      <p>选择允许读取的会话，最多 8 个。助手每次浏览最多 5 轮问答，只保留有用引用，工具细节按需展开。</p>
+      {sources.map(s => <label className="agent-session-choice" data-session-id={s.id} key={s.id}>
         <input type="checkbox" disabled={blocked || (!active?.allowedSessionIds.includes(s.id) && (active?.allowedSessionIds.length ?? 0) >= 8)}
           checked={active?.allowedSessionIds.includes(s.id) ?? false}
           onChange={event => {
@@ -104,11 +105,14 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
       </div>
       {active?.summary && <details><summary>历史摘要（派生资料）</summary><pre>{active.summary}</pre></details>}
       {active?.references.map(ref => <details key={ref.id}>
-        <summary>{ref.sourceTitle} · {ref.mode === "original" ? "保留原文" : ref.mode === "summary" ? "使用摘要" : "已移出上下文"}
+        <summary>{ref.sourceTitle} · {ref.mode === "original" ? "保留原文" : ref.mode === "summary" ? "使用摘要" : "仅保留索引"}
           {!active.allowedSessionIds.includes(ref.sourceSessionId) ? " · 未启用来源" : ""}</summary>
         <small>来源会话：{ref.sourceSessionId}<br />消息：{ref.message.id} · {ref.message.role}<br />引用原因：{ref.reason}</small>
         {ref.summary && <p>引用摘要：{ref.summary}</p>}
         <pre>{originalText(ref.message)}</pre>
+        {ref.turnSnapshot && <details><summary>完整问答与工具输出快照（按需查看）</summary>
+          {ref.turnSnapshot.messages.map(message => <div key={message.id}><strong>{message.role} {message.name ?? ""}</strong><pre>{originalText(message)}</pre></div>)}
+        </details>}
         <button type="button" disabled={blocked} onClick={() => void mutate(current => agentHistory.update(ownerId, current.id,
           { references: current.references.filter(r => r.id !== ref.id) }))}>移除这条引用</button>
       </details>)}

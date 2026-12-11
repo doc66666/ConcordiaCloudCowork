@@ -102,7 +102,7 @@ export async function discoverMcpTools(config: McpServerConfig, signal: AbortSig
 
 /** Tool schemas are discovered on demand, avoiding model tool-count/name limits. */
 export async function mcpTools(input: McpSelection | McpSelection[], signal: AbortSignal, assertActive: () => void,
-  emit: (e: AgentEvent) => void, includeImages = false): Promise<{ tools: StructuredToolInterface[]; catalog: string; close: () => Promise<void> }> {
+  emit: (e: AgentEvent) => void, includeImages = false, captureImage?: import("./images").CaptureImage): Promise<{ tools: StructuredToolInterface[]; catalog: string; close: () => Promise<void> }> {
   const configs = (Array.isArray(input) ? input : [input]).map((config, i) => ({ ...config, id: config.id || `server-${i + 1}` }));
   if (new Set(configs.map(c => c.id)).size !== configs.length) throw new AgentGraphError("MCP 服务 ID 重复。");
   const connections = new Map<string, Promise<Awaited<ReturnType<typeof connectMcp>>>>();
@@ -123,14 +123,14 @@ export async function mcpTools(input: McpSelection | McpSelection[], signal: Abo
     }
     return definitions.get(id)!;
   };
-  const receipt = (data: unknown, config: McpServerConfig) => {
+  const receipt = (data: unknown, config: McpServerConfig, images?: import("./history").HistoryImage[]) => {
     const full = redact(JSON.stringify(data), config), resultId = crypto.randomUUID();
     resultBytes += full.length;
     if (resultBytes > 32 * 1024 * 1024) throw new AgentGraphError("本轮 MCP 结果超过 32 MiB，请拆分任务。");
     results.set(resultId, full);
     return JSON.stringify({ resultId, isError: Boolean(data && typeof data === "object" && "isError" in data && data.isError),
       data: full.slice(0, 16000), nextOffset: full.length > 16000 ? 16000 : null,
-      totalCharacters: full.length, note: "结果仅在本轮保留；未读完时用 read_mcp_result 分页，禁止重新调用有副作用的工具来获取后半段。" });
+      totalCharacters: full.length, ...(images?.length ? { images } : {}), note: "文字大结果在本轮用read_mcp_result分页；带images索引的原图已保存本机，可用read_history_image恢复。禁止重新调用有副作用的工具来获取后半段。" });
   };
   const read = async (name: string, action: () => Promise<string>) => {
     assertActive(); emit({ type: "tool", name, phase: "start" });
@@ -141,8 +141,13 @@ export async function mcpTools(input: McpSelection | McpSelection[], signal: Abo
     tool(({ serverId, query, offset, limit }) => read("list_mcp_tools", async () => {
       if (!serverId) return JSON.stringify({ servers: configs.map(c => ({ id: c.id, name: c.name || c.id })) });
       const all = (await listing(serverId)).filter(t => `${t.name} ${t.description}`.toLowerCase().includes(query.toLowerCase()));
-      return receipt({ serverId, tools: all.slice(offset, offset + limit), nextOffset: offset + limit < all.length ? offset + limit : null, total: all.length }, server(serverId));
-    }), { name: "list_mcp_tools", description: "serverId=null 列出已启用的 MCP 服务；否则按关键词分页读取工具原名、说明和完整 JSON Schema。先查定义再调用，不猜工具名或参数。",
+      const catalogOnly = !query.trim();
+      return receipt({ serverId, tools: all.slice(offset, offset + limit).map(t => catalogOnly
+        ? { name: t.name, description: t.description?.slice(0, 240) } : t),
+        level: catalogOnly ? "catalog" : "definitions",
+        note: catalogOnly ? "这是工具目录，未包含参数。用query传具体工具名按需读取完整JSON Schema，再调用；不要猜测参数。" : "按实际JSON Schema调用工具。",
+        nextOffset: offset + limit < all.length ? offset + limit : null, total: all.length }, server(serverId));
+    }), { name: "list_mcp_tools", description: "serverId=null列出服务；query为空只返回轻量工具目录，不展开参数；query传具体工具名才返回完整JSON Schema。按需发现所需工具，避免一次读取全部定义。先查定义再调用，不猜参数。",
       schema: z.object({ serverId: z.string().nullable(), query: z.string().default(""), offset: z.number().int().min(0).default(0), limit: z.number().int().min(1).max(100).default(20) }).strict() }),
     tool(async ({ serverId, name, argumentsJson }) => {
       assertActive(); const config = server(serverId);
@@ -164,17 +169,28 @@ export async function mcpTools(input: McpSelection | McpSelection[], signal: Abo
         assertActive();
         // Binary attachments travel separately; do not duplicate base64 into the
         // text context and persisted chat history. Text/JSON remains pageable.
-        const saved = receipt({ ...result, content: result.content?.map(block => {
+        const storedImages: import("./history").HistoryImage[] = [];
+        const imageBlocks = new Map<number, import("./history").HistoryImage>();
+        if (captureImage) for (const [i, block] of (result.content ?? []).entries()) {
+          if (block.type === "image") {
+            const blob = new Blob([Uint8Array.from(atob(block.data), c => c.charCodeAt(0))], { type: block.mimeType });
+            const savedImage = await captureImage(blob, `${name}-${i + 1}`); assertActive();
+            storedImages.push(savedImage); imageBlocks.set(i, savedImage);
+          }
+        }
+        const saved = receipt({ ...result, content: result.content?.map((block, i) => {
+          if (block.type === "image" && imageBlocks.has(i)) return { type: "image", imageId: imageBlocks.get(i)!.id, mimeType: imageBlocks.get(i)!.mimeType, data: "[已保存原图，按imageId恢复]" };
           if (block.type === "image" || block.type === "audio") return { ...block, data: "[本轮附件]", encodedCharacters: block.data.length };
           if (block.type === "resource" && "blob" in block.resource) return { ...block, resource: { ...block.resource, blob: "[本轮附件]", encodedCharacters: block.resource.blob.length } };
           return block;
-        }) }, config), blocks: { type: "text"; text: string }[] = [{ type: "text", text: saved }];
+        }) }, config, storedImages), blocks: { type: "text"; text: string }[] = [{ type: "text", text: saved }];
         const images: { type: "image_url"; image_url: { url: string } }[] = [];
         for (const [i, block] of (result.content ?? []).entries()) {
           if (block.type === "image" || block.type === "audio") {
             const binary = Uint8Array.from(atob(block.data), c => c.charCodeAt(0));
-            emit({ type: "attachment", name: `${name}-${i + 1}`, mimeType: block.mimeType, blob: new Blob([binary], { type: block.mimeType }) });
-            if (includeImages && block.type === "image") images.push({ type: "image_url", image_url: { url: `data:${block.mimeType};base64,${block.data}` } });
+            const mimeType = imageBlocks.get(i)?.mimeType ?? block.mimeType;
+            emit({ type: "attachment", name: `${name}-${i + 1}`, mimeType, blob: new Blob([binary], { type: mimeType }), imageId: imageBlocks.get(i)?.id });
+            if (includeImages && block.type === "image") images.push({ type: "image_url", image_url: { url: `data:${mimeType};base64,${block.data}` } });
           } else if (block.type === "resource" && "blob" in block.resource) {
             emit({ type: "attachment", name: `${name}-${i + 1}`, mimeType: block.resource.mimeType || "application/octet-stream",
               blob: new Blob([Uint8Array.from(atob(block.resource.blob), c => c.charCodeAt(0))], { type: block.resource.mimeType }) });

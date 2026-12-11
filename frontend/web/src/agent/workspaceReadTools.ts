@@ -79,7 +79,8 @@ export function workspaceReadTools(context: AgentContext, signal: AbortSignal, c
               if (!reused) {
                 const office = /\.(docx|xlsx)$/i.test(node.name);
                 if (!office && !TEXT_FILE.test(node.name) && !/^(README|LICENSE|Dockerfile|Makefile)$/i.test(node.name)) {
-                  results[index] = { ...source(node), error: "UNSUPPORTED_READ_FORMAT" }; continue;
+                  results[index] = { ...source(node), error: "UNSUPPORTED_READ_FORMAT", message: /\.(png|jpe?g|webp|gif)$/i.test(node.name)
+                    ? "这是图片，请用read_image按需查看原像素，不用OCR，也不需要编辑锁。" : "该格式不支持文本只读解析，不要猜测正文。" }; continue;
                 }
                 const maxBytes = (office ? 5 : 2) * 1024 * 1024;
                 const blob = await client.request<Blob>(`/workspaces/${workspaceId}/files/${node.id}/content?rowVersion=${node.rowVersion}&maxBytes=${maxBytes}`, { signal }, true);

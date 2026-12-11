@@ -7,6 +7,7 @@ import AgentExtensions, { parseMcpConfig } from "./AgentExtensions";
 import { discoverMcpTools } from "./mcp";
 import { installHistoryBrowser } from "./history.testSupport";
 import type { AgentExtensions as Options } from "./runtime";
+import { WEB_SEARCH_SERVER } from "./webSearch";
 vi.mock("./mcp", () => ({ discoverMcpTools: vi.fn() }));
 beforeEach(installHistoryBrowser);
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
@@ -38,4 +39,15 @@ it("aborts discovery on unmount", async () => {
 it("imports multiple common JSON server configurations and directs stdio to the bridge", () => {
   expect(parseMcpConfig(JSON.stringify({ mcpServers: { alpha: { url: "https://a.test/mcp" }, beta: { url: "https://b.test/sse", type: "sse", headers: { "x-api-key": "test" } } } }))).toHaveLength(2);
   expect(() => parseMcpConfig('{"mcpServers":{"fs":{"command":"npx"}}}')).toThrow("桥接");
+});
+
+it("adds provider-independent search only after discovery and forwards no project/model credentials", async () => {
+  vi.mocked(discoverMcpTools).mockResolvedValue({ tools: [{ name: "web_search_exa", description: "search", inputSchema: { type: "object" }, signature: "test" }], skipped: 0 });
+  const change = vi.fn(), user = userEvent.setup(); render(<Harness change={change} />);
+  await user.click(screen.getByText("扩展能力"));
+  await user.click(screen.getByRole("button", { name: "接入联网搜索（Exa）" }));
+  await screen.findByRole("button", { name: "联网搜索已接入" });
+  expect(change.mock.lastCall![0].servers).toEqual([WEB_SEARCH_SERVER]);
+  expect(WEB_SEARCH_SERVER.token).toBe("");
+  expect(discoverMcpTools).toHaveBeenCalledTimes(1);
 });
