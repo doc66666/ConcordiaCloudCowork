@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-11T07:18:37.143377+00:00",
+  "sourceCommit": "c6a5cb9a33429723a0e93a8b13893ac81f2c6a0f",
+  "previousCommit": "766a34b2f3d1da337394b85d7a50ff6808bd4529",
+  "releaseType": "frontend-only",
+  "backendRestarted": false,
+  "artifactHashesVerified": true,
+  "publicIndexSha256": "a03a4d56dff72b37dee1b48370c7bdc3575fd1fc5126d481ded94a53a9d97216",
+  "healthPassed": true,
+  "rollbackRelease": "/opt/concordia/releases/766a34b2f3d1"
+}

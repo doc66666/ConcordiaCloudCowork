@@ -1,0 +1,11 @@
+Concordia application endpoints are healthy.
+/opt/concordia/releases/agent-context-update.tar.gz: OK
+All release artifact hashes verified, including unchanged backend and retained frontend assets
+Concordia application endpoints are healthy.
+/opt/concordia/ops/agent-context-c6a5cb9a3342/public-index.html: OK
+               total        used        free      shared  buff/cache   available
+Mem:            3723        2436         224          51        1404        1287
+Swap:          10179         703        9476
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda2        40G   31G  7.0G  82% /
+New Agent frontend is live; unchanged backend containers remained running
