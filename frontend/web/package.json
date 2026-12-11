@@ -19,6 +19,7 @@
     "test:agent-context-real": "node scripts/agent-context-real.mjs",
     "test:agent-exploration-real": "node scripts/agent-exploration-real.mjs",
     "test:agent-images-real": "node scripts/agent-images-real.mjs",
+    "test:agent-cloud-real": "node scripts/agent-cloud-real.mjs",
     "test:agent-ui": "node scripts/agent-ui-browser.mjs",
     "test:agent-memory-real": "node scripts/agent-memory-real.mjs",
     "test:agent-final-real": "node scripts/agent-final-real.mjs",

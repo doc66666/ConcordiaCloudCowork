@@ -1,5 +1,7 @@
 # v1.0.0 单机部署：从源码到工作台
 
+当前 `main` 的 Agent 已增加渐进式记忆、原图恢复和上下文预算，见[最新实现与真实验收](../../../docs/agent-context-and-web.md)。下文固定 `v1.0.0` 标签的首次部署教程仍保留原意；当前 `main` 的模型配置（含用户自己填写的 Key）按账号保存在本机浏览器，刷新会沿用，可在设置清除，不在服务器代存。
+
 适用：**Linux x86_64、Ubuntu 24.04 / Docker Engine + Compose v2**。Windows 可在 WSL 构建，云服务器运行 Linux。Core、Collaboration、Rust Chat、TS Codec 各一个实例，保留 Nacos、RocketMQ、Redis、MinIO；三个业务数据库共用一个 PostgreSQL 进程。
 
 ## 1. 准备环境
