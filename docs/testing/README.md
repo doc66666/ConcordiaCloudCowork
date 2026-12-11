@@ -1,5 +1,17 @@
 # 测试记录与开发入口
 
+## 2026-12-11：Agent 渐进记忆、原生图片与云端真实用户验收
+
+[完整固定归档](https://github.com/doc66666/ConcordiaCloudCowork/blob/259dacefd7939eb8f43b102c1891fb407de7732b/docs/testing/results/agent-context-vision-20261211/README.md)位于独立测试分支 `backend/testing-agent-context-vision-20261211`。功能提交 `7dc1ac2`、既有验收脚本提交 `c6a5cb9`、云端用户流程脚本提交 `5727c54` 均追加到 `main`，没有改写旧历史或删除旧测试分支。
+
+归档保留早期确定性测试、随后真实API迭代和失败证据，明确区分各阶段能力；共1188份归档文件的Git blob哈希已按SHA256SUMS核验，截图、原始请求、脱敏公开回答与工具参数单独留在测试分支，不混入主分支产物。
+
+[云端真实用户验收](https://github.com/doc66666/ConcordiaCloudCowork/blob/259dacefd7939eb8f43b102c1891fb407de7732b/docs/testing/results/agent-context-vision-20261211/agent-cloud-real-20261211-release-a/ACCEPTANCE.md)：直接访问部署后的HTTPS页面，两个真实账号、9组场景、9次自然语言任务、33次真实模型请求，含2次历史整理和1次任务中途压缩。覆盖资料阅读与计划上传、原图识别、真实邀请卡片、人工焦点与Agent锁冲突、两端看到保存内容、选择性跨会话接手、删除来源及服务器图片后的原图恢复、Exa搜索和VIEWER禁止写入。没有mock响应或并发压测；3次测试脚本适配失败及修正均保留，未发现新的业务阻断问题。
+
+[部署回执](https://github.com/doc66666/ConcordiaCloudCowork/blob/259dacefd7939eb8f43b102c1891fb407de7732b/docs/testing/results/agent-context-vision-20261211/deployment/receipt.json)记录已发布源码 `c6a5cb9a33429723a0e93a8b13893ac81f2c6a0f` 与公开前端哈希。只更新前端静态资源，保留旧版本回退；未重启不变的后端容器，最终健康检查通过。之后 `main` 的验收脚本、索引与教程变化不改变运行时代码。专用空间23已归档、文件及本机测试历史清理。
+
+实现和复跑方法见[上下文与原图说明](../agent-context-and-web.md)及 `npm run test:agent-cloud-real`。模型配置仍由本机忽略文件提供，密钥、JWT、服务器环境文件和浏览器profile未归档。
+
 ## 2026-12-01：Agent 空间读取与远端更新
 
 [固定测试记录、截图和日志](https://github.com/doc66666/ConcordiaCloudCowork/blob/1cad4ab10bf082b6ddd352e27c90f51dc55ef8f9/docs/testing/results/agent-read-2026-12-01/README.md)位于独立分支 `backend/testing-agent-read-20261201`。已部署并实测业务源码为 `a46f0b3`：前端 242 项、相关后端 24 项、本地浏览器 UI 7 个场景、云端双账号真实业务 8 个场景全部通过。覆盖跨空间隔离、无锁批量读取、实时正文、缓存验权、加锁重读和人工编辑冲突。云端仅模型响应采用确定性 SSE 测试替身，业务服务真实；不做压测、不使用付费模型。首次 Feign 缺少 LoadBalancer 的部署回滚记录和修复后的健康状态一并保留，30 份文件的 Git blob 校验和已验证。
