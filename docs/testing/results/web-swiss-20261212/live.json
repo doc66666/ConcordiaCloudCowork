@@ -1,0 +1,21 @@
+{
+  "stage": "live",
+  "flows": [
+    "Desktop + phone login, switch, pause, reduced motion",
+    "Login 许言",
+    "Login 陆宁",
+    "Filter and grid/list",
+    "Member visibility",
+    "Second user download exact bytes",
+    "Two browsers, presence and bidirectional Yjs updates",
+    "Reopen persisted changes",
+    "Group message on second browser",
+    "Agent chat, settings and memory panels",
+    "Mobile chat return, drawer, document, spaces",
+    "Logout both users"
+  ],
+  "issues": [],
+  "ws": 3,
+  "api": 47,
+  "pass": true
+}
