@@ -17,6 +17,27 @@ it("compacts complete tool exchanges and pins the current user request without c
   for (let i = 0; i < view.length; i++) if (view[i] instanceof ToolMessage)
     expect(view.slice(0, i).some(m => m instanceof AIMessage && m.tool_calls?.some(c => c.id === (view[i] as ToolMessage).tool_call_id))).toBe(true);
 });
+it("protects unseen schemas, ambiguous writes and mixed batches even during overflow recovery", async () => {
+  const invoke = vi.fn(async () => new AIMessage(JSON.stringify({ summary: "unexpected" })));
+  const context = new TaskContext({ model: { invoke }, signal: new AbortController().signal,
+    guard: () => {}, notice: vi.fn(), project: m => m });
+  const task = new HumanMessage("创建空间");
+  const create = { id: "write", name: "create_workspace", args: {} };
+  const discover = { id: "read", name: "list_mcp_tools", args: {} };
+  const schema = new ToolMessage({ tool_call_id: discover.id, name: discover.name, content: '{"tools":[]}' });
+  const receipt = new ToolMessage({ tool_call_id: create.id, name: create.name, content: '{"created":true,"id":80}' });
+  const single = new AIMessage({ content: "", tool_calls: [create] });
+  for (const exchange of [
+    [new AIMessage({ content: "", tool_calls: [discover] }), schema],
+    [single, new ToolMessage({ tool_call_id: create.id, name: create.name, content: '{"error":"WRITE_UNCERTAIN"}' })],
+    [new AIMessage({ content: "", tool_calls: [create, discover] }), receipt, schema],
+  ]) {
+    await expect(context.prepare([task, ...exchange], "", true)).rejects.toThrow("仍不足");
+  }
+  expect(invoke).not.toHaveBeenCalled();
+  expect(await context.prepare([task, single, receipt], "")).toEqual([task, single, receipt]);
+});
+
 it("does not change the context after invalid summarization and propagates cancellation", async () => {
   const invoke = vi.fn(async () => new AIMessage("not json")), signal = new AbortController();
   const manager = new TaskContext({ model: { invoke }, signal: signal.signal, guard: () => signal.signal.throwIfAborted(), notice: vi.fn(), project: m => m });

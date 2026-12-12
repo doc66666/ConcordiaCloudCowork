@@ -28,6 +28,31 @@ export function isContextOverflow(error: unknown): boolean {
     /context_length_exceeded|context[_ ](?:window|length)|maximum context|too many (?:input )?tokens|input.*token.*limit/i.test(text);
 }
 
+// A confirmed native write can be summarized if it is the only exchange left
+// after a provider overflow. Never discard a pending read, schema or mixed batch.
+function isConfirmedWrite(messages: BaseMessage[], start: number): boolean {
+  if (start < 0 || start + 2 !== messages.length) return false;
+  const call = messages[start], result = messages[start + 1];
+  if (!isAIMessage(call) || call.tool_calls?.length !== 1 || !isToolMessage(result)) return false;
+  const [tool] = call.tool_calls;
+  if (!tool.id || tool.id !== result.tool_call_id || tool.name !== result.name ||
+      typeof result.content !== "string" || result.status === "error") return false;
+  try {
+    const receipt = JSON.parse(result.content);
+    if (!receipt || receipt.error) return false;
+    switch (tool.name) {
+      case "create_workspace": case "create_folder": case "create_document": case "create_file":
+        return receipt.created === true && receipt.id != null;
+      case "invite_member": return receipt.created === true && receipt.invitationId != null;
+      case "save_file": return receipt.saved === true && receipt.id != null;
+      case "rename_node": return receipt.renamed === true && receipt.id != null;
+      case "move_node": return receipt.moved === true && receipt.id != null;
+      case "delete_node": return receipt.deleted === true && receipt.nodeId != null;
+      default: return false;
+    }
+  } catch { return false; }
+}
+
 /** Only the model request is compacted. The graph journal and IndexedDB keep originals. */
 export class TaskContext {
   private through = 1;
@@ -70,7 +95,8 @@ export class TaskContext {
         const message = messages[i];
         if (isAIMessage(message) && message.tool_calls?.length) { newestCall = i; break; }
       }
-      if (newestCall >= this.through) end = Math.min(end, newestCall);
+      const receiptOnly = force && newestCall === this.through && isConfirmedWrite(messages, newestCall);
+      if (newestCall >= this.through && !receiptOnly) end = Math.min(end, newestCall);
     }
     // Unselected previews must not become lasting memory. Selected original pages
     // may be summarized after the model has seen them; merely reading the next
