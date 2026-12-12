@@ -1,3 +1,4 @@
+import { SpaceMark } from "./SpaceMark";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api, errorText, json } from "./api";
 import type { DocumentNode, Workspace } from "./types";
@@ -303,15 +304,13 @@ export default function FileBrowser({
           </div>
           {!active && (
             <div className="editor-welcome">
-              <div className="welcome-file-art" aria-hidden="true">
-                <span />
-                <Icon name="file" size={38} />
-                <i />
-              </div>
-              <span className="eyebrow">A PLACE FOR YOUR IDEAS</span>
+              <SpaceMark seed={0} />
               <h2>打开文件，开始协作</h2>
-              <p>从左侧选择文档或上传文件。多个文件可以在标签页间切换。</p>
-              <small>文档实时协作 · 图片与 PDF 预览 · 文本、表格与 DOCX 编辑</small>
+              {explorerOpen ? (
+                <p>从目录中选择文件，可同时打开多个标签页。</p>
+              ) : (
+                <button className="secondary" onClick={() => setExplorerOpen(true)}>打开文件目录</button>
+              )}
             </div>
           )}
           {tabs.map((node) => (
@@ -454,7 +453,7 @@ function Directory({
             <Icon name="search" size={16} />
             <input
               aria-label="筛选已加载文件"
-              placeholder="筛选已加载文件…"
+              placeholder="筛选已加载文件"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
@@ -469,8 +468,9 @@ function Directory({
           </button>
           {editable && (
             <>
-              <label className="secondary">
-                {fileBusy ? "正在传输…" : "上传文件（≤10 MiB）"}
+              <label className="secondary" title="上传文件（≤10 MiB）">
+                <Icon name="upload" size={15} />
+                {fileBusy ? "上传中" : "上传"}
                 <input
                   aria-label="上传文件"
                   type="file"
@@ -484,18 +484,19 @@ function Directory({
               </label>
               <button
                 className="secondary"
+                aria-label="新建文件夹"
                 disabled={loading || !!error}
                 onClick={() => setAction({ kind: "create", type: "FOLDER" })}
               >
-                <Icon name="folder" />
-                新建文件夹
+                <Icon name="folder" size={15} />
+                文件夹
               </button>
               <button
                 className="primary"
                 disabled={loading || !!error}
                 onClick={() => setAction({ kind: "create", type: "DOCUMENT" })}
               >
-                <Icon name="plus" />
+                <Icon name="plus" size={15} />
                 新建文档
               </button>
             </>
@@ -603,11 +604,11 @@ function Directory({
           <span className="empty-icon">
             <Icon name="folder" size={33} />
           </span>
-          <h3>{filter ? "没有匹配的已加载文件" : "这里还是一张白纸"}</h3>
+          <h3>{filter ? "没有匹配的已加载文件" : "目录为空"}</h3>
           <p>
             {filter
               ? "尝试其他名称，或加载更多文件。"
-              : "创建一个文件夹，或从第一份文档开始。"}
+              : editable ? "可新建文档或上传文件，单个文件最大 10 MiB。" : "此目录下暂无文件。"}
           </p>
         </div>
       )}

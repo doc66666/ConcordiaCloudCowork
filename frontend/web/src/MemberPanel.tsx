@@ -165,12 +165,12 @@ export default function MemberPanel({
           </button>
         </div>
       </div>
-      <p>
-        所有者可管理非所有者成员；管理员仅可管理编辑者和只读成员。编辑者可修改文档和文件，只读成员可查看、下载；空间群聊对有效成员开放。
-      </p>
-      <p className="muted">
-        点击“邀请成员”填写邮箱，对方会在私聊收到邀请卡片。
-      </p>
+      <details className="member-help">
+        <summary>角色权限与邀请方式</summary>
+        <p>所有者可管理其他成员，管理员可管理编辑者和只读成员。</p>
+        <p>编辑者可修改文档和文件，只读成员可查看和下载。所有有效成员都可以使用空间群聊。</p>
+        <p>点击“邀请成员”填写邮箱，对方会在私聊收到邀请卡片。</p>
+      </details>
       <Alert message={error} />
       {notice && <p role="status">{notice}</p>}
       {busy && <p role="status">正在处理…</p>}

@@ -3,6 +3,6 @@ import App from "./App";
 import "./styles.css";
 import "./chat.css";
 import "./workbench.css";
-import "./polish.css";
+import "./workspace.css";
 
 createRoot(document.getElementById("root")!).render(<App />);

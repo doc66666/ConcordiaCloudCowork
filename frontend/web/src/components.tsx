@@ -6,6 +6,14 @@ export function Icon({
   size = 18,
 }: {
   name:
+    | "eye"
+    | "eyeOff"
+    | "forward"
+    | "pause"
+    | "play"
+    | "sparkles"
+    | "list"
+    | "upload"
     | "folder"
     | "file"
     | "plus"
@@ -25,6 +33,23 @@ export function Icon({
   size?: number;
 }) {
   const paths: Record<string, ReactNode> = {
+    eye: (
+      <>
+        <path d="M2 12q10-15 20 0-10 15-20 0Z" />
+        <circle cx="12" cy="12" r="3" />
+      </>
+    ),
+    eyeOff: (
+      <path d="m3 3 18 18M9 5q7-2 13 7l-3 4M6 7l-4 5q6 10 15 6M10 10a3 3 0 0 0 4 4" />
+    ),
+    forward: <path d="M4 12h16m-7-7 7 7-7 7" />,
+    pause: <path strokeWidth="3" d="M8 5v14M16 5v14" />,
+    play: <path fill="currentColor" d="M7 4l13 8-13 8Z" />,
+    sparkles: (
+      <path d="M10 4C9 11 8 12 2 13c6 1 7 2 8 9 1-7 2-8 8-9-6-1-7-2-8-9ZM18 2v7M14.5 5.5h7M19 17v4M17 19h4" />
+    ),
+    list: <path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" />,
+    upload: <path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4" />,
     download: <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" />,
     menu: <path d="M4 6h16M4 12h16M4 18h16" />,
     chat: <path d="M4 4h16v12H9l-5 4V4Z M8 8h8M8 12h5" />,
@@ -88,7 +113,7 @@ export function Logo() {
   return (
     <span className="brand">
       <img src="/favicon.svg" alt="" />
-      Concordia<span className="brand-dot">.</span>
+      Concordia
     </span>
   );
 }
@@ -147,37 +172,6 @@ export function FileGlyph({
   );
 }
 
-export function WorkspaceArtwork() {
-  return (
-    <div className="workspace-artwork" aria-hidden="true">
-      <div className="art-orbit orbit-one" />
-      <div className="art-orbit orbit-two" />
-      <div className="art-sheet art-sheet-back" />
-      <div className="art-sheet art-sheet-front">
-        <span className="art-sheet-icon">
-          <Icon name="file" size={23} />
-        </span>
-        <strong>Ideas, together.</strong>
-        <i className="art-line" />
-        <i className="art-line short" />
-        <div className="art-selection">
-          <i />
-          <span>Concordia</span>
-        </div>
-        <i className="art-line" />
-        <div className="art-avatars">
-          <span>A</span>
-          <span>B</span>
-          <span>C</span>
-          <i />
-        </div>
-      </div>
-      <span className="art-folder">
-        <Icon name="folder" size={25} />
-      </span>
-    </div>
-  );
-}
 export function Modal({
   title,
   children,

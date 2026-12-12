@@ -1,20 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { api, ApiError, errorText, json } from "./api";
 import type { Session, Workspace } from "./types";
-import { Alert, Icon, Logo, Modal, WorkspaceArtwork } from "./components";
-import FileBrowser from "./FileBrowser";
+import { Alert, Icon, Logo, Modal } from "./components";
+import Dashboard from "./Dashboard";
+import Login from "./Login";
 import ChatPanel from "./ChatPanel";
 import MemberPanel from "./MemberPanel";
 import { ChatDrafts } from "./chatDrafts";
 import LocalDrafts from "./file-editing/LocalDrafts";
+const FileBrowser = lazy(() => import("./FileBrowser"));
 const AgentPanel = lazy(() => import("./agent/AgentPanel"));
-
-const roleLabels = {
-  OWNER: "所有者",
-  ADMIN: "管理员",
-  EDITOR: "编辑者",
-  VIEWER: "只读成员",
-};
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -41,163 +36,12 @@ export default function App() {
       </main>
     );
   return session ? (
-    <WorkspaceApp key={`${session.id}:${session.sessionId ?? "legacy"}`} session={session} />
+    <WorkspaceApp
+      key={`${session.id}:${session.sessionId ?? "legacy"}`}
+      session={session}
+    />
   ) : (
     <Login initialError={error} />
-  );
-}
-
-function Login({ initialError }: { initialError: string }) {
-  const [registering, setRegistering] = useState(false);
-  const [displayName, setDisplayName] = useState("");
-  const [notice, setNotice] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState(initialError);
-  const [busy, setBusy] = useState(false);
-  return (
-    <main className="login-page">
-      <section className="login-story">
-        <Logo />
-        <div>
-          <span className="eyebrow">YOUR TEAM. ONE SHARED SPACE.</span>
-          <h1>
-            好想法，
-            <br />
-            在一起发生。
-          </h1>
-          <p>
-            让项目、文档与团队在同一个空间相遇。
-            <br />
-            从整理一份文档开始，建立属于你们的工作秩序。
-          </p>
-          <div className="login-illustration" aria-hidden="true">
-            <div className="paper paper-back" />
-            <div className="paper">
-              <Icon name="file" size={28} />
-              <b>把想法放在一起</b>
-              <i />
-              <i />
-              <i />
-              <span className="paper-tag">Concordia workspace</span>
-            </div>
-            <span className="floating-folder">
-              <Icon name="folder" size={34} />
-            </span>
-          </div>
-        </div>
-        <small>Concordia Cloud Cowork · 本地开发版</small>
-      </section>
-      <section className="login-form">
-        <div className="login-form-inner">
-          <span className="eyebrow">欢迎回来</span>
-          <h2>{registering ? "创建账号" : "登录协作空间"}</h2>
-          <p className="muted">
-            {registering
-              ? "注册后请使用邮箱和密码登录。"
-              : "使用你的账号，继续今天的工作。"}
-          </p>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (busy) return;
-              setBusy(true);
-              setError("");
-              setNotice("");
-              try {
-                if (registering) {
-                  await api.register(email, password, displayName);
-                  setRegistering(false);
-                  setPassword("");
-                  setNotice("注册成功，请登录。邮箱已为你保留。");
-                } else {
-                  await api.login(email, password);
-                }
-              } catch (e) {
-                setError(errorText(e));
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            {registering && (
-              <label>
-                显示名称
-                <input
-                  required
-                  maxLength={80}
-                  autoComplete="nickname"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  disabled={busy}
-                />
-              </label>
-            )}
-            <label>
-              邮箱
-              <input
-                type="email"
-                autoComplete="username"
-                placeholder="you@team.com"
-                required
-                maxLength={254}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={busy}
-              />
-            </label>
-            <label>
-              密码
-              <input
-                type={showPassword ? "text" : "password"}
-                autoComplete={registering ? "new-password" : "current-password"}
-                placeholder={
-                  registering ? "设置 12–128 位密码" : "输入你的密码"
-                }
-                required
-                minLength={registering ? 12 : undefined}
-                maxLength={128}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={busy}
-              />
-            </label>
-            <button
-              type="button"
-              className="text-button password-toggle"
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((v) => !v)}
-            >
-              {showPassword ? "隐藏密码" : "显示密码"}
-            </button>
-            <Alert message={error} />
-            {notice && <p role="status">{notice}</p>}
-            <button className="primary wide" disabled={busy}>
-              {busy ? "正在提交…" : registering ? "注册账号" : "登录并进入空间"}
-              <Icon name="arrow" />
-            </button>
-          </form>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              setRegistering(!registering);
-              setError("");
-              setNotice("");
-              setPassword("");
-            }}
-          >
-            {registering ? "已有账号，返回登录" : "没有账号？注册"}
-          </button>
-          <p className="login-note">
-            支持实时文本协作、聊天邀请与文件上传下载。
-            <br />
-            当前为开发版，请勿上传敏感或不可替代的数据。
-          </p>
-        </div>
-      </section>
-    </main>
   );
 }
 
@@ -211,9 +55,10 @@ function WorkspaceApp({ session }: { session: Session }) {
   const [hasMore, setHasMore] = useState(false);
   const [revision, setRevision] = useState(0);
   useEffect(() => {
-    const changed = () => setRevision(value => value + 1);
+    const changed = () => setRevision((value) => value + 1);
     window.addEventListener("concordia:business-changed", changed);
-    return () => window.removeEventListener("concordia:business-changed", changed);
+    return () =>
+      window.removeEventListener("concordia:business-changed", changed);
   }, []);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
@@ -222,7 +67,13 @@ function WorkspaceApp({ session }: { session: Session }) {
   const unsaved = useRef(false);
   const agentPending = useRef(false);
   const closeAgent = () => {
-    if (agentPending.current && !window.confirm("助手仍在运行或有未确认保存的草稿。关闭将停止任务并清除草稿；建议先停止并下载。仍要关闭？")) return;
+    if (
+      agentPending.current &&
+      !window.confirm(
+        "助手仍在运行或有未确认保存的草稿。关闭将停止任务并清除草稿；建议先停止并下载。仍要关闭？",
+      )
+    )
+      return;
     setAgentOpen(false);
   };
   const [drafts] = useState(() => new ChatDrafts());
@@ -359,9 +210,7 @@ function WorkspaceApp({ session }: { session: Session }) {
         >
           <Icon name="close" />
         </button>
-        <span className="edition">
-          工作台 <span>WORKSPACE</span>
-        </span>
+        <span className="edition">工作台</span>
         <button
           className={`nav-item ${!selected && !chatOpen ? "active" : ""}`}
           onClick={() => {
@@ -436,14 +285,10 @@ function WorkspaceApp({ session }: { session: Session }) {
             </button>
           ))}
           {!loading && !spaces.length && (
-            <p className="nav-empty">创建你的第一个空间</p>
+            <p className="nav-empty">尚未加入空间</p>
           )}
         </nav>
         <div className="sidebar-bottom">
-          <div className="phase-note">
-            <span className="status-dot" />
-            协作工作台<small>文档 · 聊天 · 文件 · 成员</small>
-          </div>
           <div className="user-row">
             <span className="avatar">
               {(session.displayName || session.email).slice(0, 1).toUpperCase()}
@@ -508,10 +353,18 @@ function WorkspaceApp({ session }: { session: Session }) {
             {opening
               ? "正在打开空间…"
               : online
-                ? "协作工作台"
+                ? "在线"
                 : "网络离线 · 请保留草稿"}
           </span>
-          <button className="secondary agent-toggle" aria-expanded={agentOpen} aria-controls="agent-panel" onClick={() => agentOpen ? closeAgent() : setAgentOpen(true)}>空间助手</button>
+          <button
+            className="secondary agent-toggle"
+            aria-expanded={agentOpen}
+            aria-controls="agent-panel"
+            onClick={() => (agentOpen ? closeAgent() : setAgentOpen(true))}
+          >
+            <Icon name="sparkles" size={17} />
+            空间助手
+          </button>
         </header>
         <div className="global-error">
           <Alert message={error} />
@@ -519,14 +372,22 @@ function WorkspaceApp({ session }: { session: Session }) {
         </div>
         {selected && (
           <div className="workspace-view" hidden={chatOpen || membersOpen}>
-            <FileBrowser
-              key={selected.id}
-              workspace={selected}
-              visible={!chatOpen && !membersOpen}
-              onDirtyChange={(value) => {
-                unsaved.current = value;
-              }}
-            />
+            <Suspense
+              fallback={
+                <p className="loading" role="status">
+                  正在加载文件区…
+                </p>
+              }
+            >
+              <FileBrowser
+                key={selected.id}
+                workspace={selected}
+                visible={!chatOpen && !membersOpen}
+                onDirtyChange={(value) => {
+                  unsaved.current = value;
+                }}
+              />
+            </Suspense>
           </div>
         )}
         {membersOpen && selected ? (
@@ -553,108 +414,30 @@ function WorkspaceApp({ session }: { session: Session }) {
             onJoined={() => setRevision((value) => value + 1)}
           />
         ) : selected ? null : (
-          <main className="workspace-home space-dashboard">
-            <section className="dashboard-hero">
-              <div className="page-heading">
-                <div>
-                  <span className="eyebrow">YOUR SPACE TO CREATE</span>
-                  <p className="home-greeting">
-                    欢迎回来，{session.displayName || "协作伙伴"}
-                  </p>
-                  <h1>你的协作空间</h1>
-                  <p className="muted">整理文件，与团队一起把想法变成作品。</p>
-                </div>
-                <button className="primary" onClick={beginCreate}>
-                  <Icon name="plus" />
-                  新建协作空间
-                </button>
-              </div>
-              <WorkspaceArtwork />
-            </section>
-            <div className="section-heading">
-              <h2>
-                全部空间{" "}
-                <span>
-                  {spaces.length}
-                  {hasMore ? "+" : ""}
-                </span>
-              </h2>
-              <button
-                className="text-button"
-                disabled={loading}
-                onClick={() => setRevision((v) => v + 1)}
-              >
-                <Icon name="refresh" size={15} />
-                刷新
-              </button>
-            </div>
-            <div className="workspace-grid">
-              {spaces.map((space, index) => (
-                <button
-                  key={space.id}
-                  className="workspace-card"
-                  onClick={() => void open(space)}
-                >
-                  <span className={`workspace-symbol tone-${index % 3}`}>
-                    <Icon name="folder" size={27} />
-                  </span>
-                  <span className="role-badge">
-                    {roleLabels[space.currentUserRole] ?? space.currentUserRole}
-                  </span>
-                  <h3>{space.name}</h3>
-                  <p>
-                    {space.description || "用文档连接团队，让想法持续生长。"}
-                  </p>
-                  <footer>
-                    进入空间 <Icon name="arrow" size={16} />
-                  </footer>
-                </button>
-              ))}
-              {!loading && (
-                <button
-                  className="workspace-card new-space"
-                  onClick={beginCreate}
-                >
-                  <span className="new-space-icon">
-                    <Icon name="plus" size={26} />
-                  </span>
-                  <h3>开启一个新项目</h3>
-                  <p>创建空间，整理你的第一份文档</p>
-                </button>
-              )}
-            </div>
-            {loading && (
-              <p className="loading" role="status">
-                正在加载空间…
-              </p>
-            )}
-            {hasMore && (
-              <button
-                className="secondary"
-                disabled={loading}
-                onClick={() => void loadMore()}
-              >
-                加载更多空间
-              </button>
-            )}
-            <div className="stage-banner">
-              <span className="stage-number">
-                <Icon name="people" size={24} />
-              </span>
-              <div>
-                <b>给团队一个共同的起点</b>
-                <p>
-                  打开文档开始实时协作，邀请成员一起编辑，并在空间群聊中交流。
-                </p>
-              </div>
-              <span className="badge">一起创造</span>
-            </div>
-          </main>
+          <Dashboard
+            spaces={spaces}
+            loading={loading}
+            hasMore={hasMore}
+            beginCreate={beginCreate}
+            open={open}
+            refresh={() => setRevision((v) => v + 1)}
+            loadMore={loadMore}
+          />
         )}
       </div>
-      {agentOpen && <Suspense fallback={<p role="status">正在加载空间助手…</p>}>
-        <AgentPanel key={`${session.id}:${selected?.id ?? "none"}`} session={session} workspace={selected} close={closeAgent} onPendingChange={value => { agentPending.current = value; }} />
-      </Suspense>}
+      {agentOpen && (
+        <Suspense fallback={<p role="status">正在加载空间助手…</p>}>
+          <AgentPanel
+            key={`${session.id}:${selected?.id ?? "none"}`}
+            session={session}
+            workspace={selected}
+            close={closeAgent}
+            onPendingChange={(value) => {
+              agentPending.current = value;
+            }}
+          />
+        </Suspense>
+      )}
       {creating && (
         <CreateWorkspace
           close={() => setCreating(false)}

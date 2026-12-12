@@ -1,3 +1,4 @@
+import { SpaceMark } from "./SpaceMark";
 import {
   useEffect,
   useLayoutEffect,
@@ -221,13 +222,7 @@ export default function ChatPanel({
         />
       ) : (
         <section className="chat-empty">
-          <div className="chat-empty-art" aria-hidden="true">
-            <Icon name="chat" size={42} />
-            <span>
-              <Icon name="people" size={22} />
-            </span>
-          </div>
-          <span className="eyebrow">BETTER, TOGETHER</span>
+          <SpaceMark seed={2} />
           <h2>从一次对话开始</h2>
           <p>通过邮箱打开私聊，或选择一个空间，和团队一起讨论。</p>
           <small>空间邀请也会送达这里，接受后即可开始协作。</small>
@@ -512,12 +507,12 @@ function Conversation({
           disabled={busy || draftState.sending || denied || !draft.trim()}
         >
           {draftState.sending ? "发送中…" : "发送"}
-          <Icon name="arrow" size={15} />
+          <Icon name="forward" size={16} />
         </button>
         <small>
           Ctrl / ⌘ + Enter 发送 · {draft.length}/4000
           <br />
-          草稿在本次登录内保留；失败后原样重试不会重复保存。
+          草稿在本次登录内保留。
         </small>
       </form>
     </section>
