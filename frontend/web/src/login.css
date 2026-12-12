@@ -109,7 +109,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid #979e99;
+  border-bottom: 1px solid #787e78;
   transition: border-color 0.18s;
 }
 .auth-field:focus-within {
