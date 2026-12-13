@@ -1,14 +1,32 @@
 # Agent 联网、任务中途压缩与渐进式跨会话记忆
 
-更新：2026-12-11。实现均在浏览器，继续使用 LangGraph、现有 MCP SDK 和 IndexedDB，不增加服务器进程。
+2026-12-13 更新。实现均在浏览器，继续使用 LangGraph、现有 MCP SDK 和 IndexedDB，不增加服务器进程。
 
-本轮已提交、部署并完成两账号云端真实验收；[固定测试记录、截图与部署回执](testing/README.md#2026-12-11agent-渐进记忆原生图片与云端真实用户验收)保存在独立测试分支。以下各阶段记录保留当时语境，不能把早期确定性测试或诊断结果混作最终真实验收。
+12 月 11 日的双账号云端验收有独立的[测试记录、截图与部署回执](testing/README.md#2026-12-11agent-渐进记忆原生图片与云端真实用户验收)。下文保留各阶段记录的原始范围。
+
+## 思考模式与记忆边界
+
+在输入框下方点击「思考」切换，默认关闭。设置跟随当前浏览器中的登录账号。任务执行中开关锁定，下一次发送前可再调整。点击「思考内容」查看模型公开返回的文字。若模型只返回答案，页面会说明该轮没有可展示的思考内容。点击「工具执行记录」再展开单个工具，可以在最终回答到达前查看该次调用的实际结果。
+
+「设置 → 思考模式协议」默认自动识别服务地址。经过中转时，按服务支持的参数手动选择。API 地址填写基础地址，由 SDK 拼接接口路径。
+
+| 接入方式 | 开关与可见内容 |
+| --- | --- |
+| [OpenAI Responses](https://developers.openai.com/api/docs/guides/reasoning) | 开启时请求 `reasoning.effort=medium` 和 `summary=auto`，关闭时请求 `none`。官方可见内容为模型支持的摘要。请求设置 `store: false`。 |
+| [Chat Completions](https://developers.openai.com/api/reference/resources/chat) | 其他地址默认走此路径，使用 `reasoning_effort`。兼容服务返回的 `reasoning_content`、`reasoning`、`reasoning_details` 或正文开头的 `<think>` 均与回答分开。 |
+| 兼容扩展 | 适配 [DeepSeek](https://api-docs.deepseek.com/guides/thinking_mode/) 的 `thinking.type`、[DashScope](https://www.alibabacloud.com/help/en/model-studio/deep-thinking) 的 `enable_thinking` 和 [OpenRouter](https://openrouter.ai/docs/guides/best-practices/reasoning-tokens) 的 `reasoning.enabled`。还可手动选模板参数或「仅展示」。 |
+
+模型能否关闭推理由服务端决定。服务在开始输出前明确拒绝开关参数时，客户端提示用户并去掉该参数重试一次。网络中断、内容被截断或业务工具失败不会触发这种重试。
+
+1. **当前任务**由 [reasoning.ts](../frontend/web/src/agent/reasoning.ts) 处理流式事件。需要续接时，按仍保留的工具调用配回服务要求的字段，计入当前上下文预算。Responses 的加密数据由 SDK 原样续接，不会拿来展示。
+2. **本机回看**在任务结束时将可见内容写到 IndexedDB 的 `displayThinking` 字段，每轮最多保留前 32768 个字符。删除会话即删除该字段。界面使用 `conversation()`，供模型使用的 `turns()` 剔除这个字段，引用快照和历史图片索引也不会携带它。
+3. **压缩**仍按原来的预算与分组边界进行。当前任务压缩只抽取助手正文和工具调用的编号、名字及参数，保留工具结果。历史整理和任务压缩都使用独立的模型请求，关闭思考，不注册业务工具，不回放当前任务的推理字段。压缩后的引用依旧可以凭索引按需读取工具原文。
 
 ## 联网究竟是谁完成的
 
 模型负责决定搜索什么，工具负责实际发起网络请求。普通聊天补全并不等于联网搜索，不能凭模型品牌判断已经查过互联网。
 
-当前项目调用 OpenAI 兼容的 Chat Completions，未启用供应商的托管搜索。调研时 DeepSeek 官方已提供独立的 `POST /v1/tools/search`、`POST /v1/tools/fetch`，以及另行配置的 Web Tools。它们需要显式接入，不能把 DeepSeek 网页端的联网按钮等同于我们的调用方式。[DeepSeek Search/Fetch](https://api-docs.deepseek.com/guides/search/)
+当前项目调用 OpenAI 兼容的 Chat Completions 或 Responses，未启用供应商的托管搜索。调研时 DeepSeek 官方已提供独立的 `POST /v1/tools/search`、`POST /v1/tools/fetch`，以及另行配置的 Web Tools。它们需要显式接入，不能把 DeepSeek 网页端的联网按钮等同于我们的调用方式。[DeepSeek Search/Fetch](https://api-docs.deepseek.com/guides/search/)
 
 常见方案有三种：模型供应商托管搜索、客户端调用独立搜索 API、通过 MCP 接入搜索工具。本项目选择第三种，复用已完成的协议、认证、分页和取消逻辑。模型只需支持工具调用，换模型不需要重写搜索。
 

@@ -25,6 +25,9 @@ export interface HistoryTurn {
   messages: HistoryMessage[];
   partialAnswer?: string;
 }
+// Visible provider text belongs to the local UI only. SessionMemory and
+// cross-session snapshots exclusively consume turns(), which strips this field.
+export interface DisplayTurn extends HistoryTurn { displayThinking?: string }
 export interface HistoryReference {
   id: string; sourceSessionId: string; sourceTitle: string; sourceWorkspaceId: number | null;
   sourceTurnId: string; sourceTurnStatus: HistoryTurn["status"];
@@ -107,14 +110,17 @@ export class AgentHistoryStore {
       await request(tx.objectStore("sessions").put(session)); return session;
     });
   }
-  turns(ownerId: number, id: string): Promise<HistoryTurn[]> {
+  conversation(ownerId: number, id: string): Promise<DisplayTurn[]> {
     return this.transaction(["sessions", "turns"], "readonly", async tx => {
       await this.owned(tx, ownerId, id);
-      return (await request<HistoryTurn[]>(tx.objectStore("turns").index("sessionId").getAll(id)))
+      return (await request<DisplayTurn[]>(tx.objectStore("turns").index("sessionId").getAll(id)))
         .filter(t => t.ownerId === ownerId).sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id));
     });
   }
-  putTurn(ownerId: number, turn: HistoryTurn) {
+  async turns(ownerId: number, id: string): Promise<HistoryTurn[]> {
+    return (await this.conversation(ownerId, id)).map(({ displayThinking: _display, ...turn }) => turn);
+  }
+  putTurn(ownerId: number, turn: DisplayTurn) {
     return this.transaction(["sessions", "turns"], "readwrite", async tx => {
       const session = await this.owned(tx, ownerId, turn.sessionId);
       if (turn.ownerId !== ownerId) throw new HistoryError("会话身份不匹配。");
@@ -191,9 +197,12 @@ export class AgentHistoryStore {
 }
 export const agentHistory = new AgentHistoryStore();
 
-export function historyMessage(message: BaseMessage): HistoryMessage {
-  const content = typeof message.content === "string" ? message.content : message.content
+export function messageText(message: BaseMessage): string {
+  return typeof message.content === "string" ? message.content : message.content
     .filter(p => p.type === "text").map(p => "text" in p ? String(p.text) : "").join("");
+}
+export function historyMessage(message: BaseMessage): HistoryMessage {
+  const content = messageText(message);
   return { id: crypto.randomUUID(), createdAt: Date.now(), role: isHumanMessage(message) ? "user" : isToolMessage(message) ? "tool" : "assistant", content,
     ...(isAIMessage(message) && message.tool_calls?.length ? { toolCalls: message.tool_calls.map(c => ({ id: c.id!, name: c.name, args: c.args })) } : {}),
     ...(isToolMessage(message) ? { toolCallId: message.tool_call_id, name: message.name } : {}) };

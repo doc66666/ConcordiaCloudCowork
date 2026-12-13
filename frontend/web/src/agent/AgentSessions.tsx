@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { agentHistory, originalText, withAgentSessionLock, type AgentSession, type HistoryTurn } from "./history";
+import { agentHistory, originalText, withAgentSessionLock, type AgentSession, type HistoryTurn, type DisplayTurn } from "./history";
 import type { MemoryOptions } from "./memory";
 
 export default function AgentSessions({ ownerId, workspaceId, disabled, revision, onReady, onSwitch, onHistory, expanded = false }: {
   expanded?: boolean;
   ownerId: number; workspaceId: number | null; disabled: boolean; revision: number;
   onReady: (memory: MemoryOptions | null) => void; onSwitch: () => void;
-  onHistory?: (turns: HistoryTurn[]) => void;
+  onHistory?: (turns: DisplayTurn[]) => void;
 }) {
   const [sessions, setSessions] = useState<AgentSession[]>([]);
   const [active, setActive] = useState<AgentSession | null>(null);
@@ -34,7 +34,7 @@ export default function AgentSessions({ ownerId, workspaceId, disabled, revision
       let current = all.find(s => s.id === id && s.workspaceId === workspaceId)
         ?? all.find(s => s.workspaceId === workspaceId);
       if (!current) { current = await agentHistory.create(ownerId, workspaceId); all = [current, ...all]; }
-      const history = await agentHistory.turns(ownerId, current.id);
+      const history = await agentHistory.conversation(ownerId, current.id);
       if (!alive.current || request !== requestId.current) return;
       selectedId.current = current.id; setSessions(all); setActive(current); setTurns(history); setLoading(false);
       callbacks.current.onHistory?.(history);

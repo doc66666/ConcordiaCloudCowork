@@ -1,13 +1,14 @@
 import { tool } from "@langchain/core/tools";
 import { ChatOpenAI } from "@langchain/openai";
-import { AIMessage, isAIMessage } from "@langchain/core/messages";
+import { AIMessage, isAIMessage, isToolMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { api, ApiError } from "../api";
 import type { DocumentNode } from "../types";
 import { fileTools, type FileToolExecutor } from "./fileTools";
 import { businessTools } from "./businessTools";
 import { AgentGraphError, createWorkspaceAgentGraph, MAX_TOOL_CALLS } from "./graph";
-import { agentHistory, HistoryError, withAgentSessionLock } from "./history";
+import { agentHistory, HistoryError, messageText, withAgentSessionLock } from "./history";
+import { ReasoningTransport, type ThinkingOptions } from "./reasoning";
 import { SessionMemory, type MemoryOptions } from "./memory";
 import { skillCatalog, skillTools } from "./skills";
 import { mcpTools, type McpSelection } from "./mcp";
@@ -18,15 +19,16 @@ import { TaskContext, contextWindow, type Summarizer } from "./context";
 import { WEB_SEARCH_INSTRUCTIONS } from "./webSearch";
 
 export type AgentEvent = { type: "text"; text: string }
+  | { type: "thinking"; text: string }
   | { type: "skills-changed" }
   | { type: "attachment"; name: string; mimeType: string; blob: Blob; imageId?: string }
   | { type: "turn-started"; turnId: string }
-  | { type: "tool"; name: string; phase: "start" | "end"; detail?: string }
+  | { type: "tool"; name: string; phase: "start" | "end"; detail?: string; result?: string }
   | { type: "draft"; fileId: number; name: string; text: string; state: "loaded" | "modified" | "saved" | "uncertain" | "lease-lost"; detail?: string; blob?: Blob; original?: Blob }
   | { type: "file-saved"; node: DocumentNode }
   | { type: "business-changed"; workspaceId: number; node?: DocumentNode }
   | { type: "notice"; message: string };
-export interface AgentConfig { baseUrl: string; model: string; apiKey: string; vision?: boolean; contextWindowTokens?: number }
+export interface AgentConfig extends ThinkingOptions { baseUrl: string; model: string; apiKey: string; vision?: boolean; contextWindowTokens?: number }
 export interface AgentExtensions { skills: boolean; mcp?: McpSelection; servers?: McpSelection[]; maxToolCalls?: number; timeoutSeconds?: number }
 export interface AgentContext {
   user: { id: number; email: string; displayName: string };
@@ -119,7 +121,25 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
   const maxCalls = Math.min(256, Math.max(1, extensions.maxToolCalls ?? MAX_TOOL_CALLS));
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, duration * 1000);
   // Draft/cleanup notices must survive cancellation; the panel still checks run identity.
-  const emit = (e: AgentEvent) => { if (!controller.signal.aborted || e.type === "draft" || e.type === "notice" || e.type === "business-changed") onEvent(e); };
+  // The graph executes tools serially. Pair each provider-specific label with
+  // the canonical ToolMessage, including calls rejected before the tool ran.
+  let runningTool: Extract<AgentEvent, { type: "tool" }> | undefined;
+  const emit = (e: AgentEvent) => {
+    if (e.type === "tool") {
+      runningTool = e;
+      if (e.phase === "end") return;
+    }
+    if (!controller.signal.aborted || e.type === "draft" || e.type === "notice" || e.type === "business-changed") onEvent(e);
+  };
+  let displayThinking = "", separateStep = false;
+  const showThinking = (part: string) => {
+    if (!config.thinking || !part || controller.signal.aborted || displayThinking.length >= 32768) return;
+    let delta = (separateStep && displayThinking ? "\n\n" : "") + part;
+    separateStep = false;
+    if (displayThinking.length + delta.length > 32768) delta = delta.slice(0, 32768 - displayThinking.length) + "\n… 仅展示前 32768 个字符";
+    displayThinking += delta;
+    emit({ type: "thinking", text: delta });
+  };
   const execute = toolExecutor(context, controller.signal, emit, client, maxCalls);
   const assertActive = () => {
     controller.signal.throwIfAborted();
@@ -142,27 +162,23 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
       external = await mcpTools(servers, controller.signal, assertActive, emit, config.vision, history ? (blob, name) => history.captureImage(blob, name) : undefined);
       emit({ type: "notice", message: `已启用 ${servers.length} 个 MCP 服务，工具定义按需读取。` });
     }
-    const model = new ChatOpenAI({
-      apiKey: config.apiKey.trim(), model: config.model.trim(), useResponsesApi: false,
-      streaming: true, streamUsage: false, maxTokens: Math.min(8192, Math.floor(contextWindow(config.contextWindowTokens) / 4)), maxRetries: 0, timeout: 45000,
-      // Avoid reasoning-content round-trip incompatibilities in this first DeepSeek probe.
-      ...(new URL(baseURL).hostname === "api.deepseek.com" ? { modelKwargs: { thinking: { type: "disabled" } } } : {}),
-      configuration: { baseURL, dangerouslyAllowBrowser: true,
-        fetch: async (input, init) => {
-          controller.signal.throwIfAborted();
-          if (client.currentUserId() !== String(context.user.id)) throw new Error("SESSION_CHANGED");
-          return fetch(input, { ...init, credentials: "omit", redirect: "error" });
-        },
-      },
+    const transport = new ReasoningTransport(baseURL, config, assertActive, showThinking, message => emit({ type: "notice", message }));
+    const summaryTransport = new ReasoningTransport(baseURL, { ...config, thinking: false }, assertActive, () => {}, () => {});
+    const connect = (wire: ReasoningTransport) => new ChatOpenAI({
+      apiKey: config.apiKey.trim(), model: config.model.trim(), useResponsesApi: wire.protocol === "responses",
+      zdrEnabled: true, streaming: true, streamUsage: false,
+      maxTokens: Math.min(8192, Math.floor(contextWindow(config.contextWindowTokens) / 4)), maxRetries: 0, timeout: 90000,
+      configuration: { baseURL, dangerouslyAllowBrowser: true, fetch: wire.fetch },
     });
+    const model = connect(transport), summaryModel = connect(summaryTransport);
     // Runs outside graph streaming, so the compressor's JSON is never shown as a reply.
     const summarizer: Summarizer = { invoke: async (input, options) => {
       // Consume silently outside the graph. Using stream also avoids SDK token-count
       // downloads for providers that omit usage when a streaming invoke is aggregated.
       let content = "";
-      for await (const chunk of await model.stream(input, { ...options, tags: ["agent-context-compaction"] })) {
+      for await (const chunk of await summaryModel.stream(input, { ...options, tags: ["agent-context-compaction"] })) {
         assertActive();
-        if (typeof chunk.content === "string") content += chunk.content;
+        content += messageText(chunk);
       }
       return new AIMessage(content);
     } };
@@ -170,13 +186,26 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
     const taskContext = new TaskContext({ model: summarizer, signal: controller.signal, guard: assertActive,
       notice: message => emit({ type: "notice", message }), window: config.contextWindowTokens,
       project: messages => history?.buildContext(messages) ?? messages,
+      extraTokens: messages => transport.extraTokens(messages),
       compactHistory: history ? () => history.compact(summarizer, controller.signal, true) : undefined });
     const agent = createWorkspaceAgentGraph({ model,
       maxToolCalls: maxCalls,
       assertActive,
       buildContext: history ? messages => history.buildContext(messages) : undefined,
       prepareContext: (messages, overhead, force) => taskContext.prepare(messages, overhead, force),
-      record: history ? messages => history.record(messages) : undefined,
+      record: async messages => {
+        transport.remember(messages);
+        for (const m of messages) {
+          if (isAIMessage(m)) separateStep = true;
+          // A just-completed write must still reach the journal if stopped.
+          if (!isToolMessage(m) || controller.signal.aborted) continue;
+          const name = runningTool?.name ?? m.name ?? "工具";
+          if (!runningTool) onEvent({ type: "tool", name, phase: "start" });
+          onEvent({ type: "tool", name, phase: "end", detail: runningTool?.detail, result: messageText(m) });
+          runningTool = undefined;
+        }
+        await history?.record(messages);
+      },
       tools: [...readTools(context, controller.signal, emit, client, execute), ...workspaceReadTools(context, controller.signal, client, execute), ...files.tools,
       ...(history ? workspaceImageTools(context, controller.signal, client, execute, (blob, name) => history.captureImage(blob, name), Boolean(config.vision), emit) : []),
       ...(extensions.skills ? skillTools(assertActive, emit, { ownerId: context.user.id, signal: controller.signal }) : []), ...(external?.tools ?? []),
@@ -193,7 +222,7 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
       // LangGraph also streams ToolMessage node outputs. Keep raw tool JSON in
       // the model's context and show only assistant text in the reply panel.
       if (!isAIMessage(chunk) || (metadata.tags as string[] | undefined)?.includes("agent-context-compaction")) continue;
-      const delta = typeof chunk.content === "string" ? chunk.content : chunk.content.filter(p => p.type === "text").map(p => "text" in p ? String(p.text) : "").join("");
+      const delta = messageText(chunk);
       if (delta) { text += delta; history?.recordPartial(text); emit({ type: "text", text: delta }); }
     }
     controller.signal.throwIfAborted();
@@ -204,6 +233,8 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
     if (stopReason) throw new Error(stopReason);
     if (timedOut) throw new Error(`任务超过 ${duration} 秒，已停止。可在扩展配置中调整任务预算。`);
     if (error instanceof AgentGraphError || error instanceof HistoryError) throw error;
+    if (error instanceof Error && error.message === "INCOMPLETE_RESPONSE")
+      throw new Error("模型输出被截断，本批工具未执行。请核对已完成的步骤，缩小任务或调整思考模式后继续。");
     const status = typeof error === "object" && error !== null && "status" in error ? Number(error.status) : 0;
     if (status === 401 || status === 403) throw new Error("模型服务拒绝认证，请检查 API Key 和接入地址。");
     if (status === 402) throw new Error("模型服务额度不足，请检查账户余额。");
@@ -214,7 +245,9 @@ async function runAgentTask({ config, prompt, context, signal, onEvent, client =
     clearTimeout(timer); signal.removeEventListener("abort", cancel);
     controller.abort();
     try { await files.dispose(); } finally {
-      try { await external?.close(); } finally { await history?.finish(completion); }
+      try { await external?.close(); } finally {
+        await history?.finish(completion, displayThinking || (config.thinking && completion === "completed" ? "" : undefined));
+      }
     }
   }
 }

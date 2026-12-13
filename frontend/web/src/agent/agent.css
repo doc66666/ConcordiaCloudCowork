@@ -534,16 +534,49 @@
   border-top: 1px solid var(--line);
   margin: 16px 0;
 }
+.agent-no-thinking {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.agent-thinking,
 .agent-tools {
+  margin-bottom: 12px;
   margin-top: 12px;
   background: var(--canvas);
   border: 1px solid var(--line);
   border-radius: 3px;
   padding: 9px 12px;
 }
+.agent-thinking summary,
 .agent-tools summary {
+  font-size: 12px;
+  color: var(--graphite);
+}
+.agent-thinking {
+  background: var(--paper);
+  border-color: transparent;
+  border-left: 2px solid var(--signal);
+}
+.agent-thinking summary span,
+.agent-tool-result summary span {
+  float: right;
   font-size: 11px;
+  font-weight: 400;
   color: var(--muted);
+}
+.agent-thinking pre {
+  font: inherit;
+  font-size: 13px;
+  color: var(--graphite);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 9px 0 0;
+  max-height: min(32vh, 280px);
+  overflow: auto;
+  scrollbar-width: thin;
 }
 .agent-tools ol {
   padding-left: 20px;
@@ -561,7 +594,19 @@
   font-size: 11px;
 }
 .agent-tool-result {
-  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.agent-tool-result summary code {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+.agent-tool-result summary .is-error { color: var(--link); }
+.agent-tool-result pre {
+  font-family: var(--mono);
+  background: white;
+  padding: 10px;
+  margin: 6px 0;
 }
 .agent-note,
 .agent-draft {
@@ -616,6 +661,7 @@
   background: var(--accent);
 }
 .agent-form {
+  container-type: inline-size;
   border: 1px solid var(--border);
   background: white;
   padding: 12px 14px;
@@ -653,6 +699,28 @@
 .agent-actions > span {
   font-size: 10px;
   color: var(--muted);
+}
+.agent-form .agent-actions > span { margin-left: auto; }
+.agent-form .agent-thinking-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--graphite);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.agent-thinking-switch span { font-size: 11px; }
+.agent-form .agent-thinking-switch[aria-pressed="true"] {
+  border-color: var(--signal);
+  background: #fcf0e9;
+  color: #943f28;
+}
+@container (max-width: 340px) {
+  .agent-shortcut { display: none; }
 }
 .agent-actions button {
   font-size: 12px;

@@ -125,6 +125,44 @@ it("appends streamed text, displays tool execution, and passes public identity w
   await waitFor(() => expect((screen.getByRole("button", { name: "发送" }) as HTMLButtonElement).disabled).toBe(false));
 });
 
+it("remembers thinking controls per owner and displays separate, collapsible reasoning and tool output while streaming", async () => {
+  const run = pendingRun(), user = userEvent.setup();
+  const view = render(<AgentPanel session={session} workspace={workspace} close={vi.fn()} />);
+  const toggle = () => screen.getByRole("button", { name: "思考模式" });
+  expect(toggle().getAttribute("aria-pressed")).toBe("false");
+  await user.click(toggle());
+  await user.click(screen.getByRole("button", { name: "设置" }));
+  await user.selectOptions(screen.getByLabelText("思考模式协议"), "responses");
+  await user.click(screen.getByRole("button", { name: "返回对话" }));
+  await start(user);
+  expect(run.options.config).toMatchObject({ thinking: true, thinkingProtocol: "responses" });
+  expect((toggle() as HTMLButtonElement).disabled).toBe(true);
+  run.emit({ type: "thinking", text: "分步" });
+  const details = view.container.querySelector(".agent-thinking") as HTMLDetailsElement;
+  expect(details.open).toBe(false);
+  await user.click(details.querySelector("summary")!);
+  run.emit({ type: "thinking", text: "摘要" });
+  expect(details.open).toBe(true);
+  expect(details.querySelector("pre")?.textContent).toBe("分步摘要");
+  run.emit({ type: "tool", name: "list_nodes", phase: "start" });
+  run.emit({ type: "tool", name: "list_nodes", phase: "end", result: '{"error":"NOT_ALLOWED","body":"<img src=x>"}' });
+  await user.click(screen.getByText(/工具执行记录 ·/));
+  await user.click(screen.getByText("返回错误"));
+  await waitFor(() => expect(view.container.querySelector(".agent-tool-result pre")?.textContent).toContain("NOT_ALLOWED"));
+  expect(view.container.querySelector("img")).toBeNull();
+  run.emit({ type: "text", text: "无权访问" });
+  expect(view.container.querySelector(".agent-markdown")?.textContent).toBe("无权访问");
+  await user.click(details.querySelector("summary")!);
+  expect(details.open).toBe(false);
+  await run.finish({ status: "completed", text: "无权访问" });
+  view.unmount();
+  const same = render(<AgentPanel session={session} workspace={workspace} close={vi.fn()} />);
+  expect(toggle().getAttribute("aria-pressed")).toBe("true");
+  same.unmount();
+  render(<AgentPanel session={{ ...session, id: 42 }} workspace={workspace} close={vi.fn()} />);
+  expect(toggle().getAttribute("aria-pressed")).toBe("false");
+});
+
 it("aborts immediately on stop, ignores late streaming, and preserves the partial answer", async () => {
   const run = pendingRun(), user = userEvent.setup();
   render(<AgentPanel session={session} workspace={workspace} close={vi.fn()} />);

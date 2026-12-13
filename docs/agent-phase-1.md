@@ -127,7 +127,7 @@ const stream = await agent.stream(
 );
 ```
 
-这段是删去细节后的说明，完整行为以 `runtime.ts` 为准。对 `api.deepseek.com` 还显式设置 `thinking.type=disabled`，本阶段优先验证普通工具调用，避开思考内容回传协议差异。
+第一阶段曾对 `api.deepseek.com` 固定设置 `thinking.type=disabled`。当前实现允许用户切换，详见[思考模式与记忆边界](agent-context-and-web.md#思考模式与记忆边界)。
 
 ## 4. 工具具体能做什么
 

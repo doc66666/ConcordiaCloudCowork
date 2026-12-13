@@ -88,10 +88,16 @@ export class SessionMemory {
     return this.turn.id;
   }
 
-  private saveTurn() {
+  private saveTurn(displayThinking?: string) {
     // Snapshot before awaiting: partial stream writes must not overwrite later tool results.
     const turn = structuredClone(this.turn);
-    this.journal = this.journal.then(() => this.store.putTurn(this.ownerId, turn));
+    this.journal = this.journal.then(async () => {
+      if (displayThinking !== undefined) {
+        try { await this.store.putTurn(this.ownerId, { ...turn, displayThinking }); return; }
+        catch { this.notice("思考内容未能保存到本机，正在单独保存回答和工具记录。"); }
+      }
+      await this.store.putTurn(this.ownerId, turn);
+    });
     return this.journal;
   }
   async record(messages: BaseMessage[]) {
@@ -125,11 +131,11 @@ export class SessionMemory {
     // Failure is reported on the next awaited journal write / finish, never unhandled.
     void this.saveTurn().catch(() => {});
   }
-  async finish(status: HistoryTurn["status"]) {
+  async finish(status: HistoryTurn["status"], displayThinking?: string) {
     if (!this.turn) return;
     this.turn.status = status;
     this.turn.partialAnswer = status === "completed" ? undefined : this.partial;
-    await this.saveTurn();
+    await this.saveTurn(displayThinking);
     // Release any image captured just before cancellation but never journaled.
     await this.store.update(this.ownerId, this.session.id, { references: this.session.references });
   }

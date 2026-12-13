@@ -70,6 +70,8 @@ export function createWorkspaceAgentGraph({ model, tools, systemPrompt, assertAc
     if (response.invalid_tool_calls?.length)
       throw new AgentGraphError("模型返回的工具参数不是有效 JSON，本批操作未执行。请核对已完成步骤后重试。");
     const calls = response.tool_calls ?? [];
+    if (!calls.length && !response.text.trim())
+      throw new AgentGraphError("模型没有返回正文或工具调用。请检查模型、输出预算或思考模式，已完成的操作不会自动重试。");
     const ids = new Set<string>();
     for (const call of calls) {
       if (!call.id || ids.has(call.id))

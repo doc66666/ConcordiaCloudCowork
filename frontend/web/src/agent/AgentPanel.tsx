@@ -5,8 +5,9 @@ import { runAgent, type AgentEvent, type AgentExtensions as ExtensionOptions } f
 import AgentExtensions from "./AgentExtensions";
 import AgentSessions from "./AgentSessions";
 import type { MemoryOptions } from "./memory";
-import type { HistoryTurn } from "./history";
-import { AgentAttachment, AgentReply, SavedConversation, ToolEvents } from "./AgentConversation";
+import type { DisplayTurn } from "./history";
+import { AgentAttachment, SavedConversation } from "./AgentConversation";
+import { protocols, type ThinkingProtocol } from "./reasoning";
 import "./agent.css";
 import { loadPreferences, savePreferences, clearPreferences, defaultPreferences } from "./preferences";
 import { useFloatingPanel } from "./useFloatingPanel";
@@ -34,6 +35,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const [discovering, setDiscovering] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [answer, setAnswer] = useState("");
+  const [thinkingText, setThinkingText] = useState("");
   const [events, setEvents] = useState<Extract<AgentEvent, { type: "tool" }>[]>([]);
   const [busy, setBusy] = useState(false);
   const [stopping, setStopping] = useState(false);
@@ -43,7 +45,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   const [notice, setNotice] = useState("");
   const [memory, setMemory] = useState<MemoryOptions | null>(null);
   const [historyRevision, setHistoryRevision] = useState(0);
-  const [turns, setTurns] = useState<HistoryTurn[]>([]);
+  const [turns, setTurns] = useState<DisplayTurn[]>([]);
   const [submittedPrompt, setSubmittedPrompt] = useState("");
   const [awayFromLatest, setAwayFromLatest] = useState(false);
   const lastRun = useRef<string | null>(null);
@@ -67,7 +69,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
   }
   useEffect(() => {
     if (followTail.current && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
-  }, [answer, turns, events, submittedPrompt, draft, error, notice]);
+  }, [answer, thinkingText, turns, events, submittedPrompt, draft, error, notice]);
   useEffect(() => {
     if (view === "settings" && preferencesScroll.current) preferencesScroll.current.scrollTop = 0;
   }, [view]);
@@ -78,7 +80,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     observer.observe(area); return () => observer.disconnect();
   }, []);
 
-  function readHistory(history: HistoryTurn[]) {
+  function readHistory(history: DisplayTurn[]) {
     setTurns(history);
     // Swap the temporary stream for its saved turn only after it has been read
     // back. Failed requests before history creation must remain visible.
@@ -111,7 +113,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     controller.current?.abort();
     controller.current = null;
     setBusy(false); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice("");
-    setPrompt(""); setMemory(null);
+    setPrompt(""); setMemory(null); setThinkingText("");
     setExtensions({ skills: true, maxToolCalls: 32 }); setDiscovering(false); setAttachments([]);
     setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest();
     setStatus("准备就绪");
@@ -123,14 +125,14 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
     const abort = new AbortController(), run = ++generation.current;
     const question = prompt.trim();
     lastRun.current = null;
-    setSubmittedPrompt(question); setPrompt(""); showLatest();
+    setSubmittedPrompt(question); setPrompt(""); setThinkingText(""); showLatest();
     setView("chat");
     controller.current = abort;
     const current = () => mounted.current && generation.current === run;
     setBusy(true); setStopping(false); setAnswer(""); setEvents([]); setError(""); setDraft(null); setNotice(""); setAttachments([]); setStatus("正在连接模型…");
     try {
       const result = await runAgent({
-        config: { baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim(), vision, contextWindowTokens: preferences.contextWindowTokens },
+        config: { ...preferences, baseUrl: baseUrl.trim(), model: model.trim(), apiKey: apiKey.trim() },
         prompt: question,
         memory,
         extensions,
@@ -157,11 +159,14 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
             return;
           }
           if (abort.signal.aborted) return;
-          if (event.type === "text") {
+          if (event.type === "thinking") {
+            setThinkingText(value => value + event.text);
+            setStatus("正在思考…");
+          } else if (event.type === "text") {
             setAnswer(value => value + event.text);
             setStatus("正在生成…");
           } else {
-            setEvents(value => [...value.slice(-63), event]);
+            setEvents(value => [...value, event]);
             setStatus(event.phase === "start" ? "正在执行工具…" : "工具已返回，正在继续处理…");
           }
         },
@@ -202,7 +207,7 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
       <AgentSessions key={`${session.id}:${workspace?.id ?? "none"}`} ownerId={session.id} workspaceId={workspace?.id ?? null}
         expanded={view === "sessions"}
         disabled={busy || hasDraft} revision={historyRevision} onReady={setMemory} onHistory={readHistory}
-        onSwitch={() => { setAnswer(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setAttachments([]); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
+        onSwitch={() => { setAnswer(""); setThinkingText(""); setPrompt(""); setEvents([]); setError(""); setNotice(""); setDraft(null); setAttachments([]); setStatus("准备就绪"); setTurns([]); setSubmittedPrompt(""); lastRun.current = null; showLatest(); }} />
     </div>
     <div className="agent-preferences" ref={preferencesScroll} hidden={view !== "settings"}>
       <div className="agent-page-title"><h3>助手设置</h3><p>连接你的模型，按需添加工具和技能。</p></div>
@@ -217,6 +222,13 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
           catch { setStorageNotice("未能清除本机配置，请检查浏览器存储权限。"); }
         }}>清除本机模型配置</button>
         <Alert message={storageNotice} />
+        <label>思考模式协议
+          <select aria-label="思考模式协议" disabled={busy} value={preferences.thinkingProtocol ?? "auto"}
+            onChange={e => configure({ thinkingProtocol: e.target.value as ThinkingProtocol })}>
+            {Object.entries(protocols).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
+          </select>
+        </label>
+        <small>在输入框下方切换思考。自动识别常用服务，其他地址默认使用 Chat Completions。若经过中转，可手动选择协议。仅展示模型公开返回的内容或摘要，本机保留，不参与压缩或跨会话引用。部分模型无法关闭推理或不提供摘要。</small>
         <label className="agent-extension-choice"><input type="checkbox" checked={vision} disabled={busy} onChange={e => configure({ vision: e.target.checked })} />模型支持图片输入（空间、历史与 MCP 原图）</label>
         <details><summary>上下文预算</summary>
           <label>模型上下文窗口（tokens）<input aria-label="模型上下文窗口" type="number" min={8192} max={1048576}
@@ -246,15 +258,8 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
         <h3>从一个想法开始</h3><p>写一份文档，整理空间，<br />或接着另一个会话的思路继续。</p>
         <small>回复会逐步显示在这里。</small>
       </div>}
-      <SavedConversation turns={turns} />
-      {submittedPrompt && <div className="agent-turn agent-live-turn">
-        <article className="agent-message agent-message-user"><span className="agent-message-label">你</span><p>{submittedPrompt}</p></article>
-        <article className="agent-message agent-message-assistant">
-          <span className="agent-message-label">空间助手 {busy && <small className="agent-working">处理中</small>}</span>
-          {answer ? <AgentReply text={answer} /> : <p className="muted">{busy ? status : "本次没有收到回复。"}</p>}
-          <ToolEvents events={events} />
-        </article>
-      </div>}
+      <SavedConversation turns={turns} live={submittedPrompt ? { id: lastRun.current ?? "pending",
+        prompt: submittedPrompt, thinking: thinkingText, answer, events, busy, status } : undefined} />
       <Alert message={error} />
       {notice && <p className="agent-note">{notice}</p>}
       {attachments.map((attachment, i) => <AgentAttachment key={i} attachment={attachment} />)}
@@ -283,7 +288,15 @@ export default function AgentPanel({ session, workspace, close, onPendingChange 
           onKeyDown={event => {
             if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); }
           }} placeholder="输入你的要求，例如：帮我整理项目说明…" />
-        <div className="agent-actions"><span>{apiKey.trim() ? "Ctrl / ⌘ + Enter 发送" : <button type="button" className="agent-configure" onClick={() => {
+        <div className="agent-actions">
+          <button type="button" className="agent-thinking-switch" aria-label="思考模式" aria-pressed={Boolean(preferences.thinking)}
+            title={preferences.thinking ? "关闭思考模式" : "开启思考模式，可能增加等待时间和用量"}
+            disabled={busy} onClick={() => configure({ thinking: !preferences.thinking })}>
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M7 14v-1.5a6 6 0 1 1 6 0V14M7 16h6M9 18h2M10 13V9m-2-2 2 2 2-2" />
+            </svg>思考<span>{preferences.thinking ? "开" : "关"}</span>
+          </button>
+          <span>{apiKey.trim() ? <span className="agent-shortcut">Ctrl / ⌘ + Enter 发送</span> : <button type="button" className="agent-configure" onClick={() => {
           setView("settings");
           requestAnimationFrame(() => settings.current?.querySelector<HTMLInputElement>('input[type="password"]')?.focus());
         }}>先配置模型，即可开始</button>}</span>

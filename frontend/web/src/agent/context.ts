@@ -1,7 +1,7 @@
 import { HumanMessage, SystemMessage, isAIMessage, isToolMessage, type BaseMessage } from "@langchain/core/messages";
 import { z } from "zod";
 import { ContextOverflowError } from "@langchain/core/errors";
-import { HistoryError } from "./history";
+import { HistoryError, messageText } from "./history";
 
 export interface Summarizer {
   invoke(messages: BaseMessage[], options: { signal: AbortSignal; callbacks: never[] }): Promise<BaseMessage>;
@@ -60,6 +60,7 @@ export class TaskContext {
   constructor(private options: {
     model: Summarizer; signal: AbortSignal; guard: () => void; notice: (text: string) => void;
     project: (messages: BaseMessage[]) => BaseMessage[];
+    extraTokens?: (messages: BaseMessage[]) => number;
     compactHistory?: () => Promise<void>; window?: number;
   }) {}
 
@@ -75,7 +76,8 @@ export class TaskContext {
     guard(); signal.throwIfAborted();
     const window = contextWindow(this.options.window), output = Math.min(8192, Math.floor(window / 4));
     const hardLimit = window - output, threshold = Math.floor(hardLimit * .8);
-    const size = (view: BaseMessage[]) => estimateTokens([overhead, view.map(m => m.toDict())]);
+    const size = (view: BaseMessage[]) => estimateTokens([overhead, view.map(m => m.toDict())])
+      + (this.options.extraTokens?.(view) ?? 0);
     let view = this.view(messages);
     if (!force && size(view) < threshold) return view;
     const beforeHistory = size(view);
@@ -129,7 +131,11 @@ export class TaskContext {
       // Project away discarded previews BEFORE summarization: irrelevant reads must not contaminate the summary.
       const projected = this.options.project(messages.slice(this.through, end));
       const visuals: { id: string; part: { type: "image_url"; image_url: { url: string } | string } }[] = [];
-      const payload = JSON.stringify(projected.map(m => m.toDict()), (_key, value) => {
+      // Responses messages may also contain summary blocks, encrypted reasoning
+      // and an entire copy of provider output. Only compress public answer + calls.
+      const payload = JSON.stringify(projected.map(m => isAIMessage(m)
+        ? { type: "ai", data: { content: messageText(m), tool_calls: m.tool_calls?.map(({ id, name, args }) => ({ id, name, args })) } }
+        : m.toDict()), (_key, value) => {
         if (value?.type !== "image_url") return value;
         const id = `summary-image-${visuals.length + 1}`;
         visuals.push({ id, part: { type: "image_url", image_url: value.image_url } });

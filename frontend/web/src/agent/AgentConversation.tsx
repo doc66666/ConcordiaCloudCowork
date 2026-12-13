@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { agentHistory, type HistoryTurn, type HistoryImage } from "./history";
+import { agentHistory, type DisplayTurn, type HistoryImage } from "./history";
 import type { AgentEvent } from "./runtime";
 
 const toolNames: Record<string, string> = {
@@ -45,13 +45,42 @@ function SavedImage({ ownerId, sessionId, image }: { ownerId: number; sessionId:
     {blob && <AgentAttachment attachment={{ type: "attachment", name: image.name, mimeType: image.mimeType, blob, imageId: image.id }} />}
   </div>;
 }
-export function ToolEvents({ events }: { events: Extract<AgentEvent, { type: "tool" }>[] }) {
+type ToolEvent = Extract<AgentEvent, { type: "tool" }>;
+
+const toolLabel = (name: string) => Object.hasOwn(toolNames, name) ? toolNames[name] : name;
+const ToolResult = memo(function ToolResult({ name, result }: { name: string; result: string }) {
+  const [expanded, setExpanded] = useState(false);
+  let label = "已返回", formatted = result;
+  try {
+    const value = JSON.parse(result);
+    if (value?.error || value?.isError) label = "返回错误";
+    else if (value?.saved === true) label = "已保存";
+    else if (value?.created === true) label = "已创建";
+    if (expanded) formatted = JSON.stringify(value, null, 2);
+  } catch { /* Plain text and partial MCP results are valid display content. */ }
+  return <details className="agent-tool-result" onToggle={event => setExpanded(event.currentTarget.open)}>
+    <summary>{toolLabel(name)} <code>{Object.hasOwn(toolNames, name) ? name : ""}</code>
+      <span className={label === "返回错误" ? "is-error" : ""}>{label}</span></summary>
+    {expanded && <pre tabIndex={0}>{formatted || "工具未返回文本。"}</pre>}
+  </details>;
+});
+
+const ToolEvents = memo(function ToolEvents({ events }: { events: ToolEvent[] }) {
   if (!events.length) return null;
   return <details className="agent-tools"><summary>工具执行记录 · {events.filter(e => e.phase === "start").length} 项</summary>
-    <ol>{events.map((event, index) => <li key={index}>
-      <span>{event.phase === "start" ? "调用" : "返回"} · {toolNames[event.name] ?? event.name}</span>
+    <ol>{events.map((event, index) => event.phase === "start" && events[index + 1]?.result !== undefined ? null
+      : <li key={index}>{event.result !== undefined ? <ToolResult name={event.name} result={event.result} /> : <>
+      <span>{event.phase === "start" ? "调用" : "返回"} · {toolLabel(event.name)}</span>
       {event.detail && <small>{event.detail}</small>}
-    </li>)}</ol>
+    </>}</li>)}</ol>
+  </details>;
+});
+
+function Thinking({ text, active }: { text?: string; active: boolean }) {
+  if (!text) return null;
+  return <details className="agent-thinking">
+    <summary>{active ? "正在思考" : "思考内容"}<span>模型返回 · {text.length} 字符</span></summary>
+    <pre tabIndex={0}>{text}</pre>
   </details>;
 }
 
@@ -64,29 +93,42 @@ export function AgentReply({ text }: { text: string }) {
 }
 
 const statuses = { running: "执行中或意外中断", completed: "已完成", cancelled: "已停止", failed: "未完成", interrupted: "意外中断" };
-export const SavedConversation = memo(function SavedConversation({ turns }: { turns: HistoryTurn[] }) {
-  return turns.map(turn => {
-    const tools = turn.messages.filter(message => message.role === "tool");
-    // Partial text is the accumulated reply, including any earlier model steps.
-    // Showing it alongside those steps would duplicate text after cancellation.
-    const reply = turn.status !== "completed" && turn.partialAnswer
-      ? turn.partialAnswer : turn.messages.filter(m => m.role === "assistant").map(m => m.content).filter(Boolean).join("\n\n");
-    return <div className="agent-turn" key={turn.id} data-turn-id={turn.id}>
-      {turn.messages.filter(m => m.role === "user").map(message => <article className="agent-message agent-message-user" key={message.id}>
-        <span className="agent-message-label">你</span><p>{message.content}</p>
-      </article>)}
-      <article className="agent-message agent-message-assistant">
-        <span className="agent-message-label">空间助手 <small>{statuses[turn.status]}</small></span>
-        {reply ? <AgentReply text={reply} /> : <p className="muted">{turn.status === "completed" ? "本次操作已结束。" : "本次没有收到完整回复，已保留记录。"}</p>}
-        {tools.length > 0 && <details className="agent-tools"><summary>工具执行记录 · {tools.length} 项</summary>
-          {tools.map(message => <details key={message.id} className="agent-tool-result">
-            <summary>{toolNames[message.name ?? ""] ?? message.name ?? "工具返回"}</summary>
-            <pre>{message.content}</pre>
-          </details>)}
-        </details>}
-        {[...new Map(turn.messages.flatMap(m => m.images ?? []).map(i => [i.id, i])).values()].map(image =>
-          <SavedImage key={image.id} ownerId={turn.ownerId} sessionId={turn.sessionId} image={image} />)}
-      </article>
-    </div>;
-  });
+interface LiveTurn {
+  id: string; prompt: string; thinking: string; answer: string; events: ToolEvent[]; busy: boolean; status: string;
+}
+const ConversationTurn = memo(function ConversationTurn({ item }: { item: DisplayTurn | LiveTurn }) {
+  const turn = "messages" in item ? item : null;
+  const live = "events" in item ? item : null;
+  const messages = turn?.messages ?? [];
+  const tools = live?.events ?? messages.filter(m => m.role === "tool").flatMap<ToolEvent>(m => [
+    { type: "tool", name: m.name ?? "工具", phase: "start" },
+    { type: "tool", name: m.name ?? "工具", phase: "end", result: m.content },
+  ]);
+  // Partial output already includes previous model steps. Do not append it twice.
+  const reply = live?.answer ?? (turn?.status !== "completed" && turn?.partialAnswer
+    ? turn.partialAnswer : messages.filter(m => m.role === "assistant").map(m => m.content).filter(Boolean).join("\n\n"));
+  const question = live?.prompt ?? messages.filter(m => m.role === "user").map(m => m.content).join("\n");
+  const placeholder = live?.busy ? live.status : turn?.status === "completed" ? "本次操作已结束。" : "本次没有收到完整回复，已保留记录。";
+  return <div className={live ? "agent-turn agent-live-turn" : "agent-turn"} data-turn-id={turn?.id}>
+    <article className="agent-message agent-message-user">
+      <span className="agent-message-label">你</span><p>{question}</p>
+    </article>
+    <article className="agent-message agent-message-assistant">
+      <span className="agent-message-label">空间助手 {turn ? <small>{statuses[turn.status]}</small> : live?.busy && <small className="agent-working">处理中</small>}</span>
+      {turn?.displayThinking === "" ? <small className="agent-no-thinking">本轮未返回可展示的思考内容</small>
+        : <Thinking text={live?.thinking ?? turn?.displayThinking} active={Boolean(live?.busy && live.status === "正在思考…")} />}
+      <ToolEvents events={tools} />
+      {reply ? <AgentReply text={reply} /> : <p className="muted">{placeholder}</p>}
+      {turn && [...new Map(messages.flatMap(m => m.images ?? []).map(i => [i.id, i])).values()].map(image =>
+        <SavedImage key={image.id} ownerId={turn.ownerId} sessionId={turn.sessionId} image={image} />)}
+    </article>
+  </div>;
+});
+
+export const SavedConversation = memo(function SavedConversation({ turns, live }: { turns: DisplayTurn[]; live?: LiveTurn }) {
+  // Keep the same React key across the handoff to IndexedDB, so expanded
+  // disclosures and their scroll offsets survive the final stream update.
+  const rows = turns.filter(t => t.id !== live?.id).map(turn => <ConversationTurn key={turn.id} item={turn} />);
+  if (live) rows.push(<ConversationTurn key={live.id} item={live} />);
+  return rows;
 });
