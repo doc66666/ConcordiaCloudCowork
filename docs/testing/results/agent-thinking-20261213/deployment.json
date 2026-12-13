@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-13T04:55:11.475723+00:00",
+  "sourceCommit": "36974d7a561cd5174b2c6d438bdb93c86513f16d",
+  "previousCommit": "b663ee4f3b606e6c5976c44e5b2c059593896397",
+  "releaseType": "frontend-only",
+  "backendRestarted": false,
+  "artifactHashesVerified": true,
+  "publicIndexSha256": "1962e420f49dea0d6b815544a94e9c2478ccd8ca4455a169ed82de614a88484d",
+  "healthPassed": true,
+  "passed": true,
+  "containersUnchanged": 10,
+  "manifestFileCount": 79,
+  "manifestSha256": "7a694280bd50a0a682d5ac337d26b6205e21ed46d1a64867a9c786d7ccb125bb"
+}

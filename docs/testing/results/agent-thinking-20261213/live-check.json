@@ -1,0 +1,33 @@
+{
+  "sourceCommit": "36974d7a561cd5174b2c6d438bdb93c86513f16d",
+  "passed": true,
+  "checks": [
+    "公网注册登录、专用空间和助手面板可用",
+    "思考模式由关切换为开，使用自动协议",
+    "真实模型返回可见思考，能展开和收起，回答单独展示",
+    "真实身份工具返回与当前空间相符，模型同轮续接完成",
+    "关闭后正常回答，新一轮未回放旧思考字段",
+    "重新打开助手仍保留设置和历史展示",
+    "专用空间已归档并退出测试账号"
+  ],
+  "provider": "DeepSeek Flash, Chat Completions",
+  "browser": "Edge",
+  "requests": [
+    {
+      "mode": "enabled",
+      "toolResults": 0,
+      "reasoningRestored": false
+    },
+    {
+      "mode": "enabled",
+      "toolResults": 1,
+      "reasoningRestored": true
+    },
+    {
+      "mode": "disabled",
+      "toolResults": 0,
+      "reasoningRestored": false
+    }
+  ],
+  "pageErrors": 0
+}
