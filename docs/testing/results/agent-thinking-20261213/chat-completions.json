@@ -1,0 +1,77 @@
+{
+  "checks": [
+    "默认关、点击开",
+    "流式思考先到，可展开，发送期间锁定开关",
+    "工具结果在最终回复之前可以展开查看",
+    "两次真实工具续接，正文和本机显示记录隔离，完成后仍可折叠",
+    "跨会话浏览和引入，无思考串入引用快照",
+    "真实压缩独立关闭思考，压缩后保留索引并按需恢复工具原文",
+    "关闭后无思考记录，跨轮不回放",
+    "页面刷新后仅 UI 恢复思考，窄屏无横向溢出",
+    "专用测试空间已归档"
+  ],
+  "calls": [
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 0
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 1
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 1
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 0
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 1
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 1
+    },
+    {
+      "mode": "disabled",
+      "summary": true,
+      "continuations": 0
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 0
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 1
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 2
+    },
+    {
+      "mode": "enabled",
+      "summary": false,
+      "continuations": 3
+    },
+    {
+      "mode": "disabled",
+      "summary": false,
+      "continuations": 0
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

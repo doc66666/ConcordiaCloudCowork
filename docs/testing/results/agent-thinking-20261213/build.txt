@@ -1,0 +1,40 @@
+> tsc --noEmit && vite build
+vite v8.3.2 building client environment for production...
+✓ 1636 modules transformed.
+dist/index.html                                 1.02 kB │ gzip:   0.47 kB
+dist/assets/spreadsheet.worker-CfBDtDTe.js    940.21 kB
+dist/assets/pdf.worker.min-CjEcRF4W.mjs     1,264.34 kB
+dist/assets/FileEditor-DVXR9H7-.css             2.59 kB │ gzip:   0.92 kB
+dist/assets/AgentPanel-hg6vhDMo.css            17.39 kB │ gzip:   3.79 kB
+dist/assets/index-DyTzrNv7.css                 37.94 kB │ gzip:   8.62 kB
+dist/assets/zod-BALSJAdG.js                     0.10 kB │ gzip:   0.10 kB
+dist/assets/preview-C6z0WxSK.js                 0.99 kB │ gzip:   0.61 kB
+dist/assets/rolldown-runtime-C0FnF6B9.js        1.29 kB │ gzip:   0.71 kB
+dist/assets/preload-helper-DjzSQ1t3.js          1.38 kB │ gzip:   0.75 kB
+dist/assets/base64-js-cqevimvB.js               1.44 kB │ gzip:   0.78 kB
+dist/assets/w3c-keyname-BOAvb0qz.js             1.48 kB │ gzip:   0.81 kB
+dist/assets/RichEditor-BW6LSi1a.js              2.23 kB │ gzip:   0.90 kB
+dist/assets/generatedFiles-DIhj5rS5.js          2.78 kB │ gzip:   1.42 kB
+dist/assets/officeFiles-DKMSWZVR.js             3.71 kB │ gzip:   2.13 kB
+dist/assets/formats-no7grGd8.js                 4.19 kB │ gzip:   2.01 kB
+dist/assets/jsx-runtime-D3F0h15I.js             8.24 kB │ gzip:   3.11 kB
+dist/assets/FileEditor-DnJwrXYS.js             14.13 kB │ gzip:   6.01 kB
+dist/assets/papaparse.min-BHAbDqYx.js          18.68 kB │ gzip:   6.78 kB
+dist/assets/purify.es-B7SQ8EAD.js              29.07 kB │ gzip:  11.45 kB
+dist/assets/dist-GxY48Bp2.js                   33.65 kB │ gzip:  11.04 kB
+dist/assets/dist-D9YU-XMt.js                   46.86 kB │ gzip:  14.96 kB
+dist/assets/yjs-CKBKOVQV.js                    79.47 kB │ gzip:  23.98 kB
+dist/assets/dist-DloTLic9.js                   83.17 kB │ gzip:  29.84 kB
+dist/assets/lib-B8nDRyl6.js                   118.03 kB │ gzip:  35.78 kB
+dist/assets/coerce-BL7WLSUB.js                139.50 kB │ gzip:  39.97 kB
+dist/assets/dist-BjeXD3Yw.js                  217.99 kB │ gzip:  56.09 kB
+dist/assets/index-1tozIGzu.js                 269.86 kB │ gzip:  85.80 kB
+dist/assets/lib-C4vChZAF.js                   306.76 kB │ gzip:  94.65 kB
+dist/assets/dist-DJ3wt1h6.js                  326.30 kB │ gzip:  99.67 kB
+dist/assets/pdf-K0DICxDV.js                   430.87 kB │ gzip: 129.35 kB
+dist/assets/dist-B2t4N8Cr.js                  462.48 kB │ gzip: 134.20 kB
+dist/assets/FileBrowser-DK70PKSl.js           751.98 kB │ gzip: 266.79 kB
+dist/assets/exceljs.min-C1j2HQXe.js           929.56 kB │ gzip: 256.44 kB
+dist/assets/AgentPanel-CK6MJw3c.js          1,906.63 kB │ gzip: 499.73 kB
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 736ms

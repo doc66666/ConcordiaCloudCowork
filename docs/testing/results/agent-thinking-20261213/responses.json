@@ -1,0 +1,24 @@
+{
+  "checks": [
+    "默认关、点击开",
+    "Responses 真实思考流、工具续接、最终回复及本机隔离",
+    "Responses 关闭及后续消息隔离",
+    "专用测试空间已归档"
+  ],
+  "calls": [
+    {
+      "mode": "medium",
+      "summary": false
+    },
+    {
+      "mode": "medium",
+      "summary": false
+    },
+    {
+      "mode": "none",
+      "summary": false
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

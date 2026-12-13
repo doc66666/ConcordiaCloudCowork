@@ -1,0 +1,4 @@
+> vitest run --maxWorkers=2
+Test Files  39 passed (39)
+Tests  273 passed (273)
+Duration  33.91s (tests 42%, import 32%, environment 24%, transform 2%)
